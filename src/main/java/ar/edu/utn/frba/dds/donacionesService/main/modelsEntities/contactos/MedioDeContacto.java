@@ -5,6 +5,8 @@ import lombok.Getter;
 
 @AllArgsConstructor
 abstract public class MedioDeContacto {
-    @Getter
-    protected String valor;
+	@Getter
+	protected String valor;
+
+	public abstract void notificar(String mensaje);
 }
