@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes;
 
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 @AllArgsConstructor
-public class PersonaJuridica {
+@Getter
+public class PersonaJuridica implements IDonante{
     private String razonSocial;
     private String cuit;
     private TipoPersonaJuridica tipo;
