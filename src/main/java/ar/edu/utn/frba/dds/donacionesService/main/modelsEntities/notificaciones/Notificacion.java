@@ -11,6 +11,7 @@ import lombok.Setter;
 public class Notificacion {
   private Integer idUsuario;
   private String motivo;
+  private String mensaje;
   private LocalDate fechaEmision;
   private boolean leida;
 }
