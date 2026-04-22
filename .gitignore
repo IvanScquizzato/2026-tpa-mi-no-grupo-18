@@ -29,3 +29,9 @@ target/**
 # IJ files
 *.iml
 .idea/**
+
+# vscode files
+.vscode/**
+
+# devcontainer files
+.devcontainer/**
