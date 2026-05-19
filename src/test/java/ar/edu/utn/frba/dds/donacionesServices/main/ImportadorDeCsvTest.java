@@ -2,13 +2,9 @@ package ar.edu.utn.frba.dds.donacionesServices.main;
 
 
 import ar.edu.utn.frba.dds.donacionesService.main.ImportadorDeCsv;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.IDonante;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.PersonaHumana;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.PersonaJuridica;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 

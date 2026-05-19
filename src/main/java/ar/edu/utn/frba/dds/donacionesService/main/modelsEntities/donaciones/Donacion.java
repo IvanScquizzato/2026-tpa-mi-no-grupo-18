@@ -1,30 +1,42 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones;
 
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.awt.image.BufferedImage;
-import java.util.Date;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Donacion {
-    private String descripcionDeDonacion;
-    private String descripcionDeBien;
-    private BufferedImage imagen;
-    private Number cantidad;
-    private Date vencimiento = null;
-    private Subcategoria subcategoria;
-    private EstadoDonacion estado = new EstadoEnDeposito();
-    private Boolean usado = null;
+    private LocalDate fechaDeCreacion;
+    @Getter(lombok.AccessLevel.NONE)
+    private List<Bien> bienes = new ArrayList<>();
+    private String subcategoria;
+    private Necesidad necesiadad;
+    @Getter(lombok.AccessLevel.NONE)
+    private List<EstadoDeUnaDonacion> estadosDeDonaciones = new ArrayList<>();
 
-    public Donacion(Subcategoria subcategoria, Number cantidad) {
-        this.subcategoria = subcategoria;
-        this.cantidad = cantidad;
+    public void agregarBien(Bien bien) {
+        this.bienes.add(bien);
     }
 
-    public void cambiarEstado(EstadoDonacion estado){
-        this.estado = estado;
+    public List<Bien> getBienes() {
+        return this.bienes;
+    }
+
+    public void agregarEstado(EstadoDeUnaDonacion estado) {
+        this.estadosDeDonaciones.add(estado);
+    }
+
+    public List<EstadoDeUnaDonacion> getEstadosDeDonaciones() {
+        return this.estadosDeDonaciones;
     }
 }

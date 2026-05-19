@@ -3,8 +3,6 @@ package ar.edu.utn.frba.dds.donacionesService.main;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.ContactoEmail;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.ContactoTelefono;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.IDonante;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.PersonaHumana;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.PersonaJuridica;
 import lombok.AllArgsConstructor;
 import org.apache.commons.csv.CSVFormat;

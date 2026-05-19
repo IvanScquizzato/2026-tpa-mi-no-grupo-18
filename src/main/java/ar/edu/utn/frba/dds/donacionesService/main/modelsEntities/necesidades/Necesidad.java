@@ -1,9 +1,22 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades;
 
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-abstract public class Necesidad {
-    protected Subcategoria subcategoria;
-    protected String descripcion;
-    protected Number cantidadAcumulada;
+import java.time.LocalDate;
+import java.time.Period;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Necesidad {
+    private LocalDate fechaCreacion;
+    private Subcategoria subcategoria;
+    private String descripcion;
+    private TipoDeNecesiadad tipoDeNecesiadad;
+    private Period periodoCorrespondiente;
 }

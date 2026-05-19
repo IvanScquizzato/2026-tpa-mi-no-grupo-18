@@ -1,0 +1,48 @@
+package ar.edu.utn.frba.dds.donacionesService.main.controllers;
+
+
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteCreateRequest;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteUpdateRequest;
+import ar.edu.utn.frba.dds.donacionesService.main.services.DonanteService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping ("/donanciones-service/donantes")
+public class DonanteController {
+
+  private final DonanteService donanteService;
+
+  public DonanteController(DonanteService donanteService) {
+    this.donanteService = donanteService;
+  }
+
+  @GetMapping("/")
+  public List<DonanteResponse> obtenerTodosLosDonantes(){
+    return this.donanteService.obtenerTodos();
+  }
+
+  @GetMapping("/{id}")
+  public DonanteResponse obtenerDonantePodId(@PathVariable Long id){
+    return this.donanteService.buscarPorId(id);
+  }
+
+  @PostMapping
+  public DonanteResponse agregarDonante(@RequestBody DonanteCreateRequest donanteCreateRequest){
+    return this.agregarDonante(donanteCreateRequest);
+  }
+
+  @DeleteMapping("/{id}")
+  public void eliminarDonante(@PathVariable Long id){
+    this.eliminarDonante(id);
+  }
+
+  @PutMapping("/{id}")
+  public DonanteResponse actualizarDonante(@PathVariable Long id ,@RequestBody DonanteUpdateRequest donante){
+    //TODO
+    return null;
+  }
+
+}
