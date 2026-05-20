@@ -1,4 +1,6 @@
 package ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion;
 
-public class CambiarEstadoRequest {
+import java.time.LocalDate;
+
+public record CambiarEstadoRequest (String motivo, LocalDate fechaNuevoEstado, String nuevoEstado){
 }

@@ -31,12 +31,12 @@ public class DonanteController {
 
   @PostMapping
   public DonanteResponse agregarDonante(@RequestBody DonanteCreateRequest donanteCreateRequest){
-    return this.agregarDonante(donanteCreateRequest);
+    return this.donanteService.agregarDonante(donanteCreateRequest);
   }
 
   @DeleteMapping("/{id}")
   public void eliminarDonante(@PathVariable Long id){
-    this.eliminarDonante(id);
+    this.donanteService.eliminarDonante(id);
   }
 
   @PutMapping("/{id}")

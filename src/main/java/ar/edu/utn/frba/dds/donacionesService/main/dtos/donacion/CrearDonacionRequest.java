@@ -1,4 +1,10 @@
 package ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion;
 
-public class CrearDonacionRequest {
+import java.util.List;
+
+public record CrearDonacionRequest(
+    Long idDonante,
+    String descripcionGeneral,
+    List<BienRequest> bienes
+) {
 }

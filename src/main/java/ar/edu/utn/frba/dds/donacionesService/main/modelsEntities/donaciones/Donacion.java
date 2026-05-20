@@ -16,6 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Donacion {
+    private Long id;
+    private Long idDonante;
     private LocalDate fechaDeCreacion;
     @Getter(lombok.AccessLevel.NONE)
     private List<Bien> bienes = new ArrayList<>();
