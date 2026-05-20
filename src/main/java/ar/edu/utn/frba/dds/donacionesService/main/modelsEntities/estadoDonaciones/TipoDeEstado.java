@@ -7,5 +7,6 @@ public enum TipoDeEstado {
   EN_TRASALADO,
   ENTREGADA,
   ENTREGA_FALLIDA,
-  VENCIDO
+  VENCIDO,
+  CANCELADA
 }

@@ -1,0 +1,143 @@
+package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
+
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteCreateRequest;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
+import ar.edu.utn.frba.dds.donacionesService.main.services.DonanteService;
+import org.springframework.stereotype.Service;
+
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.*;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.*;
+
+import java.sql.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class DonanteServiceImpl implements DonanteService {
+
+  private final DonanteRepository donanteRepository;
+
+  public DonanteServiceImpl(DonanteRepository donanteRepository) {
+    this.donanteRepository = donanteRepository;
+  }
+
+  //----------------------------------------------Get de todos los donantes-------------------------------------------
+  @Override
+  public List<DonanteResponse> obtenerTodos(){
+    return donanteRepository.findAll().stream().map(this::mapear).collect(Collectors.toList());
+  }
+
+
+  private DonanteResponse mapear(Donante donante){
+    String nombre;
+    String tipo;
+    if (donante.getDatosDePersonaHumana() != null) {
+      nombre = donante.getDatosDePersonaHumana().getNombre() + " " + donante.getDatosDePersonaHumana().getApellido();
+      tipo = "HUMANA";
+    } else if (donante.getDatosDeEntidadRepresentada() != null) {
+      nombre = donante.getDatosDeEntidadRepresentada().getRazonSocial();
+      tipo = "JURIDICA";
+    } else {
+      nombre = "Sin nombre";
+      tipo = "DESCONOCIDO";
+    }
+
+    return new DonanteResponse(
+        donante.getId(),
+        nombre,
+        donante.getContactos(),
+        tipo
+    );
+  }
+  //----------------------------------------------Get de todos los donantes-------------------------------------------
+
+  //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
+  @Override
+  public DonanteResponse buscarPorId(Long id){
+    Donante donante = this.obtenerDonante(id);
+    return this.mapear(donante);
+  }
+
+  public Donante obtenerDonante(Long id){
+    return donanteRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("No hay id"));
+  }
+  //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
+
+  //---------------------------------------Post del nuevo donante-------------------------------------------------------
+  @Override
+  public DonanteResponse agregarDonante(DonanteCreateRequest request){
+    Donante donante = new Donante();
+
+    if (request instanceof HumanoCreateRequest humanoReq) {
+      Humana humana = this.crearHumano(humanoReq);
+      donante.setDatosDePersonaHumana(humana);
+      this.agregarContactos(donante, humanoReq.contactos());
+    } else if (request instanceof JuridicoCreateRequest juridicoReq) {
+      Juridica juridica = this.crearJuridica(juridicoReq);
+      donante.setDatosDeEntidadRepresentada(juridica);
+      this.agregarContactos(donante, juridicoReq.contactos());
+    }
+    this.donanteRepository.guardarDonante(donante);
+    return this.mapear(donante);
+  }
+
+  private Juridica crearJuridica(JuridicoCreateRequest juridicaRequest){
+    Juridica juridica = new Juridica();
+    juridica.setRazonSocial(juridicaRequest.razonSocial());
+    juridica.setRubro(juridicaRequest.rubro());
+    if (juridicaRequest.tipoJuridica() != null) {
+      TipoPersonaJuridica tipo = new TipoPersonaJuridica();
+      tipo.setTipo(juridicaRequest.tipoJuridica());
+      juridica.setTipoJuridicia(tipo);
+    }
+    this.agregarRepresentantes(juridica, juridicaRequest.representantes());
+    return juridica;
+  }
+
+  private Humana crearHumano(HumanoCreateRequest humanoRequest){
+    Humana humana = new Humana();
+    humana.setNombre(humanoRequest.nombre());
+    humana.setApellido(humanoRequest.apellido());
+    humana.setNumeroDeDocumento(humanoRequest.numeroDeDocumento());
+    humana.setGenero(humanoRequest.genero());
+    if (humanoRequest.fechaDeNacimiento() != null) {
+      humana.setFechaDeNacimiento(Date.valueOf(humanoRequest.fechaDeNacimiento()));
+    }
+    return humana;
+  }
+
+  private void agregarContactos(Donante donante, List<MedioDeContactoDTO> contactosDTO) {
+    if (contactosDTO != null) {
+      contactosDTO.forEach(dto -> {
+        MedioDeContacto medio = new MedioDeContacto(dto.tipo(), dto.valor());
+        donante.agregarContacto(medio);
+      });
+    }
+  }
+
+  private void agregarRepresentantes(Juridica juridica, List<RepresentanteDTO> representantesDTO) {
+    if (representantesDTO != null) {
+      representantesDTO.forEach(dto -> {
+        MedioDeContacto medio = null;
+        if (dto.contacto() != null) {
+          medio = new MedioDeContacto(dto.contacto().tipo(), dto.contacto().valor());
+        }
+        Representantes rep = new Representantes(dto.nombre(), medio);
+        juridica.agregarRepresentante(rep);
+      });
+    }
+  }
+  //---------------------------------------Post del nuevo donante-------------------------------------------------------
+
+  //-----------------------------------------Delete de un donante--------------------------------------------------------
+  @Override
+  public void eliminarDonante(Long id){
+    this.donanteRepository.eliminarDonante(id);
+  }
+  //-----------------------------------------Delete de un donante--------------------------------------------------------
+}
+
