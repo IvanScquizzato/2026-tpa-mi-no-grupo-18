@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.donacionesService.main.controllers;
 
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.NecesidadRequest;
+import ar.edu.utn.frba.dds.donacionesService.main.services.EntidadBeneficiariaService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,29 +12,45 @@ import java.util.List;
 @RequestMapping("donaciones-service/entidades-beneficiarias")
 public class EntidadBeneficiariaController {
 
+  private final EntidadBeneficiariaService entidadBeneficiariaService;
+
+  public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService) {
+    this.entidadBeneficiariaService = entidadBeneficiariaService;
+  }
+
   @GetMapping
   public List<EntidadBeneficiariaResponse> obtenerTodasLasEntidadesBeneficiarias(){
-    return null;
+    return this.entidadBeneficiariaService.obtenerTodas();
   }
 
   @GetMapping("/{id}")
   public EntidadBeneficiariaResponse obtenerEntidadPorId(@PathVariable Long id){
-    return null;
+    return this.entidadBeneficiariaService.findById(id);
   }
 
   @PutMapping("/{id}")
-  public  EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(@PathVariable Long id, @RequestBody EntidadBeneficiariaRequest entidad){
-    return null;
+  public EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(@PathVariable Long id, @RequestBody EntidadBeneficiariaRequest request){
+    return this.entidadBeneficiariaService.actualizar(id, request);
   }
 
   @DeleteMapping("/{id}")
-  public EntidadBeneficiariaResponse eliminarEntidadBeneficiaria(@PathVariable Long id){
-    return null;
+  public void eliminarEntidadBeneficiaria(@PathVariable Long id){
+    this.entidadBeneficiariaService.eliminar(id);
   }
 
   @PostMapping
-  public EntidadBeneficiariaResponse crearNuevaEntidadBeneficiaria(@RequestBody EntidadBeneficiariaRequest entidad){
-    return null;
+  public EntidadBeneficiariaResponse crearNuevaEntidadBeneficiaria(@RequestBody EntidadBeneficiariaRequest request){
+    return this.entidadBeneficiariaService.crear(request);
+  }
+
+  @PostMapping("/{id}/necesidades")
+  public void agregarNecesidad(@PathVariable Long id, @RequestBody NecesidadRequest request){
+    this.entidadBeneficiariaService.agregarNecesidad(id, request);
+  }
+
+  @DeleteMapping("/{id}/necesidades/{idNecesidad}")
+  public void eliminarNecesidad(@PathVariable Long id, @PathVariable Long idNecesidad){
+    this.entidadBeneficiariaService.eliminarNecesidad(id, idNecesidad);
   }
 
 }
