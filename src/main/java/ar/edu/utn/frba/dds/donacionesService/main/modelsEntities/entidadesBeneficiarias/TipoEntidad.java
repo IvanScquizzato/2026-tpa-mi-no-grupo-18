@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBeneficiarias;
 
-public enum TipoEntidad {
-    COMEDOR_COMUNITARIO,
-    ESCUELA,
-    HOSPITAL_SALUD,
-    ASOCIACION_CIVIL
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
+@Getter
+public class TipoEntidad {
+    private String tipoEntidad;
 }

@@ -11,26 +11,34 @@ import java.util.stream.Collectors;
 public class SegmentadorDeFormularioDonacion {
 
   public List<Donacion> segmentar(List<Bien> bienesADonar){
-    //agrupo de bienes. Puede quedar solo subcategoria si no tiene fecha de vencimiento, sino es el la combinacion de ambas
-    Map<String,List<Bien>> bienesAgrupados = bienesADonar.stream()
-        .collect(Collectors.groupingBy(bien-> bien.getSubcategoria().getNombre() + (bien.getFechaVencimiento() != null ? bien.getFechaVencimiento().toString() : "")));
+    // Agrupo los bienes por subcategoría y fecha de vencimiento.
+    Map<String, List<Bien>> bienesAgrupados = bienesADonar.stream()
+        .collect(Collectors.groupingBy(bien -> {
+            String subcat = (bien.getSubcategoria() != null) ? bien.getSubcategoria().getNombre() : "SIN_SUBCATEGORIA";
+            String vencimiento = (bien.getFechaVencimiento() != null) ? bien.getFechaVencimiento().toString() : "SIN_VENCIMIENTO";
+            return subcat + "_" + vencimiento;
+        }));
 
-    //Mapeo los bienes en donaciones
+    // Mapeo los grupos de bienes en donaciones independientes
     return bienesAgrupados.values().stream()
-        .map(bienes->{
+        .map(bienes -> {
           Donacion donacion = new Donacion();
           donacion.setFechaDeCreacion(LocalDate.now());
-          donacion.setSubcategoria(bienes.get(0).getSubcategoria().getNombre());
-          bienes.forEach(bien -> donacion.agregarBien(bien));
+          
+          // La subcategoría de la donación es la del primer bien del grupo
+          if (bienes.get(0).getSubcategoria() != null) {
+              donacion.setSubcategoria(bienes.get(0).getSubcategoria().getNombre());
+          }
+          
+          bienes.forEach(donacion::agregarBien);
 
           donacion.agregarEstado(new EstadoDeUnaDonacion(
               TipoDeEstado.DEPOSITO,
               LocalDate.now(),
-              ""
+              "Segmentación automática por subcategoría"
           ));
           return donacion;
         }).collect(Collectors.toList());
-
   }
 
 }

@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -16,7 +16,7 @@ import java.util.Date;
 public class Humana {
   private String nombre;
   private String apellido;
-  private Date fechaDeNacimiento;
+  private LocalDate fechaDeNacimiento;
   private String genero;
   private String numeroDeDocumento;
   private Direccion direccion;

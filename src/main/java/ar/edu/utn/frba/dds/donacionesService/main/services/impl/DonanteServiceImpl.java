@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
 
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonanteService;
@@ -11,7 +12,6 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.*;
 
-import java.sql.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -105,7 +105,7 @@ public class DonanteServiceImpl implements DonanteService {
     humana.setNumeroDeDocumento(humanoRequest.numeroDeDocumento());
     humana.setGenero(humanoRequest.genero());
     if (humanoRequest.fechaDeNacimiento() != null) {
-      humana.setFechaDeNacimiento(Date.valueOf(humanoRequest.fechaDeNacimiento()));
+      humana.setFechaDeNacimiento(humanoRequest.fechaDeNacimiento());
     }
     return humana;
   }
@@ -126,7 +126,7 @@ public class DonanteServiceImpl implements DonanteService {
         if (dto.contacto() != null) {
           medio = new MedioDeContacto(dto.contacto().tipo(), dto.contacto().valor());
         }
-        Representantes rep = new Representantes(dto.nombre(), medio);
+        Representante rep = new Representante(dto.nombre(), medio);
         juridica.agregarRepresentante(rep);
       });
     }

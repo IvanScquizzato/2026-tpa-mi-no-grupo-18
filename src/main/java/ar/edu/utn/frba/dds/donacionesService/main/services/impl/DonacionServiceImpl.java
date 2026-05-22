@@ -47,14 +47,14 @@ public class DonacionServiceImpl implements DonacionService {
     return new DonacionResponse(
         donacion.getId(),
         bienesResponse,
-        donacion.getSubcategoria(),
+        donacion.getDescripcionGeneral(),
         estadoResponse,
         fechaUltimaActualizacion
     );
   }
 
   private List<BienResponse> mapearBienes(List<Bien> bienes) {
-    return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad())).collect(Collectors.toList());
+    return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad(), bien.getDescripcion())).collect(Collectors.toList());
   }
 
   @Override
@@ -79,6 +79,7 @@ public class DonacionServiceImpl implements DonacionService {
 
     donaciones.forEach(donacion -> {
       donacion.setIdDonante(request.idDonante());
+      donacion.setDescripcionGeneral(request.descripcionGeneral());
       this.donacionRepository.guardar(donacion);
     });
 
@@ -125,14 +126,17 @@ public class DonacionServiceImpl implements DonacionService {
       bien.setFoto(new Foto(request.urlFoto(), "Foto de " + request.nombre()));
     }
 
-    //Estado o Vencimiento
+    // Estado
     if (request.estado() != null) {
       if (request.estado().equalsIgnoreCase("NUEVO")) {
         bien.setEstado(EstadoDeBienNoPerecedero.NUEVO);
       } else {
         bien.setEstado(EstadoDeBienNoPerecedero.USADO);
       }
-    } else {
+    }
+
+    // Vencimiento
+    if (request.fechaVencimiento() != null) {
       bien.setFechaVencimiento(request.fechaVencimiento());
     }
 
