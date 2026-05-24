@@ -26,7 +26,6 @@ class MatcheadorDonacionTest {
     @BeforeEach
     void setUp() {
         // Inicializamos entidades de prueba con IDs distintos
-        // Nota: Asegurarse de tener Equals y HashCode por ID en EntidadBeneficiaria
         entidadA = new EntidadBeneficiaria(); entidadA.setId(1L); entidadA.setRazonSocial("Entidad A");
         entidadB = new EntidadBeneficiaria(); entidadB.setId(2L); entidadB.setRazonSocial("Entidad B");
         entidadC = new EntidadBeneficiaria(); entidadC.setId(3L); entidadC.setRazonSocial("Entidad C");
@@ -42,51 +41,46 @@ class MatcheadorDonacionTest {
     @Test
     @DisplayName("El Matcheador debe devolver solo la intersección si ambos algoritmos coinciden en una entidad")
     void testMatcheadorConInterseccion() {
-        // Simulamos que el Algoritmo 1 elige a las entidades A y B
+        System.out.println("\n--- Test: Intersección ---");
         AlgoritmoDeSeleccion algoritmo1 = (donacion, entidades) -> List.of(entidadA, entidadB);
-        
-        // Simulamos que el Algoritmo 2 elige a las entidades B y C
         AlgoritmoDeSeleccion algoritmo2 = (donacion, entidades) -> List.of(entidadB, entidadC);
 
         MatcheadorDonacion matcheador = new MatcheadorDonacion(List.of(algoritmo1, algoritmo2));
+        MatcheoSugerido resultado = matcheador.seleccionarEntidad(donacionPrueba, List.of(entidadA, entidadB, entidadC));
 
-        // Ejecutamos
-        List<EntidadBeneficiaria> resultado = matcheador.seleccionarEntidad(donacionPrueba, List.of(entidadA, entidadB, entidadC));
-
-        // Verificamos que SOLO devuelva la Entidad B (que está en ambas listas)
-        assertEquals(1, resultado.size());
-        assertEquals(entidadB.getId(), resultado.get(0).getId());
+        System.out.println("Entidades sugeridas (Intersección): " + resultado.getEntidadesSugeridas().stream().map(EntidadBeneficiaria::getRazonSocial).toList());
+        
+        assertEquals(1, resultado.getEntidadesSugeridas().size());
+        assertEquals(entidadB.getId(), resultado.getEntidadesSugeridas().get(0).getId());
     }
 
     @Test
     @DisplayName("El Matcheador debe unir las listas sin duplicados si no hay intersección")
     void testMatcheadorSinInterseccion() {
-        // Simulamos que no coinciden en nada
+        System.out.println("\n--- Test: Unión (Sin Intersección) ---");
         AlgoritmoDeSeleccion algoritmo1 = (donacion, entidades) -> List.of(entidadA);
         AlgoritmoDeSeleccion algoritmo2 = (donacion, entidades) -> List.of(entidadC);
 
         MatcheadorDonacion matcheador = new MatcheadorDonacion(List.of(algoritmo1, algoritmo2));
+        MatcheoSugerido resultado = matcheador.seleccionarEntidad(donacionPrueba, List.of(entidadA, entidadB, entidadC));
 
-        // Ejecutamos
-        List<EntidadBeneficiaria> resultado = matcheador.seleccionarEntidad(donacionPrueba, List.of(entidadA, entidadB, entidadC));
+        System.out.println("Entidades sugeridas (Unión): " + resultado.getEntidadesSugeridas().stream().map(EntidadBeneficiaria::getRazonSocial).toList());
 
-        // Verificamos que devuelva la unión (A y C)
-        assertEquals(2, resultado.size());
-        assertTrue(resultado.stream().anyMatch(e -> e.getId().equals(1L)));
-        assertTrue(resultado.stream().anyMatch(e -> e.getId().equals(3L)));
+        assertEquals(2, resultado.getEntidadesSugeridas().size());
+        assertTrue(resultado.getEntidadesSugeridas().stream().anyMatch(e -> e.getId().equals(1L)));
+        assertTrue(resultado.getEntidadesSugeridas().stream().anyMatch(e -> e.getId().equals(3L)));
     }
 
     @Test
     @DisplayName("Compatibilidad Semántica debe encontrar la entidad con la subcategoría y unidad correcta")
     void testCompatibilidadSemanticaFiltro() {
-        // Configuramos una necesidad que matchea perfecto
+        System.out.println("\n--- Test: Compatibilidad Semántica ---");
         Necesidad nA = new Necesidad();
         nA.setSubcategoria(new Subcategoria("Alimentos", null));
         nA.setUnidadDeMedida("KG");
         nA.setCantidad(10);
         entidadA.agregarNecesidad(nA);
 
-        // Configuramos una necesidad que NO matchea por subcategoría
         Necesidad nB = new Necesidad();
         nB.setSubcategoria(new Subcategoria("Ropa", null));
         nB.setUnidadDeMedida("KG");
@@ -95,6 +89,8 @@ class MatcheadorDonacionTest {
 
         CompatibilidadSemantica algoritmo = new CompatibilidadSemantica();
         List<EntidadBeneficiaria> resultado = algoritmo.aplicarCriterioDeSelecion(donacionPrueba, List.of(entidadA, entidadB));
+
+        System.out.println("Entidades compatibles encontradas: " + resultado.stream().map(EntidadBeneficiaria::getRazonSocial).toList());
 
         assertEquals(1, resultado.size());
         assertEquals(entidadA.getId(), resultado.get(0).getId());

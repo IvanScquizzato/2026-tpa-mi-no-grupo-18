@@ -15,7 +15,7 @@ public class MatcheadorDonacion {
   }
 
 
-  public List<EntidadBeneficiaria> seleccionarEntidad(Donacion donacion, List<EntidadBeneficiaria> entidadesBeneficiarias) {
+  public MatcheoSugerido seleccionarEntidad(Donacion donacion, List<EntidadBeneficiaria> entidadesBeneficiarias) {
 
     List<List<EntidadBeneficiaria>> resultadosDeSeleccion = algoritmosDeSeleccion.stream()
         .map(algoritmoDeSeleccion -> algoritmoDeSeleccion.aplicarCriterioDeSelecion(donacion,entidadesBeneficiarias))
@@ -23,15 +23,18 @@ public class MatcheadorDonacion {
 
     List<EntidadBeneficiaria> interseccionDeLosResultados = this.calcularInterseccion(resultadosDeSeleccion);
 
+    List<EntidadBeneficiaria> seleccionFinal;
+
     if(!interseccionDeLosResultados.isEmpty()){
-      return interseccionDeLosResultados;
+      seleccionFinal = interseccionDeLosResultados;
     }else{
-      return resultadosDeSeleccion.stream()
+      seleccionFinal = resultadosDeSeleccion.stream()
           .flatMap(List::stream)
           .distinct()
           .toList();
     }
 
+    return new MatcheoSugerido(donacion.getId(), seleccionFinal);
   }
 
   private List<EntidadBeneficiaria> calcularInterseccion(List<List<EntidadBeneficiaria>> resultadosDeSeleccion) {
@@ -39,7 +42,7 @@ public class MatcheadorDonacion {
 
     List<EntidadBeneficiaria> interseccion = new ArrayList<>(resultadosDeSeleccion.get(0));
     for(int i = 1; i < resultadosDeSeleccion.size(); i++){
-      resultadosDeSeleccion.retainAll(resultadosDeSeleccion.get(i));
+      interseccion.retainAll(resultadosDeSeleccion.get(i));
     }
 
     return interseccion;

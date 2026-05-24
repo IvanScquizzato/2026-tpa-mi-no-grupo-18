@@ -69,6 +69,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     Necesidad necesidad = new Necesidad();
     necesidad.setId(generadorId.siguiente());
     necesidad.setCantidad(request.cantidad());
+    necesidad.setUnidadDeMedida(request.unidadDeMedida());
     necesidad.setDescripcion(request.descripcion());
     necesidad.setFechaCreacion(LocalDate.now());
     
