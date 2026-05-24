@@ -20,5 +20,6 @@ public class Necesidad {
     private Subcategoria subcategoria;
     private String descripcion;
     private TipoDeNecesiadad tipoDeNecesiadad;
+    private String UnidadDeMedida;
     private Period periodoCorrespondiente;
 }
