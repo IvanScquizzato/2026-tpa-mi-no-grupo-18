@@ -3,7 +3,7 @@
     "_postman_id": "d0a1b2c3-e4f5-4g6h-7i8j-k9l0m1n2o3p4",
     "name": "DonaTrack Service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Colección completa y limpia para probar DonaTrack (Donantes, Donaciones y Entidades Beneficiarias)."
+    "description": "Colección completa y limpia para probar DonaTrack (Donantes, Donaciones, Entidades Beneficiarias y Matchmaking)."
   },
   "item": [
     {
@@ -141,6 +141,17 @@
               "path": ["donanciones-service", "donaciones", "{{donacionId}}", "estado"]
             }
           }
+        },
+        {
+          "name": "Eliminar donación",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/donanciones-service/donaciones/{{donacionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["donanciones-service", "donaciones", "{{donacionId}}"]
+            }
+          }
         }
       ]
     },
@@ -189,6 +200,17 @@
               "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}"]
             }
           }
+        },
+        {
+          "name": "Eliminar entidad",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}"]
+            }
+          }
         }
       ]
     },
@@ -228,6 +250,35 @@
           }
         }
       ]
+    },
+    {
+      "name": "Matchmaking",
+      "item": [
+        {
+          "name": "Listar sugerencias pendientes",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donanciones-service/donaciones/matcheador",
+              "host": ["{{baseUrl}}"],
+              "path": ["donanciones-service", "donaciones", "matcheador"]
+            },
+            "description": "Consulta todas las sugerencias de matcheo generadas asincrónicamente por el scheduler."
+          }
+        },
+        {
+          "name": "Confirmar selección de entidad",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/donanciones-service/donaciones/matcheador/{{matcheoId}}/entidad/{{entidadId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["donanciones-service", "donaciones", "matcheador", "{{matcheoId}}", "entidad", "{{entidadId}}"]
+            },
+            "description": "El administrador confirma qué entidad beneficiaria recibirá la donación sugerida."
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -249,6 +300,10 @@
     },
     {
       "key": "necesidadId",
+      "value": "1"
+    },
+    {
+      "key": "matcheoId",
       "value": "1"
     }
   ]

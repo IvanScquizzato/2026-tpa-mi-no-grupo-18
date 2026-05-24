@@ -23,7 +23,6 @@ public class Donacion {
     private List<Bien> bienes = new ArrayList<>();
     private String subcategoria;
     private String descripcionGeneral;
-    private Necesidad necesiadad;
     @Getter(lombok.AccessLevel.NONE)
     private List<EstadoDeUnaDonacion> estadosDeDonaciones = new ArrayList<>();
 

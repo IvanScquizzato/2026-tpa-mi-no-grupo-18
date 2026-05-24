@@ -1,10 +1,16 @@
 package ar.edu.utn.frba.dds.donacionesService.main.config;
 
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.BienRequest;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.HumanoCreateRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.JuridicoCreateRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.MedioDeContactoDTO;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadBeneficiariaRequest;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.NecesidadRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.TipoDeContacto;
+import ar.edu.utn.frba.dds.donacionesService.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonanteService;
+import ar.edu.utn.frba.dds.donacionesService.main.services.EntidadBeneficiariaService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,38 +23,52 @@ import java.util.List;
 public class DataInitializer {
 
     @Bean
-    public CommandLineRunner seedData(DonanteService donanteService) {
+    public CommandLineRunner seedData(DonanteService donanteService, 
+                                    DonacionService donacionService, 
+                                    EntidadBeneficiariaService entidadService) {
         return args -> {
-            // Seed a Human Donor
+            // 1. Cargar Donantes iniciales
             if (donanteService.obtenerTodos().isEmpty()) {
-                List<MedioDeContactoDTO> contactosHumana = new ArrayList<>();
-                contactosHumana.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "juan.perez@example.com"));
-                
-                HumanoCreateRequest juan = new HumanoCreateRequest(
-                    "Juan",
-                    "Perez",
-                    LocalDate.of(1990, 5, 15),
-                    "Masculino",
-                    "12345678",
-                    contactosHumana
-                );
-                donanteService.agregarDonante(juan);
+                List<MedioDeContactoDTO> contactosJuan = new ArrayList<>();
+                contactosJuan.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "juan.perez@example.com"));
+                donanteService.agregarDonante(new HumanoCreateRequest("Juan", "Perez", LocalDate.of(1990, 5, 15), "Masculino", "12345678", contactosJuan));
 
-                // Seed a Legal Entity Donor
-                List<MedioDeContactoDTO> contactosJuridica = new ArrayList<>();
-                contactosJuridica.add(new MedioDeContactoDTO(TipoDeContacto.TELEFONO, "1144556677"));
-                
-                JuridicoCreateRequest utn = new JuridicoCreateRequest(
-                    "UTN FRBA",
-                    "INSTITUCION",
-                    "Educación",
-                    contactosJuridica,
-                    new ArrayList<>() // Sin representantes iniciales
-                );
-                donanteService.agregarDonante(utn);
-                
-                System.out.println("Data Seeding completed: Initial donors added.");
+                List<MedioDeContactoDTO> contactosUtn = new ArrayList<>();
+                contactosUtn.add(new MedioDeContactoDTO(TipoDeContacto.TELEFONO, "1144556677"));
+                donanteService.agregarDonante(new JuridicoCreateRequest("UTN FRBA", "INSTITUCION", "Educación", contactosUtn, new ArrayList<>()));
             }
+
+            // 2. Cargar Entidades y Necesidades (Fideos y Arroz)
+            if (entidadService.obtenerTodas().isEmpty()) {
+                // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Fideos (Extraordinaria)
+                entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, new ArrayList<>()));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest("Alimentos", 50, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M"));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest("Alimentos", 30, "KG", "Fideos spaghetti urgentes.", "EXTRAORDINARIA", "P1M"));
+
+                // Fundación Vida - Necesita Ropa (Extraordinaria)
+                entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>()));
+                entidadService.agregarNecesidad(2L, new NecesidadRequest("Ropa", 100, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", "P1M"));
+            }
+
+            // 3. Cargar Donaciones en Depósito
+            if (donacionService.obtenerTodas().isEmpty()) {
+                // Donación 1: Arroz (debería matchear con Comedor Los Bajitos)
+                List<BienRequest> bienesArroz = new ArrayList<>();
+                bienesArroz.add(new BienRequest("Arroz Blanco", "5kg de arroz", 5, "KG", "Alimentos", "NUEVO", LocalDate.now().plusMonths(6), null));
+                donacionService.crearDonacion(new CrearDonacionRequest(1L, "Donación inicial de alimentos", bienesArroz));
+
+                // Donación 2: Camperas (debería matchear con Fundación Vida)
+                List<BienRequest> bienesRopa = new ArrayList<>();
+                bienesRopa.add(new BienRequest("Camperas", "Camperas de abrigo", 20, "UNIDADES", "Ropa", "USADO", null, null));
+                donacionService.crearDonacion(new CrearDonacionRequest(2L, "Ropa de invierno", bienesRopa));
+            }
+
+            // 4. FORZAR MATCHMAKING INICIAL
+            // Esto es lo que pediste: ejecutar el proceso para que ya haya sugerencias al arrancar
+            System.out.println("Ejecutando Matchmaking inicial para precargar sugerencias...");
+            donacionService.realizarMatcheoDonaciones();
+
+            System.out.println("Data Seeding completed: Donors, Entities, Donations and SugerenciasMatch added.");
         };
     }
 }
