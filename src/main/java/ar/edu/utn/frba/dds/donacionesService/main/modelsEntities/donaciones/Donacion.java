@@ -42,4 +42,12 @@ public class Donacion {
     public List<EstadoDeUnaDonacion> getEstadosDeDonaciones() {
         return this.estadosDeDonaciones;
     }
+
+    public Integer getCantidad(){
+        return bienes.stream().mapToInt(bien->bien.getCantidad()).sum();
+    }
+
+    public LocalDate fechaUltimoEstado() {
+        return this.getEstadosDeDonaciones().getLast().getFecha();
+    }
 }

@@ -1,12 +1,16 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBeneficiarias;
 
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Representante;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
 import lombok.*;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 @Getter
@@ -24,6 +28,8 @@ public class EntidadBeneficiaria {
     private List<Necesidad> necesidades = new ArrayList<>();
     @Getter(AccessLevel.NONE)
     private List<Representante> representantes = new ArrayList<>();
+    @Getter(AccessLevel.NONE)
+    private List<Donacion> donacionesRecibidas = new ArrayList<>();
 
     public EntidadBeneficiaria(String razonSocial, TipoEntidad tipo) {
         this.razonSocial = razonSocial;
@@ -35,6 +41,9 @@ public class EntidadBeneficiaria {
     }
     public void agregarRepresentante(Representante representante){
         this.representantes.add(representante);
+    }
+    public void agregarDonacion(Donacion donacion) {
+        this.donacionesRecibidas.add(donacion);
     }
 
     public void agregarContacto(MedioDeContacto contacto) {
@@ -52,4 +61,13 @@ public class EntidadBeneficiaria {
     public List<Necesidad> getNecesidades() {
         return this.necesidades;
     }
+
+    public List<Donacion> ultimasDonacionesDelTrimestre() {
+        if (this.donacionesRecibidas == null) return Collections.emptyList();
+
+        LocalDate fechaLimite = LocalDate.now().minusMonths(3);
+        return donacionesRecibidas.stream().filter(donacion -> donacion.fechaUltimoEstado().isAfter(fechaLimite)).toList();
+
+    }
+
 }
