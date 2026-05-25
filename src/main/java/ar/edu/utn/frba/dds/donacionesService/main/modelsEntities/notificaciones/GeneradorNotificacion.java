@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
-
+/*
 public class GeneradorNotificacion {
   public Notificacion notificar(Integer idUsuario, String motivo, String mensaje,
       List<MedioDeContacto> mediosDeContacto) {
@@ -13,3 +13,4 @@ public class GeneradorNotificacion {
     return notificacion;
   }
 }
+*/

@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.donacionesService.main;
-
+/*
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.ContactoEmail;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.ContactoTelefono;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
@@ -103,3 +103,4 @@ public class ImportadorDeCsv {
 
     }
 }
+*/

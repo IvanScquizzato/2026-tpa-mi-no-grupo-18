@@ -1,15 +1,16 @@
 package ar.edu.utn.frba.dds.donacionesService.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.utils.GeneradorIdSecuencial;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Repository
 public class DonacionRepositoryImpl implements DonacionRepository {
   private final List<Donacion> donaciones = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();

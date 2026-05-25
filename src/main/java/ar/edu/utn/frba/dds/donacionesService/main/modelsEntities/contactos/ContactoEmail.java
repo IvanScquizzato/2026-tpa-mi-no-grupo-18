@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos;
-
+/*
 import lombok.AllArgsConstructor;
 
 public class ContactoEmail extends MedioDeContacto {
@@ -13,3 +13,4 @@ public class ContactoEmail extends MedioDeContacto {
         System.out.println("Enviando CORREO a [" + this.getValor() + "]. Mensaje: " + mensaje);
     }
 }
+*/

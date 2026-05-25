@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos;
-
+/*
 import lombok.AllArgsConstructor;
 
 public class ContactoWhatsApp extends MedioDeContacto {
@@ -11,3 +11,4 @@ public class ContactoWhatsApp extends MedioDeContacto {
         System.out.println("Enviando WHATSAPP a [" + this.getValor() + "]. Mensaje: " + mensaje);
     }
 }
+*/

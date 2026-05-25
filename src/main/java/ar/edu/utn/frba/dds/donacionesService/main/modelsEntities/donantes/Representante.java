@@ -10,7 +10,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Representantes {
+public class Representante {
 
   private String nombre;
   private MedioDeContacto contacto;

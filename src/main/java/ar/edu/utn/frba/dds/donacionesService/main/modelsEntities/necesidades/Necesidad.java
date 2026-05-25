@@ -14,6 +14,8 @@ import java.time.Period;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Necesidad {
+    private Long id;
+    private Integer Cantidad;
     private LocalDate fechaCreacion;
     private Subcategoria subcategoria;
     private String descripcion;
