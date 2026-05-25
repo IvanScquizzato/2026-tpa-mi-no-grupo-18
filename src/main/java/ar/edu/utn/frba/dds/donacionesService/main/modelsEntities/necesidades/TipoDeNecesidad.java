@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades;
 
-public enum TipoDeNecesiadad {
+public enum TipoDeNecesidad {
   RECURRENTE,
   EXTRAORDINARIA
 }

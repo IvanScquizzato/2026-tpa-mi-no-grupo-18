@@ -1,15 +1,14 @@
 package ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch;
 
 
-import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadResponseMatcheador;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.NecesidadDto;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public record SugerenciaMatchResponse(
     Long id,
     Long idDonacion,
-    List<EntidadResponseMatcheador> entidadBeneficiariaResponses,
+    List<NecesidadDto> necesidadesSugeridas,
     Boolean yaFueSeleccionadoPorElAdministrador
 ) {
 

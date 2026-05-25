@@ -51,9 +51,9 @@ public class DonacionController {
     return this.donacionService.sugerenciaDeMatcheoDeDonacion();
   }
 
-  @PostMapping("/matcheador/{idMatcheo}/{idEntidadRecibidora}")
-  public void seleccionarEntidadParaDonacion(@PathVariable Long idMatcheo, @PathVariable Long idEntidadRecibidora){
-    this.donacionService.seleccionarEntidad(idMatcheo, idEntidadRecibidora);
+  @PostMapping("/matcheador/{idMatcheo}/{idNecesidadRecibidora}")
+  public void seleccionarEntidadParaDonacion(@PathVariable Long idMatcheo, @PathVariable Long idNecesidadRecibidora){
+    this.donacionService.seleccionarNecesidad(idMatcheo, idNecesidadRecibidora);
   }
 
 }

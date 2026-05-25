@@ -3,12 +3,14 @@ package ar.edu.utn.frba.dds.donacionesService.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.utils.GeneradorIdSecuencial;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -21,9 +23,16 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     return new ArrayList<>(entidadesBeneficiarias);
   }
 
+  public List<Necesidad> findAllNecesidades(){
+    return new ArrayList<>(entidadesBeneficiarias).stream().flatMap(e -> e.getNecesidades().stream()).toList();
+  }
   @Override
   public Optional<EntidadBeneficiaria> findById(Long id){
     return entidadesBeneficiarias.stream().filter(entidad-> entidad.getId().equals(id)).findFirst();
+  }
+  public Optional<Necesidad> findNecesidadById(Long id){
+    Optional<EntidadBeneficiaria> entidadBeneficiaria = entidadesBeneficiarias.stream().filter(entidad -> entidad.getNecesidades().stream().mapToLong(Necesidad::getId).anyMatch(l -> l ==id)).findFirst();
+    return entidadBeneficiaria.flatMap(beneficiaria -> beneficiaria.getNecesidades().stream().filter(n -> Objects.equals(n.getId(), id)).findFirst());
   }
 
   @Override

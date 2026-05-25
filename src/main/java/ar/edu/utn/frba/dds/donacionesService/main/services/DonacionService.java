@@ -17,5 +17,5 @@ public interface DonacionService {
   public DonacionResponse actualizarEstado(Long id, CambiarEstadoRequest request);
   public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion();
   public void realizarMatcheoDonaciones();
-  public void seleccionarEntidad(Long idMatcheo,Long idEntidadRecibidora);
+  public void seleccionarNecesidad(Long idMatcheo,Long idEntidadRecibidora);
 }
