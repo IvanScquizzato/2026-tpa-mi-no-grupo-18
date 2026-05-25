@@ -4,6 +4,8 @@ package ar.edu.utn.frba.dds.donacionesService.main.controllers;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonacionService;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,6 +44,16 @@ public class DonacionController {
   @DeleteMapping("/{id}")
   public void eliminarDonacion(@PathVariable Long id) {
     this.donacionService.eliminarDonacion(id);
+  }
+
+  @GetMapping("/matcheador")
+  public List<SugerenciaMatchResponse> mostrarResultadoDeSeleccion(){
+    return this.donacionService.sugerenciaDeMatcheoDeDonacion();
+  }
+
+  @PostMapping("/matcheador/{idMatcheo}/{idEntidadRecibidora}")
+  public void seleccionarEntidadParaDonacion(@PathVariable Long idMatcheo, @PathVariable Long idEntidadRecibidora){
+    this.donacionService.seleccionarEntidad(idMatcheo, idEntidadRecibidora);
   }
 
 }

@@ -3,7 +3,7 @@
     "_postman_id": "d0a1b2c3-e4f5-4g6h-7i8j-k9l0m1n2o3p4",
     "name": "DonaTrack Service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Colección completa y limpia para probar DonaTrack (Donantes, Donaciones y Entidades Beneficiarias)."
+    "description": "Colección completa y limpia para probar DonaTrack (Donantes, Donaciones, Entidades Beneficiarias y Matchmaking)."
   },
   "item": [
     {
@@ -112,7 +112,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"idDonante\": 1,\n    \"descripcionGeneral\": \"Donación de arroz y fideos para comedor\",\n    \"bienes\": [\n        {\n            \"nombre\": \"Arroz\",\n            \"descripcion\": \"Arroz blanco marca Día\",\n            \"cantidad\": 5,\n            \"unidadDeMedida\": \"KG\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2026-10-15\"\n        },\n        {\n            \"nombre\": \"Fideos\",\n            \"descripcion\": \"Fideos tallarines\",\n            \"cantidad\": 10,\n            \"unidadDeMedida\": \"PAQUETES\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2027-01-20\"\n        }\n    ]\n}"
+              "raw": "{\n    \"idDonante\": 1,\n    \"descripcionGeneral\": \"Donación de arroz y fideos \",\n    \"bienes\": [\n        {\n            \"nombre\": \"Arroz\",\n            \"descripcion\": \"Arroz integral\",\n            \"cantidad\": 5,\n            \"unidadDeMedida\": \"KG\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2026-10-15\"\n        },\n        {\n            \"nombre\": \"Fideos\",\n            \"descripcion\": \"Fideos tallarines\",\n            \"cantidad\": 10,\n            \"unidadDeMedida\": \"PAQUETES\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2027-01-20\"\n        }\n,  {\n            \"nombre\": \"Fideos\",\n            \"descripcion\": \"Fideos coditos\",\n            \"cantidad\": 5,\n            \"unidadDeMedida\": \"PAQUETES\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2027-01-20\"\n        }\n    ]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/donanciones-service/donaciones",
@@ -139,6 +139,17 @@
               "raw": "{{baseUrl}}/donanciones-service/donaciones/{{donacionId}}/estado",
               "host": ["{{baseUrl}}"],
               "path": ["donanciones-service", "donaciones", "{{donacionId}}", "estado"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar donación",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/donanciones-service/donaciones/{{donacionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["donanciones-service", "donaciones", "{{donacionId}}"]
             }
           }
         }
@@ -189,6 +200,17 @@
               "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}"]
             }
           }
+        },
+        {
+          "name": "Eliminar entidad",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}"]
+            }
+          }
         }
       ]
     },
@@ -207,7 +229,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"subcategoria\": \"Alimentos No Perecederos\",\n    \"cantidad\": 20,\n    \"descripcion\": \"Necesitamos leche en polvo para el mes.\",\n    \"tipoNecesidad\": \"RECURRENTE\",\n    \"periodo\": \"P1M\"\n}"
+              "raw": "{\n    \"subcategoria\": \"Fideos\",\n    \"cantidad\": 20,\n    \"descripcion\": \"Necesitamos 20 paquetes de fideos.\",\n    \"tipoNecesidad\": \"RECURRENTE\",\n    \"periodo\": \"P1M\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}/necesidades",
@@ -225,6 +247,35 @@
               "host": ["{{baseUrl}}"],
               "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}", "necesidades", "{{necesidadId}}"]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matchmaking",
+      "item": [
+        {
+          "name": "Listar sugerencias pendientes",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donanciones-service/donaciones/matcheador",
+              "host": ["{{baseUrl}}"],
+              "path": ["donanciones-service", "donaciones", "matcheador"]
+            },
+            "description": "Consulta todas las sugerencias de matcheo generadas asincrónicamente por el scheduler."
+          }
+        },
+        {
+          "name": "Confirmar selección de entidad",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/donanciones-service/donaciones/matcheador/{{matcheoId}}/{{entidadId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["donanciones-service", "donaciones", "matcheador", "{{matcheoId}}", "entidad", "{{entidadId}}"]
+            },
+            "description": "El administrador confirma qué entidad beneficiaria recibirá la donación sugerida."
           }
         }
       ]
@@ -249,6 +300,10 @@
     },
     {
       "key": "necesidadId",
+      "value": "1"
+    },
+    {
+      "key": "matcheoId",
       "value": "1"
     }
   ]

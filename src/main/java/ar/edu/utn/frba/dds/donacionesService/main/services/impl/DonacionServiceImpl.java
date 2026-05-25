@@ -1,16 +1,26 @@
 package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
 
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.*;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadResponseMatcheador;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Bien;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.EstadoDeBienNoPerecedero;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.SegmentadorDeFormularioDonacion;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.estadoDonaciones.TipoDeEstado;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.matcheadorDonaciones.MatcheadorDonacion;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.matcheadorDonaciones.MatcheoSugerido;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Foto;
+import ar.edu.utn.frba.dds.donacionesService.main.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.dds.donacionesService.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonacionService;
 import org.springframework.stereotype.Service;
 
@@ -19,16 +29,21 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoReq
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
   private final DonacionRepository donacionRepository;
   private final DonanteRepository donanteRepository;
+  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+  private final SugerenciaMatchRepository sugerenciaMatchRepository;
 
-  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository) {
+  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
+    this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+    this.sugerenciaMatchRepository = sugerenciaMatchRepository;
   }
 
   @Override
@@ -148,7 +163,66 @@ public class DonacionServiceImpl implements DonacionService {
     this.donacionRepository.eliminarDonacion(id);
   }
 
+  @Override
+  public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion(){
+    return this.sugerenciaMatchRepository.findAll().stream()
+        .map(this::mapearSugerenciaResponse)
+        .collect(Collectors.toList());
+  }
 
+
+  public void realizarMatcheoDonaciones(){
+    List<EntidadBeneficiaria> todasLasEntidades = entidadBeneficiariaRepository.findAll();
+
+    MatcheadorDonacion matcheador = new MatcheadorDonacion(List.of(
+        new CompatibilidadSemantica(), 
+        new PrioridadSubAtendidos() 
+    ));
+
+    this.donacionRepository.findAll().stream()
+        .filter(donacion -> donacion.getEstadosDeDonaciones().getLast().getTipo() == TipoDeEstado.DEPOSITO)
+        .forEach(donacion -> {
+          MatcheoSugerido sugerencia = matcheador.seleccionarEntidad(donacion, todasLasEntidades);
+          sugerenciaMatchRepository.guardar(sugerencia);
+        });
+  }
+
+  private SugerenciaMatchResponse mapearSugerenciaResponse(MatcheoSugerido sugerencia) {
+    return new SugerenciaMatchResponse(
+        sugerencia.getId(),
+        sugerencia.getIdDonacion(),
+        this.mapeoEntidades(sugerencia.getEntidadesSugeridas()),
+        sugerencia.getYaFueSeleccionadoPorElAdministrador()
+    );
+  }
+
+  private List<EntidadResponseMatcheador> mapeoEntidades(List<EntidadBeneficiaria> entidadesSugeridas) {
+    return entidadesSugeridas.stream().map(entidadBeneficiaria -> {
+      return new EntidadResponseMatcheador(
+        entidadBeneficiaria.getId(),
+        entidadBeneficiaria.getRazonSocial(),
+        entidadBeneficiaria.getTipo().getTipoEntidad()
+      );
+    }).collect(Collectors.toList());
+  }
+
+  @Override
+  public void seleccionarEntidad(Long idMatcheo,Long idEntidadRecibidora){
+    EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findById(idEntidadRecibidora).orElseThrow(() -> new RuntimeException("No se encontró la entidad con ID: " + idEntidadRecibidora));
+    MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new RuntimeException("No se encontró el matcheo con ID: " + idMatcheo));
+    Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new RuntimeException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
+
+    matcheoSugerido.setYaFueSeleccionadoPorElAdministrador(true);
+    sugerenciaMatchRepository.guardar(matcheoSugerido);
+
+    entidadBeneficiaria.agregarDonacion(donacion);
+    donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA,LocalDate.now(),""));
+    entidadBeneficiariaRepository.guardar(entidadBeneficiaria);
+    donacionRepository.guardar(donacion);
+
+
+
+  }
 
 }
 

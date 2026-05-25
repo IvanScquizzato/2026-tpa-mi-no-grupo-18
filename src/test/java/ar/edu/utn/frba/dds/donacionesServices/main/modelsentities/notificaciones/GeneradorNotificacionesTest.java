@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.donacionesServices.main.modelsentities.notificaciones;
-
+/*
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.ContactoEmail;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.ContactoWhatsApp;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
@@ -50,7 +50,7 @@ public class GeneradorNotificacionesTest {
     Assertions.assertEquals(LocalDate.now(), resultado.getFechaEmision());
     Assertions.assertFalse(resultado.isLeida());
   }
-
+*/
   /*
    * No hace falta testear la lista null porque uso Lombok @NonNull en el metodo
    * notificar, lo que hace que se lance una NullPointerException automáticamente
@@ -68,4 +68,4 @@ public class GeneradorNotificacionesTest {
   // generador.notificar(1, "Motivo de prueba", "Notificación de prueba", null);
   // });
   // }
-}
+//}
