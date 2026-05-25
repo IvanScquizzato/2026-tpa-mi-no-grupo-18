@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.donacionesServices.main;
+package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
 
-import ar.edu.utn.frba.dds.donacionesService.main.ImportadorDeCsv;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donacionesService.main.utils.CsvHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -15,14 +15,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-public class ImportadorDeCsvTest {
+public class ImportadorDonantesServiceTest {
 
-    private ImportadorDeCsv importadorDeCsv;
+    private ImportadorDonantesService importador;
     private MultipartFile archivoCsvMock;
 
     @BeforeEach
-    void setup() throws Exception {
-        importadorDeCsv = new ImportadorDeCsv();
+    void setUp() throws Exception {
+        importador = new ImportadorDonantesService(new CsvHelper());
 
         Path path = Paths.get(ClassLoader
                 .getSystemResource("donacionesService/donantes_import_20000_UTF8_BOM.csv")
@@ -40,7 +40,7 @@ public class ImportadorDeCsvTest {
 
     @Test
     void importarCsv_deberiaRetornarListaDeDonantes() {
-        List<Donante> resultado = importadorDeCsv.ImportarCsv(archivoCsvMock);
+        List<Donante> resultado = importador.importar(archivoCsvMock);
 
         assertNotNull(resultado);
         assertEquals(20000, resultado.size());

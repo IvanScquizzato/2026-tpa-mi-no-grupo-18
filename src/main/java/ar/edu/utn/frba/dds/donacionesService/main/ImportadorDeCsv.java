@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.donacionesService.main;
 
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.ContactoEmail;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.ContactoTelefono;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.TipoDeContacto;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Humana;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Juridica;
@@ -71,12 +70,12 @@ public class ImportadorDeCsv {
         }
 
         if (!Objects.equals(record.get("Email"), "")) {
-            MedioDeContacto contacto = new ContactoEmail(record.get("Email"));
+            MedioDeContacto contacto = new MedioDeContacto(TipoDeContacto.EMAIL, record.get("Email"));
             donante.agregarContacto(contacto);
         }
 
         if (!Objects.equals(record.get("Teléfono"), "")) {
-            MedioDeContacto contacto = new ContactoTelefono(record.get("Teléfono"));
+            MedioDeContacto contacto = new MedioDeContacto(TipoDeContacto.TELEFONO, record.get("Teléfono"));
             donante.agregarContacto(contacto);
         }
 
