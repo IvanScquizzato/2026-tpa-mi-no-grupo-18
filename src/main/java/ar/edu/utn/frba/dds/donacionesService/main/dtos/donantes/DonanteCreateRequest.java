@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes;
 
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Humana;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Juridica;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
-public record DonanteCreateRequest (Humana datosDePersona, Juridica datosDeLaPersonaRepresentada)
-{
-
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "tipo")
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = HumanoCreateRequest.class, name = "HUMANA"),
+    @JsonSubTypes.Type(value = JuridicoCreateRequest.class, name = "JURIDICA")
+})
+public interface DonanteCreateRequest {
 }

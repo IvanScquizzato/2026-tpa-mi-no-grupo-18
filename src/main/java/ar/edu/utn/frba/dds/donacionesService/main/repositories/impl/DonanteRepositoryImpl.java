@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Repository
@@ -21,7 +22,7 @@ public class DonanteRepositoryImpl implements DonanteRepository {
 
   @Override
   public Optional <Donante> findById(Long id){
-    return donantes.stream().filter(donante -> donante.getId() == id).findFirst();
+    return donantes.stream().filter(donante -> donante.getId().equals(id)).findFirst();
   }
 
   @Override
@@ -39,7 +40,7 @@ public class DonanteRepositoryImpl implements DonanteRepository {
 
   @Override
   public void eliminarDonante(Long id){
-    donantes.removeIf(donante -> donante.getId() == id);
+    donantes.removeIf(donante -> donante.getId().equals(id));
   }
 
 }
