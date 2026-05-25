@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion;
 
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 
 import java.time.LocalDate;
@@ -10,7 +11,8 @@ public record DonacionResponse(
     List<BienResponse> bienes,
     String descripcionGeneral,
     TipoDeEstado estado,
-    LocalDate ultimaActulizacion
+    LocalDate ultimaActulizacion,
+    Subcategoria subcategoria
 ) {
 
 }

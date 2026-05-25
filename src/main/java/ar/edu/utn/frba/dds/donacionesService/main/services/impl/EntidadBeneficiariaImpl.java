@@ -10,7 +10,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBenefi
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBeneficiarias.TipoEntidad;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.TipoDeNecesiadad;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.TipoDeNecesidad;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
@@ -72,7 +72,8 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     necesidad.setUnidadDeMedida(request.unidadDeMedida());
     necesidad.setDescripcion(request.descripcion());
     necesidad.setFechaCreacion(LocalDate.now());
-    
+    necesidad.setEntidadBeneficiaria(entidad);
+
     if (request.subcategoria() != null) {
       Subcategoria sub = new Subcategoria();
       sub.setNombre(request.subcategoria());
@@ -80,7 +81,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     }
     
     if (request.tipoNecesidad() != null) {
-      necesidad.setTipoDeNecesiadad(TipoDeNecesiadad.valueOf(request.tipoNecesidad().toUpperCase()));
+      necesidad.setTipoDeNecesidad(TipoDeNecesidad.valueOf(request.tipoNecesidad().toUpperCase()));
     }
     
     if (request.periodo() != null) {
@@ -151,8 +152,9 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     return new NecesidadDto(
         necesidad.getId(),
         necesidad.getSubcategoria() != null ? necesidad.getSubcategoria().getNombre() : "Sin subcategoría",
-        necesidad.getTipoDeNecesiadad() != null ? necesidad.getTipoDeNecesiadad().toString() : null,
+        necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
         necesidad.getCantidad(),
+        necesidad.getCantidadDonada(),
         necesidad.getPeriodoCorrespondiente()
     );
   }

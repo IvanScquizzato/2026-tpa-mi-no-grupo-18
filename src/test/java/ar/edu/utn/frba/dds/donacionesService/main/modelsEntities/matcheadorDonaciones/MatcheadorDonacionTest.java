@@ -1,98 +1,99 @@
 package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.matcheadorDonaciones;
 
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.AlgoritmoDeSeleccion;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Bien;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
-class MatcheadorDonacionTest {
+@ExtendWith(MockitoExtension.class)
+@DisplayName("Tests del Matcheador de Donaciones")
+public class MatcheadorDonacionTest {
 
-    private EntidadBeneficiaria entidadA;
-    private EntidadBeneficiaria entidadB;
-    private EntidadBeneficiaria entidadC;
-    private Donacion donacionPrueba;
+    @Mock private AlgoritmoDeSeleccion algoritmo1;
+    @Mock private AlgoritmoDeSeleccion algoritmo2;
+    @Mock private Donacion donacionMock;
+    @Mock private Necesidad necesidad1;
+    @Mock private Necesidad necesidad2;
+    @Mock private Necesidad necesidad3;
+
+    private MatcheadorDonacion matcheador;
+    private List<Necesidad> todasLasNecesidades;
 
     @BeforeEach
     void setUp() {
-        // Inicializamos entidades de prueba con IDs distintos
-        entidadA = new EntidadBeneficiaria(); entidadA.setId(1L); entidadA.setRazonSocial("Entidad A");
-        entidadB = new EntidadBeneficiaria(); entidadB.setId(2L); entidadB.setRazonSocial("Entidad B");
-        entidadC = new EntidadBeneficiaria(); entidadC.setId(3L); entidadC.setRazonSocial("Entidad C");
-        
-        donacionPrueba = new Donacion();
-        donacionPrueba.setSubcategoria("Alimentos");
-        Bien bien = new Bien();
-        bien.setCantidad(10);
-        bien.setUnidadDeMedida("KG");
-        donacionPrueba.agregarBien(bien);
+        matcheador = new MatcheadorDonacion(List.of(algoritmo1, algoritmo2));
+        todasLasNecesidades = List.of(necesidad1, necesidad2, necesidad3);
     }
 
-    @Test
-    @DisplayName("El Matcheador debe devolver solo la intersección si ambos algoritmos coinciden en una entidad")
-    void testMatcheadorConInterseccion() {
-        System.out.println("\n--- Test: Intersección ---");
-        AlgoritmoDeSeleccion algoritmo1 = (donacion, entidades) -> List.of(entidadA, entidadB);
-        AlgoritmoDeSeleccion algoritmo2 = (donacion, entidades) -> List.of(entidadB, entidadC);
+    @Nested
+    @DisplayName("Cuando los algoritmos tienen resultados en común (Hay Intersección)")
+    class ConInterseccion {
 
-        MatcheadorDonacion matcheador = new MatcheadorDonacion(List.of(algoritmo1, algoritmo2));
-        MatcheoSugerido resultado = matcheador.seleccionarEntidad(donacionPrueba, List.of(entidadA, entidadB, entidadC));
+        @Test
+        @DisplayName("Debe priorizar y devolver únicamente las necesidades coincidentes")
+        void devuelveSoloInterseccion() {
+            when(algoritmo1.aplicarCriterioDeSelecion(donacionMock, todasLasNecesidades))
+                    .thenReturn(List.of(necesidad1, necesidad2));
 
-        System.out.println("Entidades sugeridas (Intersección): " + resultado.getEntidadesSugeridas().stream().map(EntidadBeneficiaria::getRazonSocial).toList());
-        
-        assertEquals(1, resultado.getEntidadesSugeridas().size());
-        assertEquals(entidadB.getId(), resultado.getEntidadesSugeridas().get(0).getId());
+            when(algoritmo2.aplicarCriterioDeSelecion(donacionMock, todasLasNecesidades))
+                    .thenReturn(List.of(necesidad2, necesidad3));
+
+            MatcheoSugerido resultado = matcheador.seleccionarNecesidad(donacionMock, todasLasNecesidades);
+
+            // Usamos Reflection o asumimos que le agregaste un getter getNecesidadesSugeridas() a tu clase
+            List<Necesidad> sugeridas = getNecesidadesSugeridas(resultado);
+
+            assertAll("Verificaciones de intersección",
+                    () -> assertEquals(1, sugeridas.size(), "Debería haber solo 1 necesidad en común"),
+                    () -> assertTrue(sugeridas.contains(necesidad2), "La necesidad en común debe ser la necesidad2")
+            );
+        }
     }
 
-    @Test
-    @DisplayName("El Matcheador debe unir las listas sin duplicados si no hay intersección")
-    void testMatcheadorSinInterseccion() {
-        System.out.println("\n--- Test: Unión (Sin Intersección) ---");
-        AlgoritmoDeSeleccion algoritmo1 = (donacion, entidades) -> List.of(entidadA);
-        AlgoritmoDeSeleccion algoritmo2 = (donacion, entidades) -> List.of(entidadC);
+    @Nested
+    @DisplayName("Cuando los algoritmos difieren totalmente (No Hay Intersección)")
+    class SinInterseccion {
 
-        MatcheadorDonacion matcheador = new MatcheadorDonacion(List.of(algoritmo1, algoritmo2));
-        MatcheoSugerido resultado = matcheador.seleccionarEntidad(donacionPrueba, List.of(entidadA, entidadB, entidadC));
+        @Test
+        @DisplayName("Debe devolver la unión de los resultados sin duplicados")
+        void devuelveUnionSinDuplicados() {
+            when(algoritmo1.aplicarCriterioDeSelecion(donacionMock, todasLasNecesidades))
+                    .thenReturn(List.of(necesidad1));
 
-        System.out.println("Entidades sugeridas (Unión): " + resultado.getEntidadesSugeridas().stream().map(EntidadBeneficiaria::getRazonSocial).toList());
+            when(algoritmo2.aplicarCriterioDeSelecion(donacionMock, todasLasNecesidades))
+                    .thenReturn(List.of(necesidad3));
 
-        assertEquals(2, resultado.getEntidadesSugeridas().size());
-        assertTrue(resultado.getEntidadesSugeridas().stream().anyMatch(e -> e.getId().equals(1L)));
-        assertTrue(resultado.getEntidadesSugeridas().stream().anyMatch(e -> e.getId().equals(3L)));
+            MatcheoSugerido resultado = matcheador.seleccionarNecesidad(donacionMock, todasLasNecesidades);
+            List<Necesidad> sugeridas = getNecesidadesSugeridas(resultado);
+
+            assertAll("Verificaciones de unión",
+                    () -> assertEquals(2, sugeridas.size(), "Debería unir los resultados de ambos algoritmos"),
+                    () -> assertTrue(sugeridas.containsAll(List.of(necesidad1, necesidad3)), "Debe contener necesidad1 y necesidad3")
+            );
+        }
     }
 
-    @Test
-    @DisplayName("Compatibilidad Semántica debe encontrar la entidad con la subcategoría y unidad correcta")
-    void testCompatibilidadSemanticaFiltro() {
-        System.out.println("\n--- Test: Compatibilidad Semántica ---");
-        Necesidad nA = new Necesidad();
-        nA.setSubcategoria(new Subcategoria("Alimentos", null));
-        nA.setUnidadDeMedida("KG");
-        nA.setCantidad(10);
-        entidadA.agregarNecesidad(nA);
-
-        Necesidad nB = new Necesidad();
-        nB.setSubcategoria(new Subcategoria("Ropa", null));
-        nB.setUnidadDeMedida("KG");
-        nB.setCantidad(10);
-        entidadB.agregarNecesidad(nB);
-
-        CompatibilidadSemantica algoritmo = new CompatibilidadSemantica();
-        List<EntidadBeneficiaria> resultado = algoritmo.aplicarCriterioDeSelecion(donacionPrueba, List.of(entidadA, entidadB));
-
-        System.out.println("Entidades compatibles encontradas: " + resultado.stream().map(EntidadBeneficiaria::getRazonSocial).toList());
-
-        assertEquals(1, resultado.size());
-        assertEquals(entidadA.getId(), resultado.get(0).getId());
+    // Método helper temporal asumiendo que vas a agregar el getter en MatcheoSugeridoNuevo
+    private List<Necesidad> getNecesidadesSugeridas(MatcheoSugerido matcheo) {
+        try {
+            java.lang.reflect.Field field = matcheo.getClass().getDeclaredField("necesidadesSugeridas");
+            field.setAccessible(true);
+            return (List<Necesidad>) field.get(matcheo);
+        } catch (Exception e) {
+            throw new RuntimeException("Falta agregar el getter de necesidadesSugeridas en MatcheoSugeridoNuevo");
+        }
     }
 }

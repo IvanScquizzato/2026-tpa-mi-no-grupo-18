@@ -42,24 +42,24 @@ public class DataInitializer {
             if (entidadService.obtenerTodas().isEmpty()) {
                 // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Fideos (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, new ArrayList<>()));
-                entidadService.agregarNecesidad(1L, new NecesidadRequest("Arroz", 50, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M"));
-                entidadService.agregarNecesidad(1L, new NecesidadRequest("Sillas", 30, "UNIDADES", "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", "P1M"));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest("Arroz", 50.0, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M"));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest("Sillas", 30.0, "UNIDADES", "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", "P1M"));
 
                 // Fundación Vida - Necesita Ropa (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>()));
-                entidadService.agregarNecesidad(2L, new NecesidadRequest("Camperas", 100, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", "P1M"));
+                entidadService.agregarNecesidad(2L, new NecesidadRequest("Camperas", 100.0, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", "P1M"));
             }
 
             // 3. Cargar Donaciones en Depósito
             if (donacionService.obtenerTodas().isEmpty()) {
                 // Donación 1: Arroz (debería matchear con Comedor Los Bajitos)
                 List<BienRequest> bienesArroz = new ArrayList<>();
-                bienesArroz.add(new BienRequest("Arroz Blanco", "5kg de arroz", 5, "KG", "Alimentos", "NUEVO", LocalDate.now().plusMonths(6), null));
+                bienesArroz.add(new BienRequest("Arroz Blanco", "5kg de arroz", 5.0, "KG", "Arroz", "NUEVO", LocalDate.now().plusMonths(6), null));
                 donacionService.crearDonacion(new CrearDonacionRequest(1L, "Donación inicial de alimentos", bienesArroz));
 
                 // Donación 2: Camperas (debería matchear con Fundación Vida)
                 List<BienRequest> bienesRopa = new ArrayList<>();
-                bienesRopa.add(new BienRequest("Camperas", "Camperas de abrigo", 20, "UNIDADES", "Ropa", "USADO", null, null));
+                bienesRopa.add(new BienRequest("Camperas", "Camperas de abrigo", 20.0, "UNIDADES", "Ropa", "USADO", null, null));
                 donacionService.crearDonacion(new CrearDonacionRequest(2L, "Ropa de invierno", bienesRopa));
             }
 
