@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.HttpEntity;
@@ -20,7 +21,11 @@ public class DifusionWorker {
   @Autowired
   private MensajeDifusionRepository repository;
 
-  private final RestTemplate restTemplate = new RestTemplate();
+  @Autowired
+  private RestTemplate restTemplate;
+
+  @Value("${n8n.webhook.url}")
+  private String urlN8n;
 
   @Scheduled(fixedDelay = 60000) // Ejecuta cada 60 segundos
   public void procesarMensajesPendientes() {
@@ -44,8 +49,6 @@ public class DifusionWorker {
           body.put("tipoMision", mensaje.getTipoMision());
 
           HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
-
-          String urlN8n = "http://172.17.0.1:5678/webhook/insignias";
 
           restTemplate.postForObject(urlN8n, request, String.class);
 
