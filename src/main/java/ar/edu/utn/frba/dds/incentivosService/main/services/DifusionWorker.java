@@ -35,6 +35,8 @@ public class DifusionWorker {
           System.out.println("[WORKER] Error al enviar mensaje");
         }
       }
+    } else {
+      System.out.println("[WORKER] No hay mensajes pendientes para procesar");
     }
   }
 }
