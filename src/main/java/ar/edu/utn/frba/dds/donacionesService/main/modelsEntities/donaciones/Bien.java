@@ -21,4 +21,14 @@ public class Bien {
   private String unidadDeMedida;
   private LocalDate fechaVencimiento;
   private EstadoDeBienNoPerecedero estado;
+
+
+  public Boolean noEstaVencido(){
+
+    if(this.fechaVencimiento == null){
+      return true;
+    }
+
+    return this.fechaVencimiento.isAfter(LocalDate.now());
+  }
 }

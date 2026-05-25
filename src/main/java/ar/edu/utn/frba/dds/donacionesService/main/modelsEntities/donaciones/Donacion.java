@@ -45,8 +45,11 @@ public class Donacion {
     public Integer getCantidad(){
         return bienes.stream().mapToInt(bien->bien.getCantidad()).sum();
     }
-
     public LocalDate fechaUltimoEstado() {
         return this.getEstadosDeDonaciones().getLast().getFecha();
+    }
+
+    public Boolean noEstaVencida(){
+        return bienes.stream().anyMatch(bien -> bien.noEstaVencido());
     }
 }
