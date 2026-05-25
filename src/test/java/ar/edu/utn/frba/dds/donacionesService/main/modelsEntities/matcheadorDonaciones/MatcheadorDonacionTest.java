@@ -52,10 +52,8 @@ public class MatcheadorDonacionTest {
                     .thenReturn(List.of(necesidad2, necesidad3));
 
             MatcheoSugerido resultado = matcheador.seleccionarNecesidad(donacionMock, todasLasNecesidades);
-
-            // Usamos Reflection o asumimos que le agregaste un getter getNecesidadesSugeridas() a tu clase
-            List<Necesidad> sugeridas = getNecesidadesSugeridas(resultado);
-
+            
+            List<Necesidad> sugeridas = resultado.getNecesidadesSugeridas();
             assertAll("Verificaciones de intersección",
                     () -> assertEquals(1, sugeridas.size(), "Debería haber solo 1 necesidad en común"),
                     () -> assertTrue(sugeridas.contains(necesidad2), "La necesidad en común debe ser la necesidad2")
@@ -77,7 +75,7 @@ public class MatcheadorDonacionTest {
                     .thenReturn(List.of(necesidad3));
 
             MatcheoSugerido resultado = matcheador.seleccionarNecesidad(donacionMock, todasLasNecesidades);
-            List<Necesidad> sugeridas = getNecesidadesSugeridas(resultado);
+            List<Necesidad> sugeridas = resultado.getNecesidadesSugeridas();
 
             assertAll("Verificaciones de unión",
                     () -> assertEquals(2, sugeridas.size(), "Debería unir los resultados de ambos algoritmos"),
@@ -86,14 +84,5 @@ public class MatcheadorDonacionTest {
         }
     }
 
-    // Método helper temporal asumiendo que vas a agregar el getter en MatcheoSugeridoNuevo
-    private List<Necesidad> getNecesidadesSugeridas(MatcheoSugerido matcheo) {
-        try {
-            java.lang.reflect.Field field = matcheo.getClass().getDeclaredField("necesidadesSugeridas");
-            field.setAccessible(true);
-            return (List<Necesidad>) field.get(matcheo);
-        } catch (Exception e) {
-            throw new RuntimeException("Falta agregar el getter de necesidadesSugeridas en MatcheoSugeridoNuevo");
-        }
-    }
+
 }
