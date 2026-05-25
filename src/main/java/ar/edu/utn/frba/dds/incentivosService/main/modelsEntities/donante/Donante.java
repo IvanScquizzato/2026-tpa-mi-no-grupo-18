@@ -13,6 +13,7 @@ import java.util.List;
 
 @Data
 public class Donante {
+    @Getter @Setter private Long id;
     List<Donacion> donaciones;
     CategoriaDonante categoria;
     List<Insignia> insignias;

@@ -2,14 +2,15 @@ package ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.mision;
 
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.donante.Insignia;
+import lombok.Data;
 import lombok.Getter;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+@Data
 public abstract class Mision {
-    @Getter
     Insignia insignia;
     protected List<Donacion> donacionesParaEstaMision = new ArrayList<>();
     LocalDate fechaDeComplecion = null;

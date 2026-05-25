@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.incentivosService.main.services;
+package ar.edu.utn.frba.dds.incentivosService.main.services.impl;
 
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.difusion.MensajeDifusion;
 import ar.edu.utn.frba.dds.incentivosService.main.repositories.MensajeDifusionRepository;

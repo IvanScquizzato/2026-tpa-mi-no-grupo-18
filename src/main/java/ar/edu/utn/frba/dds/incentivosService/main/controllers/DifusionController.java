@@ -16,6 +16,7 @@ public class DifusionController {
   @Autowired
   private MensajeDifusionRepository repository;
 
+  // TODO cambiar nombre a insigniaController
   @PostMapping("/insignia")
   public void difundirInsignia(@RequestBody InsigniaObtenidaRequest insigniaObtenida) {
     MensajeDifusion mensajeDifusion = new MensajeDifusion(insigniaObtenida.nombreUsuario(),

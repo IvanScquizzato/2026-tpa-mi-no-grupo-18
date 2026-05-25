@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.incentivosService;
 
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.difusion.MensajeDifusion;
 import ar.edu.utn.frba.dds.incentivosService.main.repositories.MensajeDifusionRepository;
-import ar.edu.utn.frba.dds.incentivosService.main.services.DifusionWorker;
+import ar.edu.utn.frba.dds.incentivosService.main.services.impl.DifusionWorker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

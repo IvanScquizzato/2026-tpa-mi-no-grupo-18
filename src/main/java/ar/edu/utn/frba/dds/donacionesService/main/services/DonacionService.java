@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.DonacionResponse
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 
+import java.time.YearMonth;
 import java.util.List;
 
 public interface DonacionService {

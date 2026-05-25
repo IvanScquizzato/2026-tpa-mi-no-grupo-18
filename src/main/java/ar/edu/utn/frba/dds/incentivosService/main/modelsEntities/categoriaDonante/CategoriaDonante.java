@@ -21,7 +21,7 @@ public class CategoriaDonante {
         this.donante = donante;
     }
 
-    private Mision getMisionActual(){
+    public Mision getMisionActual(){
         return this.misiones.get(indexMisionActual);
     }
 
