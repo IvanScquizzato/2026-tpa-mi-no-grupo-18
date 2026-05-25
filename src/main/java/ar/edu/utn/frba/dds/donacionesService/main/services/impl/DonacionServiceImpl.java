@@ -179,7 +179,7 @@ public class DonacionServiceImpl implements DonacionService {
         new PrioridadSubAtendidos() 
     ));
 
-    donacionRepository.findAll().stream()
+    this.donacionRepository.findAll().stream()
         .filter(donacion -> donacion.getEstadosDeDonaciones().getLast().getTipo() == TipoDeEstado.DEPOSITO)
         .forEach(donacion -> {
           MatcheoSugerido sugerencia = matcheador.seleccionarEntidad(donacion, todasLasEntidades);
@@ -208,17 +208,17 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public void seleccionarEntidad(Long idMatcheo,Long idEntidadRecibidora){
-    Optional<EntidadBeneficiaria> entidadBeneficiaria = entidadBeneficiariaRepository.findById(idEntidadRecibidora);
-    Optional<MatcheoSugerido> matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo);
-    Optional<Donacion> donacion = donacionRepository.findById(matcheoSugerido.get().getIdDonacion());
+    EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findById(idEntidadRecibidora).orElseThrow(() -> new RuntimeException("No se encontró la entidad con ID: " + idEntidadRecibidora));
+    MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new RuntimeException("No se encontró el matcheo con ID: " + idMatcheo));
+    Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new RuntimeException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
 
-    matcheoSugerido.get().setYaFueSeleccionadoPorElAdministrador(true);
-    sugerenciaMatchRepository.guardar(matcheoSugerido.get());
+    matcheoSugerido.setYaFueSeleccionadoPorElAdministrador(true);
+    sugerenciaMatchRepository.guardar(matcheoSugerido);
 
-    entidadBeneficiaria.get().agregarDonacion(donacion.get());
-    donacion.get().agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA,LocalDate.now(),""));
-    entidadBeneficiariaRepository.guardar(entidadBeneficiaria.get());
-    donacionRepository.guardar(donacion.get());
+    entidadBeneficiaria.agregarDonacion(donacion);
+    donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA,LocalDate.now(),""));
+    entidadBeneficiariaRepository.guardar(entidadBeneficiaria);
+    donacionRepository.guardar(donacion);
 
 
 

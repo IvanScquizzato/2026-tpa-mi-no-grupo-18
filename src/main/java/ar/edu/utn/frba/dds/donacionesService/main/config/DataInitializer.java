@@ -42,12 +42,12 @@ public class DataInitializer {
             if (entidadService.obtenerTodas().isEmpty()) {
                 // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Fideos (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, new ArrayList<>()));
-                entidadService.agregarNecesidad(1L, new NecesidadRequest("Alimentos", 50, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M"));
-                entidadService.agregarNecesidad(1L, new NecesidadRequest("Alimentos", 30, "KG", "Fideos spaghetti urgentes.", "EXTRAORDINARIA", "P1M"));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest("Arroz", 50, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M"));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest("Sillas", 30, "UNIDADES", "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", "P1M"));
 
                 // Fundación Vida - Necesita Ropa (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>()));
-                entidadService.agregarNecesidad(2L, new NecesidadRequest("Ropa", 100, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", "P1M"));
+                entidadService.agregarNecesidad(2L, new NecesidadRequest("Camperas", 100, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", "P1M"));
             }
 
             // 3. Cargar Donaciones en Depósito
