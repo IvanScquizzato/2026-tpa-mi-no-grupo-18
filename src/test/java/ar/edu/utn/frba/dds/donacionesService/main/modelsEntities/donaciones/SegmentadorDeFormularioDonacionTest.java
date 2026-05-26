@@ -39,8 +39,8 @@ class SegmentadorDeFormularioDonacionTest {
         resultado.forEach(d -> System.out.println(" - Donación de subcategoría: " + d.getSubcategoria()));
 
         assertEquals(2, resultado.size(), "Deberían generarse 2 donaciones");
-        assertTrue(resultado.stream().anyMatch(d -> d.getSubcategoria().equals("Leche")));
-        assertTrue(resultado.stream().anyMatch(d -> d.getSubcategoria().equals("Ropa")));
+        assertTrue(resultado.stream().anyMatch(d -> d.getSubcategoria().getNombre().equals("Leche")));
+        assertTrue(resultado.stream().anyMatch(d -> d.getSubcategoria().getNombre().equals("Ropa")));
     }
 
     @Test
@@ -99,7 +99,7 @@ class SegmentadorDeFormularioDonacionTest {
         bien.setNombre(nombre);
         bien.setSubcategoria(subcat);
         bien.setFechaVencimiento(vencimiento);
-        bien.setCantidad(1);
+        bien.setCantidad(1.00);
         return bien;
     }
 }

@@ -12,4 +12,8 @@ import lombok.Setter;
 public class Subcategoria {
     private String nombre;
     private Categoria categoria;
+
+    public Boolean esIgual(Subcategoria subcategoria){
+        return this.nombre.equalsIgnoreCase(subcategoria.getNombre());
+    }
 }

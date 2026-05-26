@@ -267,13 +267,13 @@
           }
         },
         {
-          "name": "Confirmar selección de entidad",
+          "name": "Confirmar selección de necesidad",
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donaciones/matcheador/{{matcheoId}}/{{entidadId}}",
+              "raw": "{{baseUrl}}/donanciones-service/donaciones/matcheador/{{matcheoId}}/{{necesidadId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donaciones", "matcheador", "{{matcheoId}}", "entidad", "{{entidadId}}"]
+              "path": ["donanciones-service", "donaciones", "matcheador", "{{matcheoId}}", "{{necesidadId}}"]
             },
             "description": "El administrador confirma qué entidad beneficiaria recibirá la donación sugerida."
           }

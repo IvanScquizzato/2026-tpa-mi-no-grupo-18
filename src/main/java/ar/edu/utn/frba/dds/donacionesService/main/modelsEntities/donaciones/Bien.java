@@ -16,7 +16,7 @@ public class Bien {
   private String nombre;
   private String descripcion;
   private Foto foto;
-  private Integer cantidad;
+  private Double cantidad;
   private Subcategoria subcategoria;
   private String unidadDeMedida;
   private LocalDate fechaVencimiento;

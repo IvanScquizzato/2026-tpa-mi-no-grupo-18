@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public record BienRequest(
     String nombre,
     String descripcion,
-    Integer cantidad,
+    Double cantidad,
     String unidadDeMedida,
     String subcategoria,
     String estado,

@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 public record NecesidadRequest(
     String subcategoria,
-    Integer cantidad,
+    Double cantidad,
     String unidadDeMedida,
     String descripcion,
     String tipoNecesidad, // RECURRENTE / EXTRAORDINARIA

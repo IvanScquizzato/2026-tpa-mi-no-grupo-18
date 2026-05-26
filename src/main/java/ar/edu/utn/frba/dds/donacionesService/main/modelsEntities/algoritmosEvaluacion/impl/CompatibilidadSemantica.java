@@ -2,47 +2,60 @@ package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEval
 
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.AlgoritmoDeSeleccion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.TipoDeNecesiadad;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.TipoDeNecesidad;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class CompatibilidadSemantica implements AlgoritmoDeSeleccion {
+    @Override
+    public List<Necesidad> aplicarCriterioDeSelecion(Donacion donacion, List<Necesidad> necesidades) {
+        return necesidades.stream().filter(n -> donacion.getSubcategoria().esIgual(n.getSubcategoria()))
+                .sorted(Comparator.comparingDouble((Necesidad n)->this.calcularPuntaje(n, donacion)).reversed())
+                .limit(10)
+                .toList();
 
-  @Override
-  public List<EntidadBeneficiaria> aplicarCriterioDeSelecion(Donacion donacion, List<EntidadBeneficiaria> entidadesBeneficiarias){
-    return entidadesBeneficiarias.stream()
-        .filter(entidadBeneficiaria -> this.tieneNecesidadCompatible(entidadBeneficiaria, donacion.getSubcategoria(), donacion.getBienes().get(0).getUnidadDeMedida()))
-        .sorted(Comparator.comparing((EntidadBeneficiaria entidadBeneficiaria) -> tieneNecesidadExtraordinaria(entidadBeneficiaria, donacion.getSubcategoria()))
-            .reversed()
-            .thenComparingInt(entidadBeneficiaria -> this.matcheoDeCantidad(entidadBeneficiaria, donacion.getSubcategoria(), donacion.getCantidad())))
-        .limit(10)
-        .toList();
+    }
 
-  }
+    private Double calcularPuntaje(Necesidad necesidad, Donacion donacion){
+        Double pesoTextual = 0.40;
+        Double pesoVolumen = 0.40;
+        Double pesoTipo = 0.20;
 
-  private boolean tieneNecesidadExtraordinaria(EntidadBeneficiaria entidadBeneficiaria, String subcategoria) {
-    return entidadBeneficiaria.getNecesidades().stream()
-        .anyMatch(necesidad -> this.tienenMismaSubcategoria(necesidad, subcategoria)
-            && necesidad.getTipoDeNecesiadad() == TipoDeNecesiadad.EXTRAORDINARIA);
-  }
+        return pesoTextual * this.calcularSimilitudTextual(necesidad, donacion)
+                + pesoVolumen * this.calcularCoberturaVolumen(necesidad)
+                + pesoTipo * this.calcularTipoNecesidad(necesidad);
+    }
+    private Double calcularSimilitudTextual(Necesidad necesidad, Donacion donacion){
+        return 1.00 - donacion.getBienes().stream()
+                .mapToDouble(b -> (double) new LevenshteinDistance().apply(b.getNombre(),necesidad.getDescripcion())
+                        /Math.max(b.getNombre().length(), necesidad.getDescripcion().length()))
+                .sum()
+                /donacion.getCantidad();
 
-  private int matcheoDeCantidad(EntidadBeneficiaria entidadBeneficiaria, String subcategoria ,Integer cantidad) {
-    return entidadBeneficiaria.getNecesidades()
-        .stream().filter(necesidad -> this.tienenMismaSubcategoria(necesidad,subcategoria))
-        .mapToInt(necesidad-> Math.abs(necesidad.getCantidad() - cantidad))
-        .min()
-        .orElse(Integer.MAX_VALUE);
-  }
+    }
 
-  private boolean tieneNecesidadCompatible(EntidadBeneficiaria entidad,String subcategoria,String unidadDonada){
-    return entidad.getNecesidades().stream()
-        .anyMatch(necesidad -> this.tienenMismaSubcategoria(necesidad,subcategoria) && necesidad.getUnidadDeMedida().equalsIgnoreCase(unidadDonada));
-  }
+    private Double calcularCoberturaVolumen(Necesidad necesidad){
+        double R = necesidad.getCantidadDonada()/necesidad.getCantidad();
+        if (R <= 1){
+            return R;
+        }
+        else{
+            return 1/R;
+        }
+    }
 
-  private boolean tienenMismaSubcategoria(Necesidad necesidad,String subcategoria){
-    return necesidad.getSubcategoria().getNombre().equalsIgnoreCase(subcategoria);
-  }
+    private Double calcularTipoNecesidad(Necesidad necesidad){
+        if (necesidad.getTipoDeNecesidad() == TipoDeNecesidad.RECURRENTE){
+            return 0.5;
+        }
+        else if (necesidad.getTipoDeNecesidad() == TipoDeNecesidad.EXTRAORDINARIA){
+            return 1.00;
+        }
+        return 0.00;
+    }
+
 }
