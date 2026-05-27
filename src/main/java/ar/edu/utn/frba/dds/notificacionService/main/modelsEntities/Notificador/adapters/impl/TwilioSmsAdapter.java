@@ -11,29 +11,41 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class TwilioSmsAdapter implements AdapterEnviarSms {
+  @Autowired
+  private Environment env;
 
   @Override
   public boolean enviar(Notificacion notificacion, String destinatario) {
-    // Hardcoded como pediste para tus pruebas
-    String accountSid = "***REMOVED***";
-    String authToken = "***REMOVED***";
-    String fromNumber = "+12183062794";
+    String accountSid = env.getProperty("TWILIO_ACCOUNT_SID");
+    String authToken = env.getProperty("TWILIO_AUTH_TOKEN");
+    String fromNumber = env.getProperty("TWILIO_SMS_FROM");
+
+    System.out.println("[DEBUG] Intentando enviar SMS con Twilio...");
+    System.out.println("[DEBUG] Account SID: " + (accountSid != null ? accountSid.substring(0, 5) + "..." : "MISSING"));
+    System.out.println("[DEBUG] From Number: " + (fromNumber != null ? fromNumber : "MISSING"));
 
     try {
+      if (accountSid == null || authToken == null || fromNumber == null) {
+        System.out.println("[MOCK] SMS simulado (faltan credenciales o remitente): " + destinatario);
+        return true;
+      }
       Twilio.init(accountSid, authToken);
 
-      // Limpiamos y formateamos el destinatario
-      String cleanDest = destinatario.trim();
 
-      // FIX para Argentina: Para SMS (no WhatsApp), Twilio a veces falla con el '9'.
-      // Si empieza con +549 o 549, le sacamos el 9.
-      if (cleanDest.startsWith("+549")) {
-          cleanDest = "+54" + cleanDest.substring(4);
-      } else if (cleanDest.startsWith("549")) {
-          cleanDest = "+54" + cleanDest.substring(3);
-      } else if (!cleanDest.startsWith("+")) {
-          cleanDest = "+" + cleanDest;
+      String cleanDest = destinatario.trim().replaceAll("\\s+", "").replaceAll("-", "");
+
+      if (!cleanDest.startsWith("+")) {
+        cleanDest = "+" + cleanDest;
       }
+
+
+      // Si es +549XXXXXXXXXX (13 dígitos), le sacamos el 9 para que quede +54XXXXXXXXXX (12 dígitos)
+      if (cleanDest.startsWith("+549") && cleanDest.length() == 14) {
+        cleanDest = "+54" + cleanDest.substring(4);
+        System.out.println("[DEBUG] Aplicado fix Argentina: removido el '9' del destinatario -> " + cleanDest);
+      }
+
+      System.out.println("[DEBUG] Enviando SMS a: " + cleanDest + " desde: " + fromNumber);
 
       Message message = Message.creator(
           new PhoneNumber(cleanDest),
@@ -45,6 +57,7 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
       return true;
     } catch (Exception e) {
       System.err.println("Error enviando SMS a " + destinatario + ": " + e.getMessage());
+      e.printStackTrace(); // Agregamos stacktrace para ver mejor el error
       return false;
     }
   }
