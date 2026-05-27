@@ -28,7 +28,7 @@ public class IncentivosDominioTest {
     void setUp() {
         donante = new Donante();
         donante.setDonaciones(new ArrayList<>());
-        donante.setMisiones(new ArrayList<>());
+        donante.setMisionesCompletadas(new ArrayList<>());
         donante.setInsignias(new ArrayList<>());
 
         insigniaColaborador = new Insignia("Primer Paso - Test");
@@ -73,7 +73,7 @@ public class IncentivosDominioTest {
 
         // Verificamos que no se disparó ningún evento de completitud
         assertFalse(donante.getInsignias().contains(insigniaColaborador));
-        assertFalse(donante.getMisiones().contains(misionColaborador));
+        assertFalse(donante.getMisionesCompletadas().contains(misionColaborador));
     }
 
     @Test
@@ -88,7 +88,7 @@ public class IncentivosDominioTest {
         categoriaAntesDelRegistro.registrarDonacion(donacionSuficiente);
 
         // Assert: Efectos a nivel Donante
-        assertTrue(donante.getMisiones().contains(misionColaborador), "El donante debe tener la misión en su historial");
+        assertTrue(donante.getMisionesCompletadas().contains(misionColaborador), "El donante debe tener la misión en su historial");
         assertTrue(donante.getInsignias().contains(insigniaColaborador), "El donante debe haber recibido la insignia");
 
         // Assert: Efectos a nivel Categoría (Acá entra en juego el Factory)
