@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.notificacionService;
 
-import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.WhatsappCanal;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.canales.WhatsappCanal;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.destinatario.Destinatario;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.MedioDeContacto;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.TipoDeContacto;

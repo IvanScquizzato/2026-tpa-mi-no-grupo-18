@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.notificacionService;
 
-import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.EmailCanal;
-import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.MensajeCanal;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.canales.EmailCanal;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.canales.MensajeCanal;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.Notificador;
-import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.WhatsappCanal;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.canales.WhatsappCanal;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.destinatario.Destinatario;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.estadosNotificacion.TipoDeEstado;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.gestorNotificacion.GestorNotificaciones;
