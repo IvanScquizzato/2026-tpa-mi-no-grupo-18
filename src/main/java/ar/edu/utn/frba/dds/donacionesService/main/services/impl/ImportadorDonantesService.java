@@ -102,11 +102,11 @@ public class ImportadorDonantesService {
             MedioDeContacto email =
                     new MedioDeContacto();
 
-            email.setTipo(
+            email.setTipoDeContacto(
                     TipoDeContacto.EMAIL
             );
 
-            email.setValor(
+            email.setValorDelContacto(
                     dto.getEmail()
             );
 
@@ -119,11 +119,11 @@ public class ImportadorDonantesService {
             MedioDeContacto telefono =
                     new MedioDeContacto();
 
-            telefono.setTipo(
+            telefono.setTipoDeContacto(
                     TipoDeContacto.TELEFONO
             );
 
-            telefono.setValor(
+            telefono.setValorDelContacto(
                     dto.getTelefono()
             );
 

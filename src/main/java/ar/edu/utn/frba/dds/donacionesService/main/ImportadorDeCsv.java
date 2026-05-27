@@ -110,7 +110,7 @@ public class ImportadorDeCsv {
             }
 
             if (!donante.getContactos().isEmpty()) {
-                System.out.print(donante.getContactos().get(0).getValor());
+                System.out.print(donante.getContactos().get(0).getValorDelContacto());
             }
             System.out.println();
         }
