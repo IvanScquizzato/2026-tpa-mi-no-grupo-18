@@ -20,6 +20,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 public class NotificacionTest {
 
   private GestorNotificaciones gestor;
@@ -27,9 +32,13 @@ public class NotificacionTest {
 
   @BeforeEach
   public void setUp() {
+    WhatsappCanal whatsappMock = mock(WhatsappCanal.class);
+    when(whatsappMock.soporta(TipoDeContacto.WHATSAPP)).thenReturn(true);
+    when(whatsappMock.enviar(any(), anyString())).thenReturn(true);
+
     List<Notificador> notificadores = Arrays.asList(
         new EmailCanal(),
-        new WhatsappCanal(),
+        whatsappMock,
         new MensajeCanal()
     );
     gestor = new GestorNotificaciones(notificadores);
