@@ -21,8 +21,8 @@ import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Foto
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonacionService;
+import ar.edu.utn.frba.dds.donacionesService.main.services.NotificadorDonacionesService;
 import org.springframework.stereotype.Service;
-
 
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
 
@@ -37,12 +37,14 @@ public class DonacionServiceImpl implements DonacionService {
   private final DonanteRepository donanteRepository;
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final SugerenciaMatchRepository sugerenciaMatchRepository;
+  private final NotificadorDonacionesService notificadorDonacionesService;
 
-  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository) {
+  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, NotificadorDonacionesService notificadorDonacionesService) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.sugerenciaMatchRepository = sugerenciaMatchRepository;
+    this.notificadorDonacionesService = notificadorDonacionesService;
   }
 
   @Override
@@ -277,6 +279,20 @@ public void realizarMatcheoDonaciones(){
     entidadBeneficiariaRepository.guardar(necesidad.getEntidadBeneficiaria());
 
     donacionRepository.guardar(donacion);
+
+    // Notificaciones de asignación (Casos 2 y 3)
+    try {
+        // Notificar a la entidad beneficiaria
+        notificadorDonacionesService.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria(), donacion);
+
+        // Notificar al donante
+        donanteRepository.findById(donacion.getIdDonante()).ifPresent(donante -> {
+            notificadorDonacionesService.notificarAsignacionDonante(donante, donacion, necesidad.getEntidadBeneficiaria());
+        });
+    } catch (Exception e) {
+        // Logueamos el error pero no cortamos el flujo transaccional de la asignación
+        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al enviar notificaciones de asignación: " + e.getMessage());
+    }
   }
 }
 
