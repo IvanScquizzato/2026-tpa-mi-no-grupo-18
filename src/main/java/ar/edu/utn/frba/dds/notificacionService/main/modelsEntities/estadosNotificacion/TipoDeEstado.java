@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.estadosNotif
 
 public enum TipoDeEstado {
   CREADA,
-  ENVIDA,
+  ENVIADA,
   RECIBIDA,
   LEIDA,
   ERROR

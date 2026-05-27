@@ -1,0 +1,69 @@
+package ar.edu.utn.frba.dds.notificacionService;
+
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.EmailCanal;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.MensajeCanal;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.Notificador;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.WhatsappCanal;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.destinatario.Destinatario;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.estadosNotificacion.TipoDeEstado;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.gestorNotificacion.GestorNotificaciones;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.MedioDeContacto;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.TipoDeContacto;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.Notificacion;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.PlantillaCanal;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class NotificacionTest {
+
+  private GestorNotificaciones gestor;
+  private Destinatario destinatario;
+
+  @BeforeEach
+  public void setUp() {
+    List<Notificador> notificadores = Arrays.asList(
+        new EmailCanal(),
+        new WhatsappCanal(),
+        new MensajeCanal()
+    );
+    gestor = new GestorNotificaciones(notificadores);
+
+    List<MedioDeContacto> medios = new ArrayList<>();
+    medios.add(new MedioDeContacto("juan@gmail.com", TipoDeContacto.EMAIL, true));
+    medios.add(new MedioDeContacto("+541122334455", TipoDeContacto.WHATSAPP, true));
+    medios.add(new MedioDeContacto("+541122334455", TipoDeContacto.SMS, false));
+
+    destinatario = new Destinatario("Juan Perez", medios);
+  }
+
+  @Test
+  public void testDespacharNotificacionAContactosPreferidos() {
+    PlantillaCanal plantilla = new PlantillaCanal(
+        "Aviso de Donación",
+        "Hola Juan, gracias por tu donación.",
+        "DonaTrack",
+        null, null, null, null,
+        LocalDateTime.now(),
+        TipoDeContacto.EMAIL
+    );
+
+    Notificacion notificacion = new Notificacion(
+        destinatario,
+        "Hola Juan, gracias por tu donación.",
+        plantilla,
+        new ArrayList<>()
+    );
+
+    gestor.despachadorDeNotificaciones(notificacion, notificacion.getMensaje());
+
+    // Se debería haber enviado por EMAIL y WHATSAPP (preferidos)
+    Assertions.assertEquals(2, notificacion.getEstadoNotificaciones().size());
+    Assertions.assertEquals(TipoDeEstado.ENVIADA, notificacion.obtenerUltimoEstado().getTipo());
+  }
+}
