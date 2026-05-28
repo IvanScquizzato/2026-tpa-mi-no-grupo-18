@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.IncentivosClien
 import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.TipoDeContacto;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Bien;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.EstadoDeBienNoPerecedero;
@@ -310,9 +311,11 @@ public void realizarMatcheoDonaciones(){
     // Notificaciones de asignación (Casos 2 y 3)
     try {
         // Mapear contactos de la entidad
-        List<MedioDeContactoDto> contactosEntidad = necesidad.getEntidadBeneficiaria().getContactos().stream()
+       List<MedioDeContactoDto> contactosEntidad = necesidad.getEntidadBeneficiaria().getContactos().stream()
                 .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
                 .collect(Collectors.toList());
+
+        //List<MedioDeContactoDto> contactosEntidad = List.of(new MedioDeContactoDto("5491139393202", "SMS"));
 
         // Notificar a la entidad beneficiaria
         notificacionClient.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
