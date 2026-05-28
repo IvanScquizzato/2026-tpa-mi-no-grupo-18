@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.incentivosService.main.services;
 
 import ar.edu.utn.frba.dds.incentivosService.main.controllers.DifusionController;
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.difusion.MensajeDifusion;
+import ar.edu.utn.frba.dds.incentivosService.main.repositories.MensajeDifusionRepository;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.http.HttpEntity;
@@ -18,7 +19,7 @@ public class DifusionService {
   private final DifusionController difusionController;
 
   @Autowired
-  private MensajeDifusionService repository;
+  private MensajeDifusionRepository repository;
 
   @Autowired
   private RestTemplate restTemplate;
