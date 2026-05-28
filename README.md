@@ -16,6 +16,25 @@
 🔗 [Ver documento](https://docs.google.com/document/d/1NygFBmFC_y125-28ArhdnoBOQlyiMP66yODs3qrzpEE/edit?tab=t.0)
 
 
+# 📦 Segunda Entrega
+
+## 📄 Documentación
+
+### 🧠 Justificaciones de diseño
+🔗 [Ver documento](https://docs.google.com/document/d/19rORTOxkmNYhtd7YTDCpgPRDEcNbxiYt9ySJgT2Cl0A/edit?usp=sharing)
+
+---
+
+### 🎯 Casos de uso
+🔗 [Ver documento](https://docs.google.com/document/d/1-tTqx0vQFXZ4gWh-hVl49m4ikwCO2jKvEw99f-XWHSc/edit?usp=sharing)
+
+---
+
+### 🏗️ Diagrama de despliegue
+🔗 [Ver documento](https://docs.google.com/document/d/1NygFBmFC_y125-28ArhdnoBOQlyiMP66yODs3qrzpEE/edit?tab=t.0)
+
+
+
 
 # java-base-project
 
