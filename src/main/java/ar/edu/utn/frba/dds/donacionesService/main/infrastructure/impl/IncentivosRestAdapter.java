@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.incentivosService.main.dtos.CrearDonanteRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
@@ -45,8 +46,11 @@ public class IncentivosRestAdapter implements IncentivosClient {
                 }
                 tiempoDeEspera *= 2;
             } catch (HttpClientErrorException e) {
-                // En caso de ser un 404, lo cacheamos aparte
+                // En caso de ser un error de cliente (4xx), relanzamos
                 throw e;
+            } catch (RuntimeException e) {
+                System.err.println("Error de comunicación con Incentivos Service: " + e.getMessage());
+                break; // Evitamos que la app muera por falta de conexión externa
             }
         }
     }
@@ -72,8 +76,11 @@ public class IncentivosRestAdapter implements IncentivosClient {
                 }
                 tiempoDeEspera *= 2;
             } catch (HttpClientErrorException e) {
-                // En caso de ser un 404, lo cacheamos aparte
+                // En caso de ser un error de cliente (4xx), relanzamos
                 throw e;
+            } catch (RuntimeException e) {
+                System.err.println("Error de comunicación con Incentivos Service: " + e.getMessage());
+                break; // Evitamos que la app muera por falta de conexión externa
             }
         }
     }
@@ -99,8 +106,11 @@ public class IncentivosRestAdapter implements IncentivosClient {
                 }
                 tiempoDeEspera *= 2;
             } catch (HttpClientErrorException e) {
-                // En caso de ser un 404, lo cacheamos aparte
+                // En caso de ser un error de cliente (4xx), relanzamos
                 throw e;
+            } catch (RuntimeException e) {
+                System.err.println("Error de comunicación con Incentivos Service: " + e.getMessage());
+                break; // Evitamos que la app muera por falta de conexión externa
             }
         }
     }

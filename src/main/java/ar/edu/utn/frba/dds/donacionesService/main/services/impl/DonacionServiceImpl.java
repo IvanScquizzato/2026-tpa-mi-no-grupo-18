@@ -19,6 +19,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Nec
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Foto;
 import ar.edu.utn.frba.dds.notificacionService.main.services.NotificacionService;
 import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
@@ -107,11 +108,16 @@ public class DonacionServiceImpl implements DonacionService {
       this.donacionRepository.guardar(donacion);
 
       // Se agrega la entidad beneficiaria en null, porque todavía no se asignó la donación
+      String subcategoriaNombre = donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría";
+      String categoriaNombre = (donacion.getSubcategoria() != null && donacion.getSubcategoria().getCategoria() != null)
+              ? donacion.getSubcategoria().getCategoria().getNombre()
+              : "Sin categoría";
+
       this.incentivosClient.agregarDonacion(
               request.idDonante(),
               donacion.getCantidad(),
-              donacion.getSubcategoria().getNombre(),
-              donacion.getSubcategoria().getCategoria().getNombre(),
+              subcategoriaNombre,
+              categoriaNombre,
               donacion.getFechaDeCreacion(),
               null
               );
@@ -152,6 +158,11 @@ public class DonacionServiceImpl implements DonacionService {
     if (request.subcategoria() != null) {
       Subcategoria sub = new Subcategoria();
       sub.setNombre(request.subcategoria());
+
+      Categoria cat = new Categoria();
+      cat.setNombre("General");
+      sub.setCategoria(cat);
+
       bien.setSubcategoria(sub);
     }
 

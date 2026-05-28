@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.MedioDeContactoD
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.*;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Representante;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
@@ -77,6 +78,11 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     if (request.subcategoria() != null) {
       Subcategoria sub = new Subcategoria();
       sub.setNombre(request.subcategoria());
+
+      Categoria cat = new Categoria();
+      cat.setNombre("General");
+      sub.setCategoria(cat);
+
       necesidad.setSubcategoria(sub);
     }
     
