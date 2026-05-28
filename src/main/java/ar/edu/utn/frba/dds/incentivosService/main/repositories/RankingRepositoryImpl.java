@@ -6,7 +6,9 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public class RankingRepositoryImpl implements RankingRepository{
     private final List<RankingDonantes> rankings = new ArrayList<>();
 

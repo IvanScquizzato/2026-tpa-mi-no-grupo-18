@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.incentivosService.main.services;
 
-import ar.edu.utn.frba.dds.incentivosService.main.controllers.DifusionController;
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.difusion.MensajeDifusion;
 import ar.edu.utn.frba.dds.incentivosService.main.repositories.MensajeDifusionRepository;
 import java.util.HashMap;
@@ -16,8 +15,6 @@ import org.springframework.web.client.RestTemplate;
 @Service
 public class DifusionService {
 
-  private final DifusionController difusionController;
-
   @Autowired
   private MensajeDifusionRepository repository;
 
@@ -26,10 +23,6 @@ public class DifusionService {
 
   @Value("${n8n.webhook.url}")
   private String urlN8n;
-
-  DifusionService(DifusionController difusionController) {
-    this.difusionController = difusionController;
-  }
 
   // Ciclo de vida del mensaje de obtencion de insignia
   public void difundirMensajeObtencionInsignia(MensajeDifusion mensaje) {
