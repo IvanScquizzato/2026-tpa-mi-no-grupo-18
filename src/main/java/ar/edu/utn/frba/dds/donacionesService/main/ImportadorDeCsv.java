@@ -70,12 +70,12 @@ public class ImportadorDeCsv {
         }
 
         if (!Objects.equals(record.get("Email"), "")) {
-            MedioDeContacto contacto = new MedioDeContacto(TipoDeContacto.EMAIL, record.get("Email"));
+            MedioDeContacto contacto = new MedioDeContacto(TipoDeContacto.EMAIL, record.get("Email"), true);
             donante.agregarContacto(contacto);
         }
 
         if (!Objects.equals(record.get("Teléfono"), "")) {
-            MedioDeContacto contacto = new MedioDeContacto(TipoDeContacto.TELEFONO, record.get("Teléfono"));
+            MedioDeContacto contacto = new MedioDeContacto(TipoDeContacto.TELEFONO, record.get("Teléfono"), true);
             donante.agregarContacto(contacto);
         }
 
