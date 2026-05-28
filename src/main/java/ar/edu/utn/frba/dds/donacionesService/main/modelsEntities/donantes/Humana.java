@@ -8,6 +8,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.cglib.core.Local;
 
+import java.util.Date;
+import org.springframework.cglib.core.Local;
+
+import java.time.LocalDate;
+import java.time.Period;
 import java.time.LocalDate;
 import java.time.Period;
 
@@ -18,13 +23,8 @@ import java.time.Period;
 public class Humana {
   private String nombre;
   private String apellido;
-  private LocalDate fechaDeNacimiento;
+  private Date fechaDeNacimiento;
   private String genero;
   private String numeroDeDocumento;
   private Direccion direccion;
-
-  public Integer getEdad(){
-    return Period.between(LocalDate.now(),fechaDeNacimiento).getYears();
-  }
-
 }

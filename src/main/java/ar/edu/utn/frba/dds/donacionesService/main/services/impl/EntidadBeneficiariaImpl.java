@@ -118,7 +118,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       request.representantes().forEach(representanteDto -> {
         MedioDeContacto medio = null;
         if (representanteDto.contacto() != null) {
-          medio = new MedioDeContacto(representanteDto.contacto().tipo(), representanteDto.contacto().valor());
+          medio = new MedioDeContacto(representanteDto.contacto().tipo(), representanteDto.contacto().valor(), true);
         }
         entidadBeneficiaria.agregarRepresentante(new Representante(representanteDto.nombre(), medio));
       });

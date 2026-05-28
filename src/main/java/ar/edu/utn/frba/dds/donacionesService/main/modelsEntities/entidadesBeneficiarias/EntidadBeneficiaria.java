@@ -9,6 +9,16 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Representante;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;

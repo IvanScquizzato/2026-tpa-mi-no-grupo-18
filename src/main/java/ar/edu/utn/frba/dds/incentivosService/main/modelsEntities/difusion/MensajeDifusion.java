@@ -8,7 +8,7 @@ import lombok.Setter;
 @Getter
 public class MensajeDifusion {
   public enum EstadoMensaje {
-    PENDIENTE, ENVIADO, ERROR
+    NUEVO, PENDIENTE, ENVIADO, ERROR
   }
 
   @Setter
@@ -25,7 +25,7 @@ public class MensajeDifusion {
     this.nombreUsuario = nombreUsuario;
     this.nombreInsignia = nombreInsignia;
     this.tipoMision = tipoMision;
-    this.estado = EstadoMensaje.PENDIENTE;
+    this.estado = EstadoMensaje.NUEVO;
     this.cantidadDeIntentos = 0;
   }
 }

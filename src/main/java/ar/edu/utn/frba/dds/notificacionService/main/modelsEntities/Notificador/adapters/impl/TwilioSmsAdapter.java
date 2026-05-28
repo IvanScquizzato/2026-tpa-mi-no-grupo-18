@@ -1,0 +1,64 @@
+package ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.adapters.impl;
+
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.adapters.AdapterEnviarSms;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.Notificacion;
+import com.twilio.Twilio;
+import com.twilio.rest.api.v2010.account.Message;
+import com.twilio.type.PhoneNumber;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+@Component
+public class TwilioSmsAdapter implements AdapterEnviarSms {
+  @Autowired
+  private Environment env;
+
+  @Override
+  public boolean enviar(Notificacion notificacion, String destinatario) {
+    String accountSid = env.getProperty("TWILIO_ACCOUNT_SID");
+    String authToken = env.getProperty("TWILIO_AUTH_TOKEN");
+    String fromNumber = env.getProperty("TWILIO_SMS_FROM");
+
+    System.out.println("[DEBUG] Intentando enviar SMS con Twilio...");
+    System.out.println("[DEBUG] Account SID: " + (accountSid != null ? accountSid.substring(0, 5) + "..." : "MISSING"));
+    System.out.println("[DEBUG] From Number: " + (fromNumber != null ? fromNumber : "MISSING"));
+
+    try {
+      if (accountSid == null || authToken == null || fromNumber == null) {
+        System.out.println("[MOCK] SMS simulado (faltan credenciales o remitente): " + destinatario);
+        return true;
+      }
+      Twilio.init(accountSid, authToken);
+
+
+      String cleanDest = destinatario.trim().replaceAll("\\s+", "").replaceAll("-", "");
+
+      if (!cleanDest.startsWith("+")) {
+        cleanDest = "+" + cleanDest;
+      }
+
+
+      // Si es +549XXXXXXXXXX (13 dígitos), le sacamos el 9 para que quede +54XXXXXXXXXX (12 dígitos)
+      if (cleanDest.startsWith("+549") && cleanDest.length() == 14) {
+        cleanDest = "+54" + cleanDest.substring(4);
+        System.out.println("[DEBUG] Aplicado fix Argentina: removido el '9' del destinatario -> " + cleanDest);
+      }
+
+      System.out.println("[DEBUG] Enviando SMS a: " + cleanDest + " desde: " + fromNumber);
+
+      Message message = Message.creator(
+          new PhoneNumber(cleanDest),
+          new PhoneNumber(fromNumber),
+          notificacion.getMensaje()
+      ).create();
+
+      System.out.println("SMS enviado con éxito. SID: " + message.getSid());
+      return true;
+    } catch (Exception e) {
+      System.err.println("Error enviando SMS a " + destinatario + ": " + e.getMessage());
+      e.printStackTrace(); // Agregamos stacktrace para ver mejor el error
+      return false;
+    }
+  }
+}

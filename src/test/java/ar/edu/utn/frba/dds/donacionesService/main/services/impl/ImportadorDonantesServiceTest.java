@@ -1,8 +1,7 @@
-package ar.edu.utn.frba.dds.donacionesServices.main;
-/*
+package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
 
-import ar.edu.utn.frba.dds.donacionesService.main.ImportadorDeCsv;
-import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.PersonaJuridica;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donacionesService.main.utils.CsvHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -16,16 +15,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+public class ImportadorDonantesServiceTest {
 
-public class ImportadorDeCsvTest {
-
-    private ImportadorDeCsv importadorDeCsv;
-
+    private ImportadorDonantesService importador;
     private MultipartFile archivoCsvMock;
 
     @BeforeEach
-    void setup() throws Exception{
-        importadorDeCsv = new ImportadorDeCsv();
+    void setUp() throws Exception {
+        importador = new ImportadorDonantesService(new CsvHelper());
 
         Path path = Paths.get(ClassLoader
                 .getSystemResource("donacionesService/donantes_import_20000_UTF8_BOM.csv")
@@ -34,21 +31,18 @@ public class ImportadorDeCsvTest {
         byte[] content = Files.readAllBytes(path);
 
         archivoCsvMock = new MockMultipartFile(
-                "file", // el nombre del parámetro que suele esperar el controller
+                "file",
                 "donantes_import_20000_UTF8_BOM.csv",
                 "text/csv",
                 content
         );
-
     }
-    @Test
-    void ImportadorTest(){
 
-        List<IDonante> resultado = importadorDeCsv.ImportarCsv(archivoCsvMock);
+    @Test
+    void importarCsv_deberiaRetornarListaDeDonantes() {
+        List<Donante> resultado = importador.importar(archivoCsvMock);
 
         assertNotNull(resultado);
         assertEquals(20000, resultado.size());
-
     }
 }
-*/
