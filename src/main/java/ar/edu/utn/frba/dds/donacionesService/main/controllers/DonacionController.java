@@ -4,41 +4,56 @@ package ar.edu.utn.frba.dds.donacionesService.main.controllers;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.services.DonacionService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RestController
 @RequestMapping("/donanciones-service/donaciones")
 public class DonacionController {
 
+  private final DonacionService donacionService;
+
+  public DonacionController(DonacionService donacionService) {
+    this.donacionService = donacionService;
+  }
+
   @GetMapping("/")
   public List<DonacionResponse> obtenerTodasLasDonaciones(){
-    return null;
+    return donacionService.obtenerTodas();
   }
 
   @GetMapping("/donante/{idDonante}")
   public List<DonacionResponse> obtenerDonacionesDeUnDonante(@PathVariable Long idDonante) {
-    return null;
+    return donacionService.obtenerDonaciones(idDonante);
   }
 
   @PostMapping
-  public DonacionResponse crearDonacion(@RequestBody CrearDonacionRequest request) {
-    return null;
-  }
-
-  @PutMapping("/{id}/estado")
-  public DonacionResponse actualizarEstadoDonacion(@PathVariable Long id){
-    return null;
+  public List<DonacionResponse> crearDonacion(@RequestBody CrearDonacionRequest request) {
+    return donacionService.crearDonacion(request);
   }
 
   @PatchMapping("/{id}/estado")
   public DonacionResponse actualizarEstadoDonacion(@PathVariable Long id, @RequestBody CambiarEstadoRequest request) {
-    return null;
+    return this.donacionService.actualizarEstado(id, request);
   }
 
   @DeleteMapping("/{id}")
   public void eliminarDonacion(@PathVariable Long id) {
+    this.donacionService.eliminarDonacion(id);
+  }
 
+  @GetMapping("/matcheador")
+  public List<SugerenciaMatchResponse> mostrarResultadoDeSeleccion(){
+    return this.donacionService.sugerenciaDeMatcheoDeDonacion();
+  }
+
+  @PostMapping("/matcheador/{idMatcheo}/{idNecesidadRecibidora}")
+  public void seleccionarEntidadParaDonacion(@PathVariable Long idMatcheo, @PathVariable Long idNecesidadRecibidora){
+    this.donacionService.seleccionarNecesidad(idMatcheo, idNecesidadRecibidora);
   }
 
 }

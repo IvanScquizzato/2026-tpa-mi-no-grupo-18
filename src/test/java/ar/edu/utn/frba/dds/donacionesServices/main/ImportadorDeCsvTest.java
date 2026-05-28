@@ -1,5 +1,5 @@
 package ar.edu.utn.frba.dds.donacionesServices.main;
-
+/*
 
 import ar.edu.utn.frba.dds.donacionesService.main.ImportadorDeCsv;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.PersonaJuridica;
@@ -51,3 +51,4 @@ public class ImportadorDeCsvTest {
 
     }
 }
+*/

@@ -17,13 +17,13 @@ public class Juridica {
   private String razonSocial;
   private TipoPersonaJuridica tipoJuridicia;
   private String rubro;
-  private List<Representantes> representantes = new ArrayList<>();
+  private List<Representante> representantes = new ArrayList<>();
 
-  public void agregarRepresentante(Representantes representante) {
+  public void agregarRepresentante(Representante representante) {
     this.representantes.add(representante);
   }
 
-  public List<Representantes> getRepresentantes() {
+  public List<Representante> getRepresentantes() {
     return this.representantes;
   }
 }
