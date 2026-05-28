@@ -1,77 +1,37 @@
 {
 	"info": {
-		"_postman_id": "d1c2b3a4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
-		"name": "DonaTrack Notifications",
+		"_postman_id": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5g",
+		"name": "Notifications Tests",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
 		{
-			"name": "Enviar WhatsApp",
+			"name": "Enviar Notificación Multi-Canal",
 			"request": {
 				"method": "POST",
-				"header": [],
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n  \"mensaje\": \"hola desde twilio\",\r\n  \"plantillaCanal\": {\r\n    \"remitente\": \"+14155238886\"\r\n  }\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
+					"raw": "{\n    \"nombreDestinatario\": \"Facundo Ramos\",\n    \"mensaje\": \"Este es un mensaje de prueba centralizado para múltiples canales.\",\n    \"contactos\": [\n        {\n            \"valor\": \"facu.ramos@example.com\",\n            \"tipo\": \"EMAIL\"\n        },\n        {\n            \"valor\": \"+5491122334455\",\n            \"tipo\": \"WHATSAPP\"\n        }\n    ]\n}"
 				},
 				"url": {
-					"raw": "http://localhost:8080/whatsapp/enviar?contacto=+5491139393202",
+					"raw": "http://localhost:8080/notificaciones/enviar",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "8080",
 					"path": [
-						"whatsapp",
+						"notificaciones",
 						"enviar"
-					],
-					"query": [
-						{
-							"key": "contacto",
-							"value": "+5491139393202"
-						}
 					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Enviar SMS",
-			"request": {
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n  \"mensaje\": \"hola desde twilio\",\r\n  \"plantillaCanal\": {\r\n    \"remitente\": \"+14155238886\"\r\n  }\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
 				},
-				"url": {
-					"raw": "http://localhost:8080/sms/enviar?contacto=+5491139393202",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "8080",
-					"path": [
-						"sms",
-						"enviar"
-					],
-					"query": [
-						{
-							"key": "contacto",
-							"value": "+5491139393202"
-						}
-					]
-				}
+				"description": "Endpoint centralizado para enviar notificaciones a uno o varios medios de contacto simultáneamente."
 			},
 			"response": []
 		}

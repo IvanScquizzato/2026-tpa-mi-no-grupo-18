@@ -5,19 +5,12 @@ import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.destinatario.
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.estadosNotificacion.TipoDeEstado;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.MedioDeContacto;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.Notificacion;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public class GestorNotificaciones {
 
-  @Autowired
   private List<Notificador> notificadores;
-
-  public GestorNotificaciones() {
-  }
 
   public GestorNotificaciones(List<Notificador> notificadores) {
     this.notificadores = notificadores;
