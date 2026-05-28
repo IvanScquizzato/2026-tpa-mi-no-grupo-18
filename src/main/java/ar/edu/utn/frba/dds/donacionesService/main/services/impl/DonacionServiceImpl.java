@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.*;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Bien;
@@ -26,9 +27,11 @@ import ar.edu.utn.frba.dds.donacionesService.main.repositories.SugerenciaMatchRe
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonacionService;
 import org.springframework.stereotype.Service;
 
+
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -39,14 +42,15 @@ public class DonacionServiceImpl implements DonacionService {
   private final DonanteRepository donanteRepository;
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final SugerenciaMatchRepository sugerenciaMatchRepository;
+  private final IncentivosClient incentivosClient;
   private final NotificacionService notificacionService;
 
-  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, NotificacionService notificacionService) {
+  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.sugerenciaMatchRepository = sugerenciaMatchRepository;
-    this.notificacionService = notificacionService;
+    this.incentivosClient = incentivosClient;
   }
 
   @Override
@@ -100,6 +104,16 @@ public class DonacionServiceImpl implements DonacionService {
       donacion.setIdDonante(request.idDonante());
       donacion.setDescripcionGeneral(request.descripcionGeneral());
       this.donacionRepository.guardar(donacion);
+
+      // Se agrega la entidad beneficiaria en null, porque todavía no se asignó la donación
+      this.incentivosClient.agregarDonacion(
+              request.idDonante(),
+              donacion.getCantidad(),
+              donacion.getSubcategoria().getNombre(),
+              donacion.getSubcategoria().getCategoria().getNombre(),
+              donacion.getFechaDeCreacion(),
+              null
+              );
     });
 
     return donaciones.stream()
@@ -281,6 +295,7 @@ public void realizarMatcheoDonaciones(){
     entidadBeneficiariaRepository.guardar(necesidad.getEntidadBeneficiaria());
 
     donacionRepository.guardar(donacion);
+    incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
 
     /*
     // Notificaciones de asignación (Casos 2 y 3)

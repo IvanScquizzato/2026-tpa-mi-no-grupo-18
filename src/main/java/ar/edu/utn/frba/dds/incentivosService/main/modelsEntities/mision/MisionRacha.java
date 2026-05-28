@@ -3,11 +3,13 @@ package ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.mision;
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.donante.Insignia;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
 
 public class MisionRacha extends Mision{
+    @Setter
     Double mesesConsecutivos;
 
     public MisionRacha(Insignia insignia, Double mesesConsecutivos) {

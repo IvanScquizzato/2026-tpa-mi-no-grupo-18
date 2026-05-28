@@ -1,8 +1,9 @@
 package ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.donacion;
 
 import lombok.Getter;
+import lombok.Setter;
 
 public class EntidadBeneficiaria {
-    @Getter
+    @Getter @Setter
     String razonSocial;
 }

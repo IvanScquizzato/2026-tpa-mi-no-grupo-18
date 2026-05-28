@@ -1,0 +1,107 @@
+package ar.edu.utn.frba.dds.donacionesService.main.infrastructure.impl;
+
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.ActualizarDonacionIncentivos;
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.IncentivosClient;
+import ar.edu.utn.frba.dds.incentivosService.main.dtos.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.incentivosService.main.dtos.CrearDonanteRequest;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestTemplate;
+
+import java.time.LocalDate;
+
+@Component
+public class IncentivosRestAdapter implements IncentivosClient {
+
+    private final RestTemplate restTemplate;
+    private final String incentivosServiceUri;
+    int intentosMaximos = 3;
+
+    public IncentivosRestAdapter(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+        this.incentivosServiceUri = "http://localhost:8081/incentivos-service";
+    }
+
+    @Override
+    public void agregarDonacion(Long idDonante, Double cantidadBienes, String nombreSubcategoria, String nombreCategoria, LocalDate fecha, Long idEntidadBeneficiaria) {
+        String crearDonantePath = "/donacion";
+        String uri = this.incentivosServiceUri + crearDonantePath;
+        int intentosActuales = 0;
+        long tiempoDeEspera = 1000; // en ms, equivalente a un seg
+        while (intentosActuales < intentosMaximos) {
+            try {
+                CrearDonacionRequest donacion = new CrearDonacionRequest(idDonante, fecha, cantidadBienes, nombreSubcategoria, nombreCategoria, idEntidadBeneficiaria);
+                restTemplate.postForEntity(uri, donacion, Void.class);
+            } catch (HttpServerErrorException e) {
+                intentosActuales++;
+                if (intentosActuales == intentosMaximos) { throw e; }
+                try {
+                    Thread.sleep(tiempoDeEspera);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("Hilo interrumpido durante el reintento", ie);
+                }
+                tiempoDeEspera *= 2;
+            } catch (HttpClientErrorException e) {
+                // En caso de ser un 404, lo cacheamos aparte
+                throw e;
+            }
+        }
+    }
+
+    @Override
+    public void actualizarDonacion(Long idDonacion, String razonSocialEntidadBeneficiaria) {
+        String crearDonantePath = "/donacion";
+        String uri = this.incentivosServiceUri + crearDonantePath;
+        int intentosActuales = 0;
+        long tiempoDeEspera = 1000; // en ms, equivalente a un seg
+        while (intentosActuales < intentosMaximos) {
+            try {
+                ActualizarDonacionIncentivos donacion = new ActualizarDonacionIncentivos(idDonacion, razonSocialEntidadBeneficiaria);
+                restTemplate.put(uri, donacion);
+            } catch (HttpServerErrorException e) {
+                intentosActuales++;
+                if (intentosActuales == intentosMaximos) { throw e; }
+                try {
+                    Thread.sleep(tiempoDeEspera);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("Hilo interrumpido durante el reintento", ie);
+                }
+                tiempoDeEspera *= 2;
+            } catch (HttpClientErrorException e) {
+                // En caso de ser un 404, lo cacheamos aparte
+                throw e;
+            }
+        }
+    }
+
+    @Override
+    public void agregarDonante(DonanteResponse donante) {
+        String crearDonantePath = "/donante";
+        String uri = this.incentivosServiceUri + crearDonantePath;
+        int intentosActuales = 0;
+        long tiempoDeEspera = 1000; // en ms, equivalente a un seg
+        CrearDonanteRequest donanteDto = new CrearDonanteRequest(donante.id());
+        while (intentosActuales < intentosMaximos) {
+            try {
+                restTemplate.postForEntity(uri, donanteDto, Void.class);
+            } catch (HttpServerErrorException e) {
+                intentosActuales++;
+                if (intentosActuales == intentosMaximos) { throw e; }
+                try {
+                    Thread.sleep(tiempoDeEspera);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("Hilo interrumpido durante el reintento", ie);
+                }
+                tiempoDeEspera *= 2;
+            } catch (HttpClientErrorException e) {
+                // En caso de ser un 404, lo cacheamos aparte
+                throw e;
+            }
+        }
+    }
+}

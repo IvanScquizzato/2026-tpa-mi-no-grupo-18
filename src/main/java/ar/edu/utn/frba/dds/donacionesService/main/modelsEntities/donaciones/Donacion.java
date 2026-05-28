@@ -24,6 +24,8 @@ public class Donacion {
     @Getter(lombok.AccessLevel.NONE)
     private List<Bien> bienes = new ArrayList<>();
     private String descripcionGeneral;
+    @Getter
+    private Necesidad necesidad;
     @Getter(lombok.AccessLevel.NONE)
     private List<EstadoDeUnaDonacion> estadosDeDonaciones = new ArrayList<>();
 

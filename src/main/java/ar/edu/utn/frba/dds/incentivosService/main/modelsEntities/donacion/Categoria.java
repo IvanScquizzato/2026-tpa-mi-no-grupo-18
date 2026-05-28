@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.donacion;
 
-import lombok.Getter;
-
+import lombok.Data;
+@Data
 public class Categoria {
-    @Getter
     String nombre;
 }

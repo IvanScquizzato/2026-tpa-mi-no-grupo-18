@@ -8,6 +8,8 @@ import java.time.LocalDate;
 
 @Data
 public class Donacion {
+    Long id;
+    Long idDonante;
     LocalDate fecha;
     Integer cantidadDeBien;
     Subcategoria subcategoria;

@@ -21,22 +21,24 @@ public class CategoriaDonante {
         this.donante = donante;
     }
 
-    private Mision getMisionActual(){
+    public Mision getMisionActual(){
         return this.misiones.get(indexMisionActual);
     }
 
     public void registrarDonacion(Donacion donacion){
         if(!this.estaCompleta()) {
             this.getMisionActual().registrarDonacion(donacion);
-            if (this.getMisionActual().estaCompleta()) {
-                this.completarMisionActual();
-                if (this.estaCompleta()) {
-                    this.completar();
-                }
+            this.completarMisionSiEstaCompleta();
+        }
+    }
+    public void completarMisionSiEstaCompleta(){
+        if (this.getMisionActual().estaCompleta()) {
+            this.completarMisionActual();
+            if (this.estaCompleta()) {
+                this.completar();
             }
         }
     }
-
     public Double getProgresoMisionActual(){
         return this.misiones.get(indexMisionActual).progreso();
     }

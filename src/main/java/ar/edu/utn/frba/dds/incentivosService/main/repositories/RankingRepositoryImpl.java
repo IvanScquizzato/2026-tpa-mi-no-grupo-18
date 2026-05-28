@@ -1,0 +1,23 @@
+package ar.edu.utn.frba.dds.incentivosService.main.repositories;
+
+import ar.edu.utn.frba.dds.incentivosService.main.modelsEntities.donante.RankingDonantes;
+
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class RankingRepositoryImpl implements RankingRepository{
+    private final List<RankingDonantes> rankings = new ArrayList<>();
+
+    @Override
+    public void guardar(RankingDonantes ranking) {
+        rankings.removeIf(r -> r.getPeriodo().equals(ranking.getPeriodo()));
+        rankings.add(ranking);
+    }
+
+    @Override
+    public Optional<RankingDonantes> findUltimoRanking() {
+        return Optional.ofNullable(this.rankings.getLast());
+    }
+}

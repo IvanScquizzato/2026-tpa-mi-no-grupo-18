@@ -13,14 +13,19 @@ import java.util.List;
 
 @Data
 public class Donante {
+    @Getter @Setter private Long id;
     List<Donacion> donaciones;
     CategoriaDonante categoria;
     List<Insignia> insignias;
-    List<Mision> misiones;
+    List<Mision> misionesCompletadas;
 
     public void registrarDonacion(Donacion donacion){
         donaciones.add(donacion);
         this.categoria.registrarDonacion(donacion);
+    }
+
+    public void completarMisionSiEstaCompleta(){
+        this.categoria.completarMisionSiEstaCompleta();
     }
 
     public List<Donacion> getDonacionesPorPeriodo(LocalDate fecha1, LocalDate fecha2){
@@ -41,6 +46,6 @@ public class Donante {
     }
 
     public void agregarMisionCompletada(Mision mision){
-        this.misiones.add(mision);
+        this.misionesCompletadas.add(mision);
     }
 }
