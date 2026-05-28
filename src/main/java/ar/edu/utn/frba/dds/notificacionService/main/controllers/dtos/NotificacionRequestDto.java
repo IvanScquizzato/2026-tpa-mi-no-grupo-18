@@ -16,4 +16,8 @@ public class NotificacionRequestDto {
     private String nombre;
     private String mensaje;
     private List<MedioDeContactoDto> contactos;
+
+    // Campos opcionales para notificaciones de dominio (Asignaciones)
+    private String detalleDonacion;
+    private String nombreEntidad;
 }

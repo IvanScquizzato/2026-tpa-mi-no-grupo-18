@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.notificacionService.main.controllers;
 
-import ar.edu.utn.frba.dds.notificacionService.main.controllers.dtos.NotificacionAsignacionDto;
 import ar.edu.utn.frba.dds.notificacionService.main.controllers.dtos.NotificacionRequestDto;
 import ar.edu.utn.frba.dds.notificacionService.main.services.NotificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +29,7 @@ public class NotificacionController {
     }
 
     @PostMapping("/asignacion-entidad")
-    public String notificarAsignacionEntidad(@RequestBody NotificacionAsignacionDto request) {
+    public String notificarAsignacionEntidad(@RequestBody NotificacionRequestDto request) {
         notificacionService.notificarAsignacionEntidad(
                 request.getNombre(),
                 request.getContactos(),
@@ -40,7 +39,7 @@ public class NotificacionController {
     }
 
     @PostMapping("/asignacion-donante")
-    public String notificarAsignacionDonante(@RequestBody NotificacionAsignacionDto request) {
+    public String notificarAsignacionDonante(@RequestBody NotificacionRequestDto request) {
         notificacionService.notificarAsignacionDonante(
                 request.getNombre(),
                 request.getContactos(),

@@ -6,7 +6,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.representante.Representan
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.notificacionService.main.services.NotificacionService;
+import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonanteService;
@@ -28,12 +28,12 @@ public class DonanteServiceImpl implements DonanteService {
 
   private final DonanteRepository donanteRepository;
   private final DonacionRepository donacionRepository;
-  private final NotificacionService notificacionService;
+  private final NotificacionClient notificacionClient;
 
-  public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionService notificacionService) {
+  public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionClient notificacionClient) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
-    this.notificacionService = notificacionService;
+    this.notificacionClient = notificacionClient;
   }
 
   //----------------------------------------------Get de todos los donantes-------------------------------------------
@@ -171,7 +171,7 @@ public class DonanteServiceImpl implements DonanteService {
                   .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
                   .collect(Collectors.toList());
 
-          notificacionService.notificarInactividad(nombre, contactosMapeados);
+          notificacionClient.notificarInactividad(nombre, contactosMapeados);
         }
       }
     }
