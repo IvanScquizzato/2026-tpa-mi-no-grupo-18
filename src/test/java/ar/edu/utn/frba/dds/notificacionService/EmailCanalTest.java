@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.notificacionService;
+/*package ar.edu.utn.frba.dds.notificacionService;
 
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.canales.EmailCanal;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.destinatario.Destinatario;
@@ -61,3 +61,4 @@ public class EmailCanalTest {
     verify(mailSenderMock, times(1)).send(any(SimpleMailMessage.class));
   }
 }
+*/

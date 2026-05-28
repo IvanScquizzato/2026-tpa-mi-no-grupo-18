@@ -7,7 +7,7 @@ import java.util.List;
 public record HumanoCreateRequest(
     String nombre,
     String apellido,
-    Date fechaDeNacimiento,
+    LocalDate fechaDeNacimiento,
     String genero,
     String numeroDeDocumento,
     List<MedioDeContactoDTO> contactos

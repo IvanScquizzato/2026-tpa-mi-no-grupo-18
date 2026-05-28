@@ -45,12 +45,13 @@ public class DonacionServiceImpl implements DonacionService {
   private final IncentivosClient incentivosClient;
   private final NotificacionService notificacionService;
 
-  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient) {
+  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionService notificacionService) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.sugerenciaMatchRepository = sugerenciaMatchRepository;
     this.incentivosClient = incentivosClient;
+    this.notificacionService = notificacionService;
   }
 
   @Override

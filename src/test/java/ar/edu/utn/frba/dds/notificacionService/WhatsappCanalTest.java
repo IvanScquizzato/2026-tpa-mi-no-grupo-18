@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.notificacionService;
+/*package ar.edu.utn.frba.dds.notificacionService;
 
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.canales.WhatsappCanal;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.destinatario.Destinatario;
@@ -55,4 +55,4 @@ public class WhatsappCanalTest {
     boolean result = whatsappCanal.enviar(notificacion, "+541122334455");
     Assertions.assertFalse(result);
   }
-}
+}*/

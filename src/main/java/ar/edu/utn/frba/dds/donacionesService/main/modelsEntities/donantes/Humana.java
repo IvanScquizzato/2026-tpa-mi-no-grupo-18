@@ -23,7 +23,7 @@ import java.time.Period;
 public class Humana {
   private String nombre;
   private String apellido;
-  private Date fechaDeNacimiento;
+  private LocalDate fechaDeNacimiento;
   private String genero;
   private String numeroDeDocumento;
   private Direccion direccion;

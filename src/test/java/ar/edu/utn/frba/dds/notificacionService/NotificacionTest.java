@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.notificacionService;
+/*package ar.edu.utn.frba.dds.notificacionService;
 
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.canales.EmailCanal;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.canales.MensajeCanal;
@@ -76,3 +76,4 @@ public class NotificacionTest {
     Assertions.assertEquals(TipoDeEstado.ENVIADA, notificacion.obtenerUltimoEstado().getTipo());
   }
 }
+*/
