@@ -6,9 +6,10 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.representante.Representan
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.notificacionService.main.services.NotificacionService;
+import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonanteService;
-import ar.edu.utn.frba.dds.donacionesService.main.services.NotificadorDonacionesService;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.*;
@@ -27,12 +28,12 @@ public class DonanteServiceImpl implements DonanteService {
 
   private final DonanteRepository donanteRepository;
   private final DonacionRepository donacionRepository;
-  private final NotificadorDonacionesService notificadorDonacionesService;
+  private final NotificacionService notificacionService;
 
-  public DonanteServiceImpl(DonanteRepository donanteRepository,DonacionRepository donacionRepository,NotificadorDonacionesService notificadorDonacionesService) {
+  public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionService notificacionService) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
-    this.notificadorDonacionesService = notificadorDonacionesService;
+    this.notificacionService = notificacionService;
   }
 
   //----------------------------------------------Get de todos los donantes-------------------------------------------
@@ -124,7 +125,7 @@ public class DonanteServiceImpl implements DonanteService {
   private void agregarContactos(Donante donante, List<MedioDeContactoDTO> contactosDTO) {
     if (contactosDTO != null) {
       contactosDTO.forEach(dto -> {
-        MedioDeContacto medio = new MedioDeContacto(dto.tipo(), dto.valor());
+        MedioDeContacto medio = new MedioDeContacto(dto.tipo(), dto.valor(), true);
         donante.agregarContacto(medio);
       });
     }
@@ -132,12 +133,12 @@ public class DonanteServiceImpl implements DonanteService {
 
   private void agregarRepresentantes(Juridica juridica, List<RepresentanteDTO> representantesDTO) {
     if (representantesDTO != null) {
-      representantesDTO.forEach(dto -> {
+      representantesDTO.forEach(representanteDTO -> {
         MedioDeContacto medio = null;
-        if (dto.contacto() != null) {
-          medio = new MedioDeContacto(dto.contacto().tipo(), dto.contacto().valor());
+        if (representanteDTO.contacto() != null) {
+          medio = new MedioDeContacto(representanteDTO.contacto().tipo(), representanteDTO.contacto().valor(), true);
         }
-        Representante rep = new Representante(dto.nombre(), medio);
+        Representante rep = new Representante(representanteDTO.nombre(), medio);
         juridica.agregarRepresentante(rep);
       });
     }
@@ -165,10 +166,24 @@ public class DonanteServiceImpl implements DonanteService {
       if (ultimaDonacion.isPresent()) {
         long diasInactividad = ChronoUnit.DAYS.between(ultimaDonacion.get().getFechaDeCreacion(), LocalDate.now());
         if (diasInactividad > 20) {
-          notificadorDonacionesService.notificarInactividad(donante);
+          String nombre = obtenerNombreDonante(donante);
+          List<MedioDeContactoDto> contactosMapeados = donante.getContactos().stream()
+                  .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
+                  .collect(Collectors.toList());
+
+          notificacionService.notificarInactividad(nombre, contactosMapeados);
         }
       }
     }
+  }
+
+  private String obtenerNombreDonante(Donante donante) {
+    if (donante.getDatosDePersonaHumana() != null) {
+      return donante.getDatosDePersonaHumana().getNombre() + " " + donante.getDatosDePersonaHumana().getApellido();
+    } else if (donante.getDatosDeEntidadRepresentada() != null) {
+      return donante.getDatosDeEntidadRepresentada().getRazonSocial();
+    }
+    return "Donante";
   }
 }
 
