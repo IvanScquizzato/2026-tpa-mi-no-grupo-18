@@ -20,6 +20,7 @@ public class Donante {
   @Getter @Setter private Juridica datosDeEntidadRepresentada;
   @Getter @Setter private FormularioDeDonacion bienesADonar;
   private List<MedioDeContacto> contactos = new ArrayList<>();
+  private List<Donacion> donaciones = new ArrayList<>();
 
   public void agregarContacto(MedioDeContacto contacto) {
     this.contactos.add(contacto);
@@ -29,4 +30,11 @@ public class Donante {
     return this.contactos;
   }
 
+  public void agregarDonacion(Donacion donacion) {
+    this.donaciones.add(donacion);
+  }
+
+  public List<Donacion> getDonaciones() {
+    return this.donaciones;
+  }
 }
