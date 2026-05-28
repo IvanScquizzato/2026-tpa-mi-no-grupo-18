@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Bien
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.EstadoDeBienNoPerecedero;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.SegmentadorDeFormularioDonacion;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.matcheadorDonaciones.MatcheadorDonacion;
@@ -18,11 +19,12 @@ import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonacionRepositor
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Foto;
+import ar.edu.utn.frba.dds.notificacionService.main.services.NotificacionService;
+import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonacionService;
 import org.springframework.stereotype.Service;
-
 
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
 
@@ -37,12 +39,14 @@ public class DonacionServiceImpl implements DonacionService {
   private final DonanteRepository donanteRepository;
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final SugerenciaMatchRepository sugerenciaMatchRepository;
+  private final NotificacionService notificacionService;
 
-  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository) {
+  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, NotificacionService notificacionService) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.sugerenciaMatchRepository = sugerenciaMatchRepository;
+    this.notificacionService = notificacionService;
   }
 
   @Override
@@ -52,7 +56,7 @@ public class DonacionServiceImpl implements DonacionService {
 
   public DonacionResponse mapearDonacionResponse(Donacion donacion){
     List<BienResponse> bienesResponse = this.mapearBienes(donacion.getBienes());
-    
+
 
     EstadoDeUnaDonacion ultimoEstado = donacion.getEstadosDeDonaciones().getLast();
     TipoDeEstado estadoResponse = ultimoEstado.getTipo();
@@ -75,7 +79,7 @@ public class DonacionServiceImpl implements DonacionService {
   @Override
   public List<DonacionResponse> obtenerDonaciones(Long id){
     //Validamos que el donante exista antes de buscar sus donaciones
-    this.donanteRepository.findById(id); 
+    this.donanteRepository.findById(id);
     return donacionRepository.findByIdOwner(id).stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
   }
 
@@ -109,7 +113,7 @@ public class DonacionServiceImpl implements DonacionService {
         .orElseThrow(() -> new RuntimeException("No se encontró la donación con ID: " + id));
 
     TipoDeEstado nuevoTipo = TipoDeEstado.valueOf(request.nuevoEstado().toUpperCase());
-    
+
     EstadoDeUnaDonacion nuevoEstado = new EstadoDeUnaDonacion(
         nuevoTipo,
         request.fechaNuevoEstado() != null ? request.fechaNuevoEstado() : LocalDate.now(),
@@ -175,8 +179,8 @@ public class DonacionServiceImpl implements DonacionService {
     List<EntidadBeneficiaria> todasLasEntidades = entidadBeneficiariaRepository.findAll();
 
     MatcheadorDonacion matcheador = new MatcheadorDonacion(List.of(
-        new CompatibilidadSemantica(), 
-        new PrioridadSubAtendidos() 
+        new CompatibilidadSemantica(),
+        new PrioridadSubAtendidos()
     ));
 
     this.donacionRepository.findAll().stream()
@@ -277,6 +281,41 @@ public void realizarMatcheoDonaciones(){
     entidadBeneficiariaRepository.guardar(necesidad.getEntidadBeneficiaria());
 
     donacionRepository.guardar(donacion);
+
+    /*
+    // Notificaciones de asignación (Casos 2 y 3)
+    try {
+        // Mapear contactos de la entidad
+        List<MedioDeContactoDto> contactosEntidad = necesidad.getEntidadBeneficiaria().getContactos().stream()
+                .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
+                .collect(Collectors.toList());
+
+        // Notificar a la entidad beneficiaria
+        notificacionService.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
+
+        // Notificar al donante
+        donanteRepository.findById(donacion.getIdDonante()).ifPresent(donante -> {
+            String nombreDonante = obtenerNombreDonante(donante);
+            List<MedioDeContactoDto> contactosDonante = donante.getContactos().stream()
+                    .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
+                    .collect(Collectors.toList());
+
+            notificacionService.notificarAsignacionDonante(nombreDonante, contactosDonante, donacion.getDescripcionGeneral(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+        });
+    } catch (Exception e) {
+        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al enviar notificaciones de asignación: " + e.getMessage());
+    }
+    */
+
+  }
+
+  private String obtenerNombreDonante(Donante donante) {
+    if (donante.getDatosDePersonaHumana() != null) {
+        return donante.getDatosDePersonaHumana().getNombre() + " " + donante.getDatosDePersonaHumana().getApellido();
+    } else if (donante.getDatosDeEntidadRepresentada() != null) {
+        return donante.getDatosDeEntidadRepresentada().getRazonSocial();
+    }
+    return "Donante";
   }
 }
 

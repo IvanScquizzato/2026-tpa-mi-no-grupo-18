@@ -1,0 +1,79 @@
+{
+	"info": {
+		"_postman_id": "d1c2b3a4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+		"name": "DonaTrack Notifications",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Enviar WhatsApp",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"mensaje\": \"hola desde twilio\",\r\n  \"plantillaCanal\": {\r\n    \"remitente\": \"+14155238886\"\r\n  }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/whatsapp/enviar?contacto=+5491139393202",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"whatsapp",
+						"enviar"
+					],
+					"query": [
+						{
+							"key": "contacto",
+							"value": "+5491139393202"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Enviar SMS",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"mensaje\": \"hola desde twilio\",\r\n  \"plantillaCanal\": {\r\n    \"remitente\": \"+14155238886\"\r\n  }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/sms/enviar?contacto=+5491139393202",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"sms",
+						"enviar"
+					],
+					"query": [
+						{
+							"key": "contacto",
+							"value": "+5491139393202"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

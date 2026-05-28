@@ -13,4 +13,5 @@ public class MedioDeContacto{
 
 	private TipoDeContacto tipoDeContacto;
 	private String valorDelContacto;
+	private Boolean esPreferido;
 }
