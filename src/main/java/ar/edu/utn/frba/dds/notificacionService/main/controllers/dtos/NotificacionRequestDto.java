@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NotificacionRequestDto {
-    private String nombreDestinatario;
+    private String nombre;
     private String mensaje;
     private List<MedioDeContactoDto> contactos;
 }
