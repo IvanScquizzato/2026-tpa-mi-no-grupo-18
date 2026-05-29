@@ -33,7 +33,6 @@ public class DonacionController {
 
   @PostMapping
   public List<DonacionResponse> crearDonacion(@RequestBody CrearDonacionRequest request) {
-    System.out.println("eeee");
     return donacionService.crearDonacion(request);
   }
 

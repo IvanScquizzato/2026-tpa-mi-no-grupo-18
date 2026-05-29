@@ -35,7 +35,6 @@ public class DonanteController {
 
   @PostMapping
   public DonanteResponse agregarDonante(@RequestBody DonanteCreateRequest donanteCreateRequest){
-    System.out.println("🔴 ¡JACKSON FUNCIONÓ! Entrando al Controller...");
     return this.donanteService.agregarDonante(donanteCreateRequest);
   }
 
