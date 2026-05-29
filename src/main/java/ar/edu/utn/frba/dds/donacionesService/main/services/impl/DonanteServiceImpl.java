@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.representante.RepresentanteDTO;
+import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
@@ -29,11 +30,13 @@ public class DonanteServiceImpl implements DonanteService {
   private final DonanteRepository donanteRepository;
   private final DonacionRepository donacionRepository;
   private final NotificacionClient notificacionClient;
+  private final IncentivosClient incentivosClient;
 
-  public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionClient notificacionClient) {
+  public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionClient notificacionClient, IncentivosClient incentivosClient) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
     this.notificacionClient = notificacionClient;
+    this.incentivosClient = incentivosClient;
   }
 
   //----------------------------------------------Get de todos los donantes-------------------------------------------
@@ -94,7 +97,10 @@ public class DonanteServiceImpl implements DonanteService {
       this.agregarContactos(donante, juridicoReq.contactos());
     }
     this.donanteRepository.guardarDonante(donante);
-    return this.mapear(donante);
+
+    DonanteResponse donanteResponse = this.mapear(donante);
+    this.incentivosClient.agregarDonante(donanteResponse);
+    return donanteResponse;
   }
 
   private Juridica crearJuridica(JuridicoCreateRequest juridicaRequest){
