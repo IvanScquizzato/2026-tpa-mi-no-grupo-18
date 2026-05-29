@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.notificacionService.main.services;
 
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.Notificador;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.destinatario.Destinatario;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.gestorNotificacion.GestorNotificaciones;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.MedioDeContacto;
@@ -16,7 +17,7 @@ import java.util.stream.Collectors;
 public class NotificacionServiceImpl implements NotificacionService {
 
     @Autowired
-    private GestorNotificaciones gestorNotificaciones;
+    private List<Notificador> notificadores;
 
     @Override
     public void notificarInactividad(String nombreDestinatario, List<MedioDeContactoDto> contactos) {
@@ -36,6 +37,11 @@ public class NotificacionServiceImpl implements NotificacionService {
         enviarNotificacion(contactosDonante, nombreDonante, mensaje);
     }
 
+    @Override
+    public void enviarNotificacionGeneral(String nombreDestinatario, List<MedioDeContactoDto> contactos, String mensaje) {
+        enviarNotificacion(contactos, nombreDestinatario, mensaje);
+    }
+
     private void enviarNotificacion(List<MedioDeContactoDto> contactosDto, String nombre, String mensaje) {
         List<MedioDeContacto> contactosMapeados = contactosDto.stream()
                 .map(this::mapearMedioDeContacto)
@@ -46,6 +52,7 @@ public class NotificacionServiceImpl implements NotificacionService {
         notificacion.setDestinatario(destinatario);
         notificacion.setMensaje(mensaje);
 
+        GestorNotificaciones gestorNotificaciones = new GestorNotificaciones(notificadores);
         gestorNotificaciones.despachadorDeNotificaciones(notificacion, mensaje);
     }
 

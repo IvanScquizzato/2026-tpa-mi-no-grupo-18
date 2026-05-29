@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.incentivosService.main;
 
-import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.client.RestTemplate;
@@ -15,6 +15,8 @@ public class IncentivosServiceApplication {
   }
 
   public static void main(String[] args) {
-    SpringApplication.run(IncentivosServiceApplication.class, args);
+    new SpringApplicationBuilder(IncentivosServiceApplication.class)
+        .profiles("dev", "incentivos")
+        .run(args);
   }
 }

@@ -1,75 +1,121 @@
 {
 	"info": {
-		"_postman_id": "d1c2b3a4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
-		"name": "DonaTrack Notifications",
+		"_postman_id": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5g",
+		"name": "Notifications Tests - Unified API",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
 		{
-			"name": "Enviar WhatsApp",
+			"name": "1. Enviar Notificación General (Multi-Canal)",
 			"request": {
 				"method": "POST",
-				"header": [],
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n  \"mensaje\": \"hola desde twilio\",\r\n  \"plantillaCanal\": {\r\n    \"remitente\": \"+14155238886\"\r\n  }\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
+					"raw": "{\n    \"nombre\": \"Facundo Ramos\",\n    \"mensaje\": \"Hola, este es un mensaje unificado\",\n    \"contactos\": [\n        {\n            \"valor\": \"+5491139393202\",\n            \"tipo\": \"WHATSAPP\"\n        },\n        {\n            \"valor\": \"facu@example.com\",\n            \"tipo\": \"EMAIL\"\n        }\n    ]\n}"
 				},
 				"url": {
-					"raw": "http://localhost:8080/whatsapp/enviar?contacto=+5491139393202",
+					"raw": "http://localhost:8082/notificaciones/enviar",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
-					"port": "8080",
+					"port": "8082",
 					"path": [
-						"whatsapp",
+						"notificaciones",
 						"enviar"
-					],
-					"query": [
-						{
-							"key": "contacto",
-							"value": "+5491139393202"
-						}
 					]
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "Enviar SMS",
+			"name": "2. Notificar Inactividad",
 			"request": {
 				"method": "POST",
-				"header": [],
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n  \"mensaje\": \"hola desde twilio\",\r\n  \"plantillaCanal\": {\r\n    \"remitente\": \"+14155238886\"\r\n  }\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
+					"raw": "{\n    \"nombre\": \"Facundo Ramos\",\n    \"contactos\": [\n        {\n            \"valor\": \"facu@example.com\",\n            \"tipo\": \"EMAIL\"\n        }\n    ]\n}"
 				},
 				"url": {
-					"raw": "http://localhost:8080/sms/enviar?contacto=+5491139393202",
+					"raw": "http://localhost:8082/notificaciones/inactividad",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
-					"port": "8080",
+					"port": "8082",
 					"path": [
-						"sms",
-						"enviar"
+						"notificaciones",
+						"inactividad"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3. Notificar Asignación a Entidad",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"nombre\": \"Comedor Solidario\",\n    \"contactos\": [\n        {\n            \"valor\": \"comedor@solidario.com\",\n            \"tipo\": \"EMAIL\"\n        }\n    ],\n    \"detalleDonacion\": \"Caja de alimentos no perecederos\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8082/notificaciones/asignacion-entidad",
+					"protocol": "http",
+					"host": [
+						"localhost"
 					],
-					"query": [
-						{
-							"key": "contacto",
-							"value": "+5491139393202"
-						}
+					"port": "8082",
+					"path": [
+						"notificaciones",
+						"asignacion-entidad"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4. Notificar Asignación a Donante",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"nombre\": \"Facundo Ramos\",\n    \"contactos\": [\n        {\n            \"valor\": \"+5491139393202\",\n            \"tipo\": \"WHATSAPP\"\n        }\n    ],\n    \"detalleDonacion\": \"Caja de alimentos no perecederos\",\n    \"nombreEntidad\": \"Comedor Solidario\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8082/notificaciones/asignacion-donante",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"notificaciones",
+						"asignacion-donante"
 					]
 				}
 			},

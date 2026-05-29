@@ -3,10 +3,11 @@ package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.representante.RepresentanteDTO;
+import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.notificacionService.main.services.NotificacionService;
+import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonanteService;
@@ -28,12 +29,14 @@ public class DonanteServiceImpl implements DonanteService {
 
   private final DonanteRepository donanteRepository;
   private final DonacionRepository donacionRepository;
-  private final NotificacionService notificacionService;
+  private final NotificacionClient notificacionClient;
+  private final IncentivosClient incentivosClient;
 
-  public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionService notificacionService) {
+  public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionClient notificacionClient, IncentivosClient incentivosClient) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
-    this.notificacionService = notificacionService;
+    this.notificacionClient = notificacionClient;
+    this.incentivosClient = incentivosClient;
   }
 
   //----------------------------------------------Get de todos los donantes-------------------------------------------
@@ -94,7 +97,10 @@ public class DonanteServiceImpl implements DonanteService {
       this.agregarContactos(donante, juridicoReq.contactos());
     }
     this.donanteRepository.guardarDonante(donante);
-    return this.mapear(donante);
+
+    DonanteResponse donanteResponse = this.mapear(donante);
+    this.incentivosClient.agregarDonante(donanteResponse);
+    return donanteResponse;
   }
 
   private Juridica crearJuridica(JuridicoCreateRequest juridicaRequest){
@@ -171,7 +177,7 @@ public class DonanteServiceImpl implements DonanteService {
                   .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
                   .collect(Collectors.toList());
 
-          notificacionService.notificarInactividad(nombre, contactosMapeados);
+          notificacionClient.notificarInactividad(nombre, contactosMapeados);
         }
       }
     }

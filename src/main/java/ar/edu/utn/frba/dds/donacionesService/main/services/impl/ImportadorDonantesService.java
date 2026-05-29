@@ -120,7 +120,7 @@ public class ImportadorDonantesService {
                     new MedioDeContacto();
 
             telefono.setTipoDeContacto(
-                    TipoDeContacto.TELEFONO
+                    TipoDeContacto.SMS
             );
 
             telefono.setValorDelContacto(
