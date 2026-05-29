@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.donacionesService.main.infrastructure.impl;
 import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.notificacionService.main.controllers.dtos.NotificacionRequestDto;
 import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
@@ -13,11 +14,12 @@ public class NotificacionRestAdapter implements NotificacionClient {
 
     private final RestTemplate restTemplate;
     private final String notificacionServiceUri;
-
-    public NotificacionRestAdapter(RestTemplate restTemplate) {
+    private final String notificacionesPort;
+    public NotificacionRestAdapter(RestTemplate restTemplate, @Value("${notificaciones-port}") String notificacionesPort) {
         this.restTemplate = restTemplate;
+        this.notificacionesPort = notificacionesPort;
         // El servicio de notificaciones corre en el puerto 8082
-        this.notificacionServiceUri = "http://localhost:8082/notificaciones";
+        this.notificacionServiceUri = "http://localhost:"+this.notificacionesPort+"/notificaciones";
     }
 
     @Override

@@ -3,3 +3,6 @@ spring:
     name: donaciones-service
 server:
   port: 8080
+incentivos-port: 8081
+
+notificaciones-port: 8082

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.incentivosService.main.dtos.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.incentivosService.main.dtos.CrearDonanteRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -20,9 +21,12 @@ public class IncentivosRestAdapter implements IncentivosClient {
     private final String incentivosServiceUri;
     int intentosMaximos = 3;
 
-    public IncentivosRestAdapter(RestTemplate restTemplate) {
+
+    private String incetivosPort;
+    public IncentivosRestAdapter(RestTemplate restTemplate, @Value("${incentivos-port}") String incetivosPort) {
         this.restTemplate = restTemplate;
-        this.incentivosServiceUri = "http://localhost:8081/incentivos-service";
+        this.incetivosPort = incetivosPort;
+        this.incentivosServiceUri = "http://localhost:" + this.incetivosPort +"/incentivos-service";
     }
 
     @Override
