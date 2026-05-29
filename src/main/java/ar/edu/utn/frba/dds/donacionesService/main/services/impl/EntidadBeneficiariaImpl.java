@@ -118,6 +118,13 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     dir.setCalle(request.calle());
     dir.setAltura(request.altura());
     entidadBeneficiaria.setDireccion(dir);
+
+    if (request.contactos() != null) {
+      entidadBeneficiaria.getContactos().clear();
+      request.contactos().forEach(dto -> {
+        entidadBeneficiaria.agregarContacto(new MedioDeContacto(dto.tipo(), dto.valor(), true));
+      });
+    }
     
     if (request.representantes() != null) {
       entidadBeneficiaria.getRepresentantes().clear();
@@ -137,6 +144,10 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   private EntidadBeneficiariaResponse mapearEntidadResponse(EntidadBeneficiaria entidad) {
+    List<MedioDeContactoDTO> contactoDTOS = entidad.getContactos().stream()
+        .map(contacto -> new MedioDeContactoDTO(contacto.getTipoDeContacto(), contacto.getValorDelContacto()))
+        .collect(Collectors.toList());
+
     List<RepresentanteDTO> representanteDTOS = entidad.getRepresentantes().stream()
         .map(this::mapearRepresentante)
         .collect(Collectors.toList());
@@ -149,6 +160,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       entidad.getId(),
       entidad.getRazonSocial(),
       entidad.getTipo() != null ? entidad.getTipo().toString() : null,
+      contactoDTOS,
       representanteDTOS,
       necesidadesDtos
     );
