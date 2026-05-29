@@ -32,7 +32,7 @@ public class DonacionRepositoryImpl implements DonacionRepository {
   }
 
   @Override
-  public void guardar(Donacion donacion){
+  public Long guardar(Donacion donacion){
     if(donacion.getId() == null){
       donacion.setId(generadorId.siguiente());
       donaciones.add(donacion);
@@ -42,6 +42,7 @@ public class DonacionRepositoryImpl implements DonacionRepository {
         donaciones.add(donacion);
       });
     }
+    return donacion.getId();
   }
 
   @Override

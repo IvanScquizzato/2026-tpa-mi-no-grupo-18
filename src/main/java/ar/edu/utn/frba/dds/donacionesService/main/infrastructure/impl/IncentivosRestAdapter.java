@@ -22,7 +22,7 @@ public class IncentivosRestAdapter implements IncentivosClient {
     int intentosMaximos = 3;
 
 
-    private String incetivosPort;
+    private final String incetivosPort;
     public IncentivosRestAdapter(RestTemplate restTemplate, @Value("${incentivos-port}") String incetivosPort) {
         this.restTemplate = restTemplate;
         this.incetivosPort = incetivosPort;
@@ -30,15 +30,16 @@ public class IncentivosRestAdapter implements IncentivosClient {
     }
 
     @Override
-    public void agregarDonacion(Long idDonante, Double cantidadBienes, String nombreSubcategoria, String nombreCategoria, LocalDate fecha, Long idEntidadBeneficiaria) {
+    public void agregarDonacion(Long idDonacion,Long idDonante, Double cantidadBienes, String nombreSubcategoria, String nombreCategoria, LocalDate fecha, Long idEntidadBeneficiaria) {
         String crearDonantePath = "/donacion";
         String uri = this.incentivosServiceUri + crearDonantePath;
         int intentosActuales = 0;
         long tiempoDeEspera = 1000; // en ms, equivalente a un seg
         while (intentosActuales < intentosMaximos) {
             try {
-                CrearDonacionRequest donacion = new CrearDonacionRequest(idDonante, fecha, cantidadBienes, nombreSubcategoria, nombreCategoria, idEntidadBeneficiaria);
+                CrearDonacionRequest donacion = new CrearDonacionRequest(idDonacion,idDonante, fecha, cantidadBienes, nombreSubcategoria, nombreCategoria, idEntidadBeneficiaria);
                 restTemplate.postForEntity(uri, donacion, Void.class);
+                break;
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
                 if (intentosActuales == intentosMaximos) { throw e; }
@@ -69,6 +70,7 @@ public class IncentivosRestAdapter implements IncentivosClient {
             try {
                 ActualizarDonacionIncentivos donacion = new ActualizarDonacionIncentivos(idDonacion, razonSocialEntidadBeneficiaria);
                 restTemplate.put(uri, donacion);
+                break;
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
                 if (intentosActuales == intentosMaximos) { throw e; }
@@ -99,6 +101,7 @@ public class IncentivosRestAdapter implements IncentivosClient {
         while (intentosActuales < intentosMaximos) {
             try {
                 restTemplate.postForEntity(uri, donanteDto, Void.class);
+                break;
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
                 if (intentosActuales == intentosMaximos) { throw e; }

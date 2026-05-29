@@ -32,9 +32,12 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public Donacion agregarDonacion(CrearDonacionRequest donacionReq) {
         Donante donante = donanteService.findById(donacionReq.idDonante())
-                .orElseThrow(() -> new RuntimeException("Donante no encontrado en incentivos"));
+                .orElseThrow(() -> new RuntimeException("Donante "+donacionReq.idDonante() +" no encontrado en incentivos"));
 
         Donacion donacion = new Donacion();
+        if (donacionReq.idDonacion() != null){
+            donacion.setId(donacionReq.idDonacion());
+        }
         donacion.setFecha(donacionReq.fechaCreacion());
         donacion.setCantidadDeBien(donacionReq.CantidadDeBien().intValue());
         donacion.setIdDonante(donacionReq.idDonante());

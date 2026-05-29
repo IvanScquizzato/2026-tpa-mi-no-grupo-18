@@ -31,6 +31,7 @@ public class DonanteServiceImpl implements DonanteService {
                 FactoryCategoriaDonante.crearCategoriaDonante(donante, TipoCategoria.COLABORADOR)
         );
         this.donanteRepository.guardar(donante);
+        System.out.println("Donante " + donante.getId() + " agregado");
         return donante;
     }
 

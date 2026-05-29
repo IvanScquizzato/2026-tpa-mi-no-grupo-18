@@ -104,7 +104,7 @@ public class DonacionServiceImpl implements DonacionService {
     donaciones.forEach(donacion -> {
       donacion.setIdDonante(request.idDonante());
       donacion.setDescripcionGeneral(request.descripcionGeneral());
-      this.donacionRepository.guardar(donacion);
+      Long idDonacion = this.donacionRepository.guardar(donacion);
 
       // Se agrega la entidad beneficiaria en null, porque todavía no se asignó la donación
       String subcategoriaNombre = donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría";
@@ -113,6 +113,7 @@ public class DonacionServiceImpl implements DonacionService {
               : "Sin categoría";
 
       this.incentivosClient.agregarDonacion(
+              idDonacion,
               request.idDonante(),
               donacion.getCantidad(),
               subcategoriaNombre,

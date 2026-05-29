@@ -35,9 +35,8 @@ public class DonanteController {
 
   @PostMapping
   public DonanteResponse agregarDonante(@RequestBody DonanteCreateRequest donanteCreateRequest){
-    DonanteResponse donante = this.donanteService.agregarDonante(donanteCreateRequest);
-    this.incentivosClient.agregarDonante(donante);
-    return donante;
+    System.out.println("🔴 ¡JACKSON FUNCIONÓ! Entrando al Controller...");
+    return this.donanteService.agregarDonante(donanteCreateRequest);
   }
 
   @DeleteMapping("/{id}")

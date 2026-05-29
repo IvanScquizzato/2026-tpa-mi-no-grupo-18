@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 @Repository
 public class DonanteRepositoryImpl implements DonanteRepository {
@@ -16,6 +17,8 @@ public class DonanteRepositoryImpl implements DonanteRepository {
 
     @Override
     public Optional<Donante> findById(Long id) {
+
+        System.out.println(donantes);
         return this.donantes.stream()
                 .filter( donante -> donante.getId().equals(id))
                 .findFirst();
@@ -27,10 +30,9 @@ public class DonanteRepositoryImpl implements DonanteRepository {
             donante.setId(generadorId.siguiente());
             donantes.add(donante);
         } else{
-            this.findById(donante.getId()).ifPresent(donanteSinActualizar-> {
-                donantes.remove(donanteSinActualizar);
-                donantes.add(donante);
-            });
+            this.findById(donante.getId())
+                    .ifPresent(this.donantes::remove);
+            donantes.add(donante);
         }
     }
 

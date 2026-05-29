@@ -5,7 +5,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.donantes.DonanteResponse;
 import java.time.LocalDate;
 
 public interface IncentivosClient {
-    void agregarDonacion(Long idDonante, Double cantidadBienes, String nombreSubcategoria, String nombreCategoria, LocalDate fecha, Long idEntidadBeneficiaria);
-    void actualizarDonacion(Long idDonacion, String raonSocialEntidadBeneficiaria);
+    void agregarDonacion(Long idDonacion,Long idDonante, Double cantidadBienes, String nombreSubcategoria, String nombreCategoria, LocalDate fecha, Long idEntidadBeneficiaria);
+    void actualizarDonacion(Long idDonacion, String razonSocialEntidadBeneficiaria);
     void agregarDonante(DonanteResponse donante);
 }

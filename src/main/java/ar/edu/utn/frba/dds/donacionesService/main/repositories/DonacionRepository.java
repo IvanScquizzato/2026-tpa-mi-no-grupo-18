@@ -10,6 +10,6 @@ public interface DonacionRepository {
     public List<Donacion> findAll();
     public Optional<Donacion> findById(Long id);
     public List<Donacion> findByIdOwner(Long idOwner);
-    public void guardar(Donacion donacion);
+    public Long guardar(Donacion donacion);
     public void eliminarDonacion(Long id);
 }

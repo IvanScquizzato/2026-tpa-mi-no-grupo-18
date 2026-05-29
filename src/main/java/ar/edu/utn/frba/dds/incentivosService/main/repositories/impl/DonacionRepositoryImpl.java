@@ -26,10 +26,8 @@ public class DonacionRepositoryImpl implements DonacionRepository {
             donacion.setId(generadorId.siguiente());
             donaciones.add(donacion);
         } else{
-            this.findById(donacion.getId()).ifPresent(donanteSinActualizar-> {
-                donaciones.remove(donanteSinActualizar);
-                donaciones.add(donacion);
-            });
+            this.findById(donacion.getId()).ifPresent(donaciones::remove);
+            donaciones.add(donacion);
         }
     }
 
