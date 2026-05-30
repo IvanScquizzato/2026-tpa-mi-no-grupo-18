@@ -49,19 +49,20 @@ public class DataInitializer {
 
             // 2. Cargar Entidades y Necesidades (Fideos y Arroz)
             if (entidadService.obtenerTodas().isEmpty()) {
+
+                List<MedioDeContactoDTO> contactosEntidadTest = new ArrayList<>();
+                contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
+
                 // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Sillas (Extraordinaria)
-                entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, new ArrayList<>(), new ArrayList<>()));
+                entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>()));
                 entidadService.agregarNecesidad(1L, new NecesidadRequest("Arroz", 50.0, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M"));
                 entidadService.agregarNecesidad(1L, new NecesidadRequest("Sillas", 30.0, "UNIDADES", "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", "P1M"));
+
 
                 // Fundación Vida - Necesita Ropa (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>(), new ArrayList<>()));
                 entidadService.agregarNecesidad(2L, new NecesidadRequest("Camperas", 100.0, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", "P1M"));
 
-                // Nueva Entidad para pruebas de Postman
-                List<MedioDeContactoDTO> contactosEntidadTest = new ArrayList<>();
-                contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
-                
                 List<RepresentanteDTO> representantesTest = new ArrayList<>();
                 representantesTest.add(new RepresentanteDTO("Representante Test", new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202")));
                 
