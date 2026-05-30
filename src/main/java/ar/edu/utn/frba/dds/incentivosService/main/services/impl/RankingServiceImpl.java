@@ -25,7 +25,7 @@ public class RankingServiceImpl implements RankingService {
     }
 
     @Override
-    public void generarRanking() {
+    public RankingDonantes generarRanking() {
         YearMonth mesAnterior = YearMonth.now().minusMonths(1);
         List<Donante> todos = donanteService.findAll();
 
@@ -40,11 +40,12 @@ public class RankingServiceImpl implements RankingService {
 
         RankingDonantes ranking = new RankingDonantes(mesAnterior, ordenados);
         rankingRepository.guardar(ranking);
+        return ranking;
     }
 
     @Override
     public Number buscarPosicionDonanteEnRanking(Long id) {
-        RankingDonantes ranking = rankingRepository.findUltimoRanking().get();
+        RankingDonantes ranking = rankingRepository.findUltimoRanking().orElseGet(this::generarRanking);
         return ranking.obtenerPosicion(id);
     }
 }

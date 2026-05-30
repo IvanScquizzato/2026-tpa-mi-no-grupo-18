@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface IncentivoService {
-    MetricasUsuarioResponse getMetricasUsuario(Long id, YearMonth fechaLimite, YearMonth mesInicio, YearMonth mesFin) throws InterruptedException;
+    MetricasUsuarioResponse getMetricasUsuario(Long id, YearMonth fechaLimite, YearMonth mesInicio, YearMonth mesFin);
     void reiniciarMisionesMensuales();
     List<Mision> getMisionesCompletadasPorDonante(Long id);
     List<Insignia> getInsigniasDonante(Long id);

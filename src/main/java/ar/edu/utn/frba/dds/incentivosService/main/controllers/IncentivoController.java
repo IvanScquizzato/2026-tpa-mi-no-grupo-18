@@ -24,10 +24,13 @@ public class IncentivoController {
     @GetMapping("/{id}/metricas")
     public MetricasUsuarioResponse getMetricasDeActividad(
             @PathVariable Long id,
+            // Fecha límite para realizar las métricas mensuales
             @RequestParam(name = "fechaLimite", required = false) String fechaLimite,
+            // Comparar entre dos meses
             @RequestParam(name = "mesInicio", required = false) String mesInicio,
             @RequestParam(name = "mesFin", required = false) String mesFin
-            ) throws InterruptedException {
+            // Comparar entre dos meses
+        ) throws InterruptedException {
         YearMonth fechaParseada = fechaLimite != null ? YearMonth.parse(fechaLimite) : null;
         YearMonth mesInicioParseado = mesInicio != null ? YearMonth.parse(mesInicio) : null;
         YearMonth mesFinParseado = mesFin != null ? YearMonth.parse(mesFin) : null;

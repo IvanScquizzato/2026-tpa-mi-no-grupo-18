@@ -52,9 +52,8 @@ public class DonacionServiceImpl implements DonacionService {
         donacion.setSubcategoria(subcategoria);
         donacion.setFueRecibida(false);
 
-        donante.registrarDonacion(donacion);
         int misionesAntes = donante.getMisionesCompletadas().size();
-        donante.completarMisionSiEstaCompleta();
+        donante.registrarDonacion(donacion);
         int misionesDespues = donante.getMisionesCompletadas().size();
         if (misionesAntes < misionesDespues) {
             Mision ultimaMision = donante.getMisionesCompletadas().get(misionesDespues - 1);

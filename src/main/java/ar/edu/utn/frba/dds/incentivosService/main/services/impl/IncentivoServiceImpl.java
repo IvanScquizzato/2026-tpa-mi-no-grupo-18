@@ -34,12 +34,12 @@ public class IncentivoServiceImpl implements IncentivoService {
     }
 
     @Override
-    public MetricasUsuarioResponse getMetricasUsuario(Long id, YearMonth fechaLimite, YearMonth mesInicio, YearMonth mesFin) throws InterruptedException {
+    public MetricasUsuarioResponse getMetricasUsuario(Long id, YearMonth fechaLimite, YearMonth mesInicio, YearMonth mesFin) {
         List<Donacion> donacionesHistoricas = this.donacionService.findAllByUserId(id);
         Number cantidadDeDonacionesHistoricas = donacionesHistoricas.size();
         Map<String, Number> donacionesPorPeriodo = this.donacionesPorPeriodo(donacionesHistoricas, fechaLimite);
-        Map<String, Number> comparacionDeMeses = this.compararMeses(donacionesHistoricas, mesInicio, mesFin);
-        Number numeroTotalDeOrganizacionesQueAyudo = donacionesHistoricas.stream().filter(donacion -> donacion.getEntidadBeneficiaria() != null).count();
+        Map<String, Number> comparacionDeMeses = mesInicio != null && mesFin != null ? this.compararMeses(donacionesHistoricas, mesInicio, mesFin) : null;
+        Number numeroTotalDeOrganizacionesQueAyudo = (int) donacionesHistoricas.stream().filter(donacion -> donacion.getEntidadBeneficiaria() != null).count();
         Number posicionEnRankingDeDonantes = this.rankingService.buscarPosicionDonanteEnRanking(id);
         return new MetricasUsuarioResponse(cantidadDeDonacionesHistoricas, posicionEnRankingDeDonantes, donacionesPorPeriodo, comparacionDeMeses, numeroTotalDeOrganizacionesQueAyudo);
     }
@@ -90,7 +90,7 @@ public class IncentivoServiceImpl implements IncentivoService {
 
     @Override
     public Map<String, Number> compararMeses(List<Donacion> donaciones, YearMonth mesInicio, YearMonth mesFin) {
-        if (donaciones == null) return Map.of();
+        if (donaciones.isEmpty()) return Map.of();
         int donacionesMesInicio = (int) donaciones.stream().filter( donacion -> YearMonth.from(donacion.getFecha()).equals(mesInicio)).count();
         int donacionesMesFin = (int) donaciones.stream().filter( donacion -> YearMonth.from(donacion.getFecha()).equals(mesFin)).count();
         Map<String, Number> resultado = new HashMap<>();
