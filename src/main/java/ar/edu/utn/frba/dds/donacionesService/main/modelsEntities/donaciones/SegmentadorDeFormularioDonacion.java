@@ -35,7 +35,8 @@ public class SegmentadorDeFormularioDonacion {
           donacion.agregarEstado(new EstadoDeUnaDonacion(
               TipoDeEstado.DEPOSITO,
               LocalDate.now(),
-              "Segmentación automática por subcategoría"
+              "Segmentación automática por subcategoría",
+              "SEGMENTADOR DE DONACIONES"
           ));
           return donacion;
         }).collect(Collectors.toList());

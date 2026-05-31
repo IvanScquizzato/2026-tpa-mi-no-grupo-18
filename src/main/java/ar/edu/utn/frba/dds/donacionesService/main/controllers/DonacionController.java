@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.donacionesService.main.controllers;
 
 
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.DonacionResponse;
@@ -52,8 +53,8 @@ public class DonacionController {
   }
 
   @PostMapping("/matcheador/{idMatcheo}/{idNecesidadRecibidora}")
-  public void seleccionarEntidadParaDonacion(@PathVariable Long idMatcheo, @PathVariable Long idNecesidadRecibidora){
-    this.donacionService.seleccionarNecesidad(idMatcheo, idNecesidadRecibidora);
+  public void seleccionarEntidadParaDonacion(@PathVariable Long idMatcheo, @PathVariable Long idNecesidadRecibidora, @RequestBody AdministradorRequest request){
+    this.donacionService.seleccionarNecesidad(idMatcheo, idNecesidadRecibidora, request);
   }
 
 }

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones;
 
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
+import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -33,7 +34,6 @@ public class Donacion {
         this.bienes.add(bien);
     }
 
-
     public String getNombreBien(){return this.bienes.getFirst().getNombre();}
 
     public List<Bien> getBienes() {
@@ -51,6 +51,7 @@ public class Donacion {
     public Double getCantidad(){
         return bienes.stream().mapToDouble(Bien::getCantidad).sum();
     }
+
     public LocalDate fechaUltimoEstado() {
         return this.getEstadosDeDonaciones().getLast().getFecha();
     }
@@ -58,4 +59,20 @@ public class Donacion {
     public Boolean noEstaVencida(){
         return bienes.stream().anyMatch(bien -> bien.noEstaVencido());
     }
+
+    public TipoDeEstado getUltimoEstado(){
+        return this.getEstadosDeDonaciones().getLast().getTipo();
+    }
+
+    public Boolean puedeCambiarDeEstado(TipoDeEstado nuevoEstado){
+        return switch (this.getUltimoEstado()){
+            case TipoDeEstado.DEPOSITO -> nuevoEstado == TipoDeEstado.VENCIDO || nuevoEstado == TipoDeEstado.ASIGNACION_REALIZADA;
+            case TipoDeEstado.ASIGNACION_REALIZADA -> nuevoEstado == TipoDeEstado.LISTA_PARA_ENTREGAR;
+            case TipoDeEstado.LISTA_PARA_ENTREGAR -> nuevoEstado == TipoDeEstado.EN_TRASLADO;
+            case TipoDeEstado.EN_TRASLADO -> nuevoEstado == TipoDeEstado.ENTREGADA || nuevoEstado == TipoDeEstado.ENTREGA_FALLIDA;
+            case TipoDeEstado.ENTREGA_FALLIDA -> nuevoEstado == TipoDeEstado.DEPOSITO || nuevoEstado == TipoDeEstado.VENCIDO;
+            case TipoDeEstado.ENTREGADA , TipoDeEstado.VENCIDO -> false;
+        };
+    }
+
 }

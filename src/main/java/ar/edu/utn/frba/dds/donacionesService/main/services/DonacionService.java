@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donacionesService.main.services;
 
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.DonacionResponse;
@@ -18,5 +19,5 @@ public interface DonacionService {
   public DonacionResponse actualizarEstado(Long id, CambiarEstadoRequest request);
   public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion();
   public void realizarMatcheoDonaciones();
-  public void seleccionarNecesidad(Long idMatcheo,Long idEntidadRecibidora);
+  public void seleccionarNecesidad(Long idMatcheo,Long idNecesidadRecibidora, AdministradorRequest request);
 }

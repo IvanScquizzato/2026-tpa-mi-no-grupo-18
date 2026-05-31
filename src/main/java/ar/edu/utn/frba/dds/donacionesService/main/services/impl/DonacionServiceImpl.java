@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donacionesService.main.services.impl;
 
+import ar.edu.utn.frba.dds.donacionesService.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.*;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
@@ -135,10 +136,15 @@ public class DonacionServiceImpl implements DonacionService {
 
     TipoDeEstado nuevoTipo = TipoDeEstado.valueOf(request.nuevoEstado().toUpperCase());
 
+    if(!donacion.puedeCambiarDeEstado(nuevoTipo)){
+      throw new RuntimeException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + nuevoTipo);
+    }
+
     EstadoDeUnaDonacion nuevoEstado = new EstadoDeUnaDonacion(
         nuevoTipo,
         request.fechaNuevoEstado() != null ? request.fechaNuevoEstado() : LocalDate.now(),
-        request.motivo()
+        request.motivo(),
+        request.autorDelCambio()
     );
 
     donacion.agregarEstado(nuevoEstado);
@@ -277,6 +283,7 @@ public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion(){
       );
     }).collect(Collectors.toList());
   }
+
 public void realizarMatcheoDonaciones(){
   List<Necesidad> todasLasNecesidades = entidadBeneficiariaRepository.findAllNecesidades();
 
@@ -292,7 +299,7 @@ public void realizarMatcheoDonaciones(){
           });
 }
   @Override
-  public void seleccionarNecesidad(Long idMatcheo,Long idNecesidadRecibidora){
+  public void seleccionarNecesidad(Long idMatcheo,Long idNecesidadRecibidora, AdministradorRequest request){
     Necesidad necesidad = entidadBeneficiariaRepository.findNecesidadById(idNecesidadRecibidora).orElseThrow(() -> new RuntimeException("No se encontró la necesidad con ID: " + idNecesidadRecibidora));
     MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new RuntimeException("No se encontró el matcheo con ID: " + idMatcheo));
     Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new RuntimeException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
@@ -303,7 +310,7 @@ public void realizarMatcheoDonaciones(){
     necesidad.getEntidadBeneficiaria().agregarDonacion(donacion);
     necesidad.aumentarCantidad(donacion.getCantidad());
 
-    donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA,LocalDate.now(),""));
+    donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA,LocalDate.now(),"", request.autorDelCambio()));
     entidadBeneficiariaRepository.guardar(necesidad.getEntidadBeneficiaria());
 
     donacionRepository.guardar(donacion);

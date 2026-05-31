@@ -15,4 +15,6 @@ public class EstadoDeUnaDonacion {
   private TipoDeEstado tipo;
   private LocalDate fecha;
   private String descripcion;
+  private String autorDelCambioDeEstado;
+
 }
