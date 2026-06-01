@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.a
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.Notificacion;
 import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
+import com.twilio.rest.api.v2010.account.MessageCreator;
 import com.twilio.type.PhoneNumber;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -31,13 +32,11 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
       }
       Twilio.init(accountSid, authToken);
 
-
       String cleanDest = destinatario.trim().replaceAll("\\s+", "").replaceAll("-", "");
 
       if (!cleanDest.startsWith("+")) {
         cleanDest = "+" + cleanDest;
       }
-
 
       // Si es +549XXXXXXXXXX (13 dígitos), le sacamos el 9 para que quede +54XXXXXXXXXX (12 dígitos)
       if (cleanDest.startsWith("+549") && cleanDest.length() == 14) {
@@ -47,17 +46,40 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
 
       System.out.println("[DEBUG] Enviando SMS a: " + cleanDest + " desde: " + fromNumber);
 
-      Message message = Message.creator(
-          new PhoneNumber(cleanDest),
-          new PhoneNumber(fromNumber),
-          notificacion.getMensaje()
-      ).create();
+      MessageCreator creator;
+
+      // Verificamos si la notificación tiene una plantilla con SID de Twilio para usar la Content API
+      if (notificacion.getPlantillaCanal() != null && notificacion.getPlantillaCanal().getContentSid() != null) {
+          String contentSid = notificacion.getPlantillaCanal().getContentSid();
+          String variablesJson = notificacion.getPlantillaCanal().getVariablesAsJson();
+          
+          System.out.println("[DEBUG] Usando Content API para SMS (Template): " + contentSid);
+          System.out.println("[DEBUG] Variables: " + variablesJson);
+          
+          creator = Message.creator(
+              new PhoneNumber(cleanDest),
+              new PhoneNumber(fromNumber),
+              "" // El cuerpo debe ser vacío cuando se usa ContentSid
+          )
+          .setContentSid(contentSid)
+          .setContentVariables(variablesJson);
+      } else {
+          // Si no hay SID, enviamos un mensaje de texto tradicional
+          System.out.println("[DEBUG] Usando SMS Tradicional (Texto Plano)");
+          creator = Message.creator(
+              new PhoneNumber(cleanDest),
+              new PhoneNumber(fromNumber),
+              notificacion.getMensaje()
+          );
+      }
+
+      Message message = creator.create();
 
       System.out.println("SMS enviado con éxito. SID: " + message.getSid());
       return true;
     } catch (Exception e) {
       System.err.println("Error enviando SMS a " + destinatario + ": " + e.getMessage());
-      e.printStackTrace(); // Agregamos stacktrace para ver mejor el error
+      e.printStackTrace();
       return false;
     }
   }

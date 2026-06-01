@@ -32,17 +32,17 @@ public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
       }
 
       Twilio.init(accountSid, authToken);
-      
+
       // Limpiamos y formateamos el destinatario
       String cleanDest = destinatario.trim().replaceAll("\\s+", "").replaceAll("-", "");
       if (!cleanDest.startsWith("whatsapp:")) {
-          cleanDest = "whatsapp:" + (cleanDest.startsWith("+") ? "" : "+") + cleanDest;
+        cleanDest = "whatsapp:" + (cleanDest.startsWith("+") ? "" : "+") + cleanDest;
       }
 
       // Limpiamos y formateamos el remitente
       String cleanFrom = fromNumber.trim().replaceAll("\\s+", "").replaceAll("-", "");
       if (!cleanFrom.startsWith("whatsapp:")) {
-          cleanFrom = "whatsapp:" + (cleanFrom.startsWith("+") ? "" : "+") + cleanFrom;
+        cleanFrom = "whatsapp:" + (cleanFrom.startsWith("+") ? "" : "+") + cleanFrom;
       }
 
       System.out.println("[DEBUG] Enviando WhatsApp a: " + cleanDest + " desde: " + cleanFrom);

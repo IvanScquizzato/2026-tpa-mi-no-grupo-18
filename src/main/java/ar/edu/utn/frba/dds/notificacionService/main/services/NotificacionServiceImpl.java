@@ -6,11 +6,15 @@ import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.gestorNotific
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.MedioDeContacto;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.TipoDeContacto;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.Notificacion;
+import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.PlantillaCanal;
 import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -19,41 +23,108 @@ public class NotificacionServiceImpl implements NotificacionService {
     @Autowired
     private List<Notificador> notificadores;
 
+    @Autowired
+    private Environment env;
+
     @Override
     public void notificarInactividad(String nombreDestinatario, List<MedioDeContactoDto> contactos) {
-        String mensaje = "Hola " + nombreDestinatario + ", hace tiempo que no sabemos de vos. ¡Incentivate a realizar una nueva donación!";
-        enviarNotificacion(contactos, nombreDestinatario, mensaje);
+        try {
+            Notificacion notificacion = crearNotificacionBase(nombreDestinatario, contactos);
+            notificacion.setMensaje("Hola " + nombreDestinatario + ", hace tiempo que no sabemos de vos. ¡Incentivate a realizar una nueva donación!");
+            enviar(notificacion);
+        } catch (Exception e) {
+            System.err.println("Error en notificarInactividad: " + e.getMessage());
+        }
     }
 
     @Override
     public void notificarAsignacionEntidad(String nombreEntidad, List<MedioDeContactoDto> contactos, String detalleDonacion) {
-        String mensaje = "¡Hola " + nombreEntidad + "! Se te ha asignado una donación: " + detalleDonacion;
-        enviarNotificacion(contactos, nombreEntidad, mensaje);
+        try {
+            Notificacion notificacion = crearNotificacionBase(nombreEntidad, contactos);
+            
+            // Mensaje para la Entidad (sin emojis para SMS Trial)
+            String mensajeRico = "NUEVA DONACION ASIGNADA\n" +
+                               "--------------------------------\n" +
+                               "Hola " + nombreEntidad + ",\n\n" +
+                               "Te informamos que se te ha asignado la siguiente donacion:\n" +
+                               "Detalle: " + detalleDonacion + "\n\n" +
+                               "Podes ingresar a la plataforma para gestionar su recepcion.";
+            
+            notificacion.setMensaje(mensajeRico);
+            enviar(notificacion);
+        } catch (Exception e) {
+            System.err.println("Error en notificarAsignacionEntidad: " + e.getMessage());
+        }
     }
 
     @Override
     public void notificarAsignacionDonante(String nombreDonante, List<MedioDeContactoDto> contactosDonante, String detalleDonacion, String nombreEntidad) {
-        String mensaje = "¡Hola " + nombreDonante + "! Tu donación de " + detalleDonacion + " ha sido asignada a " + nombreEntidad + ".";
-        enviarNotificacion(contactosDonante, nombreDonante, mensaje);
+        try {
+            Notificacion notificacion = crearNotificacionBase(nombreDonante, contactosDonante);
+            
+            // Formato solicitado por el usuario (sin emojis para maximizar espacio en SMS)
+            String mensajeRico = "¡GRACIAS POR TU DONACION!\n" +
+                               "--------------------------------\n" +
+                               "Hola " + nombreDonante + ", ¡tu generosidad es increible!\n\n" +
+                               "Confirmamos que tu donacion ha sido asignada:\n" +
+                               "Detalle: " + detalleDonacion + "\n" +
+                               "Entidad: " + nombreEntidad + "\n\n" +
+                               "Gracias a vos, hoy estamos un paso mas cerca de ayudar a quienes mas lo necesitan.";
+            
+            notificacion.setMensaje(mensajeRico);
+            
+            // Mantenemos las variables en la plantilla por si se vuelve a usar el SID
+            PlantillaCanal plantilla = notificacion.getPlantillaCanal();
+            Map<String, String> variables = plantilla.getVariables();
+            variables.put("1", nombreDonante);
+            variables.put("2", detalleDonacion);
+            variables.put("3", nombreEntidad);
+            
+            enviar(notificacion);
+        } catch (Exception e) {
+            System.err.println("Error en notificarAsignacionDonante: " + e.getMessage());
+        }
     }
 
     @Override
     public void enviarNotificacionGeneral(String nombreDestinatario, List<MedioDeContactoDto> contactos, String mensaje) {
-        enviarNotificacion(contactos, nombreDestinatario, mensaje);
+        try {
+            Notificacion notificacion = crearNotificacionBase(nombreDestinatario, contactos);
+            notificacion.setMensaje(mensaje);
+            enviar(notificacion);
+        } catch (Exception e) {
+            System.err.println("Error en enviarNotificacionGeneral: " + e.getMessage());
+        }
     }
 
-    private void enviarNotificacion(List<MedioDeContactoDto> contactosDto, String nombre, String mensaje) {
-        List<MedioDeContacto> contactosMapeados = contactosDto.stream()
-                .map(this::mapearMedioDeContacto)
-                .collect(Collectors.toList());
+    private Notificacion crearNotificacionBase(String nombre, List<MedioDeContactoDto> contactosDto) {
+        List<MedioDeContacto> contactosMapeados = new ArrayList<>();
+        if (contactosDto != null) {
+            contactosMapeados = contactosDto.stream()
+                    .map(this::mapearMedioDeContacto)
+                    .collect(Collectors.toList());
+        }
 
         Destinatario destinatario = new Destinatario(nombre, contactosMapeados);
         Notificacion notificacion = new Notificacion();
         notificacion.setDestinatario(destinatario);
-        notificacion.setMensaje(mensaje);
+        notificacion.setEstadoNotificaciones(new ArrayList<>());
+        
+        PlantillaCanal plantilla = new PlantillaCanal();
+        plantilla.setAsunto("Notificación de DonaTrack");
+        plantilla.setRemitente("no-reply@donatrack.org");
+        notificacion.setPlantillaCanal(plantilla);
+        
+        return notificacion;
+    }
 
+    private void enviar(Notificacion notificacion) {
+        if (notificadores == null || notificadores.isEmpty()) {
+            System.err.println("No hay notificadores configurados");
+            return;
+        }
         GestorNotificaciones gestorNotificaciones = new GestorNotificaciones(notificadores);
-        gestorNotificaciones.despachadorDeNotificaciones(notificacion, mensaje);
+        gestorNotificaciones.despachadorDeNotificaciones(notificacion, notificacion.getMensaje());
     }
 
     private MedioDeContacto mapearMedioDeContacto(MedioDeContactoDto dto) {

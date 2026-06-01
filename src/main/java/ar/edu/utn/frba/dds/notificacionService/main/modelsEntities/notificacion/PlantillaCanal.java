@@ -2,12 +2,15 @@ package ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion
 
 
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.TipoDeContacto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
@@ -22,4 +25,21 @@ public class PlantillaCanal {
   private List<ArchivoAdjunto> archivosAdjuntos;
   private LocalDateTime fechaEnvio;
   private TipoDeContacto canal;
+  private String contentSid;
+  private Map<String, String> variables = new HashMap<>();
+
+  public Map<String, String> getVariables() {
+    if (this.variables == null) {
+      this.variables = new HashMap<>();
+    }
+    return this.variables;
+  }
+
+  public String getVariablesAsJson() {
+    try {
+      return new ObjectMapper().writeValueAsString(this.getVariables());
+    } catch (Exception e) {
+      return "{}";
+    }
+  }
 }

@@ -35,6 +35,7 @@ import org.springframework.stereotype.Service;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -308,6 +309,7 @@ public void realizarMatcheoDonaciones(){
     MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new ResourceNotFoundException("No se encontró el matcheo con ID: " + idMatcheo));
     Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
 
+
     matcheoSugerido.setYaFueSeleccionadoPorElAdministrador(true);
     sugerenciaMatchRepository.guardar(matcheoSugerido);
 
@@ -318,28 +320,40 @@ public void realizarMatcheoDonaciones(){
     entidadBeneficiariaRepository.guardar(necesidad.getEntidadBeneficiaria());
 
     donacionRepository.guardar(donacion);
-    incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+    
+    try {
+        incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+    } catch (Exception e) {
+        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al actualizar incentivos: " + e.getMessage());
+    }
 
     // Notificaciones de asignación (Casos 2 y 3)
     try {
         // Mapear contactos de la entidad
-       List<MedioDeContactoDto> contactosEntidad = necesidad.getEntidadBeneficiaria().getContactos().stream()
+        List<MedioDeContactoDto> contactosEntidad = new ArrayList<>();
+        if (necesidad.getEntidadBeneficiaria().getContactos() != null) {
+            contactosEntidad = necesidad.getEntidadBeneficiaria().getContactos().stream()
                 .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
                 .collect(Collectors.toList());
-
-        //List<MedioDeContactoDto> contactosEntidad = List.of(new MedioDeContactoDto("5491139393202", "SMS"));
+        }
 
         // Notificar a la entidad beneficiaria
-        notificacionClient.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
+        if (!contactosEntidad.isEmpty()) {
+            notificacionClient.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
+        }
 
         // Notificar al donante
         donanteRepository.findById(donacion.getIdDonante()).ifPresent(donante -> {
             String nombreDonante = obtenerNombreDonante(donante);
-            List<MedioDeContactoDto> contactosDonante = donante.getContactos().stream()
+            if (donante.getContactos() != null) {
+                List<MedioDeContactoDto> contactosDonante = donante.getContactos().stream()
                     .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
                     .collect(Collectors.toList());
 
-            notificacionClient.notificarAsignacionDonante(nombreDonante, contactosDonante, donacion.getDescripcionGeneral(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+                if (!contactosDonante.isEmpty()) {
+                    notificacionClient.notificarAsignacionDonante(nombreDonante, contactosDonante, donacion.getDescripcionGeneral(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+                }
+            }
         });
     } catch (Exception e) {
         Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al enviar notificaciones de asignación: " + e.getMessage());
