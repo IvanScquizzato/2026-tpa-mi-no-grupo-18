@@ -13,6 +13,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.localizacionGeo
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.necesidades.TipoDeNecesidad;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.dds.donacionesService.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donacionesService.main.services.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
 
@@ -60,6 +61,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   @Override
   public void eliminar(Long id) {
+    this.obtenerEntidad(id);
     this.entidadBeneficiariaRepository.eliminar(id);
   }
 
@@ -101,7 +103,10 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   @Override
   public void eliminarNecesidad(Long id, Long idNecesidad) {
     EntidadBeneficiaria entidad = this.obtenerEntidad(id);
-    entidad.getNecesidades().removeIf(n -> n.getId().equals(idNecesidad));
+    boolean removed = entidad.getNecesidades().removeIf(n -> n.getId().equals(idNecesidad));
+    if (!removed) {
+        throw new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad + " en la entidad: " + id);
+    }
     this.entidadBeneficiariaRepository.guardar(entidad);
   }
 
@@ -140,7 +145,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   private EntidadBeneficiaria obtenerEntidad(Long id) {
     return this.entidadBeneficiariaRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("No se encontró la entidad beneficiaria con ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad beneficiaria con ID: " + id));
   }
 
   private EntidadBeneficiariaResponse mapearEntidadResponse(EntidadBeneficiaria entidad) {

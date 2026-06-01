@@ -4,6 +4,8 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.*;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
+import ar.edu.utn.frba.dds.donacionesService.main.exceptions.BusinessException;
+import ar.edu.utn.frba.dds.donacionesService.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
@@ -132,12 +134,12 @@ public class DonacionServiceImpl implements DonacionService {
   @Override
   public DonacionResponse actualizarEstado(Long id, CambiarEstadoRequest request) {
     Donacion donacion = donacionRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("No se encontró la donación con ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
 
     TipoDeEstado nuevoTipo = TipoDeEstado.valueOf(request.nuevoEstado().toUpperCase());
 
     if(!donacion.puedeCambiarDeEstado(nuevoTipo)){
-      throw new RuntimeException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + nuevoTipo);
+      throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + nuevoTipo);
     }
 
     EstadoDeUnaDonacion nuevoEstado = new EstadoDeUnaDonacion(
@@ -196,6 +198,8 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public void eliminarDonacion(Long id){
+    this.donacionRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
     this.donacionRepository.eliminarDonacion(id);
   }
 /*
@@ -244,9 +248,9 @@ public class DonacionServiceImpl implements DonacionService {
 
   @Override
   public void seleccionarEntidad(Long idMatcheo,Long idEntidadRecibidora){
-    EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findById(idEntidadRecibidora).orElseThrow(() -> new RuntimeException("No se encontró la entidad con ID: " + idEntidadRecibidora));
-    MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new RuntimeException("No se encontró el matcheo con ID: " + idMatcheo));
-    Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new RuntimeException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
+    EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaRepository.findById(idEntidadRecibidora).orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad con ID: " + idEntidadRecibidora));
+    MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new ResourceNotFoundException("No se encontró el matcheo con ID: " + idMatcheo));
+    Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
 
     matcheoSugerido.setYaFueSeleccionadoPorElAdministrador(true);
     sugerenciaMatchRepository.guardar(matcheoSugerido);
@@ -300,9 +304,9 @@ public void realizarMatcheoDonaciones(){
 }
   @Override
   public void seleccionarNecesidad(Long idMatcheo,Long idNecesidadRecibidora, AdministradorRequest request){
-    Necesidad necesidad = entidadBeneficiariaRepository.findNecesidadById(idNecesidadRecibidora).orElseThrow(() -> new RuntimeException("No se encontró la necesidad con ID: " + idNecesidadRecibidora));
-    MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new RuntimeException("No se encontró el matcheo con ID: " + idMatcheo));
-    Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new RuntimeException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
+    Necesidad necesidad = entidadBeneficiariaRepository.findNecesidadById(idNecesidadRecibidora).orElseThrow(() -> new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidadRecibidora));
+    MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new ResourceNotFoundException("No se encontró el matcheo con ID: " + idMatcheo));
+    Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
 
     matcheoSugerido.setYaFueSeleccionadoPorElAdministrador(true);
     sugerenciaMatchRepository.guardar(matcheoSugerido);

@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.donaciones.Dona
 import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.DonacionRepository;
+import ar.edu.utn.frba.dds.donacionesService.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonanteService;
 import org.springframework.stereotype.Service;
 
@@ -78,7 +79,7 @@ public class DonanteServiceImpl implements DonanteService {
 
   public Donante obtenerDonante(Long id){
     return donanteRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("No hay id"));
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
   }
   //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
 
@@ -153,6 +154,8 @@ public class DonanteServiceImpl implements DonanteService {
   //-----------------------------------------Delete de un donante--------------------------------------------------------
   @Override
   public void eliminarDonante(Long id){
+    this.donanteRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
     this.donanteRepository.eliminarDonante(id);
   }
   //-----------------------------------------Delete de un donante--------------------------------------------------------

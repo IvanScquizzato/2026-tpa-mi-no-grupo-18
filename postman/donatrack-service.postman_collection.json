@@ -133,7 +133,8 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nuevoEstado\": \"ENTREGADA\",\n    \"motivo\": \"La donación llegó a la entidad.\"\n}"
+              "raw": "{\n    \"nuevoEstado\": \"ASIGNACION_REALIZADA\",\n    \"motivo\": \"La donación llegó a la entidad.\",\n    \"autorDelCambio\": \"Miguel Fernandez\"\n}"
+
             },
             "url": {
               "raw": "{{baseUrl}}/donanciones-service/donaciones/{{donacionId}}/estado",
