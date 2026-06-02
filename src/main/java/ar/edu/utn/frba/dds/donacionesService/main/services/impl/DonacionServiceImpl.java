@@ -316,7 +316,11 @@ public void realizarMatcheoDonaciones(){
     necesidad.getEntidadBeneficiaria().agregarDonacion(donacion);
     necesidad.aumentarCantidad(donacion.getCantidad());
 
-    donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA,LocalDate.now(),"", request.autorDelCambio()));
+    if(!donacion.puedeCambiarDeEstado(TipoDeEstado.ASIGNACION_REALIZADA)){
+      throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + TipoDeEstado.ASIGNACION_REALIZADA);
+    }
+
+    donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA,LocalDate.now(),"Asignacion de Donacion", request.autorDelCambio()));
     entidadBeneficiariaRepository.guardar(necesidad.getEntidadBeneficiaria());
 
     donacionRepository.guardar(donacion);

@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContac
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.medioDeContacto.TipoDeContacto;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.Notificacion;
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.PlantillaCanal;
+import ar.edu.utn.frba.dds.notificacionService.main.repositories.NotificacionRepository;
 import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContactoDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -22,6 +23,9 @@ public class NotificacionServiceImpl implements NotificacionService {
 
     @Autowired
     private List<Notificador> notificadores;
+
+    @Autowired
+    private NotificacionRepository repository;
 
     @Autowired
     private Environment env;
@@ -42,15 +46,19 @@ public class NotificacionServiceImpl implements NotificacionService {
         try {
             Notificacion notificacion = crearNotificacionBase(nombreEntidad, contactos);
             
-            // Mensaje para la Entidad (sin emojis para SMS Trial)
-            String mensajeRico = "NUEVA DONACION ASIGNADA\n" +
-                               "--------------------------------\n" +
-                               "Hola " + nombreEntidad + ",\n\n" +
-                               "Te informamos que se te ha asignado la siguiente donacion:\n" +
-                               "Detalle: " + detalleDonacion + "\n\n" +
-                               "Podes ingresar a la plataforma para gestionar su recepcion.";
+            // Versión ultra-compacta (Bajo 160 caracteres para SMS Trial)
+            String mensajeCompacto = "NUEVA DONACION ASIGNADA\n" +
+                                   "Hola " + nombreEntidad + ", se te asigno:\n" +
+                                   "Detalle: " + detalleDonacion + "\n" +
+                                   "Por favor coordina recepcion. ¡Gracias!";
             
-            notificacion.setMensaje(mensajeRico);
+            notificacion.setMensaje(mensajeCompacto);
+            
+            PlantillaCanal plantilla = notificacion.getPlantillaCanal();
+            Map<String, String> variables = plantilla.getVariables();
+            variables.put("1", nombreEntidad);
+            variables.put("2", detalleDonacion);
+            
             enviar(notificacion);
         } catch (Exception e) {
             System.err.println("Error en notificarAsignacionEntidad: " + e.getMessage());
@@ -62,7 +70,7 @@ public class NotificacionServiceImpl implements NotificacionService {
         try {
             Notificacion notificacion = crearNotificacionBase(nombreDonante, contactosDonante);
             
-            // Formato solicitado por el usuario (sin emojis para maximizar espacio en SMS)
+            // Formato enriquecido pero sin emojis
             String mensajeRico = "¡GRACIAS POR TU DONACION!\n" +
                                "--------------------------------\n" +
                                "Hola " + nombreDonante + ", ¡tu generosidad es increible!\n\n" +
@@ -73,7 +81,6 @@ public class NotificacionServiceImpl implements NotificacionService {
             
             notificacion.setMensaje(mensajeRico);
             
-            // Mantenemos las variables en la plantilla por si se vuelve a usar el SID
             PlantillaCanal plantilla = notificacion.getPlantillaCanal();
             Map<String, String> variables = plantilla.getVariables();
             variables.put("1", nombreDonante);
@@ -123,8 +130,16 @@ public class NotificacionServiceImpl implements NotificacionService {
             System.err.println("No hay notificadores configurados");
             return;
         }
+
+        // 1. Guardamos la notificación inicialmente (Estado Pendiente/Creada)
+        repository.guardar(notificacion);
+
+        // 2. El Gestor se encarga de enviar y actualizar el objeto Notificacion con nuevos estados
         GestorNotificaciones gestorNotificaciones = new GestorNotificaciones(notificadores);
         gestorNotificaciones.despachadorDeNotificaciones(notificacion, notificacion.getMensaje());
+
+        // 3. Volvemos a guardar para persistir los cambios de estado (ENVIADA o ERROR)
+        repository.guardar(notificacion);
     }
 
     private MedioDeContacto mapearMedioDeContacto(MedioDeContactoDto dto) {

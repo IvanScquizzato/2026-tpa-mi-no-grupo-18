@@ -1,32 +1,45 @@
-# Convenciones de Notificaciones (Twilio Content API)
+# Convenciones de Notificaciones (Twilio & Persistencia)
 
-En este proyecto utilizamos la Content API de Twilio para enviar mensajes de WhatsApp enriquecidos (con botones, imágenes, etc.).
+En este proyecto utilizamos un sistema de notificaciones flexible que soporta tanto la **Twilio Content API** (Templates) como mensajes de texto enriquecidos generados localmente para asegurar la entrega en entornos de prueba (Twilio Trial).
 
-## Templates de WhatsApp
+## Formatos de Mensajes Actuales (Emoji-Free para SMS)
 
-### 1. Asignación de Donación Realizada (Donante)
-- **Content SID:** `HXad64e0c4be563543a347b351af17db40`
-- **Uso:** Se envía al donante cuando su donación ha sido asignada a una entidad.
-- **Variables del Template:**
-  - `{{1}}`: Nombre del Donante.
-  - `{{2}}`: Detalle/Descripción de la donación.
-  - `{{3}}`: Nombre de la Entidad Beneficiaria.
+Para garantizar la entrega en SMS (evitando el error 30044 de Twilio Trial), utilizamos formatos enriquecidos pero sin emojis.
 
-### 2. Nueva Donación Asignada (Entidad)
-- **Content SID:** `HXd84f529d3ab4b0dccd866a4a260c27f3`
-- **Uso:** Se envía a la entidad beneficiaria cuando se le asigna una donación.
-- **Variables del Template:**
-  - `{{1}}`: Nombre de la Entidad.
-  - `{{2}}`: Detalle/Descripción de la donación.
+### 1. Asignación de Donación (Para el Donante)
+```text
+¡GRACIAS POR TU DONACION!
+--------------------------------
+Hola {{1}}, ¡tu generosidad es increible!
 
-## Implementación en el Código
-Para usar un template, se debe configurar la `PlantillaCanal` en el servicio:
+Confirmamos que tu donacion ha sido asignada:
+Detalle: {{2}}
+Entidad: {{3}}
 
-```java
-PlantillaCanal plantilla = new PlantillaCanal();
-plantilla.setContentSid(env.getProperty("TWILIO_DONACION_ASIGNADA_DONANTE"));
-plantilla.getVariables().put("1", nombre);
-plantilla.getVariables().put("2", detalle);
-// ...
-notificacion.setPlantillaCanal(plantilla);
+Gracias a vos, hoy estamos un paso mas cerca de ayudar a quienes mas lo necesitan.
 ```
+
+### 2. Nueva Donación Asignada (Para la Entidad)
+```text
+NUEVA DONACION ASIGNADA
+Hola {{1}}, se te asigno:
+Detalle: {{2}}
+Por favor coordina recepcion. ¡Gracias!
+```
+
+## Persistencia y Estados
+Todas las notificaciones se registran en el `NotificacionRepository` a través del `NotificacionServiceImpl`.
+- **Flujo:** Guardado inicial (creación) -> Intento de envío -> Guardado final (actualización de estado).
+- **Estados posibles:** `ENVIADA`, `ERROR`.
+
+## Uso de Templates (Content API)
+El sistema está preparado para usar SIDs de Twilio. Si se configura un `contentSid` en la `PlantillaCanal`, el adaptador de WhatsApp lo priorizará automáticamente.
+
+| Variable | Contenido |
+| :--- | :--- |
+| `{{1}}` | Nombre del Destinatario (Donante/Entidad) |
+| `{{2}}` | Detalle de la Donación |
+| `{{3}}` | Nombre de la Entidad (Solo para Donante) |
+
+---
+**Nota de Arquitectura:** Se recomienda mantener el `contentSid` fuera del dominio en futuras refactorizaciones, delegando el mapeo de SIDs a la capa de infraestructura.

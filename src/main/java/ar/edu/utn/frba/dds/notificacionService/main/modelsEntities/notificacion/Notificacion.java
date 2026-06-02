@@ -20,6 +20,7 @@ public class Notificacion {
   private String mensaje;
   private PlantillaCanal plantillaCanal;
   private List<EstadoNotificacion> estadoNotificaciones = new ArrayList<>();
+  private Long id;
 
   public void registrarEvento(TipoDeEstado tipoEstado) {
     this.estadoNotificaciones.add(new EstadoNotificacion(LocalDateTime.now(), tipoEstado));
