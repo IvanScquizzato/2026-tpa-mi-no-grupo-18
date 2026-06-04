@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.Notificador.a
 import ar.edu.utn.frba.dds.notificacionService.main.modelsEntities.notificacion.Notificacion;
 import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
+import com.twilio.rest.api.v2010.account.MessageCreator;
 import com.twilio.type.PhoneNumber;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -47,16 +48,49 @@ public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
 
       System.out.println("[DEBUG] Enviando WhatsApp a: " + cleanDest + " desde: " + cleanFrom);
 
-      Message message = Message.creator(
-          new PhoneNumber(cleanDest),
-          new PhoneNumber(cleanFrom),
-          notificacion.getMensaje()
-      ).create();
+      MessageCreator creator;
 
-      System.out.println("WhatsApp enviado con éxito. SID: " + message.getSid());
+      // Verificamos si la notificación tiene una plantilla con SID de Twilio para usar la Content API
+      if (notificacion.getPlantillaCanal() != null && notificacion.getPlantillaCanal().getNombrePlantilla() != null) {
+        String contentSid = null;
+        String nombreSid = notificacion.getPlantillaCanal().getNombrePlantilla();
+        String variablesJson = notificacion.getPlantillaCanal().getVariablesAsJson();
+
+        if("DONACION_ASIGNADA_ENTIDAD".equals(nombreSid)){
+          contentSid = env.getProperty("TWILIO_DONACION_ASIGNADA_ENTIDAD");
+        }else if("DONACION_ASIGNADA_DONANTE".equals(nombreSid)){
+          contentSid = env.getProperty("TWILIO_DONACION_ASIGNADA_DONANTE");
+        }
+
+        if (contentSid != null) {
+          System.out.println("[DEBUG] Usando Content API para WhatsApp (Template): " + contentSid);
+          creator = Message.creator(
+                  new PhoneNumber(cleanDest),
+                  new PhoneNumber(cleanFrom),
+                  ""
+              )
+              .setContentSid(contentSid)
+              .setContentVariables(variablesJson);
+        } else {
+          System.out.println("[WARN] No se encontró SID para " + nombreSid + ". Usando texto plano.");
+          creator = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(cleanFrom), notificacion.getMensaje());
+        }
+      } else {
+        // Si no hay SID, enviamos un mensaje de texto tradicional
+        System.out.println("[DEBUG] Usando WhatsApp Tradicional (Texto Plano)");
+        creator = Message.creator(
+            new PhoneNumber(cleanDest),
+            new PhoneNumber(cleanFrom),
+            notificacion.getMensaje()
+        );
+      }
+
+      Message message = creator.create();
+      System.out.println("[DEBUG] WhatsApp enviado exitosamente. SID: " + message.getSid());
       return true;
+
     } catch (Exception e) {
-      System.err.println("Error enviando WhatsApp a " + destinatario + ": " + e.getMessage());
+      System.err.println("[ERROR] Error al enviar WhatsApp con Twilio: " + e.getMessage());
       e.printStackTrace();
       return false;
     }

@@ -49,20 +49,25 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
       MessageCreator creator;
 
       // Verificamos si la notificación tiene una plantilla con SID de Twilio para usar la Content API
-      if (notificacion.getPlantillaCanal() != null && notificacion.getPlantillaCanal().getContentSid() != null) {
-          String contentSid = notificacion.getPlantillaCanal().getContentSid();
-          String variablesJson = notificacion.getPlantillaCanal().getVariablesAsJson();
-          
+      if (notificacion.getPlantillaCanal() != null && notificacion.getPlantillaCanal().getNombrePlantilla() != null) {
+        String contentSid = null;
+        String nombreSid = notificacion.getPlantillaCanal().getNombrePlantilla();
+        String variablesJson = notificacion.getPlantillaCanal().getVariablesAsJson();
+
+        if("DONACION_ASIGNADA_ENTIDAD".equals(nombreSid)){
+          contentSid = env.getProperty("TWILIO_DONACION_ASIGNADA_ENTIDAD");
+        }else if("DONACION_ASIGNADA_DONANTE".equals(nombreSid)){
+          contentSid = env.getProperty("TWILIO_DONACION_ASIGNADA_DONANTE");
+        }
+
+        if (contentSid != null) {
           System.out.println("[DEBUG] Usando Content API para SMS (Template): " + contentSid);
-          System.out.println("[DEBUG] Variables: " + variablesJson);
-          
-          creator = Message.creator(
-              new PhoneNumber(cleanDest),
-              new PhoneNumber(fromNumber),
-              "" // El cuerpo debe ser vacío cuando se usa ContentSid
-          )
-          .setContentSid(contentSid)
-          .setContentVariables(variablesJson);
+          creator = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(fromNumber), "")
+              .setContentSid(contentSid)
+              .setContentVariables(variablesJson);
+        } else {
+          creator = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(fromNumber), notificacion.getMensaje());
+        }
       } else {
           // Si no hay SID, enviamos un mensaje de texto tradicional
           System.out.println("[DEBUG] Usando SMS Tradicional (Texto Plano)");

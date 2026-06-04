@@ -47,17 +47,19 @@ public class NotificacionServiceImpl implements NotificacionService {
             Notificacion notificacion = crearNotificacionBase(nombreEntidad, contactos);
             
             // Versión ultra-compacta (Bajo 160 caracteres para SMS Trial)
-            String mensajeCompacto = "NUEVA DONACION ASIGNADA\n" +
+            /*String mensajeCompacto = "NUEVA DONACION ASIGNADA\n" +
                                    "Hola " + nombreEntidad + ", se te asigno:\n" +
                                    "Detalle: " + detalleDonacion + "\n" +
-                                   "Por favor coordina recepcion. ¡Gracias!";
+                                   "Por favor coordina recepcion. ¡Gracias!" ;
             
-            notificacion.setMensaje(mensajeCompacto);
-            
+            notificacion.setMensaje(mensajeCompacto);*/
+
+
             PlantillaCanal plantilla = notificacion.getPlantillaCanal();
             Map<String, String> variables = plantilla.getVariables();
             variables.put("1", nombreEntidad);
             variables.put("2", detalleDonacion);
+            plantilla.setNombrePlantilla("DONACION_ASIGNADA_ENTIDAD");
             
             enviar(notificacion);
         } catch (Exception e) {
@@ -69,24 +71,13 @@ public class NotificacionServiceImpl implements NotificacionService {
     public void notificarAsignacionDonante(String nombreDonante, List<MedioDeContactoDto> contactosDonante, String detalleDonacion, String nombreEntidad) {
         try {
             Notificacion notificacion = crearNotificacionBase(nombreDonante, contactosDonante);
-            
-            // Formato enriquecido pero sin emojis
-            String mensajeRico = "¡GRACIAS POR TU DONACION!\n" +
-                               "--------------------------------\n" +
-                               "Hola " + nombreDonante + ", ¡tu generosidad es increible!\n\n" +
-                               "Confirmamos que tu donacion ha sido asignada:\n" +
-                               "Detalle: " + detalleDonacion + "\n" +
-                               "Entidad: " + nombreEntidad + "\n\n" +
-                               "Gracias a vos, hoy estamos un paso mas cerca de ayudar a quienes mas lo necesitan.";
-            
-            notificacion.setMensaje(mensajeRico);
-            
+
             PlantillaCanal plantilla = notificacion.getPlantillaCanal();
             Map<String, String> variables = plantilla.getVariables();
             variables.put("1", nombreDonante);
             variables.put("2", detalleDonacion);
             variables.put("3", nombreEntidad);
-            
+            plantilla.setNombrePlantilla("DONACION_ASIGNADA_DONANTE");
             enviar(notificacion);
         } catch (Exception e) {
             System.err.println("Error en notificarAsignacionDonante: " + e.getMessage());

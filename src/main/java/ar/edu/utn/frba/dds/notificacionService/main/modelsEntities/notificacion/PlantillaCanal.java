@@ -25,7 +25,7 @@ public class PlantillaCanal {
   private List<ArchivoAdjunto> archivosAdjuntos;
   private LocalDateTime fechaEnvio;
   private TipoDeContacto canal;
-  private String contentSid;
+  private String nombrePlantilla;
   private Map<String, String> variables = new HashMap<>();
 
   public Map<String, String> getVariables() {
