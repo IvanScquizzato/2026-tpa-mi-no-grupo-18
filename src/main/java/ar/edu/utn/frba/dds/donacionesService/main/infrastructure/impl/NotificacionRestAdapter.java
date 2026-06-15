@@ -14,12 +14,10 @@ public class NotificacionRestAdapter implements NotificacionClient {
 
     private final RestTemplate restTemplate;
     private final String notificacionServiceUri;
-    private final String notificacionesPort;
-    public NotificacionRestAdapter(RestTemplate restTemplate, @Value("${notificaciones-port}") String notificacionesPort) {
+
+    public NotificacionRestAdapter(RestTemplate restTemplate, @Value("${services.notificaciones.url}") String notificacionServiceUri) {
         this.restTemplate = restTemplate;
-        this.notificacionesPort = notificacionesPort;
-        // El servicio de notificaciones corre en el puerto 8082
-        this.notificacionServiceUri = "http://localhost:"+this.notificacionesPort+"/notificaciones";
+        this.notificacionServiceUri = notificacionServiceUri;
     }
 
     @Override

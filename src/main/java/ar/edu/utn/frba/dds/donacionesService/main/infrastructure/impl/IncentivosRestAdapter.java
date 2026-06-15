@@ -21,12 +21,9 @@ public class IncentivosRestAdapter implements IncentivosClient {
     private final String incentivosServiceUri;
     int intentosMaximos = 3;
 
-
-    private final String incetivosPort;
-    public IncentivosRestAdapter(RestTemplate restTemplate, @Value("${incentivos-port}") String incetivosPort) {
+    public IncentivosRestAdapter(RestTemplate restTemplate, @Value("${services.incentivos.url}") String incentivosServiceUri) {
         this.restTemplate = restTemplate;
-        this.incetivosPort = incetivosPort;
-        this.incentivosServiceUri = "http://localhost:" + this.incetivosPort +"/incentivos-service";
+        this.incentivosServiceUri = incentivosServiceUri;
     }
 
     @Override
