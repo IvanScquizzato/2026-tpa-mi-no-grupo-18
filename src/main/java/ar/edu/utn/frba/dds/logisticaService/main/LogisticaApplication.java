@@ -2,11 +2,17 @@ package ar.edu.utn.frba.dds.logisticaService.main;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
 @ComponentScan(basePackages = "ar.edu.utn.frba.dds.logisticaService")
 public class LogisticaApplication {
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
     public static void main(String[] args) {
         System.setProperty("spring.profiles.active", "logistica");
         SpringApplication.run(LogisticaApplication.class, args);
