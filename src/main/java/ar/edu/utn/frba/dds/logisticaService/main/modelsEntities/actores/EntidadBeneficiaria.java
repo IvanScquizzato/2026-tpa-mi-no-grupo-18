@@ -15,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EntidadBeneficiaria {
+    private Long id;
     private String razonSocial;
     private Direccion direccion;
 

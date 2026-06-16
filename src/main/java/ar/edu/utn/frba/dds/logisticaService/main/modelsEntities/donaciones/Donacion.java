@@ -14,9 +14,12 @@ public class Donacion {
     private Long id;
     private Long donanteId;
     private String subcategoria;
+    private Double cantidad;
     private LocalDate fechaVencimiento;
     private Double pesoKg;
     private Double volumen;
+    private Long entidadId;
+    private Boolean requierePesaje;
 
     public boolean noEstaVencida() {
         return fechaVencimiento == null || fechaVencimiento.isAfter(LocalDate.now());

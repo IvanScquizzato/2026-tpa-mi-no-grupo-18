@@ -8,3 +8,5 @@ services:
     url: http://localhost:8081/incentivos-service
   notificaciones:
     url: http://localhost:8082/notificaciones
+  logistica:
+    url: http://localhost:8083/logistica-service

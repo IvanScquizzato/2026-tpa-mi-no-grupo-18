@@ -12,6 +12,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -63,6 +64,15 @@ public class Donacion {
     public TipoDeEstado getUltimoEstado(){
         return this.getEstadosDeDonaciones().getLast().getTipo();
     }
+
+     public LocalDate fechaMasProximaDeVencimiento() {
+        return this.getBienes().stream()
+        .map(Bien::getFechaVencimiento)          // extraemos las fechas
+        .filter(Objects::nonNull)                // eiltramos por si alguno es null
+        .min(LocalDate::compareTo)               // buscamos la fecha mas proxima
+        .orElse(null);                     //si la lista esta vacia, devolvemos null
+    }
+
 
     public Boolean puedeCambiarDeEstado(TipoDeEstado nuevoEstado){
         return switch (this.getUltimoEstado()){

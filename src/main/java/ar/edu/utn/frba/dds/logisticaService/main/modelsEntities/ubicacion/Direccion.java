@@ -13,6 +13,6 @@ public class Direccion {
     private String calle;
     private int altura;
     private Ciudad ciudad;
-    private double latitud;
-    private double longitud;
+    private Double latitud;
+    private Double longitud;
 }

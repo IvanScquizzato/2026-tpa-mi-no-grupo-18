@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.donacionesService.main.dtos.sugerenciaMatch.Sugerenci
 import ar.edu.utn.frba.dds.donacionesService.main.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.donacionesService.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.IncentivosClient;
+import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donacionesService.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
 import ar.edu.utn.frba.dds.donacionesService.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
@@ -30,6 +31,7 @@ import ar.edu.utn.frba.dds.notificacionService.main.services.dtos.MedioDeContact
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donacionesService.main.services.DonacionService;
+import lombok.extern.java.Log;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frba.dds.donacionesService.main.dtos.donacion.CambiarEstadoRequest;
@@ -48,14 +50,16 @@ public class DonacionServiceImpl implements DonacionService {
   private final SugerenciaMatchRepository sugerenciaMatchRepository;
   private final IncentivosClient incentivosClient;
   private final NotificacionClient notificacionClient;
+  private final LogisticaClient logisticaClient;
 
-  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient) {
+  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.sugerenciaMatchRepository = sugerenciaMatchRepository;
     this.incentivosClient = incentivosClient;
     this.notificacionClient = notificacionClient;
+    this.logisticaClient = logisticaClient;
   }
 
   @Override
@@ -329,6 +333,23 @@ public void realizarMatcheoDonaciones(){
         incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
     } catch (Exception e) {
         Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al actualizar incentivos: " + e.getMessage());
+    }
+
+    try {
+        logisticaClient.donacionAsignada(
+                donacion.getId(),
+                donacion.getIdDonante(),
+                donacion.getSubcategoria().getNombre(),
+                donacion.getCantidad(),
+                donacion.fechaMasProximaDeVencimiento(),
+                necesidad.getEntidadBeneficiaria().getRazonSocial(),
+                necesidad.getEntidadBeneficiaria().getId(),
+                necesidad.getEntidadBeneficiaria().getDireccion().getCalle(),
+                necesidad.getEntidadBeneficiaria().getDireccion().getLatitud(),
+                necesidad.getEntidadBeneficiaria().getDireccion().getLongitud()
+        );
+    } catch (Exception e) {
+        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al notificar a logística: " + e.getMessage());
     }
 
     // Notificaciones de asignación (Casos 2 y 3)

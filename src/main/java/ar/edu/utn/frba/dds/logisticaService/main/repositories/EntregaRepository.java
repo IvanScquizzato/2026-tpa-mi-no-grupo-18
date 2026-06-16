@@ -1,0 +1,12 @@
+package ar.edu.utn.frba.dds.logisticaService.main.repositories;
+
+import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.Entrega;
+import java.util.List;
+import java.util.Optional;
+
+public interface EntregaRepository {
+    List<Entrega> findAll();
+    Optional<Entrega> findById(Long id);
+    Long guardar(Entrega entrega);
+    List<Entrega> findPendientes();
+}
