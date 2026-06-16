@@ -11,6 +11,11 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.ActualizarEstadoEntregaRequest;
+import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.EstadoEntrega;
+import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import java.time.LocalDate;
+
 @Service
 public class EntregaServiceImpl implements EntregaService {
     private final EntregaRepository repository;
@@ -26,16 +31,35 @@ public class EntregaServiceImpl implements EntregaService {
 
     @Override
     public List<EntregaResponse> listarPendientes() {
-        return repository.findPendientes().stream().map(e -> mapearEntrega(e, "Entidad Beneficiaria")).collect(Collectors.toList());
+        return repository.findPendientes().stream().map(this::mapearEntrega).collect(Collectors.toList());
     }
 
     @Override
     public EntregaResponse buscarPorId(Long id) {
-        return repository.findById(id).map(e -> mapearEntrega(e, "Entidad Beneficiaria"))
+        return repository.findById(id).map(this::mapearEntrega)
                 .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada con ID: " + id));
     }
 
-    private EntregaResponse mapearEntrega(Entrega entrega, String razonSocial) {
+    @Override
+    public EntregaResponse actualizarEstado(Long id, ActualizarEstadoEntregaRequest request) {
+        Entrega entrega = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada con ID: " + id));
+
+        TipoDeEstadoEntrega nuevoTipo = TipoDeEstadoEntrega.valueOf(request.nuevoEstado().toUpperCase());
+        LocalDate fecha = request.fecha() != null ? request.fecha() : LocalDate.now();
+
+        EstadoEntrega nuevoEstado = new EstadoEntrega(request.observaciones(), fecha, nuevoTipo);
+        entrega.agregarEstado(nuevoEstado);
+
+        if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
+            entrega.setFueRecibidoPorLaEntidad(true);
+        }
+
+        repository.guardar(entrega);
+        return mapearEntrega(entrega);
+    }
+
+    private EntregaResponse mapearEntrega(Entrega entrega) {
         String ultimoEstado = entrega.getEstadosEntrega().isEmpty() ? "SIN_ESTADO" : 
                              entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega().toString();
         
@@ -44,7 +68,6 @@ public class EntregaServiceImpl implements EntregaService {
 
         return new EntregaResponse(
                 entrega.getId(),
-                razonSocial,
                 entrega.getDireccionEntidad(),
                 entrega.getLatitud(),
                 entrega.getLongitud(),

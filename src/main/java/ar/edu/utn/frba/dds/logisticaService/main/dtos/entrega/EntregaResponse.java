@@ -12,7 +12,6 @@ import java.util.List;
 @AllArgsConstructor
 public class EntregaResponse {
     private Long id;
-    private String razonSocialEntidad;
     private String direccionEntidad;
     private Double latitud;
     private Double longitud;

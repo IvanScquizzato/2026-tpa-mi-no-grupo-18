@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logisticaService.main.controllers;
 
+import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.RoutingResult;
 import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dds.logisticaService.main.services.EntregaService;
@@ -20,6 +21,11 @@ public class EntregaController {
     public ResponseEntity<String> confirmarRutas(@RequestBody RoutingResult request) {
         entregaService.procesarResultadoRouting(request);
         return ResponseEntity.ok("Planificación de rutas procesada correctamente");
+    }
+
+    @PatchMapping("/{id}/estado")
+    public EntregaResponse actualizarEstado(@PathVariable Long id, @RequestBody ActualizarEstadoEntregaRequest request) {
+        return entregaService.actualizarEstado(id, request);
     }
 
     @GetMapping("/pendientes")

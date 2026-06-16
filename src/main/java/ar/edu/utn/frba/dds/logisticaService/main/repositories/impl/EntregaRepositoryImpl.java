@@ -26,6 +26,21 @@ public class EntregaRepositoryImpl implements EntregaRepository {
     }
 
     @Override
+    public Optional<Entrega> findByCodigo(String codigo) {
+        if (codigo == null || !codigo.contains("-")) {
+            return Optional.empty();
+        }
+        try {
+            // "ENT-001" -> ["ENT", "001"] -> Long.valueOf("001") -> 1L
+            String idString = codigo.split("-")[1];
+            Long id = Long.valueOf(idString);
+            return this.findById(id);
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public Long guardar(Entrega entrega) {
         if (entrega.getId() == null) {
             entrega.setId(generadorId.siguiente());

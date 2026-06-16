@@ -7,6 +7,7 @@ import java.util.Optional;
 public interface EntregaRepository {
     List<Entrega> findAll();
     Optional<Entrega> findById(Long id);
+    Optional<Entrega> findByCodigo(String codigo);
     Long guardar(Entrega entrega);
     List<Entrega> findPendientes();
 }
