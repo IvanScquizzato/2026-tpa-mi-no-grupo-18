@@ -17,12 +17,6 @@ public class EntregaController {
         this.entregaService = entregaService;
     }
 
-    @PostMapping("/confirmar-rutas")
-    public ResponseEntity<String> confirmarRutas(@RequestBody RoutingResult request) {
-        entregaService.procesarResultadoRouting(request);
-        return ResponseEntity.ok("Planificación de rutas procesada correctamente");
-    }
-
     @PatchMapping("/{id}/estado")
     public EntregaResponse actualizarEstado(@PathVariable Long id, @RequestBody ActualizarEstadoEntregaRequest request) {
         return entregaService.actualizarEstado(id, request);

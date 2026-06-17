@@ -3,3 +3,9 @@ spring:
     name: logistica-service
 server:
   port: 8083
+
+rutasApi:
+  url: https://api-ddsi-route-generator.dds.apps.disilab.ar/api
+  apiKey: ${XSIGNATURE}
+  clientSecret: ${CLIENT_SECRET}
+
