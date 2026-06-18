@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.donaciones.main.dtos;
+package ar.edu.utn.frba.dds.donaciones.main.dtos.DonanteCsv;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.utils;
 
-import ar.edu.utn.frba.dds.donaciones.main.dtos.DonanteCsvDto;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.DonanteCsv.DonanteCsvDto;
 import ar.edu.utn.frba.dds.donaciones.main.exceptions.ImportacionException;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;

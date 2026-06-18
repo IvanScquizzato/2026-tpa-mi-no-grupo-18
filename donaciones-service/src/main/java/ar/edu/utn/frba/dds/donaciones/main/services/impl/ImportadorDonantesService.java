@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
-import ar.edu.utn.frba.dds.donaciones.main.dtos.DonanteCsvDto;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.DonanteCsv.DonanteCsvDto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.TipoDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
