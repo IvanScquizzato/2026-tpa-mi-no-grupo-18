@@ -1,22 +1,22 @@
 package ar.edu.utn.frba.dds.logisticaService.main.services.impl;
 
 import ar.edu.utn.frba.dds.incentivosService.main.dtos.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.logisticaService.main.controllers.Codificador;
+import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.PollingRoutingResult;
 import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.RoutingResult;
 import ar.edu.utn.frba.dds.logisticaService.main.dtos.requestApiRutas.*;
 import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.transporte.Camion;
+import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.EstadoEntrega;
+import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.transporte.*;
 import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.ubicacion.Direccion;
-import ar.edu.utn.frba.dds.logisticaService.main.repositories.CamionRepository;
-import ar.edu.utn.frba.dds.logisticaService.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.logisticaService.main.repositories.EntidadBeneficiariaRepository;
-import ar.edu.utn.frba.dds.logisticaService.main.repositories.PlanificadorRutasRepository;
+import ar.edu.utn.frba.dds.logisticaService.main.repositories.*;
 import ar.edu.utn.frba.dds.logisticaService.main.services.PlanificadorDeRutasService;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
+import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -27,34 +27,130 @@ import tools.jackson.databind.ObjectMapper;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasService {
     private final CamionRepository camionRepository;
     private final PlanificadorRutasRepository planificadorRutasRepository;
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+    private final DonacionRepository donacionRepository;
+    private final EntregaRepository entregaRepository;
+    private final RutaRepository rutaRepository;
     private final RestTemplate restTemplate;
     private final String apiUrl;
     private final String apiKey;
+    private final String clientSecret;
     int intentosMaximos = 3;
 
-    PlanificadorDeRutasServiceImpl(CamionRepository camionRepository, PlanificadorRutasRepository planificadorRutasRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, RestTemplate restTemplate, @Value("${rutasApi.url}") String apiUrl, @Value("${rutasApi.apiKey}") String apiKey){
+    PlanificadorDeRutasServiceImpl(CamionRepository camionRepository, PlanificadorRutasRepository planificadorRutasRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, DonacionRepository donacionRepository, EntregaRepository entregaRepository, RutaRepository rutaRepository, RestTemplate restTemplate, @Value("${rutasApi.url}") String apiUrl, @Value("${rutasApi.apiKey}") String apiKey,@Value("${rutasApi.clientSecret}") String clientSecret){
         this.planificadorRutasRepository = planificadorRutasRepository;
         this.camionRepository = camionRepository;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+        this.donacionRepository = donacionRepository;
+        this.entregaRepository = entregaRepository;
+        this.rutaRepository = rutaRepository;
         this.restTemplate = restTemplate;
         this.apiUrl = apiUrl;
         this.apiKey = apiKey;
+        this.clientSecret = clientSecret;
     }
     @Override
     @Async
     public void procesarRutas(RoutingResult rutas){
-        planificadorRutasRepository.eliminar(Long.parseLong( rutas.request_id()));
+        List<Delivery> deliveries =  (planificadorRutasRepository.findById(Long.parseLong( rutas.request_id()))).map(PlanificadorRutaRequest::getDeliveries).orElse(List.of());
+        rutas.data().routes().forEach(route ->
+        {
+            List<Parada> paradas= new ArrayList<>();
+
+            route.stops().forEach(stop -> {
+                Delivery deliveryActual = deliveries.stream().filter(d -> Objects.equals(d.deliveryCode(), stop.deliveryCode())).findFirst().get();
+                Entrega entrega = new Entrega(
+                        null,
+                        deliveryActual.address(),
+                        deliveryActual.latitude(),
+                        deliveryActual.longitude(),
+                        false,
+                        List.of(donacionRepository.findById(Long.parseLong(deliveryActual.deliveryCode())).get()),
+                        List.of(new EstadoEntrega("Entrega creada", LocalDate.now(), TipoDeEstadoEntrega.EN_DEPOSITO))
+                );
+
+                Parada parada = new Parada(
+                        null,
+                        stop.stopNumber(),
+                        stop.estimatedArrivalTime(),
+                        entrega
+                );
+                paradas.add(parada);
+
+                entregaRepository.guardar(entrega);
+
+            });
+
+            Ruta ruta = new Ruta(
+                    null,
+                    route.totalDistanceKm(),
+                    route.estimatedStartTime(),
+                    route.estimatedEndTime(),
+                    paradas,
+                    List.of(new EstadoDeLaRuta(LocalDate.now(), TipoDeEstadoRuta.RUTA_ASIGNADA))
+            );
+            rutaRepository.guardar(ruta);
+            camionRepository.findById(Long.parseLong(route.truckId())).ifPresent(c ->{
+                c.agregarRuta(ruta);
+                camionRepository.guardar(c);
+            });
+        });
+        rutas.data().unassignedDeliveries().forEach(d -> {
+            donacionRepository.findById(Long.parseLong(d.deliveryCode())).ifPresent(e->{
+                e.setPedirRuta(true);
+                donacionRepository.guardar(e);
+            });
+        });
+        planificadorRutasRepository.eliminar(Long.parseLong(rutas.request_id()));
+    }
+
+    @Override
+    public void tratarPedidosNoRecibidos(){
+        planificadorRutasRepository.findAll().forEach(p ->{
+
+            ResponseEntity<PollingRoutingResult> response = this.postApi(this.apiUrl + "/api/v1/plan-route/" + p.getRequestId(), null,PollingRoutingResult.class);
+            PollingRoutingResult result = response.getBody();
+
+            if(result.status().equals("COMPLETED")){
+                this.procesarRutas(this.toDtoRoutingResult(result));
+            }
+            else if (result.status().equals("FAILED")){
+                System.out.println("La planificacion de rutas fallo: " + result.error().message());
+                p.getDeliveries().forEach(d->{
+                    donacionRepository.findById(Long.parseLong( d.deliveryCode())).ifPresent(donacion ->{
+                            donacion.setPedirRuta(true);
+                            donacionRepository.guardar(donacion);
+                    }
+                    );
+                });
+                planificadorRutasRepository.eliminar(p.getRequestId());
+            }
+
+        });
+    }
+
+    private RoutingResult toDtoRoutingResult(PollingRoutingResult result) {
+        return new RoutingResult(
+                null,
+                "routing-completed",
+                result.request_id(),
+                LocalDateTime.now(),
+                result.result()
+                );
     }
 
     @Override
@@ -64,8 +160,11 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
 
         RequestApiRutas requestApiRutas = this.toDtoApiRutas(camiones, entidadesBeneficiarias);
 
-
         String uri = this.apiUrl + "/v1/plan-route";
+        this.postApi(uri, requestApiRutas,Void.class);
+    }
+
+    private <T> ResponseEntity<T> postApi(String uri, RequestApiRutas request, Class<T> responseType){
         int intentosActuales = 0;
         long tiempoDeEspera = 1000; // en ms, equivalente a un seg
         while (intentosActuales < intentosMaximos) {
@@ -75,8 +174,8 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 headers.setBearerAuth(apiKey);
 
-                restTemplate.postForEntity(uri, new HttpEntity<>(requestApiRutas, headers), Void.class);
-                break;
+                return restTemplate.postForEntity(uri, new HttpEntity<>(request, headers), responseType);
+
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
                 if (intentosActuales == intentosMaximos) { throw e; }
@@ -97,7 +196,9 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             catch (Exception e) {
                 System.out.println("Error al generar la firma: " + e.getMessage());
             }
+
         }
+        return null;
     }
 
     private RequestApiRutas toDtoApiRutas(List<Camion> camiones, List<EntidadBeneficiaria> entidadesBeneficiarias) {
@@ -106,8 +207,12 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 .stream()
                 .flatMap(e -> e.getDonacionesAsignadas()
                         .stream()
-                        .filter(d -> !d.getRequierePesaje())
+                        .filter(d -> !d.getRequierePesaje() && d.getPedirRuta() )
                         .map(d -> this.toDtoDelivery(d, e.getDireccion()))).toList();
+
+        donacionRepository.modificarTodos(donacion -> {if (!donacion.getRequierePesaje())
+        donacion.setPedirRuta(false);
+        });
 
         List<Truck> trucks = camiones.stream().map(this::toDtoTruck).toList();
 

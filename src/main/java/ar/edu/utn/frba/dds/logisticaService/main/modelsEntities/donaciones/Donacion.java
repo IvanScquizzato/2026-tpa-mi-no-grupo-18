@@ -20,6 +20,7 @@ public class Donacion {
     private Double volumen;
     private Long entidadId;
     private Boolean requierePesaje;
+    private Boolean pedirRuta;
 
     public boolean noEstaVencida() {
         return fechaVencimiento == null || fechaVencimiento.isAfter(LocalDate.now());

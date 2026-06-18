@@ -13,8 +13,13 @@ public class RutasScheduler {
     }
 
 
-    @Scheduled(cron="0 0 * * *")
+    @Scheduled(cron="0 1 * * *")
     private void generarRutas(){
         planificadorDeRutasService.generarRutas();
+    }
+
+    @Scheduled(cron = "0 0 * * *")
+    private void tratarPedidosNoRecibidos(){
+        planificadorDeRutasService.tratarPedidosNoRecibidos();
     }
 }

@@ -36,4 +36,8 @@ public class PlanificadorRutasRepositoryImpl implements PlanificadorRutasReposit
     public void eliminar(Long id) {
         planificadores.removeIf(r -> r.getRequestId().equals(id));
     }
+    @Override
+    public List<PlanificadorRutaRequest> findAll() {
+        return new ArrayList<>(planificadores);
+    }
 }
