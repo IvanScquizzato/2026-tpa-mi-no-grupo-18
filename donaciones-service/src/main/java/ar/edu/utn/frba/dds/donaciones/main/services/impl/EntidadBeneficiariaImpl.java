@@ -1,0 +1,195 @@
+package ar.edu.utn.frba.dds.donaciones.main.services.impl;
+
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.*;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Representante;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.TipoEntidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoDeNecesidad;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
+  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+  private final ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial generadorId = new ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial();
+
+  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository) {
+    this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+  }
+
+  @Override
+  public List<EntidadBeneficiariaResponse> obtenerTodas(){
+    return entidadBeneficiariaRepository.findAll().stream()
+        .map(this::mapearEntidadResponse)
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public EntidadBeneficiariaResponse findById(Long id){
+    return this.mapearEntidadResponse(this.obtenerEntidad(id));
+  }
+
+  @Override
+  public EntidadBeneficiariaResponse crear(EntidadBeneficiariaRequest request) {
+    EntidadBeneficiaria entidad = new EntidadBeneficiaria();
+    this.actualizarDatosDesdeRequest(entidad, request);
+    this.entidadBeneficiariaRepository.guardar(entidad);
+    return this.mapearEntidadResponse(entidad);
+  }
+
+  @Override
+  public EntidadBeneficiariaResponse actualizar(Long id, EntidadBeneficiariaRequest request) {
+    EntidadBeneficiaria entidad = this.obtenerEntidad(id);
+    this.actualizarDatosDesdeRequest(entidad, request);
+    this.entidadBeneficiariaRepository.guardar(entidad);
+    return this.mapearEntidadResponse(entidad);
+  }
+
+  @Override
+  public void eliminar(Long id) {
+    this.obtenerEntidad(id);
+    this.entidadBeneficiariaRepository.eliminar(id);
+  }
+
+  @Override
+  public void agregarNecesidad(Long id, NecesidadRequest request) {
+    EntidadBeneficiaria entidad = this.obtenerEntidad(id);
+    
+    Necesidad necesidad = new Necesidad();
+    necesidad.setId(generadorId.siguiente());
+    necesidad.setCantidad(request.cantidad());
+    necesidad.setUnidadDeMedida(request.unidadDeMedida());
+    necesidad.setDescripcion(request.descripcion());
+    necesidad.setFechaCreacion(LocalDate.now());
+    necesidad.setEntidadBeneficiaria(entidad);
+
+    if (request.subcategoria() != null) {
+      Subcategoria sub = new Subcategoria();
+      sub.setNombre(request.subcategoria());
+
+      Categoria cat = new Categoria();
+      cat.setNombre("General");
+      sub.setCategoria(cat);
+
+      necesidad.setSubcategoria(sub);
+    }
+    
+    if (request.tipoNecesidad() != null) {
+      necesidad.setTipoDeNecesidad(TipoDeNecesidad.valueOf(request.tipoNecesidad().toUpperCase()));
+    }
+    
+    if (request.periodo() != null) {
+      necesidad.setPeriodoCorrespondiente(Period.parse(request.periodo()));
+    }
+    
+    entidad.agregarNecesidad(necesidad);
+    this.entidadBeneficiariaRepository.guardar(entidad);
+  }
+
+  @Override
+  public void eliminarNecesidad(Long id, Long idNecesidad) {
+    EntidadBeneficiaria entidad = this.obtenerEntidad(id);
+    boolean removed = entidad.getNecesidades().removeIf(n -> n.getId().equals(idNecesidad));
+    if (!removed) {
+        throw new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad + " en la entidad: " + id);
+    }
+    this.entidadBeneficiariaRepository.guardar(entidad);
+  }
+
+  private void actualizarDatosDesdeRequest(EntidadBeneficiaria entidadBeneficiaria, EntidadBeneficiariaRequest request) {
+    entidadBeneficiaria.setRazonSocial(request.razonSocial());
+    
+    if (request.tipoEntidad() != null) {
+      TipoEntidad tipoEntidad = new TipoEntidad();
+      tipoEntidad.setTipoEntidad(request.tipoEntidad());
+      entidadBeneficiaria.setTipo(tipoEntidad);
+    }
+    
+    Direccion dir = new Direccion();
+    dir.setCalle(request.calle());
+    dir.setAltura(request.altura());
+    entidadBeneficiaria.setDireccion(dir);
+
+    if (request.contactos() != null) {
+      entidadBeneficiaria.getContactos().clear();
+      request.contactos().forEach(dto -> {
+        entidadBeneficiaria.agregarContacto(new MedioDeContacto(dto.tipo(), dto.valor(), true));
+      });
+    }
+    
+    if (request.representantes() != null) {
+      entidadBeneficiaria.getRepresentantes().clear();
+      request.representantes().forEach(representanteDto -> {
+        MedioDeContacto medio = null;
+        if (representanteDto.contacto() != null) {
+          medio = new MedioDeContacto(representanteDto.contacto().tipo(), representanteDto.contacto().valor(), true);
+        }
+        entidadBeneficiaria.agregarRepresentante(new Representante(representanteDto.nombre(), medio));
+      });
+    }
+  }
+
+  private EntidadBeneficiaria obtenerEntidad(Long id) {
+    return this.entidadBeneficiariaRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad beneficiaria con ID: " + id));
+  }
+
+  private EntidadBeneficiariaResponse mapearEntidadResponse(EntidadBeneficiaria entidad) {
+    List<MedioDeContactoDTO> contactoDTOS = entidad.getContactos().stream()
+        .map(contacto -> new MedioDeContactoDTO(contacto.getTipoDeContacto(), contacto.getValorDelContacto()))
+        .collect(Collectors.toList());
+
+    List<RepresentanteDTO> representanteDTOS = entidad.getRepresentantes().stream()
+        .map(this::mapearRepresentante)
+        .collect(Collectors.toList());
+        
+    List<NecesidadDto> necesidadesDtos = entidad.getNecesidades().stream()
+        .map(this::mapearNecesidad)
+        .collect(Collectors.toList());
+
+    return new EntidadBeneficiariaResponse(
+      entidad.getId(),
+      entidad.getRazonSocial(),
+      entidad.getTipo() != null ? entidad.getTipo().toString() : null,
+      contactoDTOS,
+      representanteDTOS,
+      necesidadesDtos
+    );
+  }
+
+  private NecesidadDto mapearNecesidad(Necesidad necesidad) {
+    return new NecesidadDto(
+        necesidad.getId(),
+        necesidad.getSubcategoria() != null ? necesidad.getSubcategoria().getNombre() : "Sin subcategoría",
+        necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
+        necesidad.getCantidad(),
+        necesidad.getCantidadDonada(),
+        necesidad.getPeriodoCorrespondiente()
+    );
+  }
+
+  private RepresentanteDTO mapearRepresentante(Representante representante) {
+    MedioDeContactoDTO contactoDTO = null;
+    if (representante.getContacto() != null) {
+      contactoDTO = new MedioDeContactoDTO(
+          representante.getContacto().getTipoDeContacto(),
+          representante.getContacto().getValorDelContacto()
+      );
+    }
+    return new RepresentanteDTO(representante.getNombre(), contactoDTO);
+  }
+}

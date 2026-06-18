@@ -1,0 +1,107 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: donatrack-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - donatrack
+
+  donaciones-service:
+    build:
+      context: .
+      dockerfile: donaciones-service/Dockerfile
+    container_name: donatrack-donaciones-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      incentivos-service:
+        condition: service_started
+      notificacion-service:
+        condition: service_started
+      logistica-service:
+        condition: service_started
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASS: guest
+      SERVICES_INCENTIVOS_URL: http://incentivos-service:8081
+      SERVICES_NOTIFICACIONES_URL: http://notificacion-service:8082
+      SERVICES_LOGISTICA_URL: http://logistica-service:8083
+    ports:
+      - "8080:8080"
+    networks:
+      - donatrack
+
+  incentivos-service:
+    build:
+      context: .
+      dockerfile: incentivos-service/Dockerfile
+    container_name: donatrack-incentivos-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASS: guest
+    ports:
+      - "8081:8081"
+    networks:
+      - donatrack
+
+  notificacion-service:
+    build:
+      context: .
+      dockerfile: notificacion-service/Dockerfile
+    container_name: donatrack-notificacion-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASS: guest
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-localhost}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-1025}
+    env_file:
+      - .env.twilio.local
+    ports:
+      - "8082:8082"
+    networks:
+      - donatrack
+
+  logistica-service:
+    build:
+      context: .
+      dockerfile: logistica-service/Dockerfile
+    container_name: donatrack-logistica-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASS: guest
+    ports:
+      - "8083:8083"
+    networks:
+      - donatrack
+
+networks:
+  donatrack:
+    driver: bridge
