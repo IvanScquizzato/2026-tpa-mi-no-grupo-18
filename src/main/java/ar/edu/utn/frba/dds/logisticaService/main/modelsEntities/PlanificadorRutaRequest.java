@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 public class PlanificadorRutaRequest {
     @Setter
-    Long requestId;
+    String requestId;
     List<Delivery> deliveries;
     List<Truck> trucks;
 }

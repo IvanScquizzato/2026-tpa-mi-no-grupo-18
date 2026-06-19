@@ -16,7 +16,7 @@ import java.security.MessageDigest;
 
 @Slf4j
 @RestController
-@RequestMapping("/logistica-service/planificacion-rutas")
+@RequestMapping
 public class PlanificadorRutasController {
     private final PlanificadorDeRutasService planificadorDeRutasService;
     private final String clientSecret;
@@ -31,7 +31,7 @@ public class PlanificadorRutasController {
 
     @PostMapping
     public ResponseEntity<String> confirmarRutas(@RequestBody String resultString, @RequestHeader("X-Signature") String receivedSignature) {
-        String calculatedSignature = Codificador.calculateHmac256(resultString, clientSecret);
+        String calculatedSignature = "sha256=" + Codificador.calculateHmac256(resultString, clientSecret);
 
         if (!MessageDigest.isEqual(calculatedSignature.getBytes(), receivedSignature.getBytes())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Firma inválida.");
@@ -40,6 +40,7 @@ public class PlanificadorRutasController {
         try {
             RoutingResult result = objectMapper.readValue(resultString, RoutingResult.class);
 
+            System.out.println("Resultado de rutas recibido: " + resultString);
             planificadorDeRutasService.procesarRutas(result);
 
             return ResponseEntity.ok("Recibido y procesando estructura de éxito.");
