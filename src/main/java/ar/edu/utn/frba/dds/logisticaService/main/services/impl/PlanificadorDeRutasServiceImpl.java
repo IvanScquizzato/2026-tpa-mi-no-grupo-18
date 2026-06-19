@@ -149,7 +149,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             System.out.println("pido estado de "+p.getRequestId());
             ResponseEntity<PollingRoutingResult> response = this.postApi(this.apiUrl + "/v1/plan-route/" + p.getRequestId(), null,PollingRoutingResult.class);
             PollingRoutingResult result = response.getBody();
-
+            System.out.println("El estado es " + result.status());
             if(result.status().equals("COMPLETED")){
                 this.procesarRutas(this.toDtoRoutingResult(result));
             }
