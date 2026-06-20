@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @ToString
 public class Parada {
-    private Long id;
     private Integer numeroDeParada;
     private LocalDateTime fechaEntrega;
     private Entrega entrega;

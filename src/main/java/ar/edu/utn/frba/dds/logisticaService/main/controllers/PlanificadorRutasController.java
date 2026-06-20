@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.logisticaService.main.controllers;
 
 import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.RoutingResult;
+import ar.edu.utn.frba.dds.logisticaService.main.exception.EstructuraInesperadaException;
 import ar.edu.utn.frba.dds.logisticaService.main.services.PlanificadorDeRutasService;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -46,8 +47,7 @@ public class PlanificadorRutasController {
             return ResponseEntity.ok("Recibido y procesando estructura de éxito.");
 
         } catch (JsonProcessingException e) {
-            log.error("El servidor envió una estructura inesperada (posiblemente error). Payload crudo: \n{}", resultString, e);
-            return ResponseEntity.ok("Error recibido");
+            throw new EstructuraInesperadaException("El servidor envió una estructura inesperada (posiblemente error). Payload crudo: \n" + resultString, e);
         }
 
     }
