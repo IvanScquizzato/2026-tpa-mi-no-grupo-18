@@ -15,6 +15,6 @@ import java.util.List;
 public class PlanificadorRutaRequest {
     @Setter
     String requestId;
-    List<Delivery> deliveries;
+    List<DeliveryYDonaciones> deliveriesYDonaciones;
     List<Truck> trucks;
 }

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.logisticaService.main.services.impl;
 
 import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.*;
 import ar.edu.utn.frba.dds.logisticaService.main.dtos.requestApiRutas.*;
+import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.DeliveryYDonaciones;
 import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.donaciones.Donacion;
@@ -13,6 +14,7 @@ import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.transporte.*;
 import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.ubicacion.Direccion;
 import ar.edu.utn.frba.dds.logisticaService.main.repositories.*;
 import ar.edu.utn.frba.dds.logisticaService.main.services.PlanificadorDeRutasService;
+import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
@@ -53,7 +55,8 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     private final Integer horarioFin;
     int intentosMaximos = 3;
     private final ReentrantLock lock = new ReentrantLock();
-
+    @Setter
+    int maximoPorLote = 100;
     public PlanificadorDeRutasServiceImpl(CamionRepository camionRepository, PlanificadorRutasRepository planificadorRutasRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, DonacionRepository donacionRepository, EntregaRepository entregaRepository, RutaRepository rutaRepository, RestTemplate restTemplate, @Value("${rutasApi.url}") String apiUrl, @Value("${rutasApi.apiKey}") String apiKey, @Value("${rutasApi.clientSecret}") String clientSecret, @Value("${warehouse.address}") String warehouseAddress, @Value("${warehouse.latitude}") Double warehouseLatitude, @Value("${warehouse.longitude}") Double warehouseLongitude, @Value("${horario.comienzo}") Integer horarioComienzo, @Value("${horario.fin}") Integer horarioFin){
         this.planificadorRutasRepository = planificadorRutasRepository;
         this.camionRepository = camionRepository;
@@ -79,14 +82,15 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             if (planificadorRutaRequest == null) {
                 return;
             }
-            List<Delivery> deliveries = planificadorRutaRequest.getDeliveries();
+            List<DeliveryYDonaciones> deliveriesYDonaciones = planificadorRutaRequest
+                    .getDeliveriesYDonaciones();
 
             rutas.data().routes().forEach(route ->
             {
                 List<Parada> paradas = new ArrayList<>();
 
                 route.stops().forEach(stop -> {
-                    Delivery deliveryActual = deliveries.stream().filter(d -> Objects.equals(d.deliveryCode(), stop.deliveryCode())).findFirst().get();
+                    DeliveryYDonaciones deliveryActual = deliveriesYDonaciones.stream().filter(d -> Objects.equals(d.getDelivery().deliveryCode(), stop.deliveryCode())).findFirst().get();
                     Entrega entrega = crearEntrega(deliveryActual);
 
                     Parada parada = crearParada(stop, entrega);
@@ -104,7 +108,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 });
             });
 
-            tratarNoAsignados(rutas.data().unassignedDeliveries());
+            tratarNoAsignados(rutas.data().unassignedDeliveries(), deliveriesYDonaciones);
 
             planificadorRutasRepository.eliminar(rutas.request_id());
 
@@ -120,14 +124,14 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
 
     }
 
-    private Entrega crearEntrega(Delivery deliveryActual){
+    private Entrega crearEntrega(DeliveryYDonaciones deliveryYDonaciones){
         return new Entrega(
                 null,
-                deliveryActual.address(),
-                deliveryActual.latitude(),
-                deliveryActual.longitude(),
+                deliveryYDonaciones.getDelivery().address(),
+                deliveryYDonaciones.getDelivery().latitude(),
+                deliveryYDonaciones.getDelivery().longitude(),
                 false,
-                List.of(donacionRepository.findById(Long.parseLong(deliveryActual.deliveryCode())).get()),
+                deliveryYDonaciones.getDonaciones(),
                 List.of(new EstadoEntrega("Entrega creada", LocalDate.now(), TipoDeEstadoEntrega.EN_DEPOSITO)));
     }
 
@@ -149,12 +153,13 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 List.of(new EstadoDeLaRuta(LocalDate.now(), TipoDeEstadoRuta.RUTA_ASIGNADA))
         );
     }
-    private void tratarNoAsignados(List<UnassignedDelivery> noAsignados){
-        noAsignados.forEach(d -> {
-            donacionRepository.findById(Long.parseLong(d.deliveryCode())).ifPresent(e -> {
-                e.setPedirRuta(true);
-                donacionRepository.guardar(e);
-            });
+    private void tratarNoAsignados(List<UnassignedDelivery> noAsignados, List<DeliveryYDonaciones> deliveriesYDonaciones){
+
+        noAsignados.forEach(deliverySinAsignar -> {
+            deliveriesYDonaciones.stream().filter(delivery-> Objects.equals(delivery.getDelivery().deliveryCode(), deliverySinAsignar.deliveryCode())).findFirst().ifPresent(
+                    deliveryYDonaciones ->
+                            pasarPedirRutaATrue(deliveryYDonaciones.getDonaciones())
+            );
         });
     }
     @Override
@@ -170,19 +175,20 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             }
             else if (result.status().equals("FAILED")){
                 System.out.println("La planificacion de rutas fallo: " + result.error().message());
-                p.getDeliveries().forEach(d->{
-                    donacionRepository.findById(Long.parseLong( d.deliveryCode())).ifPresent(donacion ->{
-                            donacion.setPedirRuta(true);
-                            donacionRepository.guardar(donacion);
-                    }
-                    );
+                p.getDeliveriesYDonaciones().forEach(d->{
+                    pasarPedirRutaATrue(d.getDonaciones());
                 });
                 planificadorRutasRepository.eliminar(p.getRequestId());
             }
 
         });
     }
-
+    private void pasarPedirRutaATrue(List<Donacion> donaciones){
+        donaciones.forEach(donacion -> {
+            donacion.setPedirRuta(true);
+            donacionRepository.guardar(donacion);
+        });
+    }
     private RoutingResult toDtoRoutingResult(PollingRoutingResult result) {
         return new RoutingResult(
                 null,
@@ -198,15 +204,29 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         List<Camion> camiones = camionRepository.findAll();
         List<EntidadBeneficiaria> entidadesBeneficiarias = entidadBeneficiariaRepository.findAll();
 
-        RequestApiRutas requestApiRutas = this.toDtoApiRutas(camiones, entidadesBeneficiarias);
+        List<PlanificadorRutaRequest> requestsApiRutas = this.generarLotes(camiones, entidadesBeneficiarias);
 
         String uri = this.apiUrl + "/v1/plan-route";
-        this.comunicarseConApi(uri, requestApiRutas,Void.class, HttpMethod.POST);
+        requestsApiRutas.forEach(planificadorRutaRequest->{
+            this.comunicarseConApi(uri, new RequestApiRutas(
+                    planificadorRutaRequest.getRequestId(),
+                    new TimeWindow(
+                            LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioComienzo, 0, 0)).format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")),
+                            LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioFin, 0, 0)).format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'"))),
+                    new Warehouse (
+                            warehouseLatitude,
+                            warehouseLongitude,
+                            warehouseAddress
+                    ),
+                    planificadorRutaRequest.getDeliveriesYDonaciones().stream().map(DeliveryYDonaciones::getDelivery).toList(),
+                    planificadorRutaRequest.getTrucks()
+            ),Void.class, HttpMethod.POST);
+            planificadorRutasRepository.guardar(planificadorRutaRequest);
+        });
 
         donacionRepository.modificarTodos(donacion -> {if (!donacion.getRequierePesaje())
             donacion.setPedirRuta(false);
         });
-        planificadorRutasRepository.guardar(new PlanificadorRutaRequest(requestApiRutas.requestId(), requestApiRutas.deliveries(), requestApiRutas.trucks()));
 
         System.out.println("Rutas pedidas");
     }
@@ -255,33 +275,74 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         return null;
     }
 
-    private RequestApiRutas toDtoApiRutas(List<Camion> camiones, List<EntidadBeneficiaria> entidadesBeneficiarias) {
+private List<PlanificadorRutaRequest> generarLotes(List<Camion> camiones, List<EntidadBeneficiaria> entidadesBeneficiarias) {
+    List<PlanificadorRutaRequest> requests = new ArrayList<>();
+    List<Truck> trucks = camiones.stream().map(this::toDtoTruck).toList();
+    List<DeliveryYDonaciones> deliveries = new ArrayList<>();
+    for(EntidadBeneficiaria entidad : entidadesBeneficiarias){
+        double peso = 0;
+        double volumen = 0;
+        List<Donacion> donacionesParaDelivery = new ArrayList<>();
+        for (Donacion donacion:entidad.getDonacionesAsignadas().stream().filter(d->d.getPedirRuta() &&!d.getRequierePesaje()).toList()){
+            double finalPeso = peso;
+            double finalVolumen = volumen;
+            if (camiones.stream().anyMatch(c ->
+                    c.getCapacidadEnKg()>= finalPeso + donacion.getPesoKg()
+                            && c.getVolumen() >= finalVolumen + donacion.getVolumen())) {
+                donacionesParaDelivery.add(donacion);
+                peso += donacion.getPesoKg();
+                volumen += donacion.getVolumen();
+            }
+            else{
+                if(!donacionesParaDelivery.isEmpty()){
+                    deliveries.add(new DeliveryYDonaciones(
+                            toDtoDelivery(entidad, donacionesParaDelivery),
+                            donacionesParaDelivery) );
+                }
+                donacionesParaDelivery = new ArrayList<>();
+                donacionesParaDelivery.add(donacion);
+                peso = donacion.getPesoKg();
+                volumen = donacion.getVolumen();
+            }
+        }
+        if(!donacionesParaDelivery.isEmpty()){
+            deliveries.add(new DeliveryYDonaciones(
+                    toDtoDelivery(entidad, donacionesParaDelivery),
+                    donacionesParaDelivery) );
+        }
 
-        List<Delivery> deliveries = entidadesBeneficiarias
-                .stream()
-                .flatMap(e -> e.getDonacionesAsignadas()
-                        .stream()
-                        .filter(d -> !d.getRequierePesaje() && d.getPedirRuta() )
-                        .map(d -> this.toDtoDelivery(d, e.getDireccion()))).toList();
-
-
-        List<Truck> trucks = camiones.stream().map(this::toDtoTruck).toList();
-
-        return new RequestApiRutas(
-                UUID.randomUUID().toString(),
-                new TimeWindow(
-                        LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioComienzo, 0, 0)).format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")),
-                        LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioFin, 0, 0)).format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'"))),
-                new Warehouse (
-                    warehouseLatitude,
-                    warehouseLongitude,
-                    warehouseAddress
-                ),
-                deliveries,
-                trucks
-        );
     }
 
+    int deliveryActual = 0;
+    while(deliveryActual < deliveries.size()){
+        int espacioRestante = deliveries.size() - deliveryActual;
+        int siguienteCorte = Math.min(maximoPorLote, espacioRestante);
+        requests.add(new PlanificadorRutaRequest(
+                UUID.randomUUID().toString(),
+                deliveries.subList(deliveryActual, deliveryActual+siguienteCorte),
+                trucks
+        ));
+        deliveryActual +=siguienteCorte;
+    }
+    return requests;
+}
+
+    private Delivery crearDeliveryDtoParaDonaciones(EntidadBeneficiaria entidad, List<Donacion> donaciones) {
+        double pesoTotal = donaciones.stream().mapToDouble(Donacion::getPesoKg).sum();
+        double volumenTotal = donaciones.stream().mapToDouble(Donacion::getVolumen).sum();
+        String direccionFormateada = entidad.getDireccion().getCalle() + " " +
+                entidad.getDireccion().getAltura() + ", " +
+                entidad.getDireccion().getCiudad().getNombre();
+
+        return new Delivery(
+                entidad.getId().toString(),
+                entidad.getDireccion().getLatitud(),
+                entidad.getDireccion().getLongitud(),
+                direccionFormateada,
+                pesoTotal,
+                volumenTotal
+        );
+    }
     private Truck toDtoTruck(Camion camion) {
         return new Truck(
                 camion.getId().toString(),
@@ -290,38 +351,22 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         );
     }
 
-    private Delivery toDtoDelivery(Donacion donacion, Direccion direccion) {
-        return new Delivery(
-                donacion.getId().toString(),
-                direccion.getLatitud(),
-                direccion.getLongitud(),
-                direccion.getCalle()+ " " + direccion.getAltura() + ", " + direccion.getCiudad().getNombre(),
-                donacion.getPesoKg(),
-                donacion.getVolumen()
+    private Delivery toDtoDelivery(EntidadBeneficiaria entidad, List<Donacion> donaciones) {
+        String deliveryCode;
+        if (donaciones.isEmpty()){
+            deliveryCode = entidad.getId().toString();
+        }
+        else{
+            deliveryCode = entidad.getId().toString() + donaciones.getFirst().getId();
+        }
+    return new Delivery(
+                deliveryCode,
+                entidad.getDireccion().getLatitud(),
+                entidad.getDireccion().getLongitud(),
+                entidad.getDireccion().getCalle()+ " " + entidad.getDireccion().getAltura() + ", " + entidad.getDireccion().getCiudad().getNombre(),
+                donaciones.stream().mapToDouble(Donacion::getPesoKg).sum(),
+                donaciones.stream().mapToDouble(Donacion::getVolumen).sum()
                 );
     }
-    private String generarHmacSha256(String payload, String secret) throws Exception {
-        // Especificar el algoritmo
-        String algoritmo = "HmacSHA256";
 
-        // Configurar la clave secreta usando UTF-8
-        SecretKeySpec secretKeySpec = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), algoritmo);
-        Mac mac = Mac.getInstance(algoritmo);
-        mac.init(secretKeySpec);
-
-        // Generar los bytes del hash a partir del payload crudo en UTF-8
-        byte[] hmacBytes = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
-
-        // Convertir el array de bytes a una cadena Hexadecimal
-        StringBuilder hexString = new StringBuilder();
-        for (byte b : hmacBytes) {
-            String hex = Integer.toHexString(0xff & b);
-            if (hex.length() == 1) {
-                hexString.append('0');
-            }
-            hexString.append(hex);
-        }
-
-        return hexString.toString();
-    }
 }
