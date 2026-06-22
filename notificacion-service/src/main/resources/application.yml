@@ -12,6 +12,15 @@ spring:
           auth: ${SPRING_MAIL_SMTP_AUTH:false}
           starttls:
             enable: ${SPRING_MAIL_STARTTLS:false}
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false
+
 
 server:
   port: 8082
@@ -22,3 +31,13 @@ twilio:
   auth-token: ${TWILIO_AUTH_TOKEN:}
   whatsapp-from: ${TWILIO_WHATSAPP_FROM:}
   sms-from: ${TWILIO_SMS_FROM:}
+
+donatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      inicio-ruta: inicio.ruta
+      entrega-exito: entrega.exito
+      entrega-no-satisfactoria: entrega.no.satisfactoria
+    queues:
+      inicio-ruta: logistica.inicio-ruta.queue

@@ -73,32 +73,38 @@ enum TipoCategoria{
 Donante --> CategoriaDonante
 CategoriaDonante --> TipoCategoria
 
-abstract class Mision{
+class Mision{
     Insignia insignia
     List<Donacion> donacionesParaEstaMision
     LocalDate fechaDeComplecion
+    EstadoMision estadoMision
     +void registrarDonacion(Donacion)
     +Boolean estaCompleta()
-    +Double progreso()
+    +Double progreso(contexto: Mision)
     +void completar()
 }
-class MisionRacha extends Mision{
+
+interface EstadoMision {
+    progreso(contexto: Mision)
+}
+class MisionRacha implements EstadoMision{
     Double mesesConsecutivos;
     Double progreso()
 }
-class MisionCompletidud extends Mision{
+class MisionCompletidud implements EstadoMision{
     Double cantidadDonacionesDistintas;
     Double progreso()
 }
-class MisionHabilDonador extends Mision{
+class MisionHabilDonador implements EstadoMision{
     Double cantidadDeBienesEnDonacion;
     Double progreso()
 }
-class MisionDonacionesExitosas extends Mision{
+class MisionDonacionesExitosas implements EstadoMision{
     Double donacionesRecibidas;
     Double progreso()
 }
 CategoriaDonante --> Mision
+Mision --> EstadoMision
 
 class Insignia{
     String descripcion
