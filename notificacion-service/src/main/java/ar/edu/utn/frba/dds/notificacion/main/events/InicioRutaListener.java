@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.notificacion.main.events;
 
+import ar.edu.utn.frba.dds.notificacion.main.events.dto.InicioRutaEvent;
 import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,14 +20,14 @@ public class InicioRutaListener {
     @RabbitListener(queues = "${donatrack.events.queues.inicio-ruta}")
     public void onInicioRuta(InicioRutaEvent event) {
                             // TODO armar DTO
-        if (event == null || event.items() == null || event.items().isEmpty()) {
-            log.warn("Inicio de ruta sin items, se ignora");
-            return;
-        }
+        //if (event == null || event.items() == null || event.items().isEmpty()) {
+        //    log.warn("Inicio de ruta sin items, se ignora");
+        //    return;
+        //}
         log.info("Procesando inicio de ruta");
         // Definir mejor la estructura del evento de inicio de ruta, y qué va a contener
-        for (ItemInicioRuta item : event.items()) {
+        // for (ItemInicioRuta item : event.items()) {
             // TODO evaluar logica de negocio de logistica service y notifiacion service
-        }
+        // }
     }
 }
