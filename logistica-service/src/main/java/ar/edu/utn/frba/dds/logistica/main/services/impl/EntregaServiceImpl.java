@@ -1,32 +1,40 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
-import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
+import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+
 import java.time.LocalDate;
+
 
 @Service
 public class EntregaServiceImpl implements EntregaService {
     private final EntregaRepository repository;
+    private final DonacionesClient donacionesClient;
+    private final DonacionRepository donacionRepository;
+    private final EntidadBeneficiariaRepository entidadRepository;
 
-    public EntregaServiceImpl(EntregaRepository repository) {
+    public EntregaServiceImpl(EntregaRepository repository,
+                              DonacionesClient donacionesClient,
+                              DonacionRepository donacionRepository,
+                              EntidadBeneficiariaRepository entidadRepository) {
         this.repository = repository;
-    }
-
-    @Override
-    public void procesarResultadoRouting(RoutingResult request) {
-       return;
+        this.donacionesClient = donacionesClient;
+        this.donacionRepository = donacionRepository;
+        this.entidadRepository = entidadRepository;
     }
 
     @Override
@@ -37,13 +45,13 @@ public class EntregaServiceImpl implements EntregaService {
     @Override
     public EntregaResponse buscarPorId(Long id) {
         return repository.findById(id).map(this::mapearEntrega)
-                .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada con ID: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada con ID: " + id));
     }
 
     @Override
     public EntregaResponse actualizarEstado(Long id, ActualizarEstadoEntregaRequest request) {
         Entrega entrega = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada con ID: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada con ID: " + id));
 
         TipoDeEstadoEntrega nuevoTipo = TipoDeEstadoEntrega.valueOf(request.nuevoEstado().toUpperCase());
         LocalDate fecha = request.fecha() != null ? request.fecha() : LocalDate.now();
@@ -51,8 +59,52 @@ public class EntregaServiceImpl implements EntregaService {
         EstadoEntrega nuevoEstado = new EstadoEntrega(request.observaciones(), fecha, nuevoTipo);
         entrega.agregarEstado(nuevoEstado);
 
+
+
         if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
             entrega.setFueRecibidoPorLaEntidad(true);
+            //TODO NOTIFICAR A DONANTE Y ENTIDAD QUE LA DONACION YA SE RECIBIO
+            //TODO SUMAR LOS PUNTOS EN INCENTIVOS
+            //notificar a Donaciones que los bienes fueron entregados
+            entrega.getDonacionesAEntregar().forEach(donacion -> {
+                donacionesClient.actualizarEstado(donacion.getId(), "ENTREGADA", "Entrega exitosa en logística", "Sistema Logistica");
+            });
+        } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA) {
+            //TODO NOTIFICAR A DONANTE Y ENTIDAD QUE LA DONACION NO SE RECIBIO
+            //notificar a Donaciones que hubo un fallo
+            entrega.getDonacionesAEntregar().forEach(donacion -> {
+                donacionesClient.actualizarEstado(donacion.getId(), "ENTREGA_FALLIDA", request.observaciones(), "Sistema Logistica");
+
+                // LIMPIEZA LOCAL EN LOGISTICA
+                donacionRepository.findById(donacion.getId()).ifPresent(dLocal -> {
+                    //quitar de la lista de la entidad en logistica
+                    if (dLocal.getEntidadId() != null) {
+                        entidadRepository.findById(dLocal.getEntidadId()).ifPresent(entidad -> {
+                            entidad.removerDonacionAsignada(dLocal.getId());
+                            entidadRepository.guardar(entidad);
+                        });
+                    }
+                    // 2. Limpiar el ID en la donación
+                    dLocal.setEntidadId(null);
+                    donacionRepository.guardar(dLocal);
+                });
+            });
+        } else if (nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO) {
+            entrega.getDonacionesAEntregar().forEach(donacion -> {
+                donacionesClient.actualizarEstado(donacion.getId(), "DEPOSITO", request.observaciones(), "Sistema Logistica");
+
+                // LIMPIEZA LOCAL EN LOGISTICA
+                donacionRepository.findById(donacion.getId()).ifPresent(dLocal -> {
+                    //eliminar la donación de mi servicio para evitar duplicados en futuras asignaciones
+                    donacionRepository.eliminar(dLocal.getId());
+                });
+            });
+        } else if (nuevoTipo == TipoDeEstadoEntrega.EN_CAMINO){
+            entrega.getDonacionesAEntregar().forEach(donacion -> {
+                donacionesClient.actualizarEstado(donacion.getId(),"EN_TRASLADO", request.observaciones(), "Sistema Logistica");
+
+                //TODO NOTIFICAR A ENTIDAD BENEFICIARIA Y DONANTE QUE LA DONACION VA EN CAMINO
+            });
         }
 
         repository.guardar(entrega);
@@ -60,20 +112,20 @@ public class EntregaServiceImpl implements EntregaService {
     }
 
     private EntregaResponse mapearEntrega(Entrega entrega) {
-        String ultimoEstado = entrega.getEstadosEntrega().isEmpty() ? "SIN_ESTADO" : 
-                             entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega().toString();
-        
+        String ultimoEstado = entrega.getEstadosEntrega().isEmpty() ? "SIN_ESTADO" :
+            entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega().toString();
+
         List<Long> donacionesIds = entrega.getDonacionesAEntregar().stream()
-                .map(Donacion::getId).collect(Collectors.toList());
+            .map(Donacion::getId).collect(Collectors.toList());
 
         return new EntregaResponse(
-                entrega.getId(),
-                entrega.getDireccionEntidad(),
-                entrega.getLatitud(),
-                entrega.getLongitud(),
-                entrega.getFueRecibidoPorLaEntidad(),
-                ultimoEstado,
-                donacionesIds
+            entrega.getId(),
+            entrega.getDireccionEntidad(),
+            entrega.getLatitud(),
+            entrega.getLongitud(),
+            entrega.getFueRecibidoPorLaEntidad(),
+            ultimoEstado,
+            donacionesIds
         );
     }
 }

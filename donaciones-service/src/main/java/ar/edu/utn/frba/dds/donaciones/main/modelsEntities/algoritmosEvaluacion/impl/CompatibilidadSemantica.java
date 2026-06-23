@@ -13,7 +13,8 @@ import java.util.logging.Logger;
 public class CompatibilidadSemantica implements AlgoritmoDeSeleccion {
     @Override
     public List<Necesidad> aplicarCriterioDeSelecion(Donacion donacion, List<Necesidad> necesidades) {
-        return necesidades.stream().filter(n -> donacion.getSubcategoria().esIgual(n.getSubcategoria()))
+        if (donacion.getSubcategoria() == null) return java.util.Collections.emptyList();
+        return necesidades.stream().filter(n -> n.getSubcategoria() != null && donacion.getSubcategoria().esIgual(n.getSubcategoria()))
                 .sorted(Comparator.comparingDouble((Necesidad n)->this.calcularPuntaje(n, donacion)).reversed())
                 .limit(10)
                 .toList();

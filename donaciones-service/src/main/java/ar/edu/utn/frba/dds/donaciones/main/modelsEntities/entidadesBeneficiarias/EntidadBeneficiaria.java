@@ -80,4 +80,8 @@ public class EntidadBeneficiaria {
 
     }
 
+    public void removerDonacion(Donacion donacion) {
+        this.donacionesRecibidas.removeIf(d -> d.getId().equals(donacion.getId()));
+    }
+
 }

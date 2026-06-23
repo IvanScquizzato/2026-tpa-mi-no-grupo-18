@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.logistica.main.config;
+package ar.edu.utn.frba.dds.notificacion.main.config;
 
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;

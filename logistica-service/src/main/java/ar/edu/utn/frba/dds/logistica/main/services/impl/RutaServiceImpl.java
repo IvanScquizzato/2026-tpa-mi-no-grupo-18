@@ -1,0 +1,165 @@
+package ar.edu.utn.frba.dds.logistica.main.services.impl;
+
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
+import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ActualizarEstadoRutaRequest;
+import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ParadaResponse;
+import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.RutaResponse;
+import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.EstadoDeLaRuta;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
+import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
+import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
+import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class RutaServiceImpl implements RutaService {
+    private final RutaRepository repository;
+    private final EntregaService entregaService;
+    private final EntregaRepository entregaRepository;
+    private final DonacionesClient donacionesClient;
+    private final CamionRepository camionRepository;
+
+    public RutaServiceImpl(RutaRepository repository,
+                           EntregaService entregaService,
+                           EntregaRepository entregaRepository,
+                           DonacionesClient donacionesClient,
+                           CamionRepository camionRepository) {
+        this.repository = repository;
+        this.entregaService = entregaService;
+        this.entregaRepository = entregaRepository;
+        this.donacionesClient = donacionesClient;
+        this.camionRepository = camionRepository;
+    }
+
+    @Override
+    public List<RutaResponse> obtenerTodas() {
+        return repository.findAll().stream()
+                .map(this::mapearRutaResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public RutaResponse buscarPorId(Long id) {
+        return repository.findById(id)
+                .map(this::mapearRutaResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Ruta no encontrada con ID: " + id));
+    }
+
+    @Override
+    public void procesarResultadoRouting(RoutingResult request) {
+        return;
+    }
+
+    @Override
+    public RutaResponse actualizarEstado(Long id, ActualizarEstadoRutaRequest request) {
+        Ruta ruta = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Ruta no encontrada con ID: " + id));
+
+        TipoDeEstadoRuta nuevoTipo = TipoDeEstadoRuta.valueOf(request.nuevoEstado().toUpperCase());
+        EstadoDeLaRuta nuevoEstado = new EstadoDeLaRuta(LocalDate.now(), nuevoTipo);
+        ruta.agregarEstado(nuevoEstado);
+
+        // Cuando la ruta comienza
+        if (nuevoTipo == TipoDeEstadoRuta.VIAJE_COMENZADO) {
+            ruta.getParadas().forEach(parada -> {
+                Entrega entrega = parada.getEntrega();
+                if (entrega != null) {
+                    ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
+                            "EN_CAMINO",
+                            request.responsableDelCambio() + " inició la ruta.",
+                            LocalDate.now()
+                    );
+                    entregaService.actualizarEstado(entrega.getId(), entregaRequest);
+                }
+            });
+        }
+
+        // Si la ruta finaliza, las entregas que no fueron exitosas pasan a EN_DEPOSITO
+        if (nuevoTipo == TipoDeEstadoRuta.VIAJE_FINALIZADO) {
+            ruta.getParadas().forEach(parada -> {
+                Entrega entrega = parada.getEntrega();
+                if (entrega != null) {
+                    TipoDeEstadoEntrega estadoActual = entrega.getEstadosEntrega().isEmpty() ?
+                            null : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
+
+                    if (estadoActual != TipoDeEstadoEntrega.EXITOSA && estadoActual != TipoDeEstadoEntrega.EN_DEPOSITO) {
+                        ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
+                                "EN_DEPOSITO",
+                                "Devolución automática por finalización de ruta",
+                                LocalDate.now()
+                        );
+                        entregaService.actualizarEstado(entrega.getId(), entregaRequest);
+                    }
+                }
+            });
+        }
+
+        repository.guardar(ruta);
+        return mapearRutaResponse(ruta);
+    }
+
+    private RutaResponse mapearRutaResponse(Ruta ruta) {
+        String estadoActual = ruta.getEstadosDeLaRuta().isEmpty() ? "SIN_ESTADO" :
+                ruta.getEstadosDeLaRuta().getLast().getTipoDeEstadoRuta().toString();
+
+        List<ParadaResponse> paradas = ruta.getParadas().stream()
+                .map(this::mapearParadaResponse)
+                .collect(Collectors.toList());
+
+        return new RutaResponse(
+                ruta.getId(),
+                ruta.getDistanciaARecorrer(),
+                ruta.getFechaDeComienzoDeViaje(),
+                ruta.getFechaFinDeViaje(),
+                estadoActual,
+                paradas
+        );
+    }
+
+    private ParadaResponse mapearParadaResponse(Parada parada) {
+        EntregaResponse entregaResponse = null;
+        if (parada.getEntrega() != null) {
+            entregaResponse = mapearEntrega(parada.getEntrega());
+        }
+
+        return new ParadaResponse(
+                parada.getId(),
+                parada.getNumeroDeParada(),
+                parada.getFechaEntrega(),
+                entregaResponse
+        );
+    }
+
+    private EntregaResponse mapearEntrega(Entrega entrega) {
+        String ultimoEstado = entrega.getEstadosEntrega().isEmpty() ? "SIN_ESTADO" :
+                entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega().toString();
+
+        List<Long> donacionesIds = entrega.getDonacionesAEntregar().stream()
+                .map(Donacion::getId).collect(Collectors.toList());
+
+        return new EntregaResponse(
+                entrega.getId(),
+                entrega.getDireccionEntidad(),
+                entrega.getLatitud(),
+                entrega.getLongitud(),
+                entrega.getFueRecibidoPorLaEntidad(),
+                ultimoEstado,
+                donacionesIds
+        );
+    }
+}
