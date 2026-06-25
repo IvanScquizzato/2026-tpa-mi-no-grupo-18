@@ -20,4 +20,7 @@ public class NotificacionRequestDto {
     // Campos opcionales para notificaciones de dominio (Asignaciones)
     private String detalleDonacion;
     private String nombreEntidad;
+
+    // Tipo de evento para consumo via RabbitMQ (INACTIVIDAD, ASIGNACION_ENTIDAD, ASIGNACION_DONANTE, GENERAL)
+    private String tipoEvento;
 }
