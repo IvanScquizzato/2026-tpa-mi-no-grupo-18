@@ -29,7 +29,6 @@ public class DonacionesRestAdapter implements DonacionesClient {
             nuevoEstado,
             autor
         );
-
         try {
             restTemplate.patchForObject(uri, request, Void.class);
         } catch (Exception e) {

@@ -1,0 +1,114 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Donante{
+    List<Donacion> donaciones
+    CategoriaDonante categoria
+    List<Insignia> insignias
+    void registrarDonacion(donacion)
+    List<Mision> misiones
+    +List<Donacion> getDonaciones()
+    +List<Donacion> getDonacionesPorPeriodo(fecha1, fecha2)
+    +Integer getTotalEntidadesBeneficiarias()
+    +Double getProgresoMisionActual()
+    +void otorgarInsignia(Insignia)
+    +void AgregarMisionCompletada(Mision)
+}
+
+class Donacion{
+    LocalDate fecha
+    Integer cantidadDeBien
+    Subcategoria subcategoria
+    Boolean fueRecibida
+    entidadBeneficiaria EntidadBeneficiaria
+}
+
+class Subcategoria{
+    String nombre
+    Categoria categoria
+}
+class Categoria{
+    String nombre
+}
+Donacion --> Subcategoria
+Subcategoria --> Categoria
+class EntidadBeneficiaria{
+    String razonSocial
+}
+Donante --> Donacion
+Donacion --> EntidadBeneficiaria
+
+class RankingDonantes{
+    List<Donante> ranking
+
+}
+RankingDonantes --> Donante
+
+class FactoryCategoriaDonante{
+    List<Mision> misionesParaColaborador;
+    List<Mision> misionesParaSostenedor;
+    List<Mision> misionesParaTransformador;
+
+    CategoriaDonante crearCategoriaDonante(Donante donante, TipoCategoria tipo)
+}
+FactoryCategoriaDonante --> CategoriaDonante
+class CategoriaDonante{
+    Donante donante
+    TipoCategoria categoria
+    List<Mision> misiones
+    Integer misionActual
+    +void registrarDonacion(Donacion)
+    -Boolean estaCompleta()
+    -void completar()
+    +CategoriaDonante CategoriaDonante(donante, categoria)
+    -Double getProgresoMisionActual()
+    -void completarMisionActual()
+}
+
+enum TipoCategoria{
+    COLABORADOR
+    SOSTENEDOR
+    TRANSFORMADOR
+}
+Donante --> CategoriaDonante
+CategoriaDonante --> TipoCategoria
+
+class Mision{
+    Insignia insignia
+    List<Donacion> donacionesParaEstaMision
+    LocalDate fechaDeComplecion
+    EstadoMision estadoMision
+    +void registrarDonacion(Donacion)
+    +Boolean estaCompleta()
+    +Double progreso(contexto: Mision)
+    +void completar()
+}
+
+interface EstadoMision {
+    progreso(contexto: Mision)
+}
+class MisionRacha implements EstadoMision{
+    Double mesesConsecutivos;
+    Double progreso()
+}
+class MisionCompletidud implements EstadoMision{
+    Double cantidadDonacionesDistintas;
+    Double progreso()
+}
+class MisionHabilDonador implements EstadoMision{
+    Double cantidadDeBienesEnDonacion;
+    Double progreso()
+}
+class MisionDonacionesExitosas implements EstadoMision{
+    Double donacionesRecibidas;
+    Double progreso()
+}
+CategoriaDonante --> Mision
+Mision --> EstadoMision
+
+class Insignia{
+    String descripcion
+}
+Donante --> Insignia
+Mision --> Insignia
+@enduml

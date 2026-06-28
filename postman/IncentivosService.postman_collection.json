@@ -1,0 +1,168 @@
+{
+  "info": {
+    "_postman_id": "8c084f3c-1bde-472e-8d8a-66b96e57dfca",
+    "name": "Incentivos Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Metricas Actividad",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/incentivos/1/metricas?fechaLimite=2026-06&mesInicio=2026-05&mesFin=2026-06",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "incentivos",
+            "1",
+            "metricas"
+          ],
+          "query": [
+            {
+              "key": "fechaLimite",
+              "value": "2026-06"
+            },
+            {
+              "key": "mesInicio",
+              "value": "2026-05"
+            },
+            {
+              "key": "mesFin",
+              "value": "2026-06"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Insignias Donante",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/incentivos/1/insignias",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "incentivos",
+            "1",
+            "insignias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Misiones Completadas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/incentivos/1/misiones",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "incentivos",
+            "1",
+            "misiones"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Donante",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 4,\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"test4@test.com\"\n    },\n    {\n      \"tipo\": \"WHATSAPP\",\n      \"valor\": \"+5491199887766\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/donante",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "donante"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Donacion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idDonacion\": 103,\n  \"idDonante\": 1,\n  \"fechaCreacion\": \"2026-06-25\",\n  \"CantidadDeBien\": 10.0,\n  \"subcategoria\": \"ALIMENTOS\",\n  \"categoria\": \"Comida\",\n  \"entidadBeneficiaria\": 999\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/donacion",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "donacion"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar Donacion (Logistica / Recepcion)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/donacion/102?nombreDeLaEntidad=Catedral",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "donacion",
+            "102"
+          ],
+          "query": [
+            {
+              "key": "nombreDeLaEntidad",
+              "value": "Catedral"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

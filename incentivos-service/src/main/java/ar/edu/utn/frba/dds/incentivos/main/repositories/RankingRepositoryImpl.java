@@ -14,7 +14,7 @@ public class RankingRepositoryImpl implements RankingRepository{
 
     @Override
     public void guardar(RankingDonantes ranking) {
-        rankings.removeIf(r -> r.getPeriodo().equals(ranking.getPeriodo()));
+        rankings.removeIf(r -> r.getPeriodo() != null && r.getPeriodo().equals(ranking.getPeriodo()));
         rankings.add(ranking);
     }
 

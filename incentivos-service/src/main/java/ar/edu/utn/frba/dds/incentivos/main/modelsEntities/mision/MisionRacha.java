@@ -1,40 +1,53 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
+import lombok.Getter;
 import lombok.Setter;
-
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
+import java.util.Comparator;
 
-public class MisionRacha extends Mision{
-    @Setter
-    Double mesesConsecutivos;
+@Getter
+@Setter
+public class MisionRacha extends Mision implements EstadoMision {
+    private Double mesesConsecutivos;
 
     public MisionRacha(Insignia insignia, Double mesesConsecutivos) {
         super(insignia);
+        this.setNombre("MisionRacha");
+        this.setMision(this);
         this.mesesConsecutivos = mesesConsecutivos;
     }
 
     @Override
-    public Double progreso(){
-        if (this.donacionesParaEstaMision.isEmpty()) return 0.0;
+    public ProgresoMision calcularProgreso(Donante donante) {
+        LocalDate fechaInicio = donante.getFechaDelInicioMisionActual();
+        //Filtro las donaciones por fecha y las ordeno de la mas vieja a las mas nueva
+        List<Donacion> donacionesFiltradas = donante.getDonaciones().stream()
+                .filter(d -> !d.getFecha().isBefore(fechaInicio))
+                .sorted(Comparator.comparing(Donacion::getFecha))
+                .toList();
+
+        if (donacionesFiltradas.isEmpty()) {
+            return new ProgresoMision(0.0, 0.0, mesesConsecutivos);
+        }
+
         int maxRacha = 1;
         int rachaActual = 1;
 
-        YearMonth ultimoMes = YearMonth.from(this.donacionesParaEstaMision.getFirst().getFecha());
+        YearMonth ultimoMes = YearMonth.from(donacionesFiltradas.getFirst().getFecha());
 
-        for (int i = 1; i < this.donacionesParaEstaMision.size(); i++) {
-            YearMonth mesActual = YearMonth.from(this.donacionesParaEstaMision.get(i).getFecha());
-
+        for (int i = 1; i < donacionesFiltradas.size(); i++) {
+            YearMonth mesActual = YearMonth.from(donacionesFiltradas.get(i).getFecha());
 
             if (ultimoMes.plusMonths(1).equals(mesActual)) {
                 rachaActual++;
                 ultimoMes = mesActual;
-            }
-
-            else if (mesActual.isAfter(ultimoMes.plusMonths(1))) {
+            } else if (mesActual.isAfter(ultimoMes.plusMonths(1))) {
                 rachaActual = 1;
                 ultimoMes = mesActual;
             }
@@ -43,6 +56,12 @@ public class MisionRacha extends Mision{
                 maxRacha = rachaActual;
             }
         }
-        return  maxRacha * 100 / mesesConsecutivos;
+
+        double progreso = (double) maxRacha * 100.0 / mesesConsecutivos;
+        return new ProgresoMision(progreso, (double) maxRacha, mesesConsecutivos);
+    }
+
+    private void otorgarRecompensa(Donante donante) {
+        donante.otorgarInsignia(this.getInsignia());
     }
 }
