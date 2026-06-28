@@ -26,26 +26,30 @@ public class RankingServiceImpl implements RankingService {
 
     @Override
     public RankingDonantes generarRanking() {
-        YearMonth mesAnterior = YearMonth.now().minusMonths(1);
+        YearMonth periodo = YearMonth.now();
         List<Donante> todos = donanteService.findAll();
 
         List<Donante> ordenados = todos.stream()
                 .sorted(Comparator.comparingLong(
                         (Donante d) -> d.getMisionesCompletadas().stream()
                                 .filter(m -> m.getFechaDeComplecion() != null)
-                                .filter(m -> YearMonth.from(m.getFechaDeComplecion()).equals(mesAnterior))
+                                .filter(m -> YearMonth.from(m.getFechaDeComplecion()).equals(periodo))
                                 .count()
                 ).reversed())
                 .toList();
 
-        RankingDonantes ranking = new RankingDonantes(mesAnterior, ordenados);
+        RankingDonantes ranking = new RankingDonantes();
+        ranking.setRanking(ordenados);
+        ranking.setFechaRanking(java.time.LocalDate.now());
+        ranking.setPeriodo(periodo);
         rankingRepository.guardar(ranking);
         return ranking;
     }
 
     @Override
     public Number buscarPosicionDonanteEnRanking(Long id) {
-        RankingDonantes ranking = rankingRepository.findUltimoRanking().orElseGet(this::generarRanking);
+        // Regeneramos el ranking para que siempre muestre la posición en tiempo real
+        RankingDonantes ranking = this.generarRanking();
         return ranking.obtenerPosicion(id);
     }
 }

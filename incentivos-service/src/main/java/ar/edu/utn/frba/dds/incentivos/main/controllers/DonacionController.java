@@ -20,8 +20,13 @@ public class DonacionController {
         return this.donacionService.agregarDonacion(donacionReq);
     }
 
+    @PutMapping("/{id}")
+    public Donacion actualizarDonacion(@PathVariable("id") Long idDonacion, @RequestParam("nombreDeLaEntidad") String nombreDeLaEntidad) {
+        return this.donacionService.actualizarDonacion(idDonacion, nombreDeLaEntidad);
+    }
+
     @PutMapping("")
-    public Donacion actualizarDonacion(@RequestBody ActualizarDonacionRequest donacionReq) {
-        return this.donacionService.actualizarDonacion(donacionReq);
+    public Donacion actualizarDonacion(@RequestBody ActualizarDonacionRequest request) {
+        return this.donacionService.actualizarDonacion(request.idDonacion(), request.razonSocialEntidadBeficiaria());
     }
 }

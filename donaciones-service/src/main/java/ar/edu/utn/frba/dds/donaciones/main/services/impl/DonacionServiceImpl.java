@@ -155,8 +155,25 @@ public class DonacionServiceImpl implements DonacionService {
     );
 
     donacion.agregarEstado(nuevoEstado);
-    this.donacionRepository.guardar(donacion);
 
+    if (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA) {
+      Necesidad necesidad = donacion.getNecesidad();
+      if (necesidad != null) {
+        //restar la cantidad que no llegó a la entidad
+        necesidad.setCantidadDonada(necesidad.getCantidadDonada() - donacion.getCantidad());
+
+        //sacar la donación de la lista de la entidad
+        if (necesidad.getEntidadBeneficiaria() != null) {
+          necesidad.getEntidadBeneficiaria().removerDonacion(donacion);
+          this.entidadBeneficiariaRepository.guardar(necesidad.getEntidadBeneficiaria());
+        }
+
+        //limpiar la referencia en la donación para que vuelva a estar disponible
+        donacion.setNecesidad(null);
+      }
+    }
+
+    this.donacionRepository.guardar(donacion);
     return this.mapearDonacionResponse(donacion);
   }
 
@@ -284,8 +301,8 @@ public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion(){
     return necesidadesSugeridas.stream().map(necesidad -> {
       return new NecesidadDto(
               necesidad.getId(),
-              necesidad.getSubcategoria().getNombre(),
-              necesidad.getTipoDeNecesidad().toString(),
+              necesidad.getSubcategoria() != null ? necesidad.getSubcategoria().getNombre() : "Sin subcategoría",
+              necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
               necesidad.getCantidad(),
               necesidad.getCantidadDonada(),
               necesidad.getPeriodoCorrespondiente()
@@ -329,12 +346,13 @@ public void realizarMatcheoDonaciones(){
 
     donacionRepository.guardar(donacion);
     
+    /*
     try {
         incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
     } catch (Exception e) {
-        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al actualizar incentivos: " + e.getMessage());
+        java.util.logging.Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al actualizar incentivos: " + e.getMessage());
     }
-
+    */
     try {
         logisticaClient.donacionAsignada(
                 donacion.getId(),
@@ -354,6 +372,7 @@ public void realizarMatcheoDonaciones(){
 
     // Notificaciones de asignación (Casos 2 y 3)
     try {
+        //TODO IMPPLEMENTAR CON BROKER
         // Mapear contactos de la entidad
         List<MedioDeContactoDto> contactosEntidad = new ArrayList<>();
         if (necesidad.getEntidadBeneficiaria().getContactos() != null) {
@@ -367,6 +386,7 @@ public void realizarMatcheoDonaciones(){
             notificacionClient.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
         }
 
+      //TODO IMPPLEMENTAR CON BROKER
         // Notificar al donante
         donanteRepository.findById(donacion.getIdDonante()).ifPresent(donante -> {
             String nombreDonante = obtenerNombreDonante(donante);

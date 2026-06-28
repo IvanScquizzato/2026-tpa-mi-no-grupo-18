@@ -1,21 +1,17 @@
 package ar.edu.utn.frba.dds.incentivos.main.dtos;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public record MisionResponse(
         Insignia insignia,
-        List<Donacion> donaciones,
         LocalDate fecha
 ) {
-    public static MisionResponse from(Mision mision) {
+    public static MisionResponse from(MisionCompletada mision) {
         return new MisionResponse(
-                mision.getInsignia(),
-                mision.getDonacionesParaEstaMision(),
+                mision.getInsigniaOtorgada(),
                 mision.getFechaDeComplecion()
         );
     }

@@ -11,6 +11,8 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RabbitMQConfig {
+    // TODO: Definir aquí la Queue, el Binding y la configuración necesaria del broker de mensajería para la cola de donaciones asignadas
+
     // Dentro de esta clase tenemos 3 beans "mágicos"
     @Bean
     // Declaramos quién va a ser nuestro canal de comunicación, donde vamos a estar publicando

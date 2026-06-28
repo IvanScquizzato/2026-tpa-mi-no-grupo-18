@@ -31,7 +31,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_error", "Ocurrió un error interno");
+        ex.printStackTrace();
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_error", ex.getMessage() != null ? ex.getMessage() : "Ocurrió un error interno");
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String error, String message) {

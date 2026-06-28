@@ -4,7 +4,7 @@ import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MisionResponse;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.services.IncentivoService;
 import org.springframework.web.bind.annotation.*;
 import org.yaml.snakeyaml.util.Tuple;
@@ -30,7 +30,7 @@ public class IncentivoController {
             @RequestParam(name = "mesInicio", required = false) String mesInicio,
             @RequestParam(name = "mesFin", required = false) String mesFin
             // Comparar entre dos meses
-        ) throws InterruptedException {
+            ) throws InterruptedException {
         YearMonth fechaParseada = fechaLimite != null ? YearMonth.parse(fechaLimite) : null;
         YearMonth mesInicioParseado = mesInicio != null ? YearMonth.parse(mesInicio) : null;
         YearMonth mesFinParseado = mesFin != null ? YearMonth.parse(mesFin) : null;
@@ -42,7 +42,7 @@ public class IncentivoController {
 
     @GetMapping("/{id}/misiones")
     public List<MisionResponse> getMisionesCompletadasParaDonante(@PathVariable Long id) {
-        List<Mision> misiones = this.incentivoService.getMisionesCompletadasPorDonante(id);
+        List<MisionCompletada> misiones = this.incentivoService.getMisionesCompletadasPorDonante(id);
         return misiones.stream().map(MisionResponse::from).toList();
     }
 

@@ -1,22 +1,20 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Subcategoria;
 import lombok.Data;
-import lombok.Getter;
-
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 import java.time.LocalDate;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Donacion {
-    Long id;
-    Long idDonante;
-    LocalDate fecha;
-    Integer cantidadDeBien;
-    Subcategoria subcategoria;
-    Boolean fueRecibida;
-    EntidadBeneficiaria entidadBeneficiaria;
-
-    public Categoria getCategoria(){
-        return subcategoria.getCategoria();
-    }
+    private LocalDate fecha;
+    private Integer cantidadDeBien;
+    private String categoria;
+    private LocalDate fechaDeRecepcion;
+    private Long id;
+    private Long idDonante;
+    private Boolean fueRecibida;
+    private String NombreDeLaEntidadQueRecibe;
 }

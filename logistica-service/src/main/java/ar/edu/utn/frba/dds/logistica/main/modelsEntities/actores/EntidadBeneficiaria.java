@@ -32,4 +32,8 @@ public class EntidadBeneficiaria {
     public void agregarDonacionAsignada(Donacion donacion) {
         this.donacionesAsignadas.add(donacion);
     }
+
+    public void removerDonacionAsignada(Long donacionId) {
+        this.donacionesAsignadas.removeIf(d -> d.getId().equals(donacionId));
+    }
 }

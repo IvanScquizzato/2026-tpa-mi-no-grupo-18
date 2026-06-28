@@ -77,9 +77,9 @@ public class Donacion {
     public Boolean puedeCambiarDeEstado(TipoDeEstado nuevoEstado){
         return switch (this.getUltimoEstado()){
             case TipoDeEstado.DEPOSITO -> nuevoEstado == TipoDeEstado.VENCIDO || nuevoEstado == TipoDeEstado.ASIGNACION_REALIZADA;
-            case TipoDeEstado.ASIGNACION_REALIZADA -> nuevoEstado == TipoDeEstado.LISTA_PARA_ENTREGAR;
+            case TipoDeEstado.ASIGNACION_REALIZADA -> nuevoEstado == TipoDeEstado.LISTA_PARA_ENTREGAR ;
             case TipoDeEstado.LISTA_PARA_ENTREGAR -> nuevoEstado == TipoDeEstado.EN_TRASLADO;
-            case TipoDeEstado.EN_TRASLADO -> nuevoEstado == TipoDeEstado.ENTREGADA || nuevoEstado == TipoDeEstado.ENTREGA_FALLIDA;
+            case TipoDeEstado.EN_TRASLADO -> nuevoEstado == TipoDeEstado.ENTREGADA || nuevoEstado == TipoDeEstado.ENTREGA_FALLIDA || nuevoEstado == TipoDeEstado.LISTA_PARA_ENTREGAR;
             case TipoDeEstado.ENTREGA_FALLIDA -> nuevoEstado == TipoDeEstado.DEPOSITO || nuevoEstado == TipoDeEstado.VENCIDO;
             case TipoDeEstado.ENTREGADA , TipoDeEstado.VENCIDO -> false;
         };

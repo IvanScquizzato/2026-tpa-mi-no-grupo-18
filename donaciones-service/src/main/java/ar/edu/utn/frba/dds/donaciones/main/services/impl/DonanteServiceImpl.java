@@ -171,6 +171,7 @@ public class DonanteServiceImpl implements DonanteService {
       Optional<Donacion> ultimaDonacion = donacionesDelDonante.stream()
           .max(Comparator.comparing(Donacion::getFechaDeCreacion));
 
+      //TODO BROKER DONANTE INACTIVO
       if (ultimaDonacion.isPresent()) {
         long diasInactividad = ChronoUnit.DAYS.between(ultimaDonacion.get().getFechaDeCreacion(), LocalDate.now());
         if (diasInactividad > 20) {

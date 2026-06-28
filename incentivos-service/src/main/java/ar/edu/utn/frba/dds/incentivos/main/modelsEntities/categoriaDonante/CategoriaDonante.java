@@ -1,66 +1,17 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
-import lombok.Getter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
-import java.util.List;
-
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class CategoriaDonante {
-    Donante donante;
-    @Getter
-    TipoCategoria categoria;
-    List<Mision> misiones;
-    Integer indexMisionActual;
-
-    public CategoriaDonante(Integer indexMisionActual, List<Mision> misiones, TipoCategoria categoria, Donante donante) {
-        this.indexMisionActual = indexMisionActual;
-        this.misiones = misiones;
-        this.categoria = categoria;
-        this.donante = donante;
-    }
-
-    public Mision getMisionActual(){
-        return this.misiones.get(indexMisionActual);
-    }
-
-    public void registrarDonacion(Donacion donacion){
-        if(!this.estaCompleta()) {
-            this.getMisionActual().registrarDonacion(donacion);
-            this.completarMisionSiEstaCompleta();
-        }
-    }
-    public void completarMisionSiEstaCompleta(){
-        if (this.getMisionActual().estaCompleta()) {
-            this.completarMisionActual();
-            if (this.estaCompleta()) {
-                this.completar();
-            }
-        }
-    }
-    public Double getProgresoMisionActual(){
-        return this.misiones.get(indexMisionActual).progreso();
-    }
-
-    private void completarMisionActual(){
-        this.getMisionActual().completar();
-        this.donante.agregarMisionCompletada(this.getMisionActual());
-        this.donante.otorgarInsignia(this.getMisionActual().getInsignia());
-        this.indexMisionActual++;
-    }
-
-    private Boolean estaCompleta(){
-        return this.indexMisionActual >= this.misiones.size();
-    }
-
-    private void completar(){
-        if (this.categoria == TipoCategoria.TRANSFORMADOR) return;
-        this.donante.setCategoria(FactoryCategoriaDonante.crearCategoriaDonante(this.donante,
-                switch (this.categoria){
-                    case COLABORADOR -> TipoCategoria.SOSTENEDOR;
-                    case SOSTENEDOR -> TipoCategoria.TRANSFORMADOR;
-                    default -> throw new IllegalStateException("Unexpected value: " + this.categoria);
-                }));
-    }
+    private String nombre;
+    @JsonIgnore
+    private Mision primeraMision;
+    private Integer cantidadDeMisionesACompletar;
 }
