@@ -18,6 +18,7 @@ public class DonacionAsignadaController {
 
     @PostMapping("/asignacion")
     public ResponseEntity<String> recibirAsignacion(@RequestBody DonacionAsignadaRequest request) {
+        // TODO: Crear aquí/asociar la cola del broker de mensajería para recibir las donaciones asignadas
         service.procesarAsignacion(request);
         return ResponseEntity.ok("Donacion recibida y lista para planificar");
     }

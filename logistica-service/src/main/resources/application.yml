@@ -11,6 +11,8 @@ server:
 services:
   donaciones:
     url: http://localhost:8080/donaciones-service
+  incentivos:
+    url: http://localhost:8081/incentivos-service
 donatrack:
   events:
     exchange: ${DONATRACK_EVENTS_EXCHANGE:donatrack-events-exchange}

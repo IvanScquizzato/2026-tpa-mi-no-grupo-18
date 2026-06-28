@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionRacha;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonacionService;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
@@ -39,7 +40,11 @@ public class IncentivoServiceImpl implements IncentivoService {
         Number cantidadDeDonacionesHistoricas = donacionesHistoricas.size();
         Map<String, Number> donacionesPorPeriodo = this.donacionesPorPeriodo(donacionesHistoricas, fechaLimite);
         Map<String, Number> comparacionDeMeses = mesInicio != null && mesFin != null ? this.compararMeses(donacionesHistoricas, mesInicio, mesFin) : null;
-        Number numeroTotalDeOrganizacionesQueAyudo = (int) donacionesHistoricas.stream().filter(donacion -> donacion.getEntidadBeneficiaria() != null).count();
+        Number numeroTotalDeOrganizacionesQueAyudo = (int) donacionesHistoricas.stream()
+                .map(Donacion::getNombreDeLaEntidadQueRecibe)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .count();
         Number posicionEnRankingDeDonantes = this.rankingService.buscarPosicionDonanteEnRanking(id);
         return new MetricasUsuarioResponse(cantidadDeDonacionesHistoricas, posicionEnRankingDeDonantes, donacionesPorPeriodo, comparacionDeMeses, numeroTotalDeOrganizacionesQueAyudo);
     }
@@ -50,11 +55,12 @@ public class IncentivoServiceImpl implements IncentivoService {
         List<Donante> donantes = this.donanteService.findAll();
         YearMonth mesActual = YearMonth.now().minusMonths(1);
         for (Donante donante : donantes) {
-           Mision misionActual = donante.getCategoria().getMisionActual();
-           if (misionActual instanceof MisionRacha racha) {
+           Mision misionActual = donante.getMisionActual();
+           if (misionActual instanceof MisionRacha) {
                boolean donoEsteMes = donante.getDonaciones().stream().anyMatch( donacion -> YearMonth.from(donacion.getFecha()).equals(mesActual));
                if (!donoEsteMes) {
-                   racha.setDonacionesParaEstaMision(List.of());
+                   donante.setFechaInicioMisionActual(LocalDate.now());
+                   donante.setProgresoMisionActual(misionActual.calcularProgreso(donante));
                    this.donanteService.guardarDonante(donante);
                }
            }
@@ -62,7 +68,7 @@ public class IncentivoServiceImpl implements IncentivoService {
     }
 
     @Override
-    public List<Mision> getMisionesCompletadasPorDonante(Long id) {
+    public List<MisionCompletada> getMisionesCompletadasPorDonante(Long id) {
         Donante donante = this.donanteService.findById(id).orElseThrow();
         return donante.getMisionesCompletadas();
     }
@@ -74,12 +80,12 @@ public class IncentivoServiceImpl implements IncentivoService {
 
     @Override
     public Map<String, Number> donacionesPorPeriodo(List<Donacion> donaciones, YearMonth fechaLimite) {
-        if (donaciones == null) return Map.of();
+        if (donaciones == null || donaciones.isEmpty()) return Map.of();
         YearMonth inicio = donaciones.stream().map(Donacion::getFecha).min(LocalDate::compareTo).map(YearMonth::from).orElse(YearMonth.now());
         YearMonth fin = donaciones.stream().map(Donacion::getFecha).max(LocalDate::compareTo).map(YearMonth::from).orElse(YearMonth.now());
         Map<String, Number> resultado = new TreeMap<>();
         YearMonth actual = inicio;
-        while(actual.isBefore(fin)) {
+        while(actual.isBefore(fin) || actual.equals(fin)) {
             YearMonth finalActual = actual;
             int count = (int) donaciones.stream().filter(donacion -> YearMonth.from(donacion.getFecha()).equals(finalActual)).count();
             resultado.put(actual.toString(), count);

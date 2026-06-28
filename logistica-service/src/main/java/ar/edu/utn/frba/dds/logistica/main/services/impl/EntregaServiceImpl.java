@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRe
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
@@ -24,15 +25,18 @@ import java.time.LocalDate;
 public class EntregaServiceImpl implements EntregaService {
     private final EntregaRepository repository;
     private final DonacionesClient donacionesClient;
+    private final IncentivosClient incentivosClient;
     private final DonacionRepository donacionRepository;
     private final EntidadBeneficiariaRepository entidadRepository;
 
     public EntregaServiceImpl(EntregaRepository repository,
                               DonacionesClient donacionesClient,
+                              IncentivosClient incentivosClient,
                               DonacionRepository donacionRepository,
                               EntidadBeneficiariaRepository entidadRepository) {
         this.repository = repository;
         this.donacionesClient = donacionesClient;
+        this.incentivosClient = incentivosClient;
         this.donacionRepository = donacionRepository;
         this.entidadRepository = entidadRepository;
     }
@@ -64,10 +68,17 @@ public class EntregaServiceImpl implements EntregaService {
         if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
             entrega.setFueRecibidoPorLaEntidad(true);
             //TODO NOTIFICAR A DONANTE Y ENTIDAD QUE LA DONACION YA SE RECIBIO
-            //TODO SUMAR LOS PUNTOS EN INCENTIVOS
             //notificar a Donaciones que los bienes fueron entregados
             entrega.getDonacionesAEntregar().forEach(donacion -> {
                 donacionesClient.actualizarEstado(donacion.getId(), "ENTREGADA", "Entrega exitosa en logística", "Sistema Logistica");
+                
+                String nombreEntidad = "";
+                if (donacion.getEntidadId() != null) {
+                    nombreEntidad = entidadRepository.findById(donacion.getEntidadId())
+                        .map(ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria::getRazonSocial)
+                        .orElse("Entidad Desconocida");
+                }
+                incentivosClient.donacionRecibida(donacion.getId(), nombreEntidad);
             });
         } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA) {
             //TODO NOTIFICAR A DONANTE Y ENTIDAD QUE LA DONACION NO SE RECIBIO

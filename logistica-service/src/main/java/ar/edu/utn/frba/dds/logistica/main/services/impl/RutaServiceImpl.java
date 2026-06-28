@@ -74,6 +74,7 @@ public class RutaServiceImpl implements RutaService {
         EstadoDeLaRuta nuevoEstado = new EstadoDeLaRuta(LocalDate.now(), nuevoTipo);
         ruta.agregarEstado(nuevoEstado);
 
+        //TODO NOTIFICAR AL DONANTE Y A LA ENTIDAD QUE YA COMENZO EL VIAJE
         // Cuando la ruta comienza
         if (nuevoTipo == TipoDeEstadoRuta.VIAJE_COMENZADO) {
             ruta.getParadas().forEach(parada -> {

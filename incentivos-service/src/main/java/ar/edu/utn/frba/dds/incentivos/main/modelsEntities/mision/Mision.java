@@ -1,35 +1,48 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
-import lombok.Data;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-
-@Data
-public abstract class Mision {
-    Insignia insignia;
-    protected List<Donacion> donacionesParaEstaMision = new ArrayList<>();
-    LocalDate fechaDeComplecion = null;
+@Getter
+@Setter
+@NoArgsConstructor
+public class Mision {
+    private String nombre;
+    private Insignia insignia;
+    @JsonIgnore
+    private Mision misionAnterior;
+    @JsonIgnore
+    private Mision misionSiguiente;
+    @JsonIgnore
+    private CategoriaDonante categoria;
+    @JsonIgnore
+    private EstadoMision mision;
 
     public Mision(Insignia insignia) {
         this.insignia = insignia;
     }
 
-    public void registrarDonacion(Donacion donacion){
-        this.donacionesParaEstaMision.add(donacion);
+    public Mision(String nombre, Insignia insignia, EstadoMision estadoMision) {
+        this.nombre = nombre;
+        this.insignia = insignia;
+        this.mision = estadoMision;
     }
 
-    public void completar(){
-        this.fechaDeComplecion = LocalDate.now();
+    public ProgresoMision calcularProgreso(Donante donante) {
+        if (this.mision == null) {
+            return new ProgresoMision(0.0, 0.0, 0.0);
+        }
+        return this.mision.calcularProgreso(donante);
     }
 
-    public Boolean estaCompleta(){
-        return this.progreso() >=100;
+    public void completar(Donante donante) {
+        donante.otorgarInsignia(this.insignia);
+        donante.cambiarMisionActual(this.misionSiguiente);
     }
-
-    public abstract Double progreso();
 }
