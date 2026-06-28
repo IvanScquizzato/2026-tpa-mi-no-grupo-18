@@ -1,6 +1,11 @@
 spring:
   application:
     name: donaciones-service
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
 
 server:
   port: 8080
@@ -12,3 +17,9 @@ services:
     url: ${SERVICES_NOTIFICACIONES_URL:http://localhost:8082}
   logistica:
     url: ${SERVICES_LOGISTICA_URL:http://localhost:8083}
+
+donatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      ninguna: ninguna

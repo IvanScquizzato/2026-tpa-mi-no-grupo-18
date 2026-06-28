@@ -15,6 +15,8 @@ services:
     url: http://localhost:8081/incentivos-service
 donatrack:
   events:
-    exchange: ${DONATRACK_EVENTS_EXCHANGE:donatrack-events-exchange}
+    exchange: eventos
     routing-keys:
-      inicio-ruta: ${DONATRACK_EVENTS_ROUTING_KEY_INICIO_RUTA:inicio-ruta}
+      inicio-ruta: inicio.ruta
+      entrega-exito: entrega.exito
+      entrega-no-satisfactoria: entrega.no.satisfactoria

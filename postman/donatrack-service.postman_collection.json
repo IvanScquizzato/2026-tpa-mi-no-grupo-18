@@ -14,9 +14,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donantes/",
+              "raw": "{{baseUrl}}/donaciones-service/donantes",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donantes", ""]
+              "path": ["donaciones-service", "donantes"]
             }
           }
         },
@@ -35,9 +35,9 @@
               "raw": "{\n    \"tipo\": \"HUMANA\",\n    \"nombre\": \"Facundo\",\n    \"apellido\": \"Ramos\",\n    \"fechaDeNacimiento\": \"2000-05-21\",\n    \"genero\": \"Masculino\",\n    \"numeroDeDocumento\": \"42333444\",\n    \"contactos\": [\n        {\n            \"tipo\": \"EMAIL\",\n            \"valor\": \"facundo@example.com\"\n        }\n    ]\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donantes",
+              "raw": "{{baseUrl}}/donaciones-service/donantes",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donantes"]
+              "path": ["donaciones-service", "donantes"]
             }
           }
         },
@@ -56,9 +56,9 @@
               "raw": "{\n    \"tipo\": \"JURIDICA\",\n    \"razonSocial\": \"UTN FRBA\",\n    \"tipoJuridica\": \"INSTITUCION\",\n    \"rubro\": \"Educación\",\n    \"contactos\": [\n        {\n            \"tipo\": \"TELEFONO\",\n            \"valor\": \"1144556677\"\n        }\n    ],\n    \"representantes\": []\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donantes",
+              "raw": "{{baseUrl}}/donaciones-service/donantes",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donantes"]
+              "path": ["donaciones-service", "donantes"]
             }
           }
         },
@@ -67,9 +67,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donantes/{{donanteId}}",
+              "raw": "{{baseUrl}}/donaciones-service/donantes/{{donanteId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donantes", "{{donanteId}}"]
+              "path": ["donaciones-service", "donantes", "{{donanteId}}"]
             }
           }
         },
@@ -78,9 +78,9 @@
           "request": {
             "method": "DELETE",
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donantes/{{donanteId}}",
+              "raw": "{{baseUrl}}/donaciones-service/donantes/{{donanteId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donantes", "{{donanteId}}"]
+              "path": ["donaciones-service", "donantes", "{{donanteId}}"]
             }
           }
         }
@@ -94,9 +94,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donaciones/",
+              "raw": "{{baseUrl}}/donaciones-service/donaciones",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donaciones", ""]
+              "path": ["donaciones-service", "donaciones"]
             }
           }
         },
@@ -115,9 +115,9 @@
               "raw": "{\n    \"idDonante\": 1,\n    \"descripcionGeneral\": \"Donación de arroz y fideos \",\n    \"bienes\": [\n        {\n            \"nombre\": \"Arroz\",\n            \"descripcion\": \"Arroz integral\",\n            \"cantidad\": 5,\n            \"unidadDeMedida\": \"KG\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2026-10-15\"\n        },\n        {\n            \"nombre\": \"Fideos\",\n            \"descripcion\": \"Fideos tallarines\",\n            \"cantidad\": 10,\n            \"unidadDeMedida\": \"PAQUETES\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2027-01-20\"\n        }\n,  {\n            \"nombre\": \"Fideos\",\n            \"descripcion\": \"Fideos coditos\",\n            \"cantidad\": 5,\n            \"unidadDeMedida\": \"PAQUETES\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2027-01-20\"\n        }\n    ]\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donaciones",
+              "raw": "{{baseUrl}}/donaciones-service/donaciones",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donaciones"]
+              "path": ["donaciones-service", "donaciones"]
             }
           }
         },
@@ -137,9 +137,9 @@
 
             },
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donaciones/{{donacionId}}/estado",
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/{{donacionId}}/estado",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donaciones", "{{donacionId}}", "estado"]
+              "path": ["donaciones-service", "donaciones", "{{donacionId}}", "estado"]
             }
           }
         },
@@ -148,9 +148,9 @@
           "request": {
             "method": "DELETE",
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donaciones/{{donacionId}}",
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/{{donacionId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donaciones", "{{donacionId}}"]
+              "path": ["donaciones-service", "donaciones", "{{donacionId}}"]
             }
           }
         }
@@ -260,9 +260,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donaciones/matcheador",
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/matcheador",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donaciones", "matcheador"]
+              "path": ["donaciones-service", "donaciones", "matcheador"]
             },
             "description": "Consulta todas las sugerencias de matcheo generadas asincrónicamente por el scheduler."
           }
@@ -272,9 +272,9 @@
           "request": {
             "method": "POST",
             "url": {
-              "raw": "{{baseUrl}}/donanciones-service/donaciones/matcheador/{{matcheoId}}/{{necesidadId}}",
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/matcheador/{{matcheoId}}/{{necesidadId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["donanciones-service", "donaciones", "matcheador", "{{matcheoId}}", "{{necesidadId}}"]
+              "path": ["donaciones-service", "donaciones", "matcheador", "{{matcheoId}}", "{{necesidadId}}"]
             },
             "description": "El administrador confirma qué entidad beneficiaria recibirá la donación sugerida."
           }

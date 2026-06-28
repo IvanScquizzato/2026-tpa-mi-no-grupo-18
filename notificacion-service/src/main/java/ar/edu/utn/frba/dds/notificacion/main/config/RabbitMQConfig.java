@@ -11,19 +11,29 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RabbitMQConfig {
-    // Dentro de esta clase tenemos 3 beans "mágicos"
+
     @Bean
-    // Declaramos quién va a ser nuestro canal de comunicación, donde vamos a estar publicando
     public DirectExchange eventosExchange(@Value("${donatrack.events.exchange}") String name) {
         return new DirectExchange(name, true, false);
     }
 
     @Bean
-    // Convierte el DTO a json
-    public MessageConverter jsonMessageConverter() { return new JacksonJsonMessageConverter(); }
+    public Queue notificacionesQueue(@Value("${donatrack.events.notificaciones.queue}") String name) {
+        return new Queue(name, true);
+    }
 
     @Bean
-    // RabbitTemplate va a ser quien nos permite hacer la conexión directamente con RabbitMQ, es quien nos permite mandarle el mensaje al broker
+    public Binding notificacionesBinding(Queue notificacionesQueue, DirectExchange eventosExchange,
+                                         @Value("${donatrack.events.notificaciones.routing-key}") String routingKey) {
+        return BindingBuilder.bind(notificacionesQueue).to(eventosExchange).with(routingKey);
+    }
+
+    @Bean
+    public MessageConverter jsonMessageConverter() {
+        return new Jackson2JsonMessageConverter();
+    }
+
+    @Bean
     public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory, MessageConverter messageConverter) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(messageConverter);
