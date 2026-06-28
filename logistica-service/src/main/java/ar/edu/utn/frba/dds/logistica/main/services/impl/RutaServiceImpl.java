@@ -90,7 +90,7 @@ public class RutaServiceImpl implements RutaService {
             });
         }
 
-        // Si la ruta finaliza, las entregas que no fueron exitosas pasan a EN_DEPOSITO
+        // Si la ruta finaliza, manejamos las entregas que no fueron exitosas
         if (nuevoTipo == TipoDeEstadoRuta.VIAJE_FINALIZADO) {
             ruta.getParadas().forEach(parada -> {
                 Entrega entrega = parada.getEntrega();
@@ -98,10 +98,19 @@ public class RutaServiceImpl implements RutaService {
                     TipoDeEstadoEntrega estadoActual = entrega.getEstadosEntrega().isEmpty() ?
                             null : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
 
-                    if (estadoActual != TipoDeEstadoEntrega.EXITOSA && estadoActual != TipoDeEstadoEntrega.EN_DEPOSITO) {
+                    if (estadoActual == TipoDeEstadoEntrega.EN_CAMINO) {
+                        // El chofer no pudo terminar la ruta (entregas que quedaron pendientes)
+                        ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
+                                "PENDIENTE",
+                                "El chofer no pudo terminar la ruta. Vuelve a estar pendiente para planificación.",
+                                LocalDate.now()
+                        );
+                        entregaService.actualizarEstado(entrega.getId(), entregaRequest);
+                    } else if (estadoActual == TipoDeEstadoEntrega.NO_RECIBIDA) {
+                        // El intento de entrega falló (no recibida), por lo que vuelven al depósito
                         ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                                 "EN_DEPOSITO",
-                                "Devolución automática por finalización de ruta",
+                                "Devolución automática al depósito tras intento fallido de entrega.",
                                 LocalDate.now()
                         );
                         entregaService.actualizarEstado(entrega.getId(), entregaRequest);

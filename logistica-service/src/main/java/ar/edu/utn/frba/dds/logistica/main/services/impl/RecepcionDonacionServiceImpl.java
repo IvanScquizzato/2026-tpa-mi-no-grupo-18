@@ -72,7 +72,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
     entidad.agregarDonacionAsignada(donacion);
     entidadRepository.guardar(entidad);
 
-/*
+
         // 3. Creamos la Entrega (PENDIENTE)
         Entrega entrega = new Entrega();
         entrega.setDireccionEntidad(request.getDireccionEntidad());
@@ -101,7 +101,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
         rutaRepository.guardar(rutaFicticia);
         System.out.println("MOCK ACTIVADO: Se creó automáticamente la Ruta 999");
 
-*/
+
     System.out.println("Logistica: Donacion " + donacion.getId() + " encolada");
   }
 
