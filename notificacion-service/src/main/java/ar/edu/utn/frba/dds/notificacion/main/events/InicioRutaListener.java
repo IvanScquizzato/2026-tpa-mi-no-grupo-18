@@ -19,11 +19,6 @@ public class InicioRutaListener {
 
     @RabbitListener(queues = "${donatrack.events.queues.inicio-ruta}")
     public void onInicioRuta(InicioRutaEvent event) {
-                            // TODO armar DTO
-        //if (event == null || event.items() == null || event.items().isEmpty()) {
-        //    log.warn("Inicio de ruta sin items, se ignora");
-        //    return;
-        //}
         log.info("Procesando inicio de ruta");
         // Definir mejor la estructura del evento de inicio de ruta, y qué va a contener
         // for (ItemInicioRuta item : event.items()) {

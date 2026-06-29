@@ -1,13 +1,4 @@
 # Twilio (usar variables de entorno para datos reales)
-twilio:
-  account-sid: ${TWILIO_ACCOUNT_SID:}
-  auth-token: ${TWILIO_AUTH_TOKEN:}
-  whatsapp-from: ${TWILIO_WHATSAPP_FROM:}
-  sms-from: ${TWILIO_SMS_FROM:}
-
-donatrack:
-  events:
-    exchange: ${DONATRACK_EVENTS_EXCHANGE:donatrack-events-exchange}
 
 spring:
   application:
@@ -15,8 +6,11 @@ spring:
   rabbitmq:
     host: ${SPRING_RABBITMQ_HOST:localhost}
     port: ${SPRING_RABBITMQ_PORT:5672}
-    username: ${SPRING_RABBITMQ_USER:guest}
-    password: ${SPRING_RABBITMQ_PASS:guest}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false
   mail:
     host: ${SPRING_MAIL_HOST:localhost}
     port: ${SPRING_MAIL_PORT:1025}
@@ -28,15 +22,6 @@ spring:
           auth: ${SPRING_MAIL_SMTP_AUTH:false}
           starttls:
             enable: ${SPRING_MAIL_STARTTLS:false}
-  rabbitmq:
-    host: ${SPRING_RABBITMQ_HOST:localhost}
-    port: ${SPRING_RABBITMQ_PORT:5672}
-    username: ${SPRING_RABBITMQ_USERNAME:guest}
-    password: ${SPRING_RABBITMQ_PASSWORD:guest}
-    listener:
-      simple:
-        default-requeue-rejected: false
-
 
 server:
   port: 8082

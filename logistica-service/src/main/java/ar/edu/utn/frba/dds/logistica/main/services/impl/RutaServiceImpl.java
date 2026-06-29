@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ParadaResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.RutaResponse;
+import ar.edu.utn.frba.dds.logistica.main.events.InicioRutaEventPublisher;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
@@ -26,21 +28,25 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta.RUTA_ASIGNADA;
+
 @Service
 public class RutaServiceImpl implements RutaService {
     private final RutaRepository repository;
     private final EntregaService entregaService;
+    private final InicioRutaEventPublisher inicioRutaEventPublisher;
     private final EntregaRepository entregaRepository;
     private final DonacionesClient donacionesClient;
     private final CamionRepository camionRepository;
 
     public RutaServiceImpl(RutaRepository repository,
-                           EntregaService entregaService,
+                           EntregaService entregaService, InicioRutaEventPublisher inicioRutaEventPublisher,
                            EntregaRepository entregaRepository,
                            DonacionesClient donacionesClient,
                            CamionRepository camionRepository) {
         this.repository = repository;
         this.entregaService = entregaService;
+        this.inicioRutaEventPublisher = inicioRutaEventPublisher;
         this.entregaRepository = entregaRepository;
         this.donacionesClient = donacionesClient;
         this.camionRepository = camionRepository;
@@ -67,6 +73,7 @@ public class RutaServiceImpl implements RutaService {
 
     @Override
     public RutaResponse actualizarEstado(Long id, ActualizarEstadoRutaRequest request) {
+        // En un futuro -> validar que el chofer exista
         Ruta ruta = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ruta no encontrada con ID: " + id));
 
@@ -88,6 +95,7 @@ public class RutaServiceImpl implements RutaService {
                     entregaService.actualizarEstado(entrega.getId(), entregaRequest);
                 }
             });
+            inicioRutaEventPublisher.publicarInicioRuta(ruta);
         }
 
         // Si la ruta finaliza, manejamos las entregas que no fueron exitosas
