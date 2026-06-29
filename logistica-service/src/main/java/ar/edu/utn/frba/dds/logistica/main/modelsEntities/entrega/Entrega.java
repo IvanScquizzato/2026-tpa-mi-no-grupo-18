@@ -16,6 +16,7 @@ import java.util.List;
 public class Entrega {
     private Long id;
     private String direccionEntidad;
+    private String razonSocialEntidadBeneficiaria;
     private Double latitud;
     private Double longitud;
     private Boolean fueRecibidoPorLaEntidad;
