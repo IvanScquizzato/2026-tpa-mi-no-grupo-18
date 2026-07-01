@@ -63,9 +63,9 @@ EN_DEPOSITO
 }
 
 
-class planificadorDeRutasDeEntrega{
--planificarRutas(entidadesBeneficiarias:List<EntidadBeneficiaria>, camionesDisponibles: List<Camion>) : void
-}
+''class planificadorDeRutasDeEntrega{
+''-planificarRutas(entidadesBeneficiarias:List<EntidadBeneficiaria>, camionesDisponibles: List<Camion>) : void
+''}
 
 class Donacion {
   -Long id
@@ -129,8 +129,8 @@ enum TipoDeContacto {
 }
 
 
-planificadorDeRutasDeEntrega ..>"*"EntidadBeneficiaria
-planificadorDeRutasDeEntrega..>"*"Camion
+''planificadorDeRutasDeEntrega ..>"*"EntidadBeneficiaria
+''planificadorDeRutasDeEntrega..>"*"Camion
 
 Camion-->"*"Ruta
 
