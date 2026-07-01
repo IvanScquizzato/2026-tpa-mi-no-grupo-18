@@ -1,0 +1,124 @@
+package ar.edu.utn.frba.dds.incentivos;
+
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletitud;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionHabilDonador;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionRacha;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class IncentivosDominioTest {
+
+    private Donante donante;
+    private Insignia insigniaColaborador;
+    private MisionHabilDonador misionColaborador;
+
+    @BeforeEach
+    void setUp() {
+        donante = new Donante();
+        donante.setDonaciones(new ArrayList<>());
+        donante.setMisionesCompletadas(new ArrayList<>());
+        donante.setInsignias(new ArrayList<>());
+
+        insigniaColaborador = new Insignia("Primer Paso - Test");
+
+        // 1. Instanciar categorías
+        CategoriaDonante catColaborador = new CategoriaDonante("COLABORADOR", null, 1);
+        CategoriaDonante catSostenedor = new CategoriaDonante("SOSTENEDOR", null, 2);
+        CategoriaDonante catTransformador = new CategoriaDonante("TRANSFORMADOR", null, 1);
+
+        // 2. Instanciar misiones
+        misionColaborador = new MisionHabilDonador(insigniaColaborador, 5.0);
+        misionColaborador.setCategoria(catColaborador);
+        catColaborador.setPrimeraMision(misionColaborador);
+
+        Mision m2 = new MisionRacha(new Insignia("Constancia Test"), 3.0);
+        m2.setCategoria(catSostenedor);
+        catSostenedor.setPrimeraMision(m2);
+
+        Mision m3 = new MisionCompletitud(new Insignia("Impacto Test"), 3.0);
+        m3.setCategoria(catSostenedor);
+
+        Mision m4 = new MisionHabilDonador(new Insignia("Mega Donador Test"), 500.0);
+        m4.setCategoria(catTransformador);
+        catTransformador.setPrimeraMision(m4);
+
+        // 3. Enlazar misiones
+        misionColaborador.setMisionSiguiente(m2);
+        
+        m2.setMisionAnterior(misionColaborador);
+        m2.setMisionSiguiente(m3);
+
+        m3.setMisionAnterior(m2);
+        m3.setMisionSiguiente(m4);
+
+        m4.setMisionAnterior(m3);
+
+        // 4. Asignar estado inicial al donante
+        donante.setCategoria(catColaborador);
+        donante.setMisionActual(misionColaborador);
+        donante.setProgresoMisionActual(misionColaborador.calcularProgreso(donante));
+    }
+
+    @Test
+    void testRegistrarDonacion_IncrementaProgresoSinCompletarMision() {
+        // Arrange
+        Donacion donacionParcial = new Donacion();
+        donacionParcial.setCantidadDeBien(3); // 3 de 5 requeridos
+        donacionParcial.setFecha(java.time.LocalDate.now());
+
+        // Act
+        donante.registrarDonacion(donacionParcial);
+        donante.completarMisionSiCompletada();
+
+        // Assert
+        assertNotNull(donante.getProgresoMisionActual());
+        assertTrue(donante.getProgresoMisionActual().getProgreso() > 0.0);
+        assertTrue(donante.getProgresoMisionActual().getProgreso() < 100.0);
+
+        // Verificamos que no se disparó ningún evento de completitud
+        assertFalse(donante.getInsignias().contains(insigniaColaborador));
+        
+        boolean misionCompletada = donante.getMisionesCompletadas().stream()
+                .anyMatch(mc -> mc.getNombre().equals(misionColaborador.getNombre()));
+        assertFalse(misionCompletada);
+    }
+
+    @Test
+    void testRegistrarDonacion_CompletaMisionYSubreDeCategoria() {
+        // Arrange
+        Donacion donacionSuficiente = new Donacion();
+        donacionSuficiente.setCantidadDeBien(5); // 5 de 5 -> Completa la misión única de Colaborador
+        donacionSuficiente.setFecha(java.time.LocalDate.now());
+
+        CategoriaDonante categoriaAntesDelRegistro = donante.getCategoria();
+
+        // Act
+        donante.registrarDonacion(donacionSuficiente);
+        donante.completarMisionSiCompletada();
+
+        // Assert: Efectos a nivel Donante
+        boolean misionCompletada = donante.getMisionesCompletadas().stream()
+                .anyMatch(mc -> mc.getNombre().equals(misionColaborador.getNombre()));
+        assertTrue(misionCompletada, "El donante debe tener la misión en su historial");
+        assertTrue(donante.getInsignias().contains(insigniaColaborador), "El donante debe haber recibido la insignia");
+
+        // Assert: Efectos a nivel Categoría
+        assertNotEquals(categoriaAntesDelRegistro, donante.getCategoria(), "La instancia de categoría tuvo que cambiar");
+
+        // Verificamos que efectivamente subió a SOSTENEDOR
+        assertEquals("SOSTENEDOR", donante.getCategoria().getNombre(), "El nombre de la categoría ahora debe ser SOSTENEDOR");
+
+        // Verificamos que la nueva categoría arrancó con la misión de Sostenedor que seteamos en el Factory
+        assertEquals(0.0, donante.getProgresoMisionActual().getProgreso(), "El progreso en la nueva categoría debe arrancar en 0");
+    }
+}

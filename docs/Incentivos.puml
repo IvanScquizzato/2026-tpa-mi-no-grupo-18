@@ -1,0 +1,141 @@
+@startuml
+
+class RankingDonantes {
+  List<Donante> ranking
+  LocalDate fechaRanking
+}
+
+class Donante {
+  List<Donacion> donaciones
+  CategoriaDonante categoria
+  List<Insignia> insignias
+  List<MisionCompletada> misionesCompletadas
+  Mision misionActual
+  List<CategoriaCompletada> categoriasCompletadas
+  ProgresoMision progresoMisionActual
+  List<MedioDeContacto> medioContacto
+  + void registrarDonacion(Donacion)
+  + ProgresoMision getProgresoMisionActual()
+  + void completarMisionSiCompletada()
+  + void otorgarInsignia(Insignia)
+  + void AgregarMisionCompletada(Mision)
+  + LocalDate getFechaDeInicioMisionActual()
+  + void cambiarMisionActual(Mision)
+}
+
+class MisionCompletada {
+  Insignia insigniaOtorgada
+  LocalDate fechaDeComplecion
+  String nombre
+  CategoriaDonante categoria
+}
+
+class ProgresoMision {
+  Double progreso
+  Double cantidadActual
+  Double cantidadObjetivo
+}
+
+class Donacion {
+  LocalDate fecha
+  Integer cantidadDeBien
+  String categoriaId
+  String entidadBeneficiariaId
+  LocalDate fechaDeRecepcion
+  + fueRecibida()
+}
+
+class Insignia {
+  String descripcion
+}
+
+class Mision {
+  -  String nombre
+  -  Insignia insignia
+  -  Mision misionAnterior
+  -  Mision misionSiguiente
+  -  CategoriaDonante categoria
+  -  EstadoMision mision
+
+
+
+  + ProgresoMision calcularProgreso(Donante)
+  + void completar(Donante)
+}
+
+interface EstadoMision{
+  + ProgresoMision calcularProgreso(Donante)
+
+}
+
+class MisionRacha {
+  Double mesesConsecutivos;
+  + ProgresoMision calcularProgreso(Donante)
+  - void otorgarRecompensa(Donante)
+}
+
+class MisionCompletitud {
+  Double cantidadCategoriasDistintas;
+  + ProgresoMision calcularProgreso(Donante)
+  - void otorgarRecompensa(Donante)
+}
+
+class MisionHabilDonador {
+  Double cantidadDeBienesEnDonacion;
+  + ProgresoMision calcularProgreso(Donante)
+  - void otorgarRecompensa(Donante)
+}
+
+class MisionDonacionesExitosas {
+  Double donacionesRecibidas;
+  + ProgresoMision calcularProgreso(Donante)
+  - void otorgarRecompensa(Donante)
+}
+
+class CategoriaDonante {
+  String nombre
+  Mision primeraMision
+  Integer cantidadDeMisionesACompletar
+}
+
+enum TipoDeContacto {
+  EMAIL
+  WHATSAPP
+  TELEFONO
+}
+
+class MedioDeContacto {
+  -TipoDeContacto tipo
+  -String valor
+
+  +esValido(): Boolean
+}
+
+
+' Relaciones principales del Donante
+RankingDonantes --> Donante
+Donante --> Mision
+Donante --> MisionCompletada
+Donante --> ProgresoMision
+Donante --> Donacion
+Donante --> Insignia
+Donante --> "*"MedioDeContacto
+
+MedioDeContacto-->TipoDeContacto
+
+Mision--> EstadoMision
+Mision ..>Insignia
+
+' Realizaciones de la interfaz Mision
+EstadoMision <|.. MisionRacha
+EstadoMision <|.. MisionCompletitud
+EstadoMision <|.. MisionHabilDonador
+EstadoMision <|.. MisionDonacionesExitosas
+
+' Relaciones de las misiones hacia CategoriaDonante
+MisionRacha --> CategoriaDonante
+MisionCompletitud --> CategoriaDonante
+MisionHabilDonador --> CategoriaDonante
+MisionDonacionesExitosas --> CategoriaDonante
+
+@enduml
