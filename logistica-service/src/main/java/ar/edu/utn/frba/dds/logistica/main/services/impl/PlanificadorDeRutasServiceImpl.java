@@ -132,7 +132,8 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 deliveryYDonaciones.getDelivery().longitude(),
                 false,
                 deliveryYDonaciones.getDonaciones(),
-                List.of(new EstadoEntrega("Entrega creada", LocalDate.now(), TipoDeEstadoEntrega.EN_DEPOSITO)));
+                new ArrayList<>()
+        );
     }
 
     private Parada crearParada(StopPlan stop, Entrega entrega){
