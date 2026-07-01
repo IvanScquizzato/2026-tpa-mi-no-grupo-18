@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.dds.logistica.main.config;
 
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
@@ -11,7 +14,8 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RabbitMQConfig {
-    // TODO: Definir aquí la Queue, el Binding y la configuración necesaria del broker de mensajería para la cola de donaciones asignadas
+    // en caso de querer que este microservicio se suscriba a eventos
+    // tenemos que agregar los beans de Queue y Binding
 
     // Dentro de esta clase tenemos 3 beans "mágicos"
     @Bean

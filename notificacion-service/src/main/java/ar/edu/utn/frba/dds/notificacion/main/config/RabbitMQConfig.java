@@ -1,6 +1,9 @@
 package ar.edu.utn.frba.dds.notificacion.main.config;
 
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
@@ -18,19 +21,19 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public Queue notificacionesQueue(@Value("${donatrack.events.notificaciones.queue}") String name) {
+    public Queue notificacionesQueue(@Value("${donatrack.events.queues.notificaciones}") String name) {
         return new Queue(name, true);
     }
 
     @Bean
     public Binding notificacionesBinding(Queue notificacionesQueue, DirectExchange eventosExchange,
-                                         @Value("${donatrack.events.notificaciones.routing-key}") String routingKey) {
+                                         @Value("${donatrack.events.routing-keys.notificaciones}") String routingKey) {
         return BindingBuilder.bind(notificacionesQueue).to(eventosExchange).with(routingKey);
     }
 
     @Bean
     public MessageConverter jsonMessageConverter() {
-        return new Jackson2JsonMessageConverter();
+        return new JacksonJsonMessageConverter();
     }
 
     @Bean
