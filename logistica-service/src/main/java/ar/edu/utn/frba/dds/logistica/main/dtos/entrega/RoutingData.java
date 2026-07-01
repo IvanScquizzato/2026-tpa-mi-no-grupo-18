@@ -4,5 +4,5 @@ import java.util.List;
 
 public record RoutingData(
     List<RoutePlan> routes,
-    List<String> unassignedDeliveries
+    List<UnassignedDelivery> unassignedDeliveries
 ) {}

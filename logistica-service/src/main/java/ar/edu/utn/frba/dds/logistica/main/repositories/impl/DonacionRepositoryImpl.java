@@ -6,6 +6,8 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 @Repository
 public class DonacionRepositoryImpl implements DonacionRepository {
@@ -30,5 +32,10 @@ public class DonacionRepositoryImpl implements DonacionRepository {
     @Override
     public void eliminar(Long id) {
         donaciones.removeIf(d -> d.getId().equals(id));
+    }
+
+    @Override
+    public void modificarTodos(Consumer<Donacion> accion) {
+        donaciones.forEach(accion);
     }
 }
