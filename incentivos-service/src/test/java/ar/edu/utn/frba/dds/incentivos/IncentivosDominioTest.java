@@ -119,6 +119,7 @@ public class IncentivosDominioTest {
         assertEquals("SOSTENEDOR", donante.getCategoria().getNombre(), "El nombre de la categoría ahora debe ser SOSTENEDOR");
 
         // Verificamos que la nueva categoría arrancó con la misión de Sostenedor que seteamos en el Factory
-        assertEquals(0.0, donante.getProgresoMisionActual().getProgreso(), "El progreso en la nueva categoría debe arrancar en 0");
+        // Al completarse con una donación de hoy, MisionRacha cuenta esa donación como el primer mes de racha (1 de 3 = 33.33%)
+        assertEquals(100.0 / 3.0, donante.getProgresoMisionActual().getProgreso(), 0.01, "El progreso en la nueva categoría (MisionRacha) debe ser 33.33% por la donación actual");
     }
 }
