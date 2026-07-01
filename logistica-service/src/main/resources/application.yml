@@ -19,3 +19,5 @@ donatrack:
     routing-keys:
       inicio-ruta: inicio.ruta
       cambio-evento: cambio.evento
+      entrega-exito: entrega.exito
+      entrega-no-satisfactoria: entrega.no.satisfactoria

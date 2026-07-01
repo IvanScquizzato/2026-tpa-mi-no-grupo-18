@@ -27,8 +27,30 @@ public class RabbitMQConfig {
 
     @Bean
     public Binding inicioRutaBinding(Queue inicioRutaQueue, DirectExchange eventosExchange,
-                                     @Value("${donatrack.events.routing-key.inicio-ruta}") String routingKey) {
+                                     @Value("${donatrack.events.routing-keys.inicio-ruta}") String routingKey) {
         return BindingBuilder.bind(inicioRutaQueue).to(eventosExchange).with(routingKey);
+    }
+
+    @Bean
+    public Queue entregaExitoQueue(@Value("${donatrack.events.queues.entrega-exito}") String name) {
+        return new Queue(name, true);
+    }
+
+    @Bean
+    public Binding entregaExitoBinding(Queue entregaExitoQueue, DirectExchange eventosExchange,
+                                       @Value("${donatrack.events.routing-keys.entrega-exito}") String routingKey) {
+        return BindingBuilder.bind(entregaExitoQueue).to(eventosExchange).with(routingKey);
+    }
+
+    @Bean
+    public Queue entregaNoSatisfactoriaQueue(@Value("${donatrack.events.queues.entrega-no-satisfactoria}") String name) {
+        return new Queue(name, true);
+    }
+
+    @Bean
+    public Binding entregaNoSatisfactoriaBinding(Queue entregaNoSatisfactoriaQueue, DirectExchange eventosExchange,
+                                                 @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria}") String routingKey) {
+        return BindingBuilder.bind(entregaNoSatisfactoriaQueue).to(eventosExchange).with(routingKey);
     }
 
     @Bean

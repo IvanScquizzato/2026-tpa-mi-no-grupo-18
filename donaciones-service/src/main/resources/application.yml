@@ -23,6 +23,10 @@ donatrack:
     exchange: eventos
     routing-keys:
       notificaciones: notificaciones
-      inicio-ruta: inicio-ruta
-    queues:
       inicio-ruta: inicio.ruta
+      entrega-exito: entrega.exito
+      entrega-no-satisfactoria: entrega.no.satisfactoria
+    queues:
+      inicio-ruta: donaciones.inicio-ruta.queue
+      entrega-exito: donaciones.entrega-exito.queue
+      entrega-no-satisfactoria: donaciones.entrega-no-satisfactoria.queue
