@@ -19,7 +19,7 @@ public class RutasScheduler {
 
 
     //@Scheduled(cron="1 * * * * *")
-    @Scheduled(initialDelay = 5000, fixedDelay = Long.MAX_VALUE)
+    @Scheduled(initialDelay = 5000, fixedDelay = 5000)
     private void generarRutas(){
 
         lock.lock();
@@ -33,7 +33,7 @@ public class RutasScheduler {
     }
 
     //@Scheduled(cron = "0 0 0 * * *")
-    @Scheduled(initialDelay = 5000, fixedDelay = Long.MAX_VALUE)
+    @Scheduled(initialDelay = 5000, fixedDelay = 5000)
     private void tratarPedidosNoRecibidos(){
 
         lock.lock();

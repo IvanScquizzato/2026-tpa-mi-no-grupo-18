@@ -172,7 +172,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             PollingRoutingResult result = response.getBody();
             System.out.println("El estado es " + result.status());
             if(result.status().equals("COMPLETED")){
-                this.procesarRutas(this.toDtoRoutingResult(result));
+                this.procesarRutas(this.toDtoRoutingResult(result, p.getRequestId()));
             }
             else if (result.status().equals("FAILED")){
                 System.out.println("La planificacion de rutas fallo: " + result.error().message());
@@ -190,11 +190,11 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             donacionRepository.guardar(donacion);
         });
     }
-    private RoutingResult toDtoRoutingResult(PollingRoutingResult result) {
+    private RoutingResult toDtoRoutingResult(PollingRoutingResult result, String requestId) {
         return new RoutingResult(
                 null,
                 "routing-completed",
-                result.request_id(),
+                requestId,
                 LocalDateTime.now(),
                 result.result()
                 );
