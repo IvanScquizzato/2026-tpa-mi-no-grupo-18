@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="9.3">
+<file name="G:\Mi unidad\UTN\DDSI\Java-projects\2026-tpa-mi-no-grupo-18-1\common-lib\src\main\java\ar\edu\utn\frba\dds\common\exceptions\BusinessException.java">
+<error line="3" column="1" severity="warning" message="Falta el comentario Javadoc." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocTypeCheck"/>
+<error line="4" column="5" severity="warning" message="&apos;ctor def modifier&apos; estás en el nivel de sangrado 4, pero esto no es el nivel correcto. Se esperaba el nivel 2." source="com.puppycrawl.tools.checkstyle.checks.indentation.IndentationCheck"/>
+<error line="5" column="9" severity="warning" message="El hijo de &apos;ctor def&apos; estás en el nivel de sangrado 8, pero esto no es el nivel correcto. Se esperaba el nivel 4." source="com.puppycrawl.tools.checkstyle.checks.indentation.IndentationCheck"/>
+<error line="6" column="5" severity="warning" message="&apos;ctor def rcurly&apos; estás en el nivel de sangrado 4, pero esto no es el nivel correcto. Se esperaba el nivel 2." source="com.puppycrawl.tools.checkstyle.checks.indentation.IndentationCheck"/>
+</file>
+<file name="G:\Mi unidad\UTN\DDSI\Java-projects\2026-tpa-mi-no-grupo-18-1\common-lib\src\main\java\ar\edu\utn\frba\dds\common\exceptions\ResourceNotFoundException.java">
+<error line="3" column="1" severity="warning" message="Falta el comentario Javadoc." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocTypeCheck"/>
+<error line="4" column="5" severity="warning" message="&apos;ctor def modifier&apos; estás en el nivel de sangrado 4, pero esto no es el nivel correcto. Se esperaba el nivel 2." source="com.puppycrawl.tools.checkstyle.checks.indentation.IndentationCheck"/>
+<error line="5" column="9" severity="warning" message="El hijo de &apos;ctor def&apos; estás en el nivel de sangrado 8, pero esto no es el nivel correcto. Se esperaba el nivel 4." source="com.puppycrawl.tools.checkstyle.checks.indentation.IndentationCheck"/>
+<error line="6" column="5" severity="warning" message="&apos;ctor def rcurly&apos; estás en el nivel de sangrado 4, pero esto no es el nivel correcto. Se esperaba el nivel 2." source="com.puppycrawl.tools.checkstyle.checks.indentation.IndentationCheck"/>
+</file>
+<file name="G:\Mi unidad\UTN\DDSI\Java-projects\2026-tpa-mi-no-grupo-18-1\common-lib\src\main\java\ar\edu\utn\frba\dds\common\utils\GeneradorIdSecuencial.java">
+<error line="3" column="1" severity="warning" message="Falta el comentario Javadoc." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocTypeCheck"/>
+</file>
+</checkstyle>

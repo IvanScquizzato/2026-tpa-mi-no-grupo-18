@@ -1,0 +1,4 @@
+#Wed Jul 01 18:34:50 ART 2026
+configuration*?=E3FF9CD0B52598755EC09C31EC8338848D55096F
+module-resource*?\:checkstyle-suppressions.xml=BE322671173639FC205A40C967AE70EAA16D0D6B
+module-resource*?\:checkstyle-xpath-suppressions.xml=955B1CFAE0F184187F121310127622F0FC0490E0

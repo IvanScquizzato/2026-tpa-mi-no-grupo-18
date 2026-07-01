@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.logistica.rutasApi;
+package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.*;
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.*;
