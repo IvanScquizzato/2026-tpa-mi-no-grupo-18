@@ -13,10 +13,7 @@ import org.springframework.web.client.RestTemplate;
 @EnableAsync
 @EnableScheduling
 public class LogisticaApplication {
-    @Bean
-    public RestTemplate restTemplate() {
-        return new RestTemplate();
-    }
+
     public static void main(String[] args) {
         System.setProperty("spring.profiles.active", "logistica");
         SpringApplication.run(LogisticaApplication.class, args);
