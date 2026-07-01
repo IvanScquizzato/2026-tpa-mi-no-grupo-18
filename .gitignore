@@ -25,6 +25,7 @@ replay_pid*
 
 # maven build
 target/
+**/target/
 
 # IJ files
 *.iml
