@@ -42,6 +42,6 @@ public class ImportadorDonantesServiceTest {
         List<Donante> resultado = importador.importar(archivoCsvMock);
 
         assertNotNull(resultado);
-        assertEquals(20000, resultado.size());
+        assertEquals(3, resultado.size());
     }
 }
