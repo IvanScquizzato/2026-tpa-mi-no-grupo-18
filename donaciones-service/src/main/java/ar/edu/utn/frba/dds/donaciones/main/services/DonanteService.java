@@ -2,14 +2,18 @@ package ar.edu.utn.frba.dds.donaciones.main.services;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 
 import java.util.List;
 
 public interface DonanteService {
 
   public List<DonanteResponse> obtenerTodos();
+  public Donante obtenerDonante(Long id);
   public DonanteResponse buscarPorId(Long id);
   public DonanteResponse agregarDonante(DonanteCreateRequest donanteCreateRequest);
   public void eliminarDonante(Long id);
   public void verificarInactividadDonantes();
+  public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId);
 }

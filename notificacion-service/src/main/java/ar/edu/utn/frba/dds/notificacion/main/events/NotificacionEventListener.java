@@ -2,19 +2,22 @@ package ar.edu.utn.frba.dds.notificacion.main.events;
 
 import ar.edu.utn.frba.dds.notificacion.main.controllers.dtos.NotificacionRequestDto;
 import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
 @Component
 public class NotificacionEventListener {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificacionEventListener.class);
     private final NotificacionService notificacionService;
 
     public NotificacionEventListener(NotificacionService notificacionService) {
         this.notificacionService = notificacionService;
     }
 
-    @RabbitListener(queues = "${donatrack.events.notificaciones.queue}")
+    @RabbitListener(queues = "${donatrack.events.notificaciones.queues.notificacion}")
     public void handleNotificacionEvent(NotificacionRequestDto request) {
         String tipoEvento = request.getTipoEvento();
 

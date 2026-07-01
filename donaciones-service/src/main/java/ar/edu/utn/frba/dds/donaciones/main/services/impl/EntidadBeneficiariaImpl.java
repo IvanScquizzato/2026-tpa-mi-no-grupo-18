@@ -110,6 +110,12 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     this.entidadBeneficiariaRepository.guardar(entidad);
   }
 
+  @Override
+  public EntidadBeneficiaria findByRazonSocial(String razonSocial) {
+    return this.entidadBeneficiariaRepository.findByRazonSocial(razonSocial)
+            .orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad beneficiaria con Razón Social: " + razonSocial));
+  }
+
   private void actualizarDatosDesdeRequest(EntidadBeneficiaria entidadBeneficiaria, EntidadBeneficiariaRequest request) {
     entidadBeneficiaria.setRazonSocial(request.razonSocial());
     

@@ -6,17 +6,22 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.donaciones.main.events.NotificarUsuarioEventPublisher;
+import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDto;
+import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDtoSalida;
+import ar.edu.utn.frba.dds.donaciones.main.events.dtos.MensajeDonanteDto;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.TipoDeContacto;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.EstadoDeBienNoPerecedero;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.SegmentadorDeFormularioDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.matcheadorDonaciones.MatcheadorDonacion;
@@ -31,7 +36,8 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
-import lombok.extern.java.Log;
+import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
+import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
@@ -41,25 +47,36 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class DonacionServiceImpl implements DonacionService {
   private final DonacionRepository donacionRepository;
+  // no es correcto teóricamente que un service se comunique con el repository
+  // de otro, debe comunicarse con el service
   private final DonanteRepository donanteRepository;
+  private final DonanteService donanteService;
+  // no es correcto teóricamente que un service se comunique con el repository
+  // de otro, debe comunicarse con el service
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+  private final EntidadBeneficiariaService entidadBeneficiariaService;
   private final SugerenciaMatchRepository sugerenciaMatchRepository;
   private final IncentivosClient incentivosClient;
   private final NotificacionClient notificacionClient;
   private final LogisticaClient logisticaClient;
+  private final NotificarUsuarioEventPublisher notificarUsuarioEventPublisher;
 
-  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient) {
+  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaRepository entidadBeneficiariaRepository, EntidadBeneficiariaService entidadBeneficiariaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
+    this.donanteService = donanteService;
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+    this.entidadBeneficiariaService = entidadBeneficiariaService;
     this.sugerenciaMatchRepository = sugerenciaMatchRepository;
     this.incentivosClient = incentivosClient;
     this.notificacionClient = notificacionClient;
     this.logisticaClient = logisticaClient;
+    this.notificarUsuarioEventPublisher = notificarUsuarioEventPublisher;
   }
 
   @Override
@@ -346,13 +363,13 @@ public void realizarMatcheoDonaciones(){
 
     donacionRepository.guardar(donacion);
     
-    /*
+
     try {
         incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
     } catch (Exception e) {
         java.util.logging.Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al actualizar incentivos: " + e.getMessage());
     }
-    */
+
     try {
         logisticaClient.donacionAsignada(
                 donacion.getId(),
@@ -405,6 +422,13 @@ public void realizarMatcheoDonaciones(){
     }
   }
 
+  @Override
+  public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
+    for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
+      notificarUsuarioEventPublisher.publicarNotificacion(dto.medioDeContacto(), dto.mensaje());
+    }
+  }
+
   private String obtenerNombreDonante(Donante donante) {
     if (donante.getDatosDePersonaHumana() != null) {
         return donante.getDatosDePersonaHumana().getNombre() + " " + donante.getDatosDePersonaHumana().getApellido();
@@ -412,6 +436,18 @@ public void realizarMatcheoDonaciones(){
         return donante.getDatosDeEntidadRepresentada().getRazonSocial();
     }
     return "Donante";
+  }
+
+  @Override
+  public MedioDeContacto recuperarMedioContactoDonante(Long id) {
+    Donante donante = donanteService.obtenerDonante(id);
+    return donante.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
+  }
+
+  @Override
+  public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial) {
+    EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.findByRazonSocial(razonSocial);
+    return entidadBeneficiaria.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
   }
 }
 

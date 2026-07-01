@@ -13,4 +13,5 @@ public interface EntidadBeneficiariaRepository {
   public void eliminar(Long id);
   public List<Necesidad> findAllNecesidades();
   public Optional<Necesidad> findNecesidadById(Long id);
+  public Optional<EntidadBeneficiaria> findByRazonSocial(String razonSocial);
 }

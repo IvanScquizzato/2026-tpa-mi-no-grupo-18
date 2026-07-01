@@ -18,5 +18,4 @@ donatrack:
     exchange: eventos
     routing-keys:
       inicio-ruta: inicio.ruta
-      entrega-exito: entrega.exito
-      entrega-no-satisfactoria: entrega.no.satisfactoria
+      cambio-evento: cambio.evento

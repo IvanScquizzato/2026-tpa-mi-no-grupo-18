@@ -76,6 +76,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
         // 3. Creamos la Entrega (PENDIENTE)
         Entrega entrega = new Entrega();
         entrega.setDireccionEntidad(request.getDireccionEntidad());
+        entrega.setRazonSocialEntidadBeneficiaria(request.getRazonSocialEntidad());
         entrega.setLatitud(request.getLatitudDestino());
         entrega.setLongitud(request.getLongitudDestino());
         entrega.setFueRecibidoPorLaEntidad(false);

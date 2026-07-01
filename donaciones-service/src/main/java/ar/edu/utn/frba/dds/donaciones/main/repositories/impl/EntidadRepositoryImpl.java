@@ -35,7 +35,12 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     return entidadBeneficiaria.flatMap(beneficiaria -> beneficiaria.getNecesidades().stream().filter(n -> Objects.equals(n.getId(), id)).findFirst());
   }
 
-  @Override
+    @Override
+    public Optional<EntidadBeneficiaria> findByRazonSocial(String razonSocial) {
+      return entidadesBeneficiarias.stream().filter(entidad-> entidad.getRazonSocial().equals(razonSocial)).findFirst();
+    }
+
+    @Override
   public void guardar(EntidadBeneficiaria entidad){
     if(entidad.getId() == null){
       entidad.setId(generadorId.siguiente());

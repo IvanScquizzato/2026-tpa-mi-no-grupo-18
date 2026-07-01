@@ -71,6 +71,7 @@ public class DonanteServiceImpl implements DonanteService {
   //----------------------------------------------Get de todos los donantes-------------------------------------------
 
   //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
+  // El mapeo del donante a response se debe hacer en el controller, no el service
   @Override
   public DonanteResponse buscarPorId(Long id){
     Donante donante = this.obtenerDonante(id);
@@ -184,6 +185,12 @@ public class DonanteServiceImpl implements DonanteService {
         }
       }
     }
+  }
+
+  @Override
+  public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId) {
+    List<MedioDeContacto> medioDeContactoPrincipal = this.donanteRepository.findById(usuariosId).get().getContactos();
+    return null;
   }
 
   private String obtenerNombreDonante(Donante donante) {
