@@ -55,6 +55,7 @@ public class InicioRutaEventPublisher {
         Set<String> entidadesBeneficiariasRazonSocial = entregas.stream()
                 .map(Entrega::getRazonSocialEntidadBeneficiaria)
                 .collect(Collectors.toSet());
+        // TODO pasar también la URI del mapa interactivo con seguimiento de la entrega
         return new InicioRutaEventDto(ruta.getId(), entidadesBeneficiariasRazonSocial, donantesId);
     }
 }
