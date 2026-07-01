@@ -1,14 +1,4 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.notificaciones;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.ContactoEmail;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.ContactoWhatsApp;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.notificaciones.GeneradorNotificacion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.notificaciones.Notificacion;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 
 public class GeneradorNotificacionesTest {
 /*
