@@ -42,3 +42,4 @@ donatrack:
       entrega-no-satisfactoria: entrega.no.satisfactoria
     queues:
       inicio-ruta: logistica.inicio-ruta.queue
+      notificaciones: notificaciones

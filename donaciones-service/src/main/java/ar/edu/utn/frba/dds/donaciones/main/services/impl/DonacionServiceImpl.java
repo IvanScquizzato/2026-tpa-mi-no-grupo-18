@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.donaciones.main.events.NotificarUsuarioEventPublisher;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDto;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDtoSalida;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.MensajeDonanteDto;
@@ -65,7 +66,7 @@ public class DonacionServiceImpl implements DonacionService {
   private final LogisticaClient logisticaClient;
   private final NotificarUsuarioEventPublisher notificarUsuarioEventPublisher;
 
-  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaRepository entidadBeneficiariaRepository, EntidadBeneficiariaService entidadBeneficiariaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient) {
+  public DonacionServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaRepository entidadBeneficiariaRepository, EntidadBeneficiariaService entidadBeneficiariaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher) {
     this.donanteRepository = donanteRepository;
     this.donacionRepository = donacionRepository;
     this.donanteService = donanteService;
@@ -75,6 +76,7 @@ public class DonacionServiceImpl implements DonacionService {
     this.incentivosClient = incentivosClient;
     this.notificacionClient = notificacionClient;
     this.logisticaClient = logisticaClient;
+    this.notificarUsuarioEventPublisher = notificarUsuarioEventPublisher;
   }
 
   @Override
@@ -423,7 +425,7 @@ public void realizarMatcheoDonaciones(){
   @Override
   public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
     for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
-      notificarUsuarioEventPublisher.publicar(dto.medioDeContacto(), dto.mensaje());
+      notificarUsuarioEventPublisher.publicarNotificacion(dto.medioDeContacto(), dto.mensaje());
     }
   }
 

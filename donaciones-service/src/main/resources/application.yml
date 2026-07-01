@@ -22,4 +22,6 @@ donatrack:
   events:
     exchange: eventos
     routing-keys:
-      ninguna: ninguna
+      notificaciones: notificaciones
+    queues:
+      inicio-ruta: inicio.ruta
