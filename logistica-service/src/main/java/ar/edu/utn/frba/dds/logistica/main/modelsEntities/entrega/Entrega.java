@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega;
+package ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega;
 
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import lombok.*;
 
 import java.util.ArrayList;
@@ -32,3 +32,4 @@ public class Entrega {
         this.estadosEntrega.add(estado);
     }
 }
+

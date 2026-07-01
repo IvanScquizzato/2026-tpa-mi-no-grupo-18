@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.logisticaService.main.repositories;
+package ar.edu.utn.frba.dds.logistica.main.repositories;
 
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.PlanificadorRutaRequest;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,3 +11,4 @@ public interface PlanificadorRutasRepository {
     void eliminar(String id);
     List<PlanificadorRutaRequest> findAll();
 }
+

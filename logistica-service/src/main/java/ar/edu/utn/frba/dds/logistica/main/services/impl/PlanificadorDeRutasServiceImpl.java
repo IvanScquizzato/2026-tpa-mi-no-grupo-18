@@ -1,19 +1,19 @@
-package ar.edu.utn.frba.dds.logisticaService.main.services.impl;
+package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
 
-import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.*;
-import ar.edu.utn.frba.dds.logisticaService.main.dtos.requestApiRutas.*;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.DeliveryYDonaciones;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.PlanificadorRutaRequest;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.actores.EntidadBeneficiaria;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.Entrega;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.EstadoEntrega;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.entrega.TipoDeEstadoEntrega;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.transporte.*;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.ubicacion.Direccion;
-import ar.edu.utn.frba.dds.logisticaService.main.repositories.*;
-import ar.edu.utn.frba.dds.logisticaService.main.services.PlanificadorDeRutasService;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.*;
+import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.*;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.*;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
+import ar.edu.utn.frba.dds.logistica.main.repositories.*;
+import ar.edu.utn.frba.dds.logistica.main.services.PlanificadorDeRutasService;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -137,6 +137,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
 
     private Parada crearParada(StopPlan stop, Entrega entrega){
         return new Parada(
+                null,
                 stop.stopNumber(),
                 stop.estimatedArrivalTime(),
                 entrega
@@ -370,3 +371,4 @@ private List<PlanificadorRutaRequest> generarLotes(List<Camion> camiones, List<E
     }
 
 }
+

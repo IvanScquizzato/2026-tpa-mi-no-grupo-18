@@ -1,8 +1,8 @@
-package ar.edu.utn.frba.dds.logisticaService.main.controllers;
+package ar.edu.utn.frba.dds.logistica.main.controllers;
 
-import ar.edu.utn.frba.dds.logisticaService.main.dtos.entrega.RoutingResult;
-import ar.edu.utn.frba.dds.logisticaService.main.exception.EstructuraInesperadaException;
-import ar.edu.utn.frba.dds.logisticaService.main.services.PlanificadorDeRutasService;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
+import ar.edu.utn.frba.dds.logistica.main.exception.EstructuraInesperadaException;
+import ar.edu.utn.frba.dds.logistica.main.services.PlanificadorDeRutasService;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -52,3 +52,4 @@ public class PlanificadorRutasController {
 
     }
 }
+

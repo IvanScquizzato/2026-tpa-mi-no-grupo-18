@@ -1,17 +1,17 @@
-package ar.edu.utn.frba.dds.logisticaService.main.config;
+package ar.edu.utn.frba.dds.logistica.main.config;
 
-import ar.edu.utn.frba.dds.logisticaService.main.dtos.camion.CamionRequest;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.actores.EntidadBeneficiaria;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.actores.MedioDeContacto;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.actores.TipoDeContacto;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.ubicacion.Ciudad;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.ubicacion.Direccion;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.ubicacion.Pais;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.ubicacion.Provincia;
-import ar.edu.utn.frba.dds.logisticaService.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.logisticaService.main.repositories.EntidadBeneficiariaRepository;
-import ar.edu.utn.frba.dds.logisticaService.main.services.CamionService;
+import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.MedioDeContacto;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.TipoDeContacto;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Ciudad;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Pais;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Provincia;
+import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -129,3 +129,4 @@ public class DataInitializer implements CommandLineRunner {
 
     }
 }
+

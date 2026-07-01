@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.actores;
+package ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores;
 
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.ubicacion.Direccion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
 import lombok.*;
 
 import java.util.ArrayList;
@@ -31,4 +31,9 @@ public class EntidadBeneficiaria {
         this.donacionesAsignadas.add(donacion);
     }
 
+    public void removerDonacionAsignada(Long idDonacion) {
+        this.donacionesAsignadas.removeIf(d -> d.getId().equals(idDonacion));
+    }
+
 }
+

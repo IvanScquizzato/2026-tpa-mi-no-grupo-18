@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.logisticaService.main.modelsEntities;
+package ar.edu.utn.frba.dds.logistica.main.modelsEntities;
 
-import ar.edu.utn.frba.dds.logisticaService.main.dtos.requestApiRutas.Delivery;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.Delivery;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,3 +18,4 @@ public class DeliveryYDonaciones {
         donaciones.add(donacion);
     }
 }
+

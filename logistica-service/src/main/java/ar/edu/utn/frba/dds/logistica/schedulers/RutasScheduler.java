@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.logisticaService.schedulers;
+package ar.edu.utn.frba.dds.logistica.schedulers;
 
-import ar.edu.utn.frba.dds.logisticaService.main.services.CamionService;
-import ar.edu.utn.frba.dds.logisticaService.main.services.PlanificadorDeRutasService;
+import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
+import ar.edu.utn.frba.dds.logistica.main.services.PlanificadorDeRutasService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -46,3 +46,4 @@ public class RutasScheduler {
         }
     }
 }
+

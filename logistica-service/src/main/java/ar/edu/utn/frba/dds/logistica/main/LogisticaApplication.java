@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.logisticaService.main;
+package ar.edu.utn.frba.dds.logistica.main;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
-@ComponentScan(basePackages = "ar.edu.utn.frba.dds.logisticaService")
+@ComponentScan(basePackages = "ar.edu.utn.frba.dds.logistica")
 @EnableAsync
 @EnableScheduling
 public class LogisticaApplication {
@@ -22,3 +22,4 @@ public class LogisticaApplication {
         SpringApplication.run(LogisticaApplication.class, args);
     }
 }
+

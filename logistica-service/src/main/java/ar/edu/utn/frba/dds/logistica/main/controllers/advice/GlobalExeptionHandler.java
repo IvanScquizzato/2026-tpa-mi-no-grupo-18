@@ -1,7 +1,7 @@
-package ar.edu.utn.frba.dds.logisticaService.main.controllers.advice;
+package ar.edu.utn.frba.dds.logistica.main.controllers.advice;
 
 
-import ar.edu.utn.frba.dds.logisticaService.main.exception.EstructuraInesperadaException;
+import ar.edu.utn.frba.dds.logistica.main.exception.EstructuraInesperadaException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -14,3 +14,4 @@ public class GlobalExeptionHandler {
         return ResponseEntity.ok("Error recibido");
     }
 }
+

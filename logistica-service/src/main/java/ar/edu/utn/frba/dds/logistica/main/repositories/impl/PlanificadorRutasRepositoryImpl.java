@@ -1,8 +1,8 @@
-package ar.edu.utn.frba.dds.logisticaService.main.repositories.impl;
+package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
-import ar.edu.utn.frba.dds.donacionesService.main.utils.GeneradorIdSecuencial;
-import ar.edu.utn.frba.dds.logisticaService.main.modelsEntities.PlanificadorRutaRequest;
-import ar.edu.utn.frba.dds.logisticaService.main.repositories.PlanificadorRutasRepository;
+
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
+import ar.edu.utn.frba.dds.logistica.main.repositories.PlanificadorRutasRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -41,3 +41,4 @@ public class PlanificadorRutasRepositoryImpl implements PlanificadorRutasReposit
         return new ArrayList<>(planificadores);
     }
 }
+

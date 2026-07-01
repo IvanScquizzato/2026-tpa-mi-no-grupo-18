@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.logisticaService.main.config;
+package ar.edu.utn.frba.dds.logistica.main.config;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,3 +23,4 @@ public class JacksonConfig {
         return mapper;
     }
 }
+

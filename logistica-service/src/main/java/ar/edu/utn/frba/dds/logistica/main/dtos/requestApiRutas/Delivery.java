@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.logisticaService.main.dtos.requestApiRutas;
+package ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas;
 
 public record Delivery(
         String deliveryCode,
@@ -9,3 +9,4 @@ public record Delivery(
         Double VolumeM3
 ) {
 }
+

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.logisticaService.main.dtos.requestApiRutas;
+package ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas;
 
 import java.util.List;
 
@@ -10,3 +10,4 @@ public record RequestApiRutas(
         List<Truck> trucks
 ) {
 }
+

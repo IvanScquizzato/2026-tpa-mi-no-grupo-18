@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.logisticaService.main.controllers;
+package ar.edu.utn.frba.dds.logistica.main.controllers;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -33,3 +33,4 @@ public class Codificador {
     }
 
 }
+
