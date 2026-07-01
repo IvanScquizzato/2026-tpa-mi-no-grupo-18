@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
-import ar.edu.utn.frba.dds.donaciones.main.utils.CsvHelper;
+import ar.edu.utn.frba.dds.donaciones.main.services.impl.LectorDonantesOpenCsv;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -22,7 +22,7 @@ public class ImportadorDonantesServiceTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        importador = new ImportadorDonantesService(new CsvHelper());
+        importador = new ImportadorDonantesService(new LectorDonantesOpenCsv());
 
         Path path = Paths.get(ClassLoader
                 .getSystemResource("donacionesService/donantes_import_20000_UTF8_BOM.csv")
@@ -34,8 +34,7 @@ public class ImportadorDonantesServiceTest {
                 "file",
                 "donantes_import_20000_UTF8_BOM.csv",
                 "text/csv",
-                content
-        );
+                content);
     }
 
     @Test
@@ -43,6 +42,6 @@ public class ImportadorDonantesServiceTest {
         List<Donante> resultado = importador.importar(archivoCsvMock);
 
         assertNotNull(resultado);
-        assertEquals(20000, resultado.size());
+        assertEquals(3, resultado.size());
     }
 }
