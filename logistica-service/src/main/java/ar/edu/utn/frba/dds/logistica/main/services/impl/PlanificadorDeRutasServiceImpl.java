@@ -125,15 +125,24 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     }
 
     private Entrega crearEntrega(DeliveryYDonaciones deliveryYDonaciones){
+        String razonSocial = "Entidad Desconocida";
+        if (deliveryYDonaciones.getDonaciones() != null && !deliveryYDonaciones.getDonaciones().isEmpty()) {
+            Long entidadId = deliveryYDonaciones.getDonaciones().get(0).getEntidadId();
+            if (entidadId != null) {
+                razonSocial = entidadBeneficiariaRepository.findById(entidadId)
+                        .map(EntidadBeneficiaria::getRazonSocial)
+                        .orElse("Entidad Desconocida");
+            }
+        }
         return new Entrega(
                 null,
                 deliveryYDonaciones.getDelivery().address(),
+                razonSocial,
                 deliveryYDonaciones.getDelivery().latitude(),
                 deliveryYDonaciones.getDelivery().longitude(),
                 false,
                 deliveryYDonaciones.getDonaciones(),
-                new ArrayList<>()
-        );
+                new ArrayList<>());
     }
 
     private Parada crearParada(StopPlan stop, Entrega entrega){
