@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.logistica.main.events;
 
 import ar.edu.utn.frba.dds.logistica.main.events.dto.InicioRutaEventDto;
+import ar.edu.utn.frba.dds.logistica.main.events.dto.MensajeDonanteDto;
+import ar.edu.utn.frba.dds.logistica.main.events.dto.MensajeEntidadBeneficiariaDto;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
@@ -48,14 +50,14 @@ public class InicioRutaEventPublisher {
 
     public InicioRutaEventDto convertirADtoSalida(Ruta ruta) {
         List<Entrega> entregas = ruta.getParadas().stream().map(Parada::getEntrega).toList();
-        Set<Long> donantesId = entregas.stream()
+        List<MensajeDonanteDto> mensajeDonanteDtos = entregas.stream()
                 .flatMap(entrega -> entrega.getDonacionesAEntregar().stream() )
-                .map(Donacion::getDonanteId)
-                .collect(Collectors.toSet());
-        Set<String> entidadesBeneficiariasRazonSocial = entregas.stream()
-                .map(Entrega::getRazonSocialEntidadBeneficiaria)
-                .collect(Collectors.toSet());
-        // TODO pasar también la URI del mapa interactivo con seguimiento de la entrega
-        return new InicioRutaEventDto(ruta.getId(), entidadesBeneficiariasRazonSocial, donantesId);
+                .map(donacion -> new MensajeDonanteDto(donacion.getDonanteId(), "Se inició una ruta con una donación tuya"))
+                .toList();
+        List<MensajeEntidadBeneficiariaDto> mensajeEntidadBeneficiariaDtos = entregas.stream()
+                .map(entrega -> new MensajeEntidadBeneficiariaDto(entrega.getRazonSocialEntidadBeneficiaria(), "Se inició una ruta con una donación para su institución"))
+                .toList();
+        // TODO pasar también la URI del mapa interactivo con seguimiento de la entrega en el mensaje
+        return new InicioRutaEventDto(ruta.getId(), mensajeEntidadBeneficiariaDtos, mensajeDonanteDtos);
     }
 }

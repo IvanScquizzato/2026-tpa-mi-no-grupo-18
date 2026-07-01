@@ -7,6 +7,8 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDto;
+import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDtoSalida;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 
 import java.time.YearMonth;
 import java.util.List;
@@ -21,5 +23,7 @@ public interface DonacionService {
   public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion();
   public void realizarMatcheoDonaciones();
   public void seleccionarNecesidad(Long idMatcheo,Long idNecesidadRecibidora, AdministradorRequest request);
-  public void notificarDonanteEntidadBeneficiaria(InicioRutaEventDto eventoInicioDeRuta);
+  public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta);
+  public MedioDeContacto recuperarMedioContactoDonante(Long id);
+  public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial);
 }
