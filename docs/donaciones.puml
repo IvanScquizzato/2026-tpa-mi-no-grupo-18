@@ -66,9 +66,29 @@ class FormularioDeDonacion {
   -List<Bien> bienes
 }
 
-class ImportadorDeDonantes {
-  +importarDonantes()
+class ImportadorDonantesService {
+  -LectorDonantes lectorDonantes
+  +importar(file: MultipartFile) : List<Donante>
+  -mapearDonante(dto: RegistroDonanteDto) : Donante
 }
+
+interface LectorDonantes {
+  +leerDonantes(inputStream: InputStream) : List<RegistroDonanteDto>
+}
+
+class LectorDonantesOpenCsv implements LectorDonantes {
+  +leerDonantes(inputStream: InputStream) : List<RegistroDonanteDto>
+}
+
+class RegistroDonanteDto {
+  -String tipoPersona
+  -String tipoDoc
+  -String documento
+  -String nombreORazonSocial
+  -String email
+  -String telefono
+}
+
 
 class SegmentadorDeFormularioDonacion {
   +segmentarFormularioEnDonaciones(bienes: List<Bien>) : List<Donacion>
@@ -237,7 +257,10 @@ Donante --> MedioDeContacto
 Donacion --> Bien
 Donacion --> "*" EstadoDeUnaDonacion
 
-Donante ..> ImportadorDeDonantes : crea
+ImportadorDonantesService --> LectorDonantes : "usa"
+LectorDonantes ..> RegistroDonanteDto : "retorna"
+ImportadorDonantesService ..> RegistroDonanteDto : "mapea"
+ImportadorDonantesService ..> Donante : "crea/importa"
 
 FormularioDeDonacion --> Bien
 
