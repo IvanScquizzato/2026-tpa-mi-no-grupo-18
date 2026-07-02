@@ -7,5 +7,7 @@ import java.util.List;
 
 public interface RankingService {
     RankingDonantes generarRanking();
+
     Number buscarPosicionDonanteEnRanking(Long id);
+    RankingDonantes obtenerUltimoRanking(Integer top);
 }
