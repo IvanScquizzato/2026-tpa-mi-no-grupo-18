@@ -38,7 +38,7 @@
 ## 📄 Documentación
 
 ### 🧠 Justificaciones de diseño
-🔗 [Ver documento](https://docs.google.com/document/d/19rORTOxkmNYhtd7YTDCpgPRDEcNbxiYt9ySJgT2Cl0A/edit?usp=sharing)
+🔗 [Ver documento](https://docs.google.com/document/d/1F2OYmsj8Syu1PL1G8X6M_cwHPLdfckqWGt5ohmuOKD8/edit?usp=sharing)
 
 ---
 
