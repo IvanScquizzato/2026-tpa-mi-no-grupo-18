@@ -22,17 +22,6 @@ spring:
           auth: ${SPRING_MAIL_SMTP_AUTH:false}
           starttls:
             enable: ${SPRING_MAIL_STARTTLS:false}
-
-server:
-  port: 8082
-
-# Twilio (usar variables de entorno para datos reales)
-twilio:
-  account-sid: ${TWILIO_ACCOUNT_SID:}
-  auth-token: ${TWILIO_AUTH_TOKEN:}
-  whatsapp-from: ${TWILIO_WHATSAPP_FROM:}
-  sms-from: ${TWILIO_SMS_FROM:}
-
 donatrack:
   events:
     exchange: eventos
@@ -45,3 +34,13 @@ donatrack:
       inicio-ruta: logistica.inicio-ruta.queue
       notificaciones: notificaciones
       notificacion: notificacion
+
+server:
+  port: 8082
+
+# Twilio (usar variables de entorno para datos reales)
+twilio:
+  account-sid: ${TWILIO_ACCOUNT_SID:}
+  auth-token: ${TWILIO_AUTH_TOKEN:}
+  whatsapp-from: ${TWILIO_WHATSAPP_FROM:}
+  sms-from: ${TWILIO_SMS_FROM:}
