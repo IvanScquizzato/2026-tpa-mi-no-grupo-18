@@ -43,3 +43,4 @@ donatrack:
     queues:
       inicio-ruta: logistica.inicio-ruta.queue
       notificaciones: notificaciones
+      notificacion: notificacion

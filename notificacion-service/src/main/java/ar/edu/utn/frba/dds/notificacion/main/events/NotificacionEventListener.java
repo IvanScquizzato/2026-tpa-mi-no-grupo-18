@@ -17,7 +17,7 @@ public class NotificacionEventListener {
         this.notificacionService = notificacionService;
     }
 
-    @RabbitListener(queues = "${donatrack.events.notificaciones.queues.notificacion}")
+    @RabbitListener(queues = "${donatrack.events.queues.notificacion}")
     public void handleNotificacionEvent(NotificacionRequestDto request) {
         String tipoEvento = request.getTipoEvento();
 
