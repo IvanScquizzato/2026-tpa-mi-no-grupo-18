@@ -26,9 +26,20 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue notificacionQueue(@Value("${donatrack.events.queues.notificacion}") String name) {
+        return new Queue(name, true);
+    }
+
+    @Bean
     public Binding notificacionesBinding(Queue notificacionesQueue, DirectExchange eventosExchange,
-                                         @Value("${donatrack.events.routing-keys.notificaciones}") String routingKey) {
+            @Value("${donatrack.events.routing-keys.notificaciones}") String routingKey) {
         return BindingBuilder.bind(notificacionesQueue).to(eventosExchange).with(routingKey);
+    }
+
+    @Bean
+    public Binding notificacionBinding(Queue notificacionQueue, DirectExchange eventosExchange,
+            @Value("${donatrack.events.routing-keys.notificaciones}") String routingKey) {
+        return BindingBuilder.bind(notificacionQueue).to(eventosExchange).with(routingKey);
     }
 
     @Bean
