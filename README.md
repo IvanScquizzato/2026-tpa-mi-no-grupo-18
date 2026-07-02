@@ -33,6 +33,25 @@
 🔗 [Ver documento](https://docs.google.com/document/d/1NygFBmFC_y125-28ArhdnoBOQlyiMP66yODs3qrzpEE/edit?tab=t.0)
 
 
+# 📦 Tercera Entrega
+
+## 📄 Documentación
+
+### 🧠 Justificaciones de diseño
+🔗 [Ver documento](https://docs.google.com/document/d/1F2OYmsj8Syu1PL1G8X6M_cwHPLdfckqWGt5ohmuOKD8/edit?usp=sharing)
+
+---
+
+### 🎯 Casos de uso
+🔗 [Ver documento](https://docs.google.com/document/d/1F2OYmsj8Syu1PL1G8X6M_cwHPLdfckqWGt5ohmuOKD8/edit?usp=sharing)
+
+---
+
+### 🏗️ Diagrama de despliegue
+🔗 [Ver documento](https://docs.google.com/document/d/1NygFBmFC_y125-28ArhdnoBOQlyiMP66yODs3qrzpEE/edit?tab=t.0)
+
+
+
 
 
 
