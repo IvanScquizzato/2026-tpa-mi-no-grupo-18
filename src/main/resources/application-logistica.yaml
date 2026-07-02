@@ -6,8 +6,8 @@ server:
 
 rutasApi:
   url: https://api-ddsi-route-generator.dds.apps.disilab.ar/api
-  apiKey: ${XSIGNATURE}
-  clientSecret: ${CLIENT_SECRET}
+  apiKey: ${XSIGNATURE:98694e63-4b6b-4b96-b6c5-8a2ba8bc8047}
+  clientSecret: ${CLIENT_SECRET:3aa60bd2cc0f1179b77975f3bcbeefd396057109005ac02bc36f56f43fc70172}
 warehouse:
   latitude: -34.3556
   longitude: -58.42015

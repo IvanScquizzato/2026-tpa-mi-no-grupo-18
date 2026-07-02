@@ -75,8 +75,6 @@ services:
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
       SPRING_RABBITMQ_PASSWORD: guest
-      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-localhost}
-      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-1025}
     env_file:
       - .env.twilio.local
     ports:
@@ -97,6 +95,8 @@ services:
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      XSIGNATURE: "98694e63-4b6b-4b96-b6c5-8a2ba8bc8047"
+      CLIENT_SECRET: "3aa60bd2cc0f1179b77975f3bcbeefd396057109005ac02bc36f56f43fc70172"
     ports:
       - "8083:8083"
     networks:
