@@ -34,7 +34,7 @@ public class RankingServiceImpl implements RankingService {
                         (Donante d) -> d.getMisionesCompletadas().stream()
                                 .filter(m -> m.getFechaDeComplecion() != null)
                                 .filter(m -> YearMonth.from(m.getFechaDeComplecion()).equals(periodo))
-                                .count()
+                                .count() 
                 ).reversed())
                 .toList();
 
@@ -52,4 +52,13 @@ public class RankingServiceImpl implements RankingService {
         RankingDonantes ranking = this.generarRanking();
         return ranking.obtenerPosicion(id);
     }
+
+    /**
+     * TODO: implementar
+     */
+    @Override
+    public RankingDonantes obtenerUltimoRanking(Integer top) {
+        return null; // Retorno temporal para que compile
+    }
+
 }
