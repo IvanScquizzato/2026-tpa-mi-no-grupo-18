@@ -9,7 +9,6 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @ToString
 public class Entrega {
     private Long id;
@@ -24,6 +23,18 @@ public class Entrega {
 
     @Setter(AccessLevel.NONE)
     private List<EstadoEntrega> estadosEntrega = new ArrayList<>();
+
+    public Entrega(Long id, String direccionEntidad, String razonSocialEntidadBeneficiaria, Double latitud, Double longitud, Boolean fueRecibidoPorLaEntidad, List<Donacion> donacionesAEntregar, List<EstadoEntrega> estadosEntrega) {
+        this.id = id;
+        this.direccionEntidad = direccionEntidad;
+        this.razonSocialEntidadBeneficiaria = razonSocialEntidadBeneficiaria;
+        this.latitud = latitud;
+        this.longitud = longitud;
+        this.fueRecibidoPorLaEntidad = fueRecibidoPorLaEntidad;
+        this.donacionesAEntregar = donacionesAEntregar != null ? new ArrayList<>(donacionesAEntregar) : new ArrayList<>();
+        this.estadosEntrega = estadosEntrega != null ? new ArrayList<>(estadosEntrega) : new ArrayList<>();
+    }
+
 
     public void agregarDonacion(Donacion donacion) {
         this.donacionesAEntregar.add(donacion);

@@ -9,7 +9,6 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @ToString
 public class Ruta {
     private Long id;
@@ -22,6 +21,16 @@ public class Ruta {
 
     @Setter(AccessLevel.NONE)
     private List<EstadoDeLaRuta> estadosDeLaRuta = new ArrayList<>();
+
+    public Ruta(Long id, Double distanciaARecorrer, LocalDateTime fechaDeComienzoDeViaje, LocalDateTime fechaFinDeViaje, List<Parada> paradas, List<EstadoDeLaRuta> estadosDeLaRuta) {
+        this.id = id;
+        this.distanciaARecorrer = distanciaARecorrer;
+        this.fechaDeComienzoDeViaje = fechaDeComienzoDeViaje;
+        this.fechaFinDeViaje = fechaFinDeViaje;
+        this.paradas = paradas != null ? new ArrayList<>(paradas) : new ArrayList<>();
+        this.estadosDeLaRuta = estadosDeLaRuta != null ? new ArrayList<>(estadosDeLaRuta) : new ArrayList<>();
+    }
+
 
     public void agregarParada(Parada parada) {
         this.paradas.add(parada);
