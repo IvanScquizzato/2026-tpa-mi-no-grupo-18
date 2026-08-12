@@ -39,8 +39,8 @@ public class DonacionRepositoryImpl implements DonacionRepository {
     }else{
       this.findById(donacion.getId()).ifPresent(donacionSinActualizar->{
         donaciones.remove(donacionSinActualizar);
-        donaciones.add(donacion);
       });
+      donaciones.add(donacion);
     }
     return donacion.getId();
   }

@@ -33,8 +33,8 @@ public class DonanteRepositoryImpl implements DonanteRepository {
     }else{
       this.findById(donante.getId()).ifPresent(donanteSinActualizar-> {
         donantes.remove(donanteSinActualizar);
-        donantes.add(donante);
       });
+      donantes.add(donante);
     }
   }
 

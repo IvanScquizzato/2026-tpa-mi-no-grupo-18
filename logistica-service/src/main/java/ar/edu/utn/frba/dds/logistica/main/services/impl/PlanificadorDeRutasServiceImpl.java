@@ -294,7 +294,7 @@ private List<PlanificadorRutaRequest> generarLotes(List<Camion> camiones, List<E
         double peso = 0;
         double volumen = 0;
         List<Donacion> donacionesParaDelivery = new ArrayList<>();
-        for (Donacion donacion:entidad.getDonacionesAsignadas().stream().filter(d->d.getPedirRuta() &&!d.getRequierePesaje()).toList()){
+        for (Donacion donacion:entidad.getDonacionesAsignadas().stream().filter(d -> Boolean.TRUE.equals(d.getPedirRuta()) && !Boolean.TRUE.equals(d.getRequierePesaje())).toList()){
             double finalPeso = peso;
             double finalVolumen = volumen;
             if (camiones.stream().anyMatch(c ->

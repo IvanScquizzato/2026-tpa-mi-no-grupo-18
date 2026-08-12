@@ -198,4 +198,19 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     }
     return new RepresentanteDTO(representante.getNombre(), contactoDTO);
   }
+
+  @Override
+  public List<Necesidad> findAllNecesidades() {
+    return this.entidadBeneficiariaRepository.findAllNecesidades();
+  }
+
+  @Override
+  public Necesidad findByNecesidadId(Long idNecesidad){
+    return this.entidadBeneficiariaRepository.findNecesidadById(idNecesidad).orElseThrow(() -> new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad));
+  }
+
+  @Override
+  public void guardarEntidad(EntidadBeneficiaria entidadBeneficiaria){
+    this.entidadBeneficiariaRepository.guardar(entidadBeneficiaria);
+  }
 }

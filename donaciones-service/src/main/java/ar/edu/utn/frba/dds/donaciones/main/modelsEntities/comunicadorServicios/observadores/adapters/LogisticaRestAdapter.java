@@ -1,6 +1,8 @@
-package ar.edu.utn.frba.dds.donaciones.main.infrastructure.impl;
+package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.observadores.adapters;
 
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.services.impl.dto.DonacionAsignadaRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -11,7 +13,7 @@ import org.springframework.web.client.RestTemplate;
 import java.time.LocalDate;
 
 @Component
-public class LogisticaRestAdapter implements LogisticaClient {
+public class LogisticaRestAdapter implements LogisticaClient, LogisticaAdapter {
   private final RestTemplate restTemplate;
   private final String logisticaServiceUri;
   int intentosMaximos = 3;
@@ -27,12 +29,10 @@ public class LogisticaRestAdapter implements LogisticaClient {
     String uri = this.logisticaServiceUri + crearDonacionAsignada;
 
     int intentosActuales = 0;
-    long tiempoDeEspera = 1000; // en ms, equivalente a un seg
+    long tiempoDeEspera = 1000;
 
     while (intentosActuales < intentosMaximos){
       try{
-        // El orden de AllArgsConstructor en el DTO es:
-        // donacionId, donanteId, subcategoria, cantidad, fechaVencimiento, entidadId, razonSocialEntidad, direccionEntidad, latitudDestino, longitudDestino
         DonacionAsignadaRequest donacion = new DonacionAsignadaRequest(
                 idDonacion, 
                 idDonante, 
@@ -62,7 +62,7 @@ public class LogisticaRestAdapter implements LogisticaClient {
       } catch (HttpClientErrorException e){
         throw e;
       } catch (RuntimeException e){
-        System.err.println("Error de comunicacion con Logistica service" + e.getMessage());
+        System.err.println("Error de comunicación con Logistica service: " + e.getMessage());
         break;
       }
     }
