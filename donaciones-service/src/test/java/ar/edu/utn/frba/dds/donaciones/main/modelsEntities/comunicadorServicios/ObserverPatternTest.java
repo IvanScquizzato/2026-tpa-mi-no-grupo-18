@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios;
 
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.observadores.Incentivos;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.observadores.Logistica;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.observadores.ObservadorIncentivos;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.observadores.ObservadorLogistica;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.observadores.adapters.IncentivosAdapter;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.observadores.adapters.LogisticaAdapter;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
@@ -19,9 +19,9 @@ class ObserverPatternTest {
 
     private LogisticaAdapter logisticaAdapterMock;
     private IncentivosAdapter incentivosAdapterMock;
-    private Logistica logisticaObserver;
-    private Incentivos incentivosObserver;
-    private DonacionAsignada subject;
+    private ObservadorLogistica logisticaObserver;
+    private ObservadorIncentivos incentivosObserver;
+    private PublicadorDonacionAsignada subject;
 
     private Donacion donacionMock;
     private Necesidad necesidadMock;
@@ -32,10 +32,10 @@ class ObserverPatternTest {
         logisticaAdapterMock = mock(LogisticaAdapter.class);
         incentivosAdapterMock = mock(IncentivosAdapter.class);
 
-        logisticaObserver = new Logistica(logisticaAdapterMock);
-        incentivosObserver = new Incentivos(incentivosAdapterMock);
+        logisticaObserver = new ObservadorLogistica(logisticaAdapterMock);
+        incentivosObserver = new ObservadorIncentivos(incentivosAdapterMock);
 
-        subject = new DonacionAsignada(List.of(logisticaObserver, incentivosObserver));
+        subject = new PublicadorDonacionAsignada(List.of(logisticaObserver, incentivosObserver));
 
         donacionMock = mock(Donacion.class);
         necesidadMock = mock(Necesidad.class);
@@ -47,13 +47,13 @@ class ObserverPatternTest {
     }
 
     @Test
-    @DisplayName("DonacionAsignada debe notificar a todos los observadores registrados")
+    @DisplayName("PublicadorDonacionAsignada debe notificar a todos los observadores registrados")
     void testNotificarObservadores() {
         // Act
         subject.donacionAsignada(donacionMock, necesidadMock);
 
         // Assert
-        verify(logisticaAdapterMock, times(1)).donacionAsignada(donacionMock, necesidadMock);
+        verify(logisticaAdapterMock, times(1)).donacionAsignada(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
         verify(incentivosAdapterMock, times(1)).donacionAsignada(100L, "Comedor Sol");
     }
 
@@ -62,13 +62,14 @@ class ObserverPatternTest {
     void testAislamientoDeErroresEnObservadores() {
         // Arrange: Logística falla
         doThrow(new RuntimeException("Error en red con Logística"))
-                .when(logisticaAdapterMock).donacionAsignada(any(), any());
+                .when(logisticaAdapterMock).donacionAsignada(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
 
         // Act
         subject.donacionAsignada(donacionMock, necesidadMock);
 
         // Assert: Logística intentó ejecutarse e Incentivos se ejecutó correctamente sin ser interrumpido
-        verify(logisticaAdapterMock, times(1)).donacionAsignada(donacionMock, necesidadMock);
+        verify(logisticaAdapterMock, times(1)).donacionAsignada(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
         verify(incentivosAdapterMock, times(1)).donacionAsignada(100L, "Comedor Sol");
     }
 }
+

@@ -9,11 +9,11 @@ import java.util.List;
 import java.util.logging.Logger;
 
 @Component
-public class DonacionAsignada implements Observado {
+public class PublicadorDonacionAsignada implements Observado {
   private final List<Observador> observadores;
-  private static final Logger logger = Logger.getLogger(DonacionAsignada.class.getName());
+  private static final Logger logger = Logger.getLogger(PublicadorDonacionAsignada.class.getName());
 
-  public DonacionAsignada(List<Observador> observadores) {
+  public PublicadorDonacionAsignada(List<Observador> observadores) {
     this.observadores = new ArrayList<>(observadores);
   }
 

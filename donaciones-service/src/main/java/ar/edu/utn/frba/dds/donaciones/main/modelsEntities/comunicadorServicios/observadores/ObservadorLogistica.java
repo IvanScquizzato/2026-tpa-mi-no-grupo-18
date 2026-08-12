@@ -7,10 +7,10 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import org.springframework.stereotype.Component;
 
 @Component
-public class Logistica implements Observador {
+public class ObservadorLogistica implements Observador {
   private final LogisticaAdapter logisticaAdapter;
 
-  public Logistica(LogisticaAdapter logisticaAdapter) {
+  public ObservadorLogistica(LogisticaAdapter logisticaAdapter) {
     this.logisticaAdapter = logisticaAdapter;
   }
 
