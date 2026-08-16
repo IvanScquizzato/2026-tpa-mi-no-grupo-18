@@ -11,10 +11,13 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.TipoEntidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoDeNecesidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadEnum;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -27,8 +30,10 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial generadorId = new ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial();
 
-  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository) {
+  private final Map<String, TipoNecesidad> tiposNecesidad;
+  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, Map<String, TipoNecesidad> tiposNecesidad) {
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+    this.tiposNecesidad = tiposNecesidad;
   }
 
   @Override
@@ -89,11 +94,12 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     }
     
     if (request.tipoNecesidad() != null) {
-      necesidad.setTipoDeNecesidad(TipoDeNecesidad.valueOf(request.tipoNecesidad().toUpperCase()));
+      necesidad.setTipoDeNecesidad(this.tiposNecesidad.get(request.tipoNecesidad().toUpperCase()));
     }
     
     if (request.periodo() != null) {
       necesidad.setPeriodoCorrespondiente(Period.parse(request.periodo()));
+      necesidad.setInicioRecurrencia(request.inicioRecurrencia());
     }
     
     entidad.agregarNecesidad(necesidad);
@@ -184,10 +190,18 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
         necesidad.getCantidad(),
         necesidad.getCantidadDonada(),
-        necesidad.getPeriodoCorrespondiente()
+        necesidad.getPeriodoCorrespondiente(),
+        necesidad.getInicioRecurrencia(),
+        this.mapearPeriodos(necesidad.getHistorialPeriodos())
     );
   }
-
+  private List<PeriodoDto> mapearPeriodos(List<Periodo> periodos){
+    return periodos.stream().map(periodo ->
+        new PeriodoDto(periodo.getId(),
+            periodo.getFechaInicio(),
+            periodo.getFechaFin(),
+            periodo.getCantidadDonada())).toList();
+  }
   private RepresentanteDTO mapearRepresentante(Representante representante) {
     MedioDeContactoDTO contactoDTO = null;
     if (representante.getContacto() != null) {

@@ -55,19 +55,19 @@ public class DataInitializer {
 
                 // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Sillas (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>()));
-                entidadService.agregarNecesidad(1L, new NecesidadRequest("Arroz", 50.0, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M"));
-                entidadService.agregarNecesidad(1L, new NecesidadRequest("Sillas", 30.0, "UNIDADES", "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", "P1M"));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest("Arroz", 50.0, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest("Sillas", 30.0, "UNIDADES", "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
 
 
                 // Fundación Vida - Necesita Ropa (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>(), new ArrayList<>()));
-                entidadService.agregarNecesidad(2L, new NecesidadRequest("Camperas", 100.0, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", "P1M"));
+                entidadService.agregarNecesidad(2L, new NecesidadRequest("Camperas", 100.0, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", null, null));
 
                 List<RepresentanteDTO> representantesTest = new ArrayList<>();
                 representantesTest.add(new RepresentanteDTO("Representante Test", new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202")));
                 
                 entidadService.crear(new EntidadBeneficiariaRequest("Entidad de Prueba Postman", "ONG", "Calle de Prueba", 1, contactosEntidadTest, representantesTest));
-                entidadService.agregarNecesidad(3L, new NecesidadRequest("Arroz Blanco", 10.0, "KG", "Necesitamos arroz para pruebas.", "EXTRAORDINARIA", "P1M"));
+                entidadService.agregarNecesidad(3L, new NecesidadRequest("Arroz Blanco", 10.0, "KG", "Necesitamos arroz para pruebas.", "EXTRAORDINARIA", null, null));
             }
 
             // 3. Cargar Donaciones en Depósito

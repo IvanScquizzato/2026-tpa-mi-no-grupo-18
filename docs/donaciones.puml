@@ -118,9 +118,11 @@ class Donacion {
   -String subcategoria
   -String descripcion
   -EstadoDeUnaDonacion estadoDeDonacion
-
+  -Necesidad necesidad
+  -Periodo periodo
   +cambiarEstado(estado: EstadoDeUnaDonacion) : void
   +noEstaVencida(): boolean
+  +desasignar()
 }
 
 class MatcheadorDonacion {
@@ -213,24 +215,55 @@ class TipoJuridica {
   -String nombre
 }
 
-enum TipoDeNecesidad {
+enum TipoNecesidadEnum {
   RECURRENTE
   EXTRAORDINARIA
 }
-
-class Necesidad {
-  -Long id
-  -Date fechaDeCreacion
-  -String descripcion
-  -Subcategoria subcategoria
-  -Double cantidadQueSeNecesita
-  -TipoDeNecesidad tipoDeNecesidad
-  -String unidadDeMedida
-  -Period periodoCorrespondiente
-  -EntidadBeneficiaria entidadBeneficiaria
-  -Double cantidadDonada
+class Necesidad{
+    -Long id
+    -Date fechaDeCreacion
+    -String descripcion
+    -Subcategoria subcategoria
+    -TipoNecesidad tipoNecesidad
+    -Double cantidadNecesitada
+    -EntidadBeneficiaria entidadBeneficiaria
+    -Double cantidadDonada
+    -LocalDate fechaInicioRecurrencia
+    -Period periodoCorrespondiente
+    -List<Periodo> historialPeriodos
+    -aumentarCantidad(Double)
+    +getCantidadDonada()
+    +getTipoNecesidad()
+    +agregarDonacion(Donacion)
+    +desasignar(Donacion)
 }
-
+class Periodo{
+    -Long id
+    -LocalDate fechaInicio
+    -LocalDate fechaFin
+    -Double cantidadDonada
+}
+Necesidad --> "*" Periodo
+Necesidad --> TipoNecesidad
+interface TipoNecesidad{
+    +aumentarCantidad(Necesidad, Double)
+    +getCantidadDonada(Necesidad): Double
+    +getTipoNecesidad(): TipoNecesidadEnum
+    +desasignar(Donacion)
+}
+TipoNecesidad --> TipoNecesidadEnum
+class TipoNecesidadRecurrente implements TipoNecesidad{
+    +aumentarCantidad(Necesidad, Double)
+    +getCantidadDonada(Necesidad): Double
+    +getTipoNecesidad(): TipoNecesidadEnum
+    +desasignar(Donacion)
+}
+class TipoNecesidadExtraordinaria implements TipoNecesidad{
+    +aumentarCantidad(Necesidad, Double)
+    +getCantidadDonada(Necesidad): Double
+    +getTipoNecesidad(): TipoNecesidadEnum
+    +desasignar(Donacion)
+}
 class Subcategoria {
   -String nombre
   -Categoria categoria
@@ -288,7 +321,7 @@ Representante --> MedioDeContacto
 Juridica --> TipoJuridica
 Juridica --> Representante
 
-Necesidad --> TipoDeNecesidad
+
 Necesidad --> Subcategoria
 Necesidad --> EntidadBeneficiaria
 

@@ -3,12 +3,11 @@ package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.AlgoritmoDeSeleccion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoDeNecesidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadEnum;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.logging.Logger;
 
 public class CompatibilidadSemantica implements AlgoritmoDeSeleccion {
     @Override
@@ -50,10 +49,10 @@ public class CompatibilidadSemantica implements AlgoritmoDeSeleccion {
     }
 
     private Double calcularTipoNecesidad(Necesidad necesidad){
-        if (necesidad.getTipoDeNecesidad() == TipoDeNecesidad.RECURRENTE){
+        if (necesidad.getTipoNecesidad() == TipoNecesidadEnum.RECURRENTE){
             return 0.5;
         }
-        else if (necesidad.getTipoDeNecesidad() == TipoDeNecesidad.EXTRAORDINARIA){
+        else if (necesidad.getTipoNecesidad() == TipoNecesidadEnum.EXTRAORDINARIA){
             return 1.00;
         }
         return 0.00;
