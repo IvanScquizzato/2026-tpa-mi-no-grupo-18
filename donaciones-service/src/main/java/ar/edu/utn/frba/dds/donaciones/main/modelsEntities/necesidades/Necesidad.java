@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,18 +37,18 @@ public class Necesidad {
         return entidadBeneficiaria.ultimasDonacionesDelTrimestre();
     }
     private void aumentarCantidad(Double cantidad){
-        this.tipoDeNecesidad.aumentarCantidad(this, cantidad);
+        this.tipoDeNecesidad.aumentarCantidad(this, cantidad, this.historialPeriodos);
     }
 
     public Double getCantidadDonada(){
-        return this.tipoDeNecesidad.getCantidadDonada(this);
+        return this.tipoDeNecesidad.getCantidadDonada(this, this.historialPeriodos);
     }
     public TipoNecesidadEnum getTipoNecesidad(){
         return this.tipoDeNecesidad.getTipoNecesidad();
     }
 
     public Periodo getUltimoPeriodo(){
-        return this.tipoDeNecesidad.getUltimoPeriodo(this);
+        return this.tipoDeNecesidad.getUltimoPeriodo(this, this.historialPeriodos);
     }
     public void agregarDonacion(Donacion donacion){
         this.entidadBeneficiaria.agregarDonacion(donacion);
@@ -58,4 +59,8 @@ public class Necesidad {
         this.tipoDeNecesidad.desasignar(donacion);
     }
 
+    public List<Periodo> getHistorialPeriodos() {
+        this.tipoDeNecesidad.actualizarPeriodos(this, this.historialPeriodos);
+        return this.historialPeriodos;
+    }
 }

@@ -1,20 +1,21 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 
 
 public class TipoNecesidadExtraordinaria implements TipoNecesidad{
 
   @Override
-  public void aumentarCantidad(Necesidad necesidad, Double cantidad) {
+  public void aumentarCantidad(Necesidad necesidad, Double cantidad, List<Periodo> periodos) {
     necesidad.setCantidadDonadaTotal(
         necesidad.getCantidadDonadaTotal() + cantidad
     );
   }
 
   @Override
-  public Double getCantidadDonada(Necesidad necesidad) {
+  public Double getCantidadDonada(Necesidad necesidad, List<Periodo> periodos) {
     return necesidad.getCantidadDonadaTotal();
   }
 
@@ -24,7 +25,7 @@ public class TipoNecesidadExtraordinaria implements TipoNecesidad{
   }
 
   @Override
-  public Periodo getUltimoPeriodo(Necesidad necesidad) {
+  public Periodo getUltimoPeriodo(Necesidad necesidad, List<Periodo> periodos) {
     return null;
   }
 
@@ -35,4 +36,11 @@ public class TipoNecesidadExtraordinaria implements TipoNecesidad{
         necesidad.getCantidadDonadaTotal() - donacion.getCantidad()
     );
   }
+
+  @Override
+  public void actualizarPeriodos(Necesidad necesidad, List<Periodo> periodos) {
+    return;
+  }
+
+
 }

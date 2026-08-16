@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Bean;
 
 public class TipoNecesidadRecurrente implements TipoNecesidad{
   @Override
-  public void aumentarCantidad(Necesidad necesidad, Double cantidad) {
-    this.actualizarHistorialPeriodos(necesidad, LocalDate.now());
+  public void aumentarCantidad(Necesidad necesidad, Double cantidad, List<Periodo> periodos) {
+    this.actualizarPeriodos(necesidad, periodos);
     necesidad.getHistorialPeriodos().getLast().setCantidadDonada(
       necesidad.getHistorialPeriodos().getLast().getCantidadDonada() + cantidad
     );
@@ -20,8 +20,8 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
   }
 
   @Override
-  public Double getCantidadDonada(Necesidad necesidad) {
-    this.actualizarHistorialPeriodos(necesidad, LocalDate.now());
+  public Double getCantidadDonada(Necesidad necesidad, List<Periodo> periodos) {
+    this.actualizarPeriodos(necesidad, periodos);
     return necesidad.getHistorialPeriodos().getLast().getCantidadDonada();
   }
 
@@ -31,8 +31,8 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
   }
 
   @Override
-  public Periodo getUltimoPeriodo(Necesidad necesidad) {
-    this.actualizarHistorialPeriodos(necesidad, LocalDate.now());
+  public Periodo getUltimoPeriodo(Necesidad necesidad, List<Periodo> periodos) {
+    this.actualizarPeriodos(necesidad, periodos);
     return necesidad.getHistorialPeriodos().getLast();
   }
 
@@ -43,11 +43,13 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
     );
   }
 
-  private void actualizarHistorialPeriodos(Necesidad necesidad, LocalDate fechaActual){
-      while(necesidad.getHistorialPeriodos().isEmpty()
-          || necesidad.getHistorialPeriodos().getLast().getFechaFin().isBefore(fechaActual)){
-        if (necesidad.getHistorialPeriodos().isEmpty()){
-          necesidad.getHistorialPeriodos().add(
+
+  public void actualizarPeriodos(Necesidad necesidad, List<Periodo> periodos){
+    LocalDate fechaActual = LocalDate.now();
+    while(periodos.isEmpty()
+          || periodos.getLast().getFechaFin().isBefore(fechaActual)){
+        if (periodos.isEmpty()){
+          periodos.add(
               new Periodo(
                   0L,
                   necesidad.getPeriodoCorrespondiente(),
@@ -56,14 +58,15 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
           );
         }
         else{
-          necesidad.getHistorialPeriodos().add(
+          periodos.add(
               new Periodo(
-                  (long) necesidad.getHistorialPeriodos().size(),
+                  (long) periodos.size(),
                   necesidad.getPeriodoCorrespondiente(),
-                  necesidad.getHistorialPeriodos().getLast().getFechaFin(),
+                  periodos.getLast().getFechaFin(),
                   0.0)
           );
         }
+
       }
   }
 }
