@@ -1,10 +1,11 @@
-package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.observadores.adapters;
+package ar.edu.utn.frba.dds.donaciones.main.infrastructure.impl;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.ActualizarDonacionIncentivos;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.CrearDonanteRequest;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -14,12 +15,13 @@ import org.springframework.web.client.RestTemplate;
 import java.time.LocalDate;
 import java.util.List;
 
+@Slf4j
 @Component
-public class IncentivosRestAdapter implements IncentivosClient, IncentivosAdapter {
+public class IncentivosRestAdapter implements IncentivosClient {
 
     private final RestTemplate restTemplate;
     private final String incentivosServiceUri;
-    int intentosMaximos = 3;
+    private final int intentosMaximos = 3;
 
     public IncentivosRestAdapter(RestTemplate restTemplate, @Value("${services.incentivos.url}") String incentivosServiceUri) {
         this.restTemplate = restTemplate;
@@ -27,23 +29,22 @@ public class IncentivosRestAdapter implements IncentivosClient, IncentivosAdapte
     }
 
     @Override
-    public void donacionAsignada(Long id, String razonSocial) {
-        this.actualizarDonacion(id, razonSocial);
-    }
-
-    @Override
     public void agregarDonacion(Long idDonacion, Long idDonante, Double cantidadBienes, String nombreSubcategoria, String nombreCategoria, LocalDate fecha, Long idEntidadBeneficiaria) {
-        String crearDonantePath = "/donacion";
-        String uri = this.incentivosServiceUri + crearDonantePath;
+        String crearDonacionPath = "/donacion";
+        String uri = this.incentivosServiceUri + crearDonacionPath;
+        log.info("[IncentivosAdapter] Enviando donacion creada a Incentivos: idDonacion={}, idDonante={}, cantidad={}, subcat={}, cat={}, uri={}",
+                idDonacion, idDonante, cantidadBienes, nombreSubcategoria, nombreCategoria, uri);
         int intentosActuales = 0;
         long tiempoDeEspera = 1000;
         while (intentosActuales < intentosMaximos) {
             try {
                 CrearDonacionRequest donacion = new CrearDonacionRequest(idDonacion, idDonante, fecha, cantidadBienes, nombreSubcategoria, nombreCategoria, idEntidadBeneficiaria);
                 restTemplate.postForEntity(uri, donacion, Void.class);
+                log.info("[IncentivosAdapter] Donacion enviada con exito a Incentivos: idDonacion={}", idDonacion);
                 break;
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
+                log.warn("[IncentivosAdapter] Error servidor al enviar donacion a Incentivos (intento {}/{}): {}", intentosActuales, intentosMaximos, e.getMessage());
                 if (intentosActuales == intentosMaximos) { throw e; }
                 try {
                     Thread.sleep(tiempoDeEspera);
@@ -53,9 +54,10 @@ public class IncentivosRestAdapter implements IncentivosClient, IncentivosAdapte
                 }
                 tiempoDeEspera *= 2;
             } catch (HttpClientErrorException e) {
+                log.error("[IncentivosAdapter] Error 4xx al enviar donacion a Incentivos: {}", e.getMessage());
                 throw e;
             } catch (RuntimeException e) {
-                System.err.println("Error de comunicación con Incentivos Service: " + e.getMessage());
+                log.error("[IncentivosAdapter] Error de comunicación con Incentivos Service: {}", e.getMessage());
                 break;
             }
         }
@@ -63,17 +65,21 @@ public class IncentivosRestAdapter implements IncentivosClient, IncentivosAdapte
 
     @Override
     public void actualizarDonacion(Long idDonacion, String razonSocialEntidadBeneficiaria) {
-        String crearDonantePath = "/donacion";
-        String uri = this.incentivosServiceUri + crearDonantePath;
+        String path = "/donacion";
+        String uri = this.incentivosServiceUri + path;
+        log.info("[IncentivosAdapter] Actualizando asignacion de donacion en Incentivos: idDonacion={}, entidad={}, uri={}",
+                idDonacion, razonSocialEntidadBeneficiaria, uri);
         int intentosActuales = 0;
         long tiempoDeEspera = 1000;
         while (intentosActuales < intentosMaximos) {
             try {
                 ActualizarDonacionIncentivos donacion = new ActualizarDonacionIncentivos(idDonacion, razonSocialEntidadBeneficiaria);
                 restTemplate.put(uri, donacion);
+                log.info("[IncentivosAdapter] Asignacion actualizada con exito en Incentivos: idDonacion={}", idDonacion);
                 break;
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
+                log.warn("[IncentivosAdapter] Error servidor al actualizar donacion en intento {}/{}: {}", intentosActuales, intentosMaximos, e.getMessage());
                 if (intentosActuales == intentosMaximos) { throw e; }
                 try {
                     Thread.sleep(tiempoDeEspera);
@@ -83,9 +89,10 @@ public class IncentivosRestAdapter implements IncentivosClient, IncentivosAdapte
                 }
                 tiempoDeEspera *= 2;
             } catch (HttpClientErrorException e) {
+                log.error("[IncentivosAdapter] Error cliente 4xx al actualizar donacion en Incentivos: {}", e.getMessage());
                 throw e;
             } catch (RuntimeException e) {
-                System.err.println("Error de comunicación con Incentivos Service: " + e.getMessage());
+                log.error("[IncentivosAdapter] Error de comunicación con Incentivos Service: {}", e.getMessage());
                 break;
             }
         }
@@ -97,23 +104,26 @@ public class IncentivosRestAdapter implements IncentivosClient, IncentivosAdapte
         String uri = this.incentivosServiceUri + crearDonantePath;
         int intentosActuales = 0;
         long tiempoDeEspera = 1000;
-        
+
         List<CrearDonanteRequest.MedioDeContactoRequest> contactosList = List.of();
         if (donante.contactos() != null) {
             contactosList = donante.contactos().stream()
-                .map(c -> new CrearDonanteRequest.MedioDeContactoRequest(
-                    c.getTipoDeContacto() != null ? c.getTipoDeContacto().name() : null,
-                    c.getValorDelContacto()
-                ))
-                .toList();
+                    .map(c -> new CrearDonanteRequest.MedioDeContactoRequest(
+                            c.getTipoDeContacto() != null ? c.getTipoDeContacto().name() : null,
+                            c.getValorDelContacto()
+                    ))
+                    .toList();
         }
-        
+
         CrearDonanteRequest donanteDto = new CrearDonanteRequest(donante.id(), contactosList);
+        log.info("[IncentivosAdapter] Enviando donante a Incentivos: idDonante={}, uri={}", donante.id(), uri);
         while (intentosActuales < intentosMaximos) {
             try {
                 restTemplate.postForEntity(uri, donanteDto, Void.class);
+                log.info("[IncentivosAdapter] Donante enviado con exito a Incentivos: idDonante={}", donante.id());
                 break;
             } catch (HttpServerErrorException e) {
+                log.warn("[IncentivosAdapter] Error 500 al enviar donante (intento {}/{}): {}", intentosActuales + 1, intentosMaximos, e.getMessage());
                 intentosActuales++;
                 if (intentosActuales == intentosMaximos) { throw e; }
                 try {
@@ -124,9 +134,10 @@ public class IncentivosRestAdapter implements IncentivosClient, IncentivosAdapte
                 }
                 tiempoDeEspera *= 2;
             } catch (HttpClientErrorException e) {
+                log.error("[IncentivosAdapter] Error 4xx al enviar donante a Incentivos: {}", e.getMessage());
                 throw e;
             } catch (RuntimeException e) {
-                System.err.println("Error de comunicación con Incentivos Service: " + e.getMessage());
+                log.error("[IncentivosAdapter] Error de comunicación con Incentivos Service: {}", e.getMessage());
                 break;
             }
         }

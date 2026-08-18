@@ -7,9 +7,10 @@ public record BienRequest(
     String descripcion,
     Double cantidad,
     String unidadDeMedida,
-    String subcategoria,
+    Long subcategoriaId,
     String estado,
     LocalDate fechaVencimiento,
     String urlFoto
 ) {
 }
+

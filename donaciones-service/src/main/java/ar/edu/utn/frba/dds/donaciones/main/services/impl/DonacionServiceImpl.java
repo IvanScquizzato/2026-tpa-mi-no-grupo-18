@@ -16,7 +16,6 @@ import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.comunicadorServicios.Observado;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.EstadoDeBienNoPerecedero;
@@ -37,6 +36,7 @@ import ar.edu.utn.frba.dds.donaciones.main.repositories.SugerenciaMatchRepositor
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
@@ -53,23 +53,23 @@ public class DonacionServiceImpl implements DonacionService {
   private final DonacionRepository donacionRepository;
   private final DonanteService donanteService;
   private final EntidadBeneficiariaService entidadBeneficiariaService;
+  private final SubcategoriaService subcategoriaService;
   private final SugerenciaMatchRepository sugerenciaMatchRepository;
   private final IncentivosClient incentivosClient;
   private final NotificacionClient notificacionClient;
   private final LogisticaClient logisticaClient;
   private final NotificarUsuarioEventPublisher notificarUsuarioEventPublisher;
-  private final Observado observado;
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher, Observado observado) {
+  public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher) {
     this.donacionRepository = donacionRepository;
     this.donanteService = donanteService;
     this.entidadBeneficiariaService = entidadBeneficiariaService;
+    this.subcategoriaService = subcategoriaService;
     this.sugerenciaMatchRepository = sugerenciaMatchRepository;
     this.incentivosClient = incentivosClient;
     this.notificacionClient = notificacionClient;
     this.logisticaClient = logisticaClient;
     this.notificarUsuarioEventPublisher = notificarUsuarioEventPublisher;
-    this.observado = observado;
   }
 
   @Override
@@ -124,7 +124,6 @@ public class DonacionServiceImpl implements DonacionService {
       donacion.setDescripcionGeneral(request.descripcionGeneral());
       Long idDonacion = this.donacionRepository.guardar(donacion);
 
-      // Se agrega la entidad beneficiaria en null, porque todavía no se asignó la donación
       String subcategoriaNombre = donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría";
       String categoriaNombre = (donacion.getSubcategoria() != null && donacion.getSubcategoria().getCategoria() != null)
               ? donacion.getSubcategoria().getCategoria().getNombre()
@@ -138,7 +137,7 @@ public class DonacionServiceImpl implements DonacionService {
               categoriaNombre,
               donacion.getFechaDeCreacion(),
               null
-              );
+      );
     });
 
     return donaciones.stream()
@@ -192,18 +191,14 @@ public class DonacionServiceImpl implements DonacionService {
     bien.setNombre(request.nombre());
     bien.setDescripcion(request.descripcion());
     bien.setCantidad(request.cantidad());
-    bien.setUnidadDeMedida(request.unidadDeMedida());
 
-    //Subcategoria
-    if (request.subcategoria() != null) {
-      Subcategoria sub = new Subcategoria();
-      sub.setNombre(request.subcategoria());
-
-      Categoria cat = new Categoria();
-      cat.setNombre("General");
-      sub.setCategoria(cat);
-
+    // Subcategoría y Unidad
+    if (request.subcategoriaId() != null) {
+      Subcategoria sub = this.subcategoriaService.buscarEntidadPorId(request.subcategoriaId());
       bien.setSubcategoria(sub);
+      bien.setUnidadDeMedida(sub.getUnidadDeMedida());
+    } else if (request.unidadDeMedida() != null) {
+      bien.setUnidadDeMedida(request.unidadDeMedida());
     }
 
     //Foto
@@ -298,8 +293,28 @@ public void realizarMatcheoDonaciones(){
 
     donacionRepository.guardar(donacion);
     
-    // Notificar observadores (Logística, Incentivos, etc.)
-    observado.donacionAsignada(donacion, necesidad);
+    try {
+        incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+    } catch (Exception e) {
+        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al actualizar incentivos: " + e.getMessage());
+    }
+
+    try {
+        logisticaClient.donacionAsignada(
+                donacion.getId(),
+                donacion.getIdDonante(),
+                donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría",
+                donacion.getCantidad(),
+                donacion.fechaMasProximaDeVencimiento(),
+                necesidad.getEntidadBeneficiaria().getRazonSocial(),
+                necesidad.getEntidadBeneficiaria().getId(),
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null
+        );
+    } catch (Exception e) {
+        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al notificar a logística: " + e.getMessage());
+    }
 
     // Notificaciones de asignación (Casos 2 y 3)
     try {

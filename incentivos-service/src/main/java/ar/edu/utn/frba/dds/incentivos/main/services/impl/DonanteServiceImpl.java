@@ -30,7 +30,6 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public DonanteResponse agregarDonante(CrearDonanteRequest donanteRequest) {
-        System.out.println("agregarDonante recibido: ID=" + donanteRequest.id() + ", contactos=" + donanteRequest.contactos());
         try {
             Optional<Donante> existing = this.donanteRepository.findById(donanteRequest.id());
             if (existing.isPresent()) {
@@ -52,7 +51,6 @@ public class DonanteServiceImpl implements DonanteService {
                     donante.setMedioContacto(new ArrayList<>(contactos));
                 }
                 this.donanteRepository.guardar(donante);
-                System.out.println("Donante " + donante.getId() + " ya existia, contactos actualizados");
                 return mapToResponse(donante);
             }
 
@@ -95,7 +93,6 @@ public class DonanteServiceImpl implements DonanteService {
                 donante.setMedioContacto(new ArrayList<>(contactos));
             }
             this.donanteRepository.guardar(donante);
-            System.out.println("Donante " + donante.getId() + " agregado de cero con mision inicial");
             return mapToResponse(donante);
         } catch (Exception ex) {
             System.err.println("Error en agregarDonante: " + ex.getMessage());

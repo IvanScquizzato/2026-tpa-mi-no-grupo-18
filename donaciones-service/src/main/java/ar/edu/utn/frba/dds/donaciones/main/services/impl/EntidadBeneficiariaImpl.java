@@ -15,6 +15,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoDeNece
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -25,10 +26,12 @@ import java.util.stream.Collectors;
 @Service
 public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+  private final SubcategoriaService subcategoriaService;
   private final ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial generadorId = new ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial();
 
-  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository) {
+  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, SubcategoriaService subcategoriaService) {
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+    this.subcategoriaService = subcategoriaService;
   }
 
   @Override
@@ -72,20 +75,27 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     Necesidad necesidad = new Necesidad();
     necesidad.setId(generadorId.siguiente());
     necesidad.setCantidad(request.cantidad());
-    necesidad.setUnidadDeMedida(request.unidadDeMedida());
     necesidad.setDescripcion(request.descripcion());
     necesidad.setFechaCreacion(LocalDate.now());
     necesidad.setEntidadBeneficiaria(entidad);
 
-    if (request.subcategoria() != null) {
-      Subcategoria sub = new Subcategoria();
-      sub.setNombre(request.subcategoria());
+    Subcategoria sub = null;
+    if (request.subcategoriaId() != null) {
+      sub = this.subcategoriaService.buscarEntidadPorId(request.subcategoriaId());
+    } else if (request.subcategoria() != null && !request.subcategoria().isBlank()) {
+      try {
+        Long idSub = Long.parseLong(request.subcategoria());
+        sub = this.subcategoriaService.buscarEntidadPorId(idSub);
+      } catch (NumberFormatException e) {
+        sub = this.subcategoriaService.buscarEntidadPorNombre(request.subcategoria());
+      }
+    }
 
-      Categoria cat = new Categoria();
-      cat.setNombre("General");
-      sub.setCategoria(cat);
-
+    if (sub != null) {
       necesidad.setSubcategoria(sub);
+      necesidad.setUnidadDeMedida(sub.getUnidadDeMedida());
+    } else if (request.unidadDeMedida() != null) {
+      necesidad.setUnidadDeMedida(request.unidadDeMedida());
     }
     
     if (request.tipoNecesidad() != null) {

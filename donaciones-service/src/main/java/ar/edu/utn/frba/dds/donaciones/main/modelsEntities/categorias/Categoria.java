@@ -13,15 +13,26 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Categoria {
+    private Long id;
     private String nombre;
     @Getter(lombok.AccessLevel.NONE)
     private List<Subcategoria> subcategorias = new ArrayList<>();
 
+
     public void agregarSubcategoria(Subcategoria subcategoria) {
+        if (this.subcategorias == null) {
+            this.subcategorias = new ArrayList<>();
+        }
         this.subcategorias.add(subcategoria);
+        if (subcategoria != null) {
+            subcategoria.setCategoria(this);
+        }
     }
 
     public List<Subcategoria> getSubcategorias() {
+        if (this.subcategorias == null) {
+            this.subcategorias = new ArrayList<>();
+        }
         return this.subcategorias;
     }
 }
