@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
@@ -122,7 +123,7 @@ class PlanificadorDeRutasServiceImplTest {
 
         Delivery delivery = new Delivery(deliveryCode, -34.0, -58.0, "Dir", 4.0, 1.0);
         Donacion donacionRechazada = new Donacion();
-        donacionRechazada.setId(55L); donacionRechazada.setPedirRuta(false);
+        donacionRechazada.setId(55L); donacionRechazada.setEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
         donacionRechazada.setPesoKg(4.0); donacionRechazada.setVolumen(1.0);
 
         DeliveryYDonaciones dvd = new DeliveryYDonaciones(delivery, List.of(donacionRechazada));
@@ -137,7 +138,7 @@ class PlanificadorDeRutasServiceImplTest {
         service.procesarRutas(result);
 
         // Assert
-        assertTrue(donacionRechazada.getPedirRuta(), "La donación no asignada debe volver a pedir ruta");
+        assertEquals(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR, donacionRechazada.getEstado(), "La donación no asignada debe volver a lista para planificar");
         verify(donacionRepository, times(1)).guardar(donacionRechazada);
         verify(planificadorRutasRepository, times(1)).eliminar(requestId);
     }
@@ -152,7 +153,7 @@ class PlanificadorDeRutasServiceImplTest {
         String requestId = "req-failed";
         Delivery delivery = new Delivery("991", -34.0, -58.0, "Dir", 4.0, 1.0);
         Donacion donacion = new Donacion();
-        donacion.setId(1L); donacion.setPedirRuta(false);
+        donacion.setId(1L); donacion.setEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
         donacion.setPesoKg(4.0); donacion.setVolumen(1.0);
 
         DeliveryYDonaciones dvd = new DeliveryYDonaciones(delivery, List.of(donacion));
@@ -176,7 +177,7 @@ class PlanificadorDeRutasServiceImplTest {
         service.tratarPedidosNoRecibidos();
 
         // Assert
-        assertTrue(donacion.getPedirRuta(), "Se debe volver a marcar la donación al fallar la planificación");
+        assertEquals(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR, donacion.getEstado(), "Se debe volver a marcar la donación al fallar la planificación");
         verify(donacionRepository, times(1)).guardar(donacion);
         verify(planificadorRutasRepository, times(1)).eliminar(requestId);
     }
@@ -229,7 +230,7 @@ class PlanificadorDeRutasServiceImplTest {
         entidad.setDireccion(dir);
 
         Donacion donacion = new Donacion();
-        donacion.setId(100L); donacion.setPedirRuta(true); donacion.setRequierePesaje(false);
+        donacion.setId(100L); donacion.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
         donacion.setPesoKg(10.0); donacion.setVolumen(2.0);
         entidad.agregarDonacionAsignada(donacion);
 
@@ -240,9 +241,8 @@ class PlanificadorDeRutasServiceImplTest {
         // Act
         service.generarRutas();
 
-        // Assert
-        verify(restTemplate, times(1)).exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class));
-        verify(donacionRepository, times(1)).modificarTodos(any());
+        verify(donacionRepository, times(1)).guardar(donacion);
+        assertEquals(TipoDeEstadoDonacion.EN_PLANIFICACION, donacion.getEstado());
 
         ArgumentCaptor<PlanificadorRutaRequest> captor = ArgumentCaptor.forClass(PlanificadorRutaRequest.class);
         verify(planificadorRutasRepository, times(1)).guardar(captor.capture());
@@ -264,9 +264,9 @@ class PlanificadorDeRutasServiceImplTest {
         entidad.setId(2L);
         entidad.setDireccion(new Direccion("Calle", 123, new Ciudad("CABA", null), -34.0, -58.0));
 
-        Donacion d1 = new Donacion(); d1.setId(10L); d1.setPedirRuta(true); d1.setRequierePesaje(false); d1.setPesoKg(4.0); d1.setVolumen(1.0);
-        Donacion d2 = new Donacion(); d2.setId(20L); d2.setPedirRuta(true); d2.setRequierePesaje(true); d2.setPesoKg(4.0); d2.setVolumen(1.0);
-        Donacion d3 = new Donacion(); d3.setId(30L); d3.setPedirRuta(false); d3.setRequierePesaje(false); d3.setPesoKg(4.0); d3.setVolumen(1.0);
+        Donacion d1 = new Donacion(); d1.setId(10L); d1.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR); d1.setPesoKg(4.0); d1.setVolumen(1.0);
+        Donacion d2 = new Donacion(); d2.setId(20L); d2.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE); d2.setPesoKg(4.0); d2.setVolumen(1.0);
+        Donacion d3 = new Donacion(); d3.setId(30L); d3.setEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA); d3.setPesoKg(4.0); d3.setVolumen(1.0);
 
         entidad.agregarDonacionAsignada(d1);
         entidad.agregarDonacionAsignada(d2);
@@ -301,7 +301,7 @@ class PlanificadorDeRutasServiceImplTest {
         entidad.setId(1L);
         entidad.setDireccion(new Direccion("Calle Beneficiaria", 123, new Ciudad("CABA", null), -34.0, -58.0));
         Donacion donacion = new Donacion();
-        donacion.setId(100L); donacion.setPedirRuta(true); donacion.setRequierePesaje(false);
+        donacion.setId(100L); donacion.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
         donacion.setPesoKg(10.0); donacion.setVolumen(2.0);
         entidad.agregarDonacionAsignada(donacion);
 
@@ -340,7 +340,7 @@ class PlanificadorDeRutasServiceImplTest {
             e.setDireccion(new Direccion("Calle " + i, (int)i, new Ciudad("CABA", null), -34.0, -58.0));
 
             Donacion d = new Donacion();
-            d.setId(i * 10); d.setPedirRuta(true); d.setRequierePesaje(false);
+            d.setId(i * 10); d.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
             d.setPesoKg(10.0); d.setVolumen(1.0);
             e.agregarDonacionAsignada(d);
             entidades.add(e);
@@ -379,7 +379,7 @@ class PlanificadorDeRutasServiceImplTest {
         Donacion dCaba = new Donacion(); dCaba.setId(1L); dCaba.setPesoKg(50.0); dCaba.setVolumen(0.5);
         Donacion dBanfield = new Donacion(); dBanfield.setId(2L); dBanfield.setPesoKg(100.0); dBanfield.setVolumen(1.0);
         Donacion dPilar = new Donacion(); dPilar.setId(3L); dPilar.setPesoKg(200.0); dPilar.setVolumen(2.0);
-        Donacion dRechazada = new Donacion(); dRechazada.setId(4L); dRechazada.setPedirRuta(false); dRechazada.setPesoKg(5000.0); dRechazada.setVolumen(50.0);
+        Donacion dRechazada = new Donacion(); dRechazada.setId(4L); dRechazada.setEstado(TipoDeEstadoDonacion.EN_PLANIFICACION); dRechazada.setPesoKg(5000.0); dRechazada.setVolumen(50.0);
 
         List<DeliveryYDonaciones> dvds = List.of(
                 new DeliveryYDonaciones(delCaba, List.of(dCaba)),
@@ -430,7 +430,7 @@ class PlanificadorDeRutasServiceImplTest {
         assertEquals(2, rutaSurGuardada.getParadas().size());
 
         verify(donacionRepository, times(1)).guardar(dRechazada);
-        assertTrue(dRechazada.getPedirRuta());
+        assertEquals(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR, dRechazada.getEstado());
         verify(planificadorRutasRepository, times(1)).eliminar(requestId);
     }
     @Test
@@ -450,12 +450,12 @@ class PlanificadorDeRutasServiceImplTest {
 
         // Donación 1: 40 kg (Entra perfectamente en el camión de 50 kg)
         Donacion d1 = new Donacion();
-        d1.setId(101L); d1.setPedirRuta(true); d1.setRequierePesaje(false);
+        d1.setId(101L); d1.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
         d1.setPesoKg(40.0); d1.setVolumen(5.0);
 
         // Donación 2: 20 kg (40 + 20 = 60 kg. Supera los 50 kg del camión, forzando el fraccionamiento)
         Donacion d2 = new Donacion();
-        d2.setId(102L); d2.setPedirRuta(true); d2.setRequierePesaje(false);
+        d2.setId(102L); d2.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
         d2.setPesoKg(20.0); d2.setVolumen(5.0);
 
         entidad.agregarDonacionAsignada(d1);

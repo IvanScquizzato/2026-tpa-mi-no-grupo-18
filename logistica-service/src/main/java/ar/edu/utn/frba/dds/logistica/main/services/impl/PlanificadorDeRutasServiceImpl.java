@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
@@ -35,7 +36,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasService {
@@ -54,7 +54,6 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     private final Integer horarioComienzo;
     private final Integer horarioFin;
     int intentosMaximos = 3;
-    private final ReentrantLock lock = new ReentrantLock();
     @Setter
     int maximoPorLote = 100;
     public PlanificadorDeRutasServiceImpl(CamionRepository camionRepository, PlanificadorRutasRepository planificadorRutasRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository, DonacionRepository donacionRepository, EntregaRepository entregaRepository, RutaRepository rutaRepository, RestTemplate restTemplate, @Value("${rutasApi.url}") String apiUrl, @Value("${rutasApi.apiKey}") String apiKey, @Value("${rutasApi.clientSecret}") String clientSecret, @Value("${warehouse.address}") String warehouseAddress, @Value("${warehouse.latitude}") Double warehouseLatitude, @Value("${warehouse.longitude}") Double warehouseLongitude, @Value("${horario.comienzo}") Integer horarioComienzo, @Value("${horario.fin}") Integer horarioFin){
@@ -76,52 +75,55 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     @Override
     @Async
     public void procesarRutas(RoutingResult rutas){
-        lock.lock();
-        try {
-            PlanificadorRutaRequest planificadorRutaRequest = planificadorRutasRepository.findById(rutas.request_id()).orElse(null);
-            if (planificadorRutaRequest == null) {
-                return;
-            }
-            List<DeliveryYDonaciones> deliveriesYDonaciones = planificadorRutaRequest
-                    .getDeliveriesYDonaciones();
+        // Procesa las rutas que le envia el planificador API
+        // Verifica que haya una request de ruta con el id pedido
+        PlanificadorRutaRequest planificadorRutaRequest = planificadorRutasRepository.findById(rutas.request_id()).orElse(null);
+        if (planificadorRutaRequest == null) {
+            return;
+        }
+        // Obtengo la lista dada por la API
+        List<DeliveryYDonaciones> deliveriesYDonaciones = planificadorRutaRequest
+                .getDeliveriesYDonaciones();
 
-            rutas.data().routes().forEach(route ->
-            {
-                List<Parada> paradas = new ArrayList<>();
+        rutas.data().routes().forEach(route ->
+        {
+            List<Parada> paradas = new ArrayList<>();
 
-                route.stops().forEach(stop -> {
-                    DeliveryYDonaciones deliveryActual = deliveriesYDonaciones.stream().filter(d -> Objects.equals(d.getDelivery().deliveryCode(), stop.deliveryCode())).findFirst().get();
-                    Entrega entrega = crearEntrega(deliveryActual);
+            route.stops().forEach(stop -> {
+                DeliveryYDonaciones deliveryActual = deliveriesYDonaciones.stream().filter(d -> Objects.equals(d.getDelivery().deliveryCode(), stop.deliveryCode())).findFirst().get();
+                Entrega entrega = crearEntrega(deliveryActual);
 
-                    Parada parada = crearParada(stop, entrega);
-                    paradas.add(parada);
+                Parada parada = crearParada(stop, entrega);
+                paradas.add(parada);
 
-                    entregaRepository.guardar(entrega);
-                });
+                // Marcamos las donaciones de la entrega como asignadas a ruta
+                if (entrega.getDonacionesAEntregar() != null) {
+                    entrega.getDonacionesAEntregar().forEach(d -> {
+                        d.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
+                        donacionRepository.guardar(d);
+                    });
+                }
 
-                Ruta ruta = crearRuta(route, paradas);
-                rutaRepository.guardar(ruta);
-
-                camionRepository.findById(Long.parseLong(route.truckId())).ifPresent(c -> {
-                    c.agregarRuta(ruta);
-                    camionRepository.guardar(c);
-                });
+                entregaRepository.guardar(entrega);
             });
 
-            tratarNoAsignados(rutas.data().unassignedDeliveries(), deliveriesYDonaciones);
+            Ruta ruta = crearRuta(route, paradas);
+            rutaRepository.guardar(ruta);
 
-            planificadorRutasRepository.eliminar(rutas.request_id());
+            camionRepository.findById(Long.parseLong(route.truckId())).ifPresent(c -> {
+                c.agregarRuta(ruta);
+                camionRepository.guardar(c);
+            });
+        });
 
+        tratarNoAsignados(rutas.data().unassignedDeliveries(), deliveriesYDonaciones);
 
-            System.out.println("Camiones despues de la generacion de rutas");
-            camionRepository.findAll().forEach(System.out::println);
-            System.out.println("Rutas despues de la generacion de rutas");
-            rutaRepository.findAll().forEach(System.out::println);
-        }
-        finally {
-            lock.unlock();
-        }
+        planificadorRutasRepository.eliminar(rutas.request_id());
 
+        System.out.println("Camiones despues de la generacion de rutas");
+        camionRepository.findAll().forEach(System.out::println);
+        System.out.println("Rutas despues de la generacion de rutas");
+        rutaRepository.findAll().forEach(System.out::println);
     }
 
     private Entrega crearEntrega(DeliveryYDonaciones deliveryYDonaciones){
@@ -196,7 +198,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     }
     private void pasarPedirRutaATrue(List<Donacion> donaciones){
         donaciones.forEach(donacion -> {
-            donacion.setPedirRuta(true);
+            donacion.cambiarEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
             donacionRepository.guardar(donacion);
         });
     }
@@ -233,10 +235,14 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                     planificadorRutaRequest.getTrucks()
             ),Void.class, HttpMethod.POST);
             planificadorRutasRepository.guardar(planificadorRutaRequest);
-        });
 
-        donacionRepository.modificarTodos(donacion -> {if (!donacion.getRequierePesaje())
-            donacion.setPedirRuta(false);
+            // Las donaciones pasan a estado EN_PLANIFICACION para evitar concurrencia sin locks
+            planificadorRutaRequest.getDeliveriesYDonaciones().forEach(d ->
+                    d.getDonaciones().forEach(donacion -> {
+                        donacion.cambiarEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
+                        donacionRepository.guardar(donacion);
+                    })
+            );
         });
 
         System.out.println("Rutas pedidas");
@@ -294,7 +300,7 @@ private List<PlanificadorRutaRequest> generarLotes(List<Camion> camiones, List<E
         double peso = 0;
         double volumen = 0;
         List<Donacion> donacionesParaDelivery = new ArrayList<>();
-        for (Donacion donacion:entidad.getDonacionesAsignadas().stream().filter(d -> Boolean.TRUE.equals(d.getPedirRuta()) && !Boolean.TRUE.equals(d.getRequierePesaje())).toList()){
+        for (Donacion donacion:entidad.getDonacionesAsignadas().stream().filter(Donacion::estaListaParaPlanificar).toList()){
             double finalPeso = peso;
             double finalVolumen = volumen;
             if (camiones.stream().anyMatch(c ->
