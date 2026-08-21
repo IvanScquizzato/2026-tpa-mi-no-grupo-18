@@ -65,6 +65,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
     donacion.setFechaVencimiento(request.getFechaVencimiento());
     donacion.setEntidadId(request.getEntidadId());
     donacion.setRequierePesaje(true);
+    donacion.setPedirRuta(true);
     donacion.setPesoKg(0.0);
     donacion.setVolumen(0.0);
 

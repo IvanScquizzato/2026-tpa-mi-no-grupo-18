@@ -53,7 +53,10 @@ public class DonacionController {
   }
 
   @PostMapping("/matcheador/{idMatcheo}/{idNecesidadRecibidora}")
-  public void seleccionarEntidadParaDonacion(@PathVariable Long idMatcheo, @PathVariable Long idNecesidadRecibidora, @RequestBody AdministradorRequest request){
+  public void seleccionarEntidadParaDonacion(@PathVariable Long idMatcheo, @PathVariable Long idNecesidadRecibidora, @RequestBody(required = false) AdministradorRequest request){
+    if (request == null) {
+      request = new AdministradorRequest("Administrador");
+    }
     this.donacionService.seleccionarNecesidad(idMatcheo, idNecesidadRecibidora, request);
   }
 

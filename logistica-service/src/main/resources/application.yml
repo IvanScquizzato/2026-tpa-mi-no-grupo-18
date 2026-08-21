@@ -10,9 +10,9 @@ server:
   port: 8083
 services:
   donaciones:
-    url: http://localhost:8080/donaciones-service
+    url: ${SERVICES_DONACIONES_URL:http://localhost:8080/donaciones-service}
   incentivos:
-    url: http://localhost:8081/incentivos-service
+    url: ${SERVICES_INCENTIVOS_URL:http://localhost:8081/incentivos-service}
 donatrack:
   events:
     exchange: eventos

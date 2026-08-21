@@ -3,11 +3,13 @@ package ar.edu.utn.frba.dds.incentivos.main.controllers;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.CrearDonanteRequest;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.DonanteResponse;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController()
 @RequestMapping("/donante")
 public class DonanteController {
@@ -19,6 +21,10 @@ public class DonanteController {
 
     @PostMapping("")
     public DonanteResponse crearDonante(@RequestBody CrearDonanteRequest donante) {
-        return donanteService.agregarDonante(donante);
+        log.info("[Incentivos-Controller] POST /donante recibido: idDonante={}, contactosCount={}",
+                donante.id(), donante.contactos() != null ? donante.contactos().size() : 0);
+        DonanteResponse response = donanteService.agregarDonante(donante);
+        log.info("[Incentivos-Controller] POST /donante procesado con exito para idDonante={}", donante.id());
+        return response;
     }
 }
