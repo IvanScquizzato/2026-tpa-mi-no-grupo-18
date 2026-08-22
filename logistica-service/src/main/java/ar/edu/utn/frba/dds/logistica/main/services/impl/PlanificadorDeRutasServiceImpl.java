@@ -85,21 +85,36 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             List<DeliveryYDonaciones> deliveriesYDonaciones = planificadorRutaRequest
                     .getDeliveriesYDonaciones();
 
+            /*
+             este procesamiento se debe realizar en una capa de dominio que tendría que
+                * Generar la ruta
+                    * Generar las paradas de la ruta
+                * Generar la entrega
+             */
+
+            // Este procesamiento es un metodo del gestor de rutas, devuelve una lista de paradas
             rutas.data().routes().forEach(route ->
             {
                 List<Parada> paradas = new ArrayList<>();
 
+                // Este es otro metodo, separado en dos, donde recibe la parada
                 route.stops().forEach(stop -> {
+
+                    // Crea la entrega, en base a las paradas, devuelve una lista de entegas
                     DeliveryYDonaciones deliveryActual = deliveriesYDonaciones.stream().filter(d -> Objects.equals(d.getDelivery().deliveryCode(), stop.deliveryCode())).findFirst().get();
                     Entrega entrega = crearEntrega(deliveryActual);
 
+                    // Crea la parada
                     Parada parada = crearParada(stop, entrega);
                     paradas.add(parada);
 
+                    // Esto lo debe orquestar el service, en base a una lista de entregas
                     entregaRepository.guardar(entrega);
                 });
 
+                // Esto lo debe devolver el gestorDeRutas
                 Ruta ruta = crearRuta(route, paradas);
+                // Esto lo orquesta el service
                 rutaRepository.guardar(ruta);
 
                 camionRepository.findById(Long.parseLong(route.truckId())).ifPresent(c -> {
@@ -108,10 +123,10 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 });
             });
 
+            // pasar a dominio, dejando que el service orqueste guardar cada una de los deliveries no asignados
             tratarNoAsignados(rutas.data().unassignedDeliveries(), deliveriesYDonaciones);
 
             planificadorRutasRepository.eliminar(rutas.request_id());
-
 
             System.out.println("Camiones despues de la generacion de rutas");
             camionRepository.findAll().forEach(System.out::println);
@@ -215,8 +230,10 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         List<Camion> camiones = camionRepository.findAll();
         List<EntidadBeneficiaria> entidadesBeneficiarias = entidadBeneficiariaRepository.findAll();
 
+        // Esto podría ser otra entidad de dominio gestorDeLotes
         List<PlanificadorRutaRequest> requestsApiRutas = this.generarLotes(camiones, entidadesBeneficiarias);
 
+        // Esto, como dijo Facu, debe ser un adapter
         String uri = this.apiUrl + "/v1/plan-route";
         requestsApiRutas.forEach(planificadorRutaRequest->{
             this.comunicarseConApi(uri, new RequestApiRutas(
@@ -235,6 +252,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             planificadorRutasRepository.guardar(planificadorRutaRequest);
         });
 
+        // Revisar esto?
         donacionRepository.modificarTodos(donacion -> {if (!donacion.getRequierePesaje())
             donacion.setPedirRuta(false);
         });
