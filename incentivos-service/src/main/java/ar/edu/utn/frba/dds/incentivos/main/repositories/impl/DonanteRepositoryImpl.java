@@ -17,8 +17,6 @@ public class DonanteRepositoryImpl implements DonanteRepository {
 
     @Override
     public Optional<Donante> findById(Long id) {
-
-        System.out.println(donantes);
         return this.donantes.stream()
                 .filter( donante -> donante.getId().equals(id))
                 .findFirst();

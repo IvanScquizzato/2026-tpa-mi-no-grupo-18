@@ -265,11 +265,14 @@ class TipoNecesidadExtraordinaria implements TipoNecesidad{
     +desasignar(Donacion)
 }
 class Subcategoria {
+  -Long id
   -String nombre
   -Categoria categoria
+  -String unidad
 }
 
 class Categoria {
+  -Long id
   -String nombre
   -List<Subcategoria> subcategorias
 }
