@@ -174,10 +174,10 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         List<Camion> camiones = camionRepository.findAll();
         List<EntidadBeneficiaria> entidadesBeneficiarias = entidadBeneficiariaRepository.findAll();
 
-        // 1. El objeto de dominio se encarga de generar los lotes
+
         List<PlanificadorRutaRequest> requestsApiRutas = planificadorDominio.generarLotes(camiones, entidadesBeneficiarias);
 
-        // 2. El Service le pide al dominio que se comunique con la API mediante su adapter
+
         requestsApiRutas.forEach(planificadorRutaRequest -> {
             planificadorDominio.solicitarPlanificacion(
                     planificadorRutaRequest,
@@ -190,7 +190,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
 
             planificadorRutasRepository.guardar(planificadorRutaRequest);
 
-            // Las donaciones pasan a estado EN_PLANIFICACION para evitar concurrencia sin locks
+            //Las donaciones pasan a estado EN_PLANIFICACION para evitar concurrencia sin locks
             planificadorRutaRequest.getDeliveriesYDonaciones().forEach(d ->
                     d.getDonaciones().forEach(donacion -> {
                         donacion.cambiarEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
