@@ -2,10 +2,12 @@ package ar.edu.utn.frba.dds.incentivos;
 
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonacionService;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
 import ar.edu.utn.frba.dds.incentivos.main.services.impl.IncentivoServiceImpl;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -32,8 +34,10 @@ public class IncetivosServiceImplTest {
 
     @Test
     void getMetricas_conDonanteSinDonaciones_devuelveMetricasEnCero() {
+        Donante donante = new Donante();
+        donante.setDonaciones(List.of());
         // Arrange
-        when(donacionService.findAllByUserId(1L)).thenReturn(List.of());
+        when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
         when(rankingService.buscarPosicionDonanteEnRanking(1L)).thenReturn(0);
 
         // Act
@@ -49,18 +53,23 @@ public class IncetivosServiceImplTest {
     void getMetricas_conDonacionYRanking_retornaMetricasCalculadas() {
         // Arrange
         Donacion d1 = new Donacion();
-        d1.setFecha(LocalDate.of(2026, 4, 15));
-        d1.setCantidadDeBien(10);
+        d1.setFechaDeCreacion(LocalDate.of(2026, 4, 15));
+        d1.setCantidadDeBien(10.0);
         d1.setCategoria("Indumentaria");
-        d1.setNombreDeLaEntidadQueRecibe("Fundación X");
+        d1.setEntidadBeneficiariaId("Fundación X");
+        d1.setFueRecibida(true);
 
         Donacion d2 = new Donacion();
-        d2.setFecha(LocalDate.of(2026, 4, 20));
-        d2.setCantidadDeBien(3);
+        d2.setFechaDeCreacion(LocalDate.of(2026, 4, 20));
+        d2.setCantidadDeBien(3.0);
         d2.setCategoria("Indumentaria");
-        d2.setNombreDeLaEntidadQueRecibe(null);
+        d2.setEntidadBeneficiariaId(null);
+        d2.setFueRecibida(true);
 
-        when(donacionService.findAllByUserId(1L)).thenReturn(List.of(d1, d2));
+        Donante donante = new Donante();
+        donante.setDonaciones(List.of(d1, d2));
+
+        when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
         when(rankingService.buscarPosicionDonanteEnRanking(1L)).thenReturn(3);
 
         // Act

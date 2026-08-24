@@ -1,75 +1,76 @@
 package ar.edu.utn.frba.dds.incentivos;
 
 import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaObtenidaRequest;
-import ar.edu.utn.frba.dds.incentivos.main.infrastructure.difusionInsignias.DifusionAdapter;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.difusion.MensajeDifusion;
-import ar.edu.utn.frba.dds.incentivos.main.repositories.MensajeDifusionRepository;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.generadoresMisionCompletada.GeneradorPaqueteDonanteMisionCompletadaN8N;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.services.PaqueteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.impl.DifusionServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class DifusionServiceTest {
 
+  // Ya no usamos MensajeDifusionRepository ni DifusionAdapter,
+  // mockeamos las dependencias actuales del Service.
   @Mock
-  private MensajeDifusionRepository mockRepository;
+  private PaqueteService mockPaqueteService;
 
-  // 1. Mockeamos la interfaz del Adapter.
-  // No nos importa si por detrás usa HTTP, Kafka o señales de humo.
   @Mock
-  private DifusionAdapter mockAdapter;
+  private GeneradorPaqueteDonanteMisionCompletadaN8N mockGenerador;
 
   @InjectMocks
   private DifusionServiceImpl difusionService;
 
-  // Eliminamos el @BeforeEach con el MockRestServiceServer porque ya no aplica aquí.
-
   @Test
-  void siElMensajeSeEnviaCorrectamenteCambiaDeEstado() {
+  void difundirMensajeObtencionInsignia_generaYGuardaPaqueteCorrectamente() {
     // GIVEN
-    InsigniaObtenidaRequest request = new InsigniaObtenidaRequest("Juan", "Oro", "Mision 1");
-    // No necesitamos configurar el mockAdapter para el caso de éxito,
-    // porque por defecto los mocks no hacen nada (simulan un envío exitoso que no lanza excepción).
+    InsigniaObtenidaRequest request = new InsigniaObtenidaRequest(0L,"Juan", "Oro", "Mision 1");
+
+    // Simulamos un paquete creado por nuestro generador
+    IPaquete paqueteMock = mock(IPaquete.class);
+
+    // Cuando el generador reciba los datos exactos del DTO, debe devolver nuestro paquete mockeado
+    when(mockGenerador.generarPaqueteParaService("Juan", "Oro", "Mision 1"))
+        .thenReturn(paqueteMock);
 
     // WHEN
     difusionService.difundirMensajeObtencionInsignia(request);
 
     // THEN
-    ArgumentCaptor<MensajeDifusion> mensajeCaptor = ArgumentCaptor.forClass(MensajeDifusion.class);
-    verify(mockRepository).guardarMensaje(mensajeCaptor.capture());
+    // 1. Verificamos que se haya llamado al generador con los parámetros correctos extraídos del Request
+    verify(mockGenerador, times(1)).generarPaqueteParaService("Juan", "Oro", "Mision 1");
 
-    MensajeDifusion mensaje = mensajeCaptor.getValue();
-    assertEquals(MensajeDifusion.EstadoMensaje.ENVIADO, mensaje.getEstado());
-    assertEquals(0, mensaje.getCantidadDeIntentos());
+    // 2. Verificamos que el paquete generado haya sido enviado al PaqueteService para guardarse
+    verify(mockPaqueteService, times(1)).guardarPaquete(paqueteMock);
   }
 
   @Test
-  void siFallaElEnvioSumaUnReintento() throws Exception{
+  void difundirMensajeObtencionInsignia_fallaElGuardado_lanzaExcepcionHaciaArriba() {
     // GIVEN
-    InsigniaObtenidaRequest request = new InsigniaObtenidaRequest("Juan", "Oro", "Mision 1");
+    InsigniaObtenidaRequest request = new InsigniaObtenidaRequest(0L,"Juan", "Oro", "Mision 1");
+    IPaquete paqueteMock = mock(IPaquete.class);
 
-    // 2. Simulamos que el adapter arroja una excepción cuando intenta difundir
-    doThrow(new RuntimeException("Error simulado de conexión"))
-        .when(mockAdapter).difundir(any(MensajeDifusion.class));
+    when(mockGenerador.generarPaqueteParaService("Juan", "Oro", "Mision 1"))
+        .thenReturn(paqueteMock);
 
-    // WHEN
-    difusionService.difundirMensajeObtencionInsignia(request);
+    // Simulamos que al intentar guardar el paquete en base de datos, ocurre un error
+    doThrow(new RuntimeException("Error en base de datos al guardar paquete"))
+        .when(mockPaqueteService).guardarPaquete(any(IPaquete.class));
 
-    // THEN
-    ArgumentCaptor<MensajeDifusion> mensajeCaptor = ArgumentCaptor.forClass(MensajeDifusion.class);
-    verify(mockRepository).guardarMensaje(mensajeCaptor.capture());
+    // WHEN & THEN
+    // Comprobamos que el servicio deja propagar (burbujear) la excepción, en vez de tragársela
+    assertThrows(RuntimeException.class, () -> difusionService.difundirMensajeObtencionInsignia(request));
 
-    MensajeDifusion mensaje = mensajeCaptor.getValue();
-    assertEquals(MensajeDifusion.EstadoMensaje.PENDIENTE, mensaje.getEstado());
-    assertEquals(1, mensaje.getCantidadDeIntentos());
+    // Verificamos que el flujo intentó hacerse completo
+    verify(mockGenerador, times(1)).generarPaqueteParaService("Juan", "Oro", "Mision 1");
+    verify(mockPaqueteService, times(1)).guardarPaquete(paqueteMock);
   }
 }

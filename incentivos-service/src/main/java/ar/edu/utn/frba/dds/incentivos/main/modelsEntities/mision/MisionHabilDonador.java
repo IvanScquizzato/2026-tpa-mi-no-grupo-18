@@ -25,7 +25,7 @@ public class MisionHabilDonador extends Mision implements EstadoMision {
     public ProgresoMision calcularProgreso(Donante donante) {
         LocalDate fechaInicio = donante.getFechaDelInicioMisionActual();
         List<Donacion> donacionesFiltradas = donante.getDonaciones().stream()
-                .filter(d -> !d.getFecha().isBefore(fechaInicio))
+                .filter(d -> !d.getFechaDeCreacion().isBefore(fechaInicio))
                 .toList();
 
         double maxCantidad = donacionesFiltradas.stream()

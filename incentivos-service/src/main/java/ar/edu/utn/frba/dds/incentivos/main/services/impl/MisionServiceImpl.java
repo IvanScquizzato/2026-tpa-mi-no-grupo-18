@@ -1,0 +1,18 @@
+package ar.edu.utn.frba.dds.incentivos.main.services.impl;
+
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
+import ar.edu.utn.frba.dds.incentivos.main.repositories.MisionRepository;
+import ar.edu.utn.frba.dds.incentivos.main.services.MisionService;
+
+public class MisionServiceImpl implements MisionService {
+  private final MisionRepository repository;
+
+  public MisionServiceImpl(MisionRepository repository) {
+    this.repository = repository;
+  }
+
+  @Override
+  public Mision obtenerPrimeraMision() {
+    return repository.obtenerPrimeraMision();
+  }
+}

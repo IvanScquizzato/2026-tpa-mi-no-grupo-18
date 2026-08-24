@@ -45,4 +45,8 @@ public class Mision {
         donante.otorgarInsignia(this.insignia);
         donante.cambiarMisionActual(this.misionSiguiente);
     }
+
+    public Boolean esDeRacha(){
+        return false;
+    }
 }

@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public record DonacionDto(
     Long id,
     LocalDate fecha,
-    Integer cantidadDeBien,
+    Double cantidadDeBien,
     String categoria,
     LocalDate fechaDeRecepcion,
     Long idDonante,

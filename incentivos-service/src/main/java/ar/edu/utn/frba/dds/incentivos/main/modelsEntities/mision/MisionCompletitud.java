@@ -27,7 +27,7 @@ public class MisionCompletitud extends Mision implements EstadoMision {
         //Primero lo que hago es filtrar las donaciones que sean para la mision, osea, aquellas donaciones que se hagan despues de la fecha en la cual se cambio la mision
         LocalDate fechaInicio = donante.getFechaDelInicioMisionActual();
         List<Donacion> donacionesFiltradas = donante.getDonaciones().stream()
-                .filter(d -> !d.getFecha().isBefore(fechaInicio))
+                .filter(d -> !d.getFechaDeCreacion().isBefore(fechaInicio))
                 .toList();
 
         //definno un set de categorias, para no tener repetidas y asi poder calcular el progreso

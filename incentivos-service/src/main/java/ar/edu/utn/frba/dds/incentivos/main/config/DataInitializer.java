@@ -79,11 +79,11 @@ public class DataInitializer implements CommandLineRunner {
         )));
  
         // 4. Crear Donaciones
-        Donacion donacion1 = new Donacion(LocalDate.now().minusDays(5), 3, "ALIMENTOS", LocalDate.now().minusDays(5), 101L, 1L, true, "Catedral");
-        Donacion donacion2 = new Donacion(LocalDate.now().minusDays(2), 2, "ROPA", null, 102L, 1L, false, null);
+        Donacion donacion1 = new Donacion(LocalDate.now().minusDays(5), 3.0, "ALIMENTOS", LocalDate.now().minusDays(5), 101L, 1L, true, "Catedral");
+        Donacion donacion2 = new Donacion(LocalDate.now().minusDays(2), 2.0, "ROPA", null, 102L, 1L, false, null);
         
-        Donacion donacion3 = new Donacion(LocalDate.now().minusDays(12), 10, "ALIMENTOS", LocalDate.now().minusDays(12), 201L, 2L, true, "Hogar de Dia");
-        Donacion donacion4 = new Donacion(LocalDate.now().minusDays(15), 25, "ROPA", LocalDate.now().minusDays(15), 301L, 3L, true, "Catedral");
+        Donacion donacion3 = new Donacion(LocalDate.now().minusDays(12), 10.0, "ALIMENTOS", LocalDate.now().minusDays(12), 201L, 2L, true, "Hogar de Dia");
+        Donacion donacion4 = new Donacion(LocalDate.now().minusDays(15), 25.0, "ROPA", LocalDate.now().minusDays(15), 301L, 3L, true, "Catedral");
  
         // Asociar donaciones a donantes
         donante1.registrarDonacion(donacion1);

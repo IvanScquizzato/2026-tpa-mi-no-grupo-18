@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface DonacionService {
     Donacion agregarDonacion(CrearDonacionRequest donacion);
-    Donacion actualizarDonacion(Long idDonacion, String nombreDelEntiad);
+    Donacion marcarDonacionComoRecibida(Long idDonacion, String nombreDelEntiad);
     Donacion findById(Long idDonacion) throws Exception;
     List<Donacion> findAllByUserId(Long idDonante);
     List<Donacion> findAll();

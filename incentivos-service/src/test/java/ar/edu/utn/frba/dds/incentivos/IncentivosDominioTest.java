@@ -73,12 +73,12 @@ public class IncentivosDominioTest {
     void testRegistrarDonacion_IncrementaProgresoSinCompletarMision() {
         // Arrange
         Donacion donacionParcial = new Donacion();
-        donacionParcial.setCantidadDeBien(3); // 3 de 5 requeridos
-        donacionParcial.setFecha(java.time.LocalDate.now());
+        donacionParcial.setCantidadDeBien(3.0); // 3 de 5 requeridos
+        donacionParcial.setFechaDeCreacion(java.time.LocalDate.now());
 
         // Act
         donante.registrarDonacion(donacionParcial);
-        donante.completarMisionSiCompletada();
+        donante.completarMisionSiCompletadaYGenerarNotificaciones();
 
         // Assert
         assertNotNull(donante.getProgresoMisionActual());
@@ -97,14 +97,14 @@ public class IncentivosDominioTest {
     void testRegistrarDonacion_CompletaMisionYSubreDeCategoria() {
         // Arrange
         Donacion donacionSuficiente = new Donacion();
-        donacionSuficiente.setCantidadDeBien(5); // 5 de 5 -> Completa la misión única de Colaborador
-        donacionSuficiente.setFecha(java.time.LocalDate.now());
+        donacionSuficiente.setCantidadDeBien(5.0); // 5 de 5 -> Completa la misión única de Colaborador
+        donacionSuficiente.setFechaDeCreacion(java.time.LocalDate.now());
 
         CategoriaDonante categoriaAntesDelRegistro = donante.getCategoria();
 
         // Act
         donante.registrarDonacion(donacionSuficiente);
-        donante.completarMisionSiCompletada();
+        donante.completarMisionSiCompletadaYGenerarNotificaciones();
 
         // Assert: Efectos a nivel Donante
         boolean misionCompletada = donante.getMisionesCompletadas().stream()
