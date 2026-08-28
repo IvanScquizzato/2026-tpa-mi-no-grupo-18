@@ -33,4 +33,10 @@ public class CategoriaDonante {
 
     @Column(name = "cantidad_de_misiones_a_completar")
     private Integer cantidadDeMisionesACompletar;
+
+    public CategoriaDonante(String nombre, Mision primeraMision, Integer cantidadDeMisionesACompletar) {
+        this.nombre = nombre;
+        this.primeraMision = primeraMision;
+        this.cantidadDeMisionesACompletar = cantidadDeMisionesACompletar;
+    }
 }

@@ -89,7 +89,7 @@ public class IncentivosDominioTest {
         assertFalse(donante.getInsignias().contains(insigniaColaborador));
         
         boolean misionCompletada = donante.getMisionesCompletadas().stream()
-                .anyMatch(mc -> mc.getNombre().equals(misionColaborador.getNombre()));
+                .anyMatch(mc -> mc.getMision().getNombre().equals(misionColaborador.getNombre()));
         assertFalse(misionCompletada);
     }
 
@@ -108,7 +108,7 @@ public class IncentivosDominioTest {
 
         // Assert: Efectos a nivel Donante
         boolean misionCompletada = donante.getMisionesCompletadas().stream()
-                .anyMatch(mc -> mc.getNombre().equals(misionColaborador.getNombre()));
+                .anyMatch(mc -> mc.getMision().getNombre().equals(misionColaborador.getNombre()));
         assertTrue(misionCompletada, "El donante debe tener la misión en su historial");
         assertTrue(donante.getInsignias().contains(insigniaColaborador), "El donante debe haber recibido la insignia");
 

@@ -27,4 +27,9 @@ public class MedioDeContacto {
 
     @Column(name = "valor")
     private String valor;
+
+    public MedioDeContacto(TipoDeContacto tipo, String valor) {
+        this.tipo = tipo;
+        this.valor = valor;
+    }
 }

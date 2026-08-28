@@ -111,10 +111,9 @@ public class DataInitializer implements CommandLineRunner {
         donanteRepository.save(donante3);
 
         // 5. Crear y guardar Ranking
-        RankingDonantes ranking = new RankingDonantes(
-            List.of(new DonanteEnRanking(donante3, 1), new DonanteEnRanking(donante2, 2), new DonanteEnRanking(donante1, 3)), // 3 es 1ero, 2 es 2do, 1 es 3ero
-            LocalDate.now()
-        );
+        RankingDonantes ranking = new RankingDonantes();
+        ranking.setRanking(List.of(new DonanteEnRanking(donante3, 1), new DonanteEnRanking(donante2, 2), new DonanteEnRanking(donante1, 3))); // 3 es 1ero, 2 es 2do, 1 es 3ero);
+        ranking.setFechaRanking(LocalDate.now());
         rankingRepository.save(ranking);
 
         System.out.println("Incentivos: Datos iniciales cargados correctamente (3 Donantes, 4 Donaciones, 1 Ranking y Misiones).");

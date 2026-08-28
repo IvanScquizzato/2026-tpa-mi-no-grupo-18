@@ -118,8 +118,8 @@ class DonanteTest {
 
     @BeforeEach
     void setupMisionAnterior() {
-      when(misionActualMock.getCategoria()).thenReturn(categoriaMockA);
-      when(misionActualMock.getNombre()).thenReturn("Misión 1");
+      lenient().when(misionActualMock.getCategoria()).thenReturn(categoriaMockA);
+      lenient().when(misionActualMock.getNombre()).thenReturn("Misión 1");
     }
 
     @Test
