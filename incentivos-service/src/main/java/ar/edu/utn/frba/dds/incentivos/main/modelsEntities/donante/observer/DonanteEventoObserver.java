@@ -10,7 +10,6 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.gener
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
@@ -18,8 +17,7 @@ import lombok.Getter;
 
 public class DonanteEventoObserver {
   Donante donante;
-  @Getter
-  List<IPaquete> paquetes = new ArrayList<>();
+
   List<IGeneradorPaqueteDonanteCategoriaCompletada> generadoresCategoriaCompletada;
   List<IGeneradorPaqueteDonanteMisionCompletada> generadoresMisionCompletada;
 
@@ -32,14 +30,14 @@ public class DonanteEventoObserver {
   public void notificarCategoriaCompletada(CategoriaCompletadaEvento categoriaCompletadaEvento){
     generadoresCategoriaCompletada.forEach(generador ->
         {
-            generador.generarPaqueteSiCorresponde(categoriaCompletadaEvento).ifPresent(paquetes::add);
+            generador.generarPaqueteSiCorresponde(categoriaCompletadaEvento).ifPresent( p ->this.donante.getPaquetesPendientes().add(p));
         }
     );
   }
   public void notificarMisionCompletada(MisionCompletadaEvento misionCompletadaEvento){
     generadoresMisionCompletada.forEach(generador ->
         {
-          generador.generarPaqueteSiCorresponde(misionCompletadaEvento).ifPresent(paquetes::add);
+          generador.generarPaqueteSiCorresponde(misionCompletadaEvento).ifPresent(p ->this.donante.getPaquetesPendientes().add(p));
         }
     );
   }

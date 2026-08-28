@@ -6,7 +6,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.gener
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker.PaqueteBroker;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker.PropertiesBroker;
 import java.nio.charset.StandardCharsets;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 @NoArgsConstructor
 public class GeneradorPaqueteDonanteMisionCompletadaBroker implements IGeneradorPaqueteDonanteMisionCompletada {
   @Override
-  public Optional<IPaquete> generarPaqueteSiCorresponde(MisionCompletadaEvento misionCompletadaEvento) {
+  public Optional<Paquete> generarPaqueteSiCorresponde(MisionCompletadaEvento misionCompletadaEvento) {
     //Mock
 
     String mensajeJson = "{\"usuarioId\": 12345, \"accion\": completo_mision}";

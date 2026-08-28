@@ -9,6 +9,20 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.gener
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.Optional;
@@ -24,24 +38,55 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
+@Entity @Table(name = "donante")
 @NoArgsConstructor
 @Data
 public class Donante {
-    DonanteEventoObserver observer;
-    @Getter @Setter private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
+    @Transient
+    private DonanteEventoObserver observer;
+
+    @Getter @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name="donante_id", referencedColumnName="id")
+    List<Paquete> paquetesPendientes = new ArrayList<>();
+
+    @Column(name = "nombre_usuario")
     private String nombreUsuario;
+
+    @OneToMany(mappedBy = "idDonante", cascade = CascadeType.ALL)
     private List<Donacion> donaciones =new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "categoria_id", referencedColumnName = "id")
     private CategoriaDonante categoria;
 
+    @Transient
+    @Getter(AccessLevel.NONE)
     private List<Insignia> insignias = new ArrayList<>();
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "donante_id", referencedColumnName = "id")
     private List<MisionCompletada> misionesCompletadas = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mision_actual_id", referencedColumnName = "id")
     private Mision misionActual;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "donante_id", referencedColumnName = "id")
     private List<CategoriaCompletada> categoriasCompletadas = new ArrayList<>();
+
+    @Embedded
     private ProgresoMision progresoMisionActual;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "donante_id", referencedColumnName = "id")
     private List<MedioDeContacto> medioContacto = new ArrayList<>();
+
+    @Column(name = "fecha_inicio_mision_actual")
     private LocalDate fechaInicioMisionActual = LocalDate.now();
 
     public Donante(DonanteObserverFactory observerFactory, Long id, Mision misionActual, List<MedioDeContacto> medioContacto, String nombreUsuario) {
@@ -73,6 +118,9 @@ public class Donante {
             }
         }
     }
+    public List<Insignia> getInsignias(){
+        return this.misionesCompletadas.stream().map(MisionCompletada::getInsigniaOtorgada).toList();
+    }
     public void recalcularProgreso(){
         this.setProgresoMisionActual(misionActual.calcularProgreso(this));
     }
@@ -102,9 +150,7 @@ public class Donante {
     public void agregarMisionCompletada(Mision mision) {
         MisionCompletada completada = new MisionCompletada(
             mision.getInsignia(),
-            LocalDate.now(),
-            mision.getNombre(),
-            mision.getCategoria()
+            mision
         );
         this.misionesCompletadas.add(completada);
         if (this.observer !=null){
@@ -147,7 +193,7 @@ public class Donante {
 
             if (misionAnterior == null || diferentes) {
                 if (misionAnterior != null && catAnt != null) {
-                    this.agregarCategoriaCompletada(new CategoriaCompletada(catAnt, LocalDate.now()), (catNueva != null ? catNueva:this.getCategoria()));
+                    this.agregarCategoriaCompletada(new CategoriaCompletada(catAnt), (catNueva != null ? catNueva:this.getCategoria()));
                 }
                 if (catNueva != null) {
                     this.categoria = catNueva;
@@ -155,7 +201,7 @@ public class Donante {
             }
         } else {
             if (misionAnterior != null && misionAnterior.getCategoria() != null) {
-                this.agregarCategoriaCompletada(new CategoriaCompletada(misionAnterior.getCategoria(), LocalDate.now()),this.getCategoria());
+                this.agregarCategoriaCompletada(new CategoriaCompletada(misionAnterior.getCategoria()),this.getCategoria());
             }
         }
     }
@@ -171,5 +217,8 @@ public class Donante {
     }
     public Boolean donoEnMes(YearMonth mes){
         return this.getDonaciones().stream().anyMatch( donacion -> YearMonth.from(donacion.getFechaDeCreacion()).equals(mes));
+    }
+    public Long getMisionesCompletadasEnPeriodo(YearMonth periodo){
+        return this.getMisionesCompletadas().stream().filter(m -> YearMonth.from(m.getFechaDeComplecion()).equals(periodo)).count();
     }
 }

@@ -4,9 +4,9 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import java.util.Optional;
 
 public interface IGeneradorPaqueteDonanteMisionCompletada {
-  public Optional<IPaquete> generarPaqueteSiCorresponde(MisionCompletadaEvento misionCompletadaEvento);
+  public Optional<Paquete> generarPaqueteSiCorresponde(MisionCompletadaEvento misionCompletadaEvento);
 }

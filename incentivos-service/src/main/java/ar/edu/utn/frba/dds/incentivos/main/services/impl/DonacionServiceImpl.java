@@ -38,7 +38,7 @@ public class DonacionServiceImpl implements DonacionService {
         donante.registrarDonacion(donacion);
         donante.completarMisionSiCompletadaYGenerarNotificaciones();
 
-        donacionRepository.guardar(donacion);
+        donacionRepository.save(donacion);
         donanteService.guardarDonante(donante);
         return donacion;
     }
@@ -54,7 +54,7 @@ public class DonacionServiceImpl implements DonacionService {
 
             donante.completarMisionSiCompletadaYGenerarNotificaciones();
 
-            this.donacionRepository.actualizar(donacionFromDb);
+            this.donacionRepository.save(donacionFromDb);
             this.donanteService.guardarDonante(donante);
             return donacionFromDb;
         } catch (Exception e) {
@@ -69,7 +69,7 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public List<Donacion> findAllByUserId(Long idDonante) {
-        return this.donacionRepository.findAllByUserId(idDonante);
+        return this.donacionRepository.findAllByIdDonante(idDonante);
     }
 
     @Override

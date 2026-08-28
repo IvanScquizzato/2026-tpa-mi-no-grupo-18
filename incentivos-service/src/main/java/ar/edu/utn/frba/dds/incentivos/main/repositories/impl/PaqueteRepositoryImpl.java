@@ -1,6 +1,7 @@
-package ar.edu.utn.frba.dds.incentivos.main.repositories.impl;
+/*package ar.edu.utn.frba.dds.incentivos.main.repositories.impl;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.PaqueteRepository;
 import java.util.List;
@@ -12,18 +13,19 @@ public class PaqueteRepositoryImpl implements PaqueteRepository {
   @Autowired
   private DonanteRepository donanteRepository;
   @Override
-  public List<IPaquete> findAllNoEnviados() {
+  public List<Paquete> findAllNoEnviados() {
     //Implementar correctamente cuando haya persistencia real
-    return donanteRepository.findAll().stream().flatMap(d->d.getObserver().getPaquetes().stream()).toList();
+    return donanteRepository.findAll().stream().flatMap(d->d.getPaquetesPendientes().stream()).toList();
   }
 
   @Override
-  public void guardar(IPaquete paquete) {
+  public void guardar(Paquete paquete) {
     //TODO
   }
 
   @Override
-  public void eliminar(IPaquete paquete) {
+  public void eliminar(Paquete paquete) {
     //TODO
   }
 }
+*/

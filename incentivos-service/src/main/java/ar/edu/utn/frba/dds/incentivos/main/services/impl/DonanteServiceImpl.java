@@ -62,12 +62,12 @@ public class DonanteServiceImpl implements DonanteService {
             Donante donante = new Donante(
                 observerFactory,
                 donanteRequest.id(),
-                misionService.obtenerPrimeraMision(),
+                misionService.obtenerPrimeraMision().orElse(null),
                 contactos,
                 donanteRequest.nombreUsuario()
             );
 
-            this.donanteRepository.guardar(donante);
+            this.donanteRepository.save(donante);
             return mapToResponse(donante);
         } catch (Exception ex) {
             System.err.println("Error en agregarDonante: " + ex.getMessage());
@@ -83,7 +83,7 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public Donante guardarDonante(Donante donante) {
-        this.donanteRepository.guardar(donante);
+        this.donanteRepository.save(donante);
         return donante;
     }
 
