@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBenefici
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.MedioDeContacto;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.TipoDeContacto;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Ciudad;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Pais;
@@ -83,12 +84,12 @@ public class DataInitializer implements CommandLineRunner {
 
         Donacion donacionLeche = new Donacion(
                 101L, 50L, "Leche Larga Vida", 20.0,
-                LocalDate.now().plusMonths(3), 20.5, 0.05, 1L, false, true
+                LocalDate.now().plusMonths(3), 20.5, 0.05, 1L, TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR
         );
 
         Donacion donacionFideos = new Donacion(
                 102L, 51L, "Fideos secos", 50.0,
-                LocalDate.now().plusDays(5), 25.0, 0.1, 1L, false, true
+                LocalDate.now().plusDays(5), 25.0, 0.1, 1L, TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR
         );
 
         comedorLosPibes.agregarDonacionAsignada(donacionLeche);
@@ -108,12 +109,12 @@ public class DataInitializer implements CommandLineRunner {
 
         Donacion donacionCarne = new Donacion(
                 103L, 52L, "Carne Congelada", 10.0,
-                LocalDate.now().minusDays(2), 10.0, 0.08, 2L, true, true
+                LocalDate.now().minusDays(2), 10.0, 0.08, 2L, TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE
         );
 
         Donacion donacionArroz = new Donacion(
                 104L, 53L, "Arroz Blanco", 100.0,
-                null, 100.0, 0.5, 2L, true, false
+                null, 100.0, 0.5, 2L, TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE
         );
 
         merenderoSolNaciente.agregarDonacionAsignada(donacionCarne);

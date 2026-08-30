@@ -8,8 +8,10 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.MedioDeContacto;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.TipoDeContacto;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.DonanteObserverFactory;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
+import ar.edu.utn.frba.dds.incentivos.main.services.MisionService;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
@@ -23,61 +25,26 @@ import java.util.Optional;
 @Service
 public class DonanteServiceImpl implements DonanteService {
     private final DonanteRepository donanteRepository;
+    private final DonanteObserverFactory observerFactory;
+    private final MisionService misionService;
 
-    public DonanteServiceImpl(DonanteRepository donanteRepository) {
+    public DonanteServiceImpl(DonanteRepository donanteRepository, DonanteObserverFactory observerFactory, MisionService misionService) {
         this.donanteRepository = donanteRepository;
+        this.observerFactory = observerFactory;
+      this.misionService = misionService;
     }
 
     @Override
     public DonanteResponse agregarDonante(CrearDonanteRequest donanteRequest) {
         try {
             Optional<Donante> existing = this.donanteRepository.findById(donanteRequest.id());
-            if (existing.isPresent()) {
-                Donante donante = existing.get();
-                if (donanteRequest.contactos() != null) {
-                    List<MedioDeContacto> contactos = donanteRequest.contactos().stream()
-                        .map(c -> {
-                            TipoDeContacto tipo = null;
-                            if (c.tipo() != null) {
-                                try {
-                                    tipo = TipoDeContacto.valueOf(c.tipo().toUpperCase());
-                                } catch (IllegalArgumentException e) {
-                                    System.err.println("Tipo de contacto invalido: " + c.tipo());
-                                }
-                            }
-                            return new MedioDeContacto(tipo, c.valor());
-                        })
-                        .toList();
-                    donante.setMedioContacto(new ArrayList<>(contactos));
-                }
-                this.donanteRepository.guardar(donante);
-                return mapToResponse(donante);
+            if(existing.isPresent()){
+                return mapToResponse(existing.get());
             }
 
-            Donante donante = new Donante();
-            donante.setId(donanteRequest.id());
-            donante.setDonaciones(new ArrayList<>());
-            donante.setMisionesCompletadas(new ArrayList<>());
-            donante.setInsignias(new ArrayList<>());
-            donante.setCategoria(
-                    new CategoriaDonante("COLABORADOR", null, 1)
-            );
-
-            // Inicializamos con la mision inicial por defecto
-            Insignia insignia1 = new Insignia("Insignia de Donador Novato (1 donación exitosa)");
-            Mision mision1 = new MisionDonacionesExitosas(insignia1, 1.0);
-            Insignia insignia2 = new Insignia("Insignia de Donador Avanzado (5 donaciones exitosas)");
-            Mision mision2 = new MisionDonacionesExitosas(insignia2, 5.0);
-            mision1.setMisionSiguiente(mision2);
-            mision2.setMisionAnterior(mision1);
-            mision1.setCategoria(donante.getCategoria());
-            mision2.setCategoria(donante.getCategoria());
-
-            donante.setMisionActual(mision1);
-            donante.setProgresoMisionActual(mision1.calcularProgreso(donante));
-
-            if (donanteRequest.contactos() != null) {
-                List<MedioDeContacto> contactos = donanteRequest.contactos().stream()
+            List<MedioDeContacto> contactos = null;
+            if(donanteRequest.contactos() != null){
+                contactos = donanteRequest.contactos().stream()
                     .map(c -> {
                         TipoDeContacto tipo = null;
                         if (c.tipo() != null) {
@@ -90,9 +57,17 @@ public class DonanteServiceImpl implements DonanteService {
                         return new MedioDeContacto(tipo, c.valor());
                     })
                     .toList();
-                donante.setMedioContacto(new ArrayList<>(contactos));
             }
-            this.donanteRepository.guardar(donante);
+
+            Donante donante = new Donante(
+                observerFactory,
+                donanteRequest.id(),
+                misionService.obtenerPrimeraMision().orElse(null),
+                contactos,
+                donanteRequest.nombreUsuario()
+            );
+
+            this.donanteRepository.save(donante);
             return mapToResponse(donante);
         } catch (Exception ex) {
             System.err.println("Error en agregarDonante: " + ex.getMessage());
@@ -108,7 +83,7 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public Donante guardarDonante(Donante donante) {
-        this.donanteRepository.guardar(donante);
+        this.donanteRepository.save(donante);
         return donante;
     }
 
@@ -132,7 +107,7 @@ public class DonanteServiceImpl implements DonanteService {
             donante.getProgresoMisionActual(),
             donante.getMedioContacto() != null ? donante.getMedioContacto().stream().map(this::mapMedioContacto).toList() : List.of(),
             donante.getFechaDelInicioMisionActual(),
-            donante.getCantidadDeEntidadesQueAyudo()
+            donante.getTotalEntidadesBeneficiariasQueRecibieron()
         );
     }
 
@@ -140,13 +115,12 @@ public class DonanteServiceImpl implements DonanteService {
         if (d == null) return null;
         return new DonacionDto(
             d.getId(),
-            d.getFecha(),
+            d.getFechaDeCreacion(),
             d.getCantidadDeBien(),
             d.getCategoria(),
             d.getFechaDeRecepcion(),
-            d.getIdDonante(),
             d.getFueRecibida(),
-            d.getNombreDeLaEntidadQueRecibe()
+            d.getEntidadBeneficiariaId()
         );
     }
 

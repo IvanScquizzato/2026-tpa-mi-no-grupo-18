@@ -5,10 +5,11 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import java.util.List;
 import java.util.Optional;
 
-public interface DonacionRepository {
-    Optional<Donacion> findById(Long id);
-    void guardar(Donacion donacion);
-    List<Donacion> findAll();
-    void actualizar(Donacion donacion);
-    List<Donacion> findAllByUserId(Long idDonante);
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface DonacionRepository extends JpaRepository<Donacion, Long> {
+    List<Donacion> findAllByDonante_Id(Long donanteId);
 }

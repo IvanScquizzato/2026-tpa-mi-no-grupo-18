@@ -1,15 +1,15 @@
-package ar.edu.utn.frba.dds.incentivos.main.repositories;
+/*package ar.edu.utn.frba.dds.incentivos.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.RankingDonantes;
 
-import java.time.YearMonth;
+import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class RankingRepositoryImpl implements RankingRepository{
+public class RankingRepositoryImpl implements RankingRepository {
     private final List<RankingDonantes> rankings = new ArrayList<>();
 
     @Override
@@ -26,3 +26,4 @@ public class RankingRepositoryImpl implements RankingRepository{
         return Optional.ofNullable(this.rankings.getLast());
     }
 }
+*/

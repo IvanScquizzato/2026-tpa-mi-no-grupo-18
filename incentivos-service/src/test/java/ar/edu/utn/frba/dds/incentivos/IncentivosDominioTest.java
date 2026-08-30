@@ -20,7 +20,7 @@ public class IncentivosDominioTest {
 
     private Donante donante;
     private Insignia insigniaColaborador;
-    private MisionHabilDonador misionColaborador;
+    private Mision misionColaborador;
 
     @BeforeEach
     void setUp() {
@@ -37,18 +37,18 @@ public class IncentivosDominioTest {
         CategoriaDonante catTransformador = new CategoriaDonante("TRANSFORMADOR", null, 1);
 
         // 2. Instanciar misiones
-        misionColaborador = new MisionHabilDonador(insigniaColaborador, 5.0);
+        misionColaborador = new Mision("Habil donador", insigniaColaborador, new MisionHabilDonador(5.0));
         misionColaborador.setCategoria(catColaborador);
         catColaborador.setPrimeraMision(misionColaborador);
 
-        Mision m2 = new MisionRacha(new Insignia("Constancia Test"), 3.0);
+        Mision m2 = new Mision("Racha", new Insignia("Constancia Test"), new MisionRacha(3.0));
         m2.setCategoria(catSostenedor);
         catSostenedor.setPrimeraMision(m2);
 
-        Mision m3 = new MisionCompletitud(new Insignia("Impacto Test"), 3.0);
+        Mision m3 = new Mision("Completitud", new Insignia("Impacto Test"), new MisionRacha(3.0));
         m3.setCategoria(catSostenedor);
 
-        Mision m4 = new MisionHabilDonador(new Insignia("Mega Donador Test"), 500.0);
+        Mision m4 = new Mision("Habil donador 2", new Insignia("Mega Donador Test"), new MisionHabilDonador(500.0));
         m4.setCategoria(catTransformador);
         catTransformador.setPrimeraMision(m4);
 
@@ -73,12 +73,12 @@ public class IncentivosDominioTest {
     void testRegistrarDonacion_IncrementaProgresoSinCompletarMision() {
         // Arrange
         Donacion donacionParcial = new Donacion();
-        donacionParcial.setCantidadDeBien(3); // 3 de 5 requeridos
-        donacionParcial.setFecha(java.time.LocalDate.now());
+        donacionParcial.setCantidadDeBien(3.0); // 3 de 5 requeridos
+        donacionParcial.setFechaDeCreacion(java.time.LocalDate.now());
 
         // Act
         donante.registrarDonacion(donacionParcial);
-        donante.completarMisionSiCompletada();
+        donante.completarMisionSiCompletadaYGenerarNotificaciones();
 
         // Assert
         assertNotNull(donante.getProgresoMisionActual());
@@ -89,7 +89,7 @@ public class IncentivosDominioTest {
         assertFalse(donante.getInsignias().contains(insigniaColaborador));
         
         boolean misionCompletada = donante.getMisionesCompletadas().stream()
-                .anyMatch(mc -> mc.getNombre().equals(misionColaborador.getNombre()));
+                .anyMatch(mc -> mc.getMision().getNombre().equals(misionColaborador.getNombre()));
         assertFalse(misionCompletada);
     }
 
@@ -97,18 +97,18 @@ public class IncentivosDominioTest {
     void testRegistrarDonacion_CompletaMisionYSubreDeCategoria() {
         // Arrange
         Donacion donacionSuficiente = new Donacion();
-        donacionSuficiente.setCantidadDeBien(5); // 5 de 5 -> Completa la misión única de Colaborador
-        donacionSuficiente.setFecha(java.time.LocalDate.now());
+        donacionSuficiente.setCantidadDeBien(5.0); // 5 de 5 -> Completa la misión única de Colaborador
+        donacionSuficiente.setFechaDeCreacion(java.time.LocalDate.now());
 
         CategoriaDonante categoriaAntesDelRegistro = donante.getCategoria();
 
         // Act
         donante.registrarDonacion(donacionSuficiente);
-        donante.completarMisionSiCompletada();
+        donante.completarMisionSiCompletadaYGenerarNotificaciones();
 
         // Assert: Efectos a nivel Donante
         boolean misionCompletada = donante.getMisionesCompletadas().stream()
-                .anyMatch(mc -> mc.getNombre().equals(misionColaborador.getNombre()));
+                .anyMatch(mc -> mc.getMision().getNombre().equals(misionColaborador.getNombre()));
         assertTrue(misionCompletada, "El donante debe tener la misión en su historial");
         assertTrue(donante.getInsignias().contains(insigniaColaborador), "El donante debe haber recibido la insignia");
 

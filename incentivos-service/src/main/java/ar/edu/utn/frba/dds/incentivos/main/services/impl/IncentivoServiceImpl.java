@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.incentivos.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
@@ -36,31 +37,28 @@ public class IncentivoServiceImpl implements IncentivoService {
 
     @Override
     public MetricasUsuarioResponse getMetricasUsuario(Long id, YearMonth fechaLimite, YearMonth mesInicio, YearMonth mesFin) {
-        List<Donacion> donacionesHistoricas = this.donacionService.findAllByUserId(id);
-        Number cantidadDeDonacionesHistoricas = donacionesHistoricas.size();
-        Map<String, Number> donacionesPorPeriodo = this.donacionesPorPeriodo(donacionesHistoricas, fechaLimite);
-        Map<String, Number> comparacionDeMeses = mesInicio != null && mesFin != null ? this.compararMeses(donacionesHistoricas, mesInicio, mesFin) : null;
-        Number numeroTotalDeOrganizacionesQueAyudo = (int) donacionesHistoricas.stream()
-                .map(Donacion::getNombreDeLaEntidadQueRecibe)
-                .filter(java.util.Objects::nonNull)
-                .distinct()
-                .count();
+        Donante donante = this.donanteService.findById(id).orElseThrow(()->new BusinessException("No existe ese donante"));
+
+        Map<String, Number> donacionesPorPeriodo = this.donacionesPorPeriodo(donante, fechaLimite);
+
+        Map<String, Number> comparacionDeMeses = mesInicio != null && mesFin != null ? this.compararMeses(donante, mesInicio, mesFin) : null;
+
+        Number numeroTotalDeOrganizacionesQueAyudo = donante.getTotalEntidadesBeneficiariasQueRecibieron();
+
         Number posicionEnRankingDeDonantes = this.rankingService.buscarPosicionDonanteEnRanking(id);
-        return new MetricasUsuarioResponse(cantidadDeDonacionesHistoricas, posicionEnRankingDeDonantes, donacionesPorPeriodo, comparacionDeMeses, numeroTotalDeOrganizacionesQueAyudo);
+
+        return new MetricasUsuarioResponse(donante.getCantidadDonaciones(), posicionEnRankingDeDonantes, donacionesPorPeriodo, comparacionDeMeses, numeroTotalDeOrganizacionesQueAyudo);
     }
 
     @Override
-    @Scheduled(cron = "* * * 1 * ?") // corresponde al 1 a las 00:00
     public void reiniciarMisionesMensuales() {
         List<Donante> donantes = this.donanteService.findAll();
         YearMonth mesActual = YearMonth.now().minusMonths(1);
         for (Donante donante : donantes) {
            Mision misionActual = donante.getMisionActual();
-           if (misionActual instanceof MisionRacha) {
-               boolean donoEsteMes = donante.getDonaciones().stream().anyMatch( donacion -> YearMonth.from(donacion.getFecha()).equals(mesActual));
-               if (!donoEsteMes) {
-                   donante.setFechaInicioMisionActual(LocalDate.now());
-                   donante.setProgresoMisionActual(misionActual.calcularProgreso(donante));
+           if (misionActual.esDeRacha()) {
+               if (!donante.donoEnMes(mesActual)) {
+                   donante.reiniciarMision();
                    this.donanteService.guardarDonante(donante);
                }
            }
@@ -79,35 +77,39 @@ public class IncentivoServiceImpl implements IncentivoService {
     }
 
     @Override
-    public Map<String, Number> donacionesPorPeriodo(List<Donacion> donaciones, YearMonth fechaLimite) {
-        if (donaciones == null || donaciones.isEmpty()) return Map.of();
-        YearMonth inicio = donaciones.stream().map(Donacion::getFecha).min(LocalDate::compareTo).map(YearMonth::from).orElse(YearMonth.now());
-        YearMonth fin = donaciones.stream().map(Donacion::getFecha).max(LocalDate::compareTo).map(YearMonth::from).orElse(YearMonth.now());
+    public Map<String, Number> donacionesPorPeriodo(Donante donante, YearMonth fechaLimite) {
+        if (donante.getDonaciones() == null || donante.getDonaciones().isEmpty()) return Map.of();
+        YearMonth inicio = YearMonth.from(donante.obtenerPrimeraDonacion().get().getFechaDeCreacion());
+        YearMonth fin = this.menorYearMonth(YearMonth.from(donante.obtenerUltimaDonacion().get().getFechaDeCreacion()), fechaLimite);
         Map<String, Number> resultado = new TreeMap<>();
         YearMonth actual = inicio;
         while(actual.isBefore(fin) || actual.equals(fin)) {
-            YearMonth finalActual = actual;
-            int count = (int) donaciones.stream().filter(donacion -> YearMonth.from(donacion.getFecha()).equals(finalActual)).count();
+            int count = donante.getDonacionesEnPeriodo(actual);
             resultado.put(actual.toString(), count);
             actual = actual.plusMonths(1);
         }
         return resultado;
     }
-
+    private YearMonth menorYearMonth(YearMonth fecha1, YearMonth fecha2){
+        if(fecha1 != null && fecha2 == null){
+            return fecha1;
+        }
+        if(fecha1 == null && fecha2 != null){
+            return fecha2;
+        }
+        if(fecha1 ==null && fecha2 == null){
+            return null;
+        }
+        return fecha1.isAfter(fecha2) ? fecha2 : fecha1;
+    }
     @Override
-    public Map<String, Number> compararMeses(List<Donacion> donaciones, YearMonth mesInicio, YearMonth mesFin) {
-        if (donaciones.isEmpty()) return Map.of();
-        int donacionesMesInicio = (int) donaciones.stream().filter( donacion -> YearMonth.from(donacion.getFecha()).equals(mesInicio)).count();
-        int donacionesMesFin = (int) donaciones.stream().filter( donacion -> YearMonth.from(donacion.getFecha()).equals(mesFin)).count();
+    public Map<String, Number> compararMeses(Donante donante, YearMonth mesInicio, YearMonth mesFin) {
+        if (donante.getDonaciones().isEmpty()) return Map.of();
+        int donacionesMesInicio = donante.getDonacionesEnPeriodo(mesInicio);
+        int donacionesMesFin = donante.getDonacionesEnPeriodo(mesFin);
         Map<String, Number> resultado = new HashMap<>();
         resultado.put(mesInicio.toString(), donacionesMesInicio);
         resultado.put(mesFin.toString(), donacionesMesFin);
         return resultado;
-    }
-
-    @Override
-    @Scheduled(cron = "* * * 1 * ?")
-    public void generarRanking() {
-        this.rankingService.generarRanking();
     }
 }
