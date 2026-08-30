@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.incentivos.main.repositories.impl;
+/*package ar.edu.utn.frba.dds.incentivos.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.common.utils.GeneradorIdSecuencial;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
@@ -39,3 +39,4 @@ public class DonanteRepositoryImpl implements DonanteRepository {
         return this.donantes;
     }
 }
+*/

@@ -39,8 +39,8 @@ public class DataInitializer implements CommandLineRunner {
         Insignia insignia2 = new Insignia("Insignia de Donador Avanzado (5 donaciones exitosas)");
 
         // 2. Crear misiones
-        Mision mision1 = new MisionDonacionesExitosas(insignia1, 1.0);
-        Mision mision2 = new MisionDonacionesExitosas(insignia2, 5.0);
+        Mision mision1 = new Mision("Mision donaciones exitosas 1", insignia1, new MisionDonacionesExitosas(1.0));
+        Mision mision2 = new Mision("Mision donaciones exitosas 2", insignia2, new MisionDonacionesExitosas(5.0));
 
         mision1.setMisionSiguiente(mision2);
         mision2.setMisionAnterior(mision1);
@@ -79,11 +79,11 @@ public class DataInitializer implements CommandLineRunner {
         )));
  
         // 4. Crear Donaciones
-        Donacion donacion1 = new Donacion(LocalDate.now().minusDays(5), 3, "ALIMENTOS", LocalDate.now().minusDays(5), 101L, 1L, true, "Catedral");
-        Donacion donacion2 = new Donacion(LocalDate.now().minusDays(2), 2, "ROPA", null, 102L, 1L, false, null);
+        Donacion donacion1 = new Donacion(1L, LocalDate.now().minusDays(5), 3.0, "ALIMENTOS", LocalDate.now().minusDays(5), 101L, true, "Catedral");
+        Donacion donacion2 = new Donacion(2L, LocalDate.now().minusDays(2), 2.0, "ROPA", null, 102L, false, null);
         
-        Donacion donacion3 = new Donacion(LocalDate.now().minusDays(12), 10, "ALIMENTOS", LocalDate.now().minusDays(12), 201L, 2L, true, "Hogar de Dia");
-        Donacion donacion4 = new Donacion(LocalDate.now().minusDays(15), 25, "ROPA", LocalDate.now().minusDays(15), 301L, 3L, true, "Catedral");
+        Donacion donacion3 = new Donacion(3L, LocalDate.now().minusDays(12), 10.0, "ALIMENTOS", LocalDate.now().minusDays(12), 201L, true, "Hogar de Dia");
+        Donacion donacion4 = new Donacion(4L, LocalDate.now().minusDays(15), 25.0, "ROPA", LocalDate.now().minusDays(15), 301L,  true, "Catedral");
  
         // Asociar donaciones a donantes
         donante1.registrarDonacion(donacion1);
@@ -92,31 +92,29 @@ public class DataInitializer implements CommandLineRunner {
         donante3.registrarDonacion(donacion4);
  
         // Guardar en repositorios
-        donanteRepository.guardar(donante1);
-        donanteRepository.guardar(donante2);
-        donanteRepository.guardar(donante3);
+        donanteRepository.save(donante1);
+        donanteRepository.save(donante2);
+        donanteRepository.save(donante3);
  
-        donacionRepository.guardar(donacion1);
-        donacionRepository.guardar(donacion2);
-        donacionRepository.guardar(donacion3);
-        donacionRepository.guardar(donacion4);
+        donacionRepository.save(donacion1);
+        donacionRepository.save(donacion2);
+        donacionRepository.save(donacion3);
+        donacionRepository.save(donacion4);
  
         // Calcular progreso inicial
         donante1.setProgresoMisionActual(mision1.calcularProgreso(donante1));
         donante2.setProgresoMisionActual(mision1.calcularProgreso(donante2));
         donante3.setProgresoMisionActual(mision1.calcularProgreso(donante3));
         
-        donanteRepository.guardar(donante1);
-        donanteRepository.guardar(donante2);
-        donanteRepository.guardar(donante3);
+        donanteRepository.save(donante1);
+        donanteRepository.save(donante2);
+        donanteRepository.save(donante3);
 
         // 5. Crear y guardar Ranking
-        RankingDonantes ranking = new RankingDonantes(
-            List.of(donante3, donante2, donante1), // 3 es 1ero, 2 es 2do, 1 es 3ero
-            LocalDate.now(),
-            YearMonth.now()
-        );
-        rankingRepository.guardar(ranking);
+        RankingDonantes ranking = new RankingDonantes();
+        ranking.setRanking(List.of(new DonanteEnRanking(donante3, 1), new DonanteEnRanking(donante2, 2), new DonanteEnRanking(donante1, 3))); // 3 es 1ero, 2 es 2do, 1 es 3ero);
+        ranking.setFechaRanking(LocalDate.now());
+        rankingRepository.save(ranking);
 
         System.out.println("Incentivos: Datos iniciales cargados correctamente (3 Donantes, 4 Donaciones, 1 Ranking y Misiones).");
     }

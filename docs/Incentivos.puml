@@ -6,6 +6,7 @@ class RankingDonantes {
 }
 
 class Donante {
+  DonanteEventoObserver observer
   List<Donacion> donaciones
   CategoriaDonante categoria
   List<Insignia> insignias
@@ -22,11 +23,67 @@ class Donante {
   + LocalDate getFechaDeInicioMisionActual()
   + void cambiarMisionActual(Mision)
 }
+class DonanteEventoObserver{
+    Donante donante
+    List<IPaquete> paquetes
+    List<IGeneradorPaqueteDonanteCategoriaCompletada> generadoresCategoriaCompletada
+    List<IGeneradorPaqueteDonanteMisionCompletada> generadoresMisionCompletada
+    notificarCategoriaCompletada(categoriaAnterior,categoriaNueva)
+    notificarMisionCompletada(misionAnterior, misionNueva)
+}
+interface IGeneradorPaqueteDonanteCategoriaCompletada{
+    Optional<IPaquete> generarPaqueteSiCorresponde(CategoriaCompletadaEvento)
+}
+class IGeneradorPaqueteDonanteCategoriaCompletadaBroker implements IGeneradorPaqueteDonanteCategoriaCompletada{
+    Optional<IPaquete> generarPaqueteSiCorresponde(CategoriaCompletadaEvento)
+}
+DonanteEventoObserver --> IGeneradorPaqueteDonanteCategoriaCompletada
+Donante --> DonanteEventoObserver
+interface IGeneradorPaqueteDonanteMisionCompletada{
+    Optional<IPaquete> generarPaqueteSiCorresponde(MisionCompletadaEvento)
+}
+DonanteEventoObserver --> IGeneradorPaqueteDonanteMisionCompletada
+class GeneradorPaqueteDonanteMisionCompletadaBroker implements IGeneradorPaqueteDonanteMisionCompletada{
+    Optional<IPaquete> generarPaqueteSiCorresponde(MisionCompletadaEvento)
+}
+class GeneradorPaqueteDonanteMisionCompletadaN8N implements IGeneradorPaqueteDonanteMisionCompletada{
+    Optional<IPaquete> generarPaqueteSiCorresponde(MisionCompletadaEvento)
+}
+interface IPaquete{
+    LocalDateTime obtenerFecha()
+}
+DonanteEventoObserver --> IPaquete
+class PaqueteBroker implements IPaquete{
+    LocalDateTime fechaDeCreacion
+    String routingKey
+    byte[] payload
+    Properties properties
+    Map<String, String> headers
+    LocalDateTime obtenerFecha()
+}
 
+class PaqueteN8N implements IPaquete{
+    Map<String, String> mensajeJson
+    LocalDateTime obtenerFecha()
+}
+interface IPaqueteBrokerAdapter{
+    enviar(PaqueteBroker)
+}
+class PaqueteBrokerAdapter implements IPaqueteBrokerAdapter{
+    enviar(PaqueteBroker)
+}
+interface IPaqueteN8NAdapter{
+    enviar(PaqueteN8N)
+}
+class PaqueteN8NAdapter implements IPaqueteN8NAdapter{
+    enviar(PaqueteBroker)
+}
+PaqueteN8N <-- IPaqueteN8NAdapter
+PaqueteBroker <-- IPaqueteBrokerAdapter
 class MisionCompletada {
   Insignia insigniaOtorgada
   LocalDate fechaDeComplecion
-  String nombre
+  Mision mision
   CategoriaDonante categoria
 }
 
@@ -110,7 +167,10 @@ class MedioDeContacto {
 
   +esValido(): Boolean
 }
-
+class CategoriaCompletada{
+    -CategoriaDonante: categoria
+    -LocalDateTime: fechaDeComplecion
+}
 
 ' Relaciones principales del Donante
 RankingDonantes --> Donante
@@ -120,7 +180,7 @@ Donante --> ProgresoMision
 Donante --> Donacion
 Donante --> Insignia
 Donante --> "*"MedioDeContacto
-
+Donante --> "*" CategoriaCompletada
 MedioDeContacto-->TipoDeContacto
 
 Mision--> EstadoMision
@@ -132,10 +192,6 @@ EstadoMision <|.. MisionCompletitud
 EstadoMision <|.. MisionHabilDonador
 EstadoMision <|.. MisionDonacionesExitosas
 
-' Relaciones de las misiones hacia CategoriaDonante
-MisionRacha --> CategoriaDonante
-MisionCompletitud --> CategoriaDonante
-MisionHabilDonador --> CategoriaDonante
-MisionDonacionesExitosas --> CategoriaDonante
+Donante --> CategoriaDonante
 
 @enduml
