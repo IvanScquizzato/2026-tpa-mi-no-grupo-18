@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategori
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,7 @@ public class Donacion {
     private String descripcionGeneral;
     @Getter
     private Necesidad necesidad;
+    private Periodo periodo;
     @Getter(lombok.AccessLevel.NONE)
     private List<EstadoDeUnaDonacion> estadosDeDonaciones = new ArrayList<>();
 
@@ -85,4 +87,16 @@ public class Donacion {
         };
     }
 
+    public void asignarNecesidad(Necesidad necesidad) {
+        this.necesidad = necesidad;
+        this.periodo = necesidad.getUltimoPeriodo();
+        necesidad.agregarDonacion(this);
+    }
+    public void desasignar(){
+        if (this.necesidad != null){
+            this.necesidad.desasignar(this);
+            this.necesidad = null;
+            this.periodo = null;
+        }
+    }
 }
