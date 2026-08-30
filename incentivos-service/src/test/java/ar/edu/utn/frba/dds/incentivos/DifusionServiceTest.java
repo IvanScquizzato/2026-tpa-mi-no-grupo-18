@@ -1,77 +1,76 @@
 package ar.edu.utn.frba.dds.incentivos;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.difusion.MensajeDifusion;
-import ar.edu.utn.frba.dds.incentivos.main.services.DifusionService;
-import org.junit.jupiter.api.BeforeEach;
+import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaObtenidaRequest;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.generadoresMisionCompletada.GeneradorPaqueteDonanteMisionCompletadaN8N;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
+import ar.edu.utn.frba.dds.incentivos.main.services.PaqueteService;
+import ar.edu.utn.frba.dds.incentivos.main.services.impl.DifusionServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestTemplate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class DifusionServiceTest {
 
-  private MockRestServiceServer mockServer;
+  // Ya no usamos MensajeDifusionRepository ni DifusionAdapter,
+  // mockeamos las dependencias actuales del Service.
+  @Mock
+  private PaqueteService mockPaqueteService;
 
-  // Inyectamos el servicio que vamos a probar.
+  @Mock
+  private GeneradorPaqueteDonanteMisionCompletadaN8N mockGenerador;
+
   @InjectMocks
-  private DifusionService difusionService;
+  private DifusionServiceImpl difusionService;
 
-  @BeforeEach
-  void setUp() {
-    // HTTP Client de Spring para hacer las llamadas a n8n
-    RestTemplate restTemplate = new RestTemplate();
+  @Test
+  void difundirMensajeObtencionInsignia_generaYGuardaPaqueteCorrectamente() {
+    // GIVEN
+    InsigniaObtenidaRequest request = new InsigniaObtenidaRequest(0L,"Juan", "Oro", "Mision 1");
 
-    // Mock del servidor para interpretar las llamadas del RestTemplate
-    mockServer = MockRestServiceServer.createServer(restTemplate);
+    // Simulamos un paquete creado por nuestro generador
+    Paquete paqueteMock = mock(Paquete.class);
 
-    // Inyectamos el RestTemplate y la URL de n8n en el servicio para que use el
-    // mock.
-    ReflectionTestUtils.setField(difusionService, "restTemplate", restTemplate);
-    ReflectionTestUtils.setField(difusionService, "urlN8n", "http://url-falsa.com");
+    // Cuando el generador reciba los datos exactos del DTO, debe devolver nuestro paquete mockeado
+    when(mockGenerador.generarPaqueteParaService("Juan", "Oro", "Mision 1"))
+        .thenReturn(paqueteMock);
+
+    // WHEN
+    difusionService.difundirMensajeObtencionInsignia(request);
+
+    // THEN
+    // 1. Verificamos que se haya llamado al generador con los parámetros correctos extraídos del Request
+    verify(mockGenerador, times(1)).generarPaqueteParaService("Juan", "Oro", "Mision 1");
+
+    // 2. Verificamos que el paquete generado haya sido enviado al PaqueteService para guardarse
+    verify(mockPaqueteService, times(1)).guardarPaquete(paqueteMock);
   }
 
   @Test
-  void siElMensajeSeEnviaCorrectamenteCambiaDeEstado() {
-    MensajeDifusion mensaje = new MensajeDifusion("Juan", "Oro", "Mision 1");
+  void difundirMensajeObtencionInsignia_fallaElGuardado_lanzaExcepcionHaciaArriba() {
+    // GIVEN
+    InsigniaObtenidaRequest request = new InsigniaObtenidaRequest(0L,"Juan", "Oro", "Mision 1");
+    Paquete paqueteMock = mock(Paquete.class);
 
-    mockServer.expect(requestTo("http://url-falsa.com"))
-        .andExpect(method(HttpMethod.POST))
-        .andRespond(withSuccess("OK", MediaType.TEXT_PLAIN));
+    when(mockGenerador.generarPaqueteParaService("Juan", "Oro", "Mision 1"))
+        .thenReturn(paqueteMock);
 
-    difusionService.difundirMensajeObtencionInsignia(mensaje);
+    // Simulamos que al intentar guardar el paquete en base de datos, ocurre un error
+    doThrow(new RuntimeException("Error en base de datos al guardar paquete"))
+        .when(mockPaqueteService).guardarPaquete(any(Paquete.class));
 
-    assertEquals(MensajeDifusion.EstadoMensaje.ENVIADO, mensaje.getEstado());
-    assertEquals(0, mensaje.getCantidadDeIntentos());
+    // WHEN & THEN
+    // Comprobamos que el servicio deja propagar (burbujear) la excepción, en vez de tragársela
+    assertThrows(RuntimeException.class, () -> difusionService.difundirMensajeObtencionInsignia(request));
 
-    mockServer.verify();
-  }
-
-  @Test
-  void siFallaElEnvioSumaUnReintento() {
-    MensajeDifusion mensaje = new MensajeDifusion("Juan", "Oro", "Mision 1");
-
-    mockServer.expect(requestTo("http://url-falsa.com"))
-        .andExpect(method(HttpMethod.POST))
-        .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
-
-    difusionService.difundirMensajeObtencionInsignia(mensaje);
-
-    assertEquals(MensajeDifusion.EstadoMensaje.PENDIENTE, mensaje.getEstado());
-    assertEquals(1, mensaje.getCantidadDeIntentos());
-
-    mockServer.verify();
+    // Verificamos que el flujo intentó hacerse completo
+    verify(mockGenerador, times(1)).generarPaqueteParaService("Juan", "Oro", "Mision 1");
+    verify(mockPaqueteService, times(1)).guardarPaquete(paqueteMock);
   }
 }

@@ -28,19 +28,11 @@ public class DonacionController {
     }
 
     @PutMapping("/{id}")
-    public Donacion actualizarDonacion(@PathVariable("id") Long idDonacion, @RequestParam("nombreDeLaEntidad") String nombreDeLaEntidad) {
-        log.info("[Incentivos-Controller] PUT /donacion/{} recibido: entidad={}", idDonacion, nombreDeLaEntidad);
-        Donacion resultado = this.donacionService.actualizarDonacion(idDonacion, nombreDeLaEntidad);
+    public Donacion marcarDonacionComoRecibida(@PathVariable("id") Long idDonacion, @RequestParam("nombreDeLaEntidad") String entidadId) {
+        log.info("[Incentivos-Controller] PUT /donacion/{} recibido: entidad={}", idDonacion, entidadId);
+        Donacion resultado = this.donacionService.marcarDonacionComoRecibida(idDonacion, entidadId);
         log.info("[Incentivos-Controller] PUT /donacion/{} procesado con exito", idDonacion);
         return resultado;
     }
 
-    @PutMapping("")
-    public Donacion actualizarDonacion(@RequestBody ActualizarDonacionRequest request) {
-        log.info("[Incentivos-Controller] PUT /donacion recibido (body): idDonacion={}, entidad={}",
-                request.idDonacion(), request.razonSocialEntidadBeficiaria());
-        Donacion resultado = this.donacionService.actualizarDonacion(request.idDonacion(), request.razonSocialEntidadBeficiaria());
-        log.info("[Incentivos-Controller] PUT /donacion procesado con exito para idDonacion={}", request.idDonacion());
-        return resultado;
-    }
 }

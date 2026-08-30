@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.RankingDonante
 import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
+import java.time.LocalDate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -27,22 +28,10 @@ public class RankingServiceImpl implements RankingService {
     @Override
     public RankingDonantes generarRanking() {
         YearMonth periodo = YearMonth.now();
-        List<Donante> todos = donanteService.findAll();
+        List<Donante> donantes = donanteService.findAll();
 
-        List<Donante> ordenados = todos.stream()
-                .sorted(Comparator.comparingLong(
-                        (Donante d) -> d.getMisionesCompletadas().stream()
-                                .filter(m -> m.getFechaDeComplecion() != null)
-                                .filter(m -> YearMonth.from(m.getFechaDeComplecion()).equals(periodo))
-                                .count() 
-                ).reversed())
-                .toList();
-
-        RankingDonantes ranking = new RankingDonantes();
-        ranking.setRanking(ordenados);
-        ranking.setFechaRanking(java.time.LocalDate.now());
-        ranking.setPeriodo(periodo);
-        rankingRepository.guardar(ranking);
+        RankingDonantes ranking = new RankingDonantes(LocalDate.now(), donantes);
+        rankingRepository.save(ranking);
         return ranking;
     }
 

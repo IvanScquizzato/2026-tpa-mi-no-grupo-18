@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.logistica.main.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
@@ -64,8 +65,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
     donacion.setCantidad(request.getCantidad());
     donacion.setFechaVencimiento(request.getFechaVencimiento());
     donacion.setEntidadId(request.getEntidadId());
-    donacion.setRequierePesaje(true);
-    donacion.setPedirRuta(true);
+    donacion.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
     donacion.setPesoKg(0.0);
     donacion.setVolumen(0.0);
 
@@ -111,14 +111,11 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
   public DonacionResponse cargarPesaje(PesajeDonacionRequest request, Long id){
     Donacion donacion = donacionRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Donacion no encontrada con ID: " + id));
 
-    if (!donacion.getRequierePesaje()) {
+    if (donacion.requierePesaje() == false) {
       throw new BusinessException("La donacion ya fue pesada o no requiere intervencion de operario.");
     }
 
-    donacion.setPesoKg(request.peso());
-    donacion.setVolumen(request.volumen());
-    donacion.setRequierePesaje(false);
-
+    donacion.registrarPesaje(request.peso(), request.volumen());
     donacionRepository.guardar(donacion);
 
     return this.donacionResponse(donacion);

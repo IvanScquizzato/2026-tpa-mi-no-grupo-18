@@ -70,10 +70,43 @@ class Donacion {
   -Long donanteId
   -String subcategoria
   -LocalDate fechaVencimiento
-  -Long pesoKg
-  -Long volumen
-  -Boolean requiereSerPesada
-  +noEstaVencida(): boolean
+  -Double pesoKg
+  -Double volumen
+  -TipoDeEstadoDonacion estado
+  +puedeCambiarDeEstado(TipoDeEstadoDonacion nuevoEstado): Boolean
+  +cambiarEstado(TipoDeEstadoDonacion nuevoEstado): boolean
+  +estaListaParaPlanificar(): boolean
+  +requierePesaje(): boolean
+  +registrarPesaje(Double pesoKg, Double volumen): void
+}
+
+enum TipoDeEstadoDonacion {
+  PENDIENTE_DE_PESAJE
+  LISTA_PARA_PLANIFICAR
+  EN_PLANIFICACION
+  ASIGNADA_A_RUTA
+  ENTREGADA
+}
+
+class PlanificadorDeRutasDeEntrega {
+  -OptimizadorRutasAdapter optimizadorRutasAdapter
+  -int maximoPorLote
+  +generarLotes(List<Camion>, List<EntidadBeneficiaria>): List<PlanificadorRutaRequest>
+  +solicitarPlanificacion()
+  +consultarEstado(String)
+  +crearRuta(RoutePlan, List<Parada>): Ruta
+  +crearParada(StopPlan, Entrega): Parada
+  +crearEntrega(Delivery, List<Donacion>): Entrega
+}
+
+interface OptimizadorRutasAdapter {
+  +solicitarPlanificacion(RequestApiRutas request): void
+  +consultarEstado(String requestId): PollingRoutingResult
+}
+
+class OptimizadorRutasRestAdapter implements OptimizadorRutasAdapter{
+      +solicitarPlanificacion(RequestApiRutas request): void
+      +consultarEstado(String requestId): PollingRoutingResult
 }
 
 class Donante{
@@ -142,6 +175,10 @@ EntregaODelivery-->"*"Donacion
 EntregaODelivery-->"*"EstadoEntrega
 
 EstadoEntrega-->TipoDeEstadoEntrega
+
+Donacion-->TipoDeEstadoDonacion
+
+PlanificadorDeRutasDeEntrega-->OptimizadorRutasAdapter
 
 EntidadBeneficiaria-->Direccion
 EntidadBeneficiaria-->"*"Donacion

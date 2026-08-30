@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
@@ -78,9 +79,11 @@ public class EntregaServiceImpl implements EntregaService {
         if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
             entrega.setFueRecibidoPorLaEntidad(true);
             entregaEventPublisher.publicarEntregaExitosa(entrega);
-            //notificar a Donaciones que los bienes fueron entregados
             entrega.getDonacionesAEntregar().forEach(donacion -> {
                 donacionesClient.actualizarEstado(donacion.getId(), "ENTREGADA", "Entrega exitosa en logística", "Sistema Logistica");
+
+                donacion.cambiarEstado(TipoDeEstadoDonacion.ENTREGADA);
+                donacionRepository.guardar(donacion);
 
                 String nombreEntidad = "";
                 if (donacion.getEntidadId() != null) {

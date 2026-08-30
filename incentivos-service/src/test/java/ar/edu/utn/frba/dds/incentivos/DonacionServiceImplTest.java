@@ -3,16 +3,20 @@ package ar.edu.utn.frba.dds.incentivos;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.ActualizarDonacionRequest;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.difusion.MensajeDifusion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.DonanteEventoObserver;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteCategoriaCompletada;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteMisionCompletada;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.EstadoMision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionHabilDonador;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.incentivos.main.repositories.MensajeDifusionRepository;
+import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService; // Cambiado a interfaz
 import ar.edu.utn.frba.dds.incentivos.main.services.impl.DonacionServiceImpl;
-import ar.edu.utn.frba.dds.incentivos.main.services.impl.DonanteServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,12 +36,18 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class DonacionServiceImplTest {
+
     @Mock
-    DonanteServiceImpl donanteService;
+    DonanteService donanteService; // Ahora mockeamos la interfaz, que es lo que inyecta el Service
     @Mock
     DonacionRepository donacionRepository;
+
+    // Reemplazamos el MensajeDifusionRepository por mocks de los generadores
     @Mock
-    MensajeDifusionRepository mensajeDifusionRepository;
+    IGeneradorPaqueteDonanteMisionCompletada generadorMision;
+    @Mock
+    IGeneradorPaqueteDonanteCategoriaCompletada generadorCategoria;
+
     @InjectMocks
     DonacionServiceImpl service;
 
@@ -46,6 +56,7 @@ public class DonacionServiceImplTest {
 
     private Donante donante;
     private CrearDonacionRequest req;
+    private DonanteEventoObserver observer;
 
     @BeforeEach
     void setUp() {
@@ -56,17 +67,21 @@ public class DonacionServiceImplTest {
         donante.setInsignias(new ArrayList<>());
 
         CategoriaDonante catColaborador = new CategoriaDonante("COLABORADOR", null, 1);
-        Mision m1 = new MisionHabilDonador(new Insignia("Primer Paso"), 5.0);
+        Mision m1 = new Mision("Habil donador", new Insignia("Primer Paso"), new MisionHabilDonador(5.0));
         m1.setCategoria(catColaborador);
         catColaborador.setPrimeraMision(m1);
 
         donante.setCategoria(catColaborador);
         donante.setMisionActual(m1);
         donante.setProgresoMisionActual(m1.calcularProgreso(donante));
+
+        // Inyectamos manualmente el observer con nuestros mocks generadores
+        observer = new DonanteEventoObserver(donante, List.of(generadorCategoria), List.of(generadorMision));
+        donante.setObserver(observer);
     }
 
     @Test
-    void agregarDonacion_noCompletaMision_guardarDonacionSinDifusion() {
+    void agregarDonacion_noCompletaMision_guardarDonacionSinGenerarPaquetes() {
         // Arrange
         req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 3.0, "Ropa", "Indumentaria", null);
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
@@ -78,16 +93,25 @@ public class DonacionServiceImplTest {
         assertNotNull(resultado);
         assertEquals(3, resultado.getCantidadDeBien());
         assertEquals(0, donante.getMisionesCompletadas().size());
-        verify(mensajeDifusionRepository, never()).guardarMensaje(any());
-        verify(donacionRepository, times(1)).guardar(any());
+
+        // Verificamos que NO se intentó generar ningún paquete
+        verify(generadorMision, never()).generarPaqueteSiCorresponde(any());
+        assertTrue(donante.getPaquetesPendientes().isEmpty());
+
+        verify(donacionRepository, times(1)).save(any());
         verify(donanteService, times(1)).guardarDonante(donante);
     }
 
     @Test
-    void agregarDonacion_completaMision_guardaDonacionYCreaDifusion() {
+    void agregarDonacion_completaMision_guardaDonacionYGeneraPaquetes() {
         // Arrange
         req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 5.0, "Ropa", "Indumentaria", null);
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
+
+        // Simulamos que el generador crea un paquete exitosamente
+        Paquete paqueteMock = mock(Paquete.class);
+        when(generadorMision.generarPaqueteSiCorresponde(any()))
+            .thenReturn(Optional.of(paqueteMock));
 
         // Act
         Donacion resultado = service.agregarDonacion(req);
@@ -96,27 +120,40 @@ public class DonacionServiceImplTest {
         assertEquals(1, donante.getMisionesCompletadas().size());
         assertEquals(1, donante.getInsignias().size());
         assertEquals("Primer Paso", donante.getInsignias().get(0).getDescripcion());
-        verify(mensajeDifusionRepository, times(1)).guardarMensaje(any());
+
+        // Verificamos que se llamó al generador y el observer guardó el paquete
+        verify(generadorMision, times(1)).generarPaqueteSiCorresponde(argThat(record -> record.donante().equals(donante)));
+        assertEquals(1, donante.getPaquetesPendientes().size());
+        assertTrue(donante.getPaquetesPendientes().contains(paqueteMock));
     }
 
     @Test
-    void agregarDonacion_mensajeDifusionTieneDatosCorrectos() {
+    void agregarDonacion_generadorRecibeDatosCorrectos() {
         // Arrange
         req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 5.0, "Ropa", "Indumentaria", null);
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
+
+        when(generadorMision.generarPaqueteSiCorresponde(any()))
+            .thenReturn(Optional.empty());
 
         // Act
         service.agregarDonacion(req);
 
         // Assert
-        ArgumentCaptor<MensajeDifusion> captor = ArgumentCaptor.forClass(MensajeDifusion.class);
-        verify(mensajeDifusionRepository).guardarMensaje(captor.capture());
-        MensajeDifusion mensaje = captor.getValue();
+        ArgumentCaptor<Insignia> insigniaCaptor = ArgumentCaptor.forClass(Insignia.class);
 
-        assertEquals("1", mensaje.getNombreUsuario());
-        assertEquals("Primer Paso", mensaje.getNombreInsignia());
-        assertEquals("MisionHabilDonador", mensaje.getTipoMision());
-        assertEquals(MensajeDifusion.EstadoMensaje.NUEVO, mensaje.getEstado());
+
+        ArgumentCaptor<MisionCompletadaEvento> recordCaptor = ArgumentCaptor.forClass(MisionCompletadaEvento.class);
+
+        verify(generadorMision).generarPaqueteSiCorresponde(recordCaptor.capture());
+
+        MisionCompletadaEvento recordCapturado = recordCaptor.getValue();
+
+        assertEquals(donante, recordCapturado.donante());
+        Insignia insignia = recordCapturado.insigniaOtorgada();
+
+
+        assertEquals("Primer Paso", insignia.getDescripcion());
     }
 
     @Test
@@ -129,7 +166,7 @@ public class DonacionServiceImplTest {
         assertThrows(RuntimeException.class, () -> service.agregarDonacion(req));
 
         // Assert
-        verifyNoInteractions(donacionRepository, mensajeDifusionRepository);
+        verifyNoInteractions(donacionRepository, generadorMision, generadorCategoria);
     }
 
     @Test
@@ -160,32 +197,18 @@ public class DonacionServiceImplTest {
         Donacion donacion = new Donacion();
         donacion.setId(10L);
         donacion.setIdDonante(1L);
-        donacion.setNombreDeLaEntidadQueRecibe(null);
-
-        Donante donante = new Donante();
-        donante.setId(1L);
-        donante.setDonaciones(new ArrayList<>());
-        donante.setMisionesCompletadas(new ArrayList<>());
-        donante.setInsignias(new ArrayList<>());
-
-        CategoriaDonante catColaborador = new CategoriaDonante("COLABORADOR", null, 1);
-        Mision m1 = new MisionHabilDonador(new Insignia("Primer Paso"), 5.0);
-        m1.setCategoria(catColaborador);
-        catColaborador.setPrimeraMision(m1);
-        donante.setCategoria(catColaborador);
-        donante.setMisionActual(m1);
-        donante.setProgresoMisionActual(m1.calcularProgreso(donante));
+        donacion.setEntidadBeneficiariaId(null);
 
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
         when(donacionRepository.findById(10L)).thenReturn(Optional.of(donacion));
         ActualizarDonacionRequest req = new ActualizarDonacionRequest(10L, "Fundación X");
 
         // Act
-        Donacion resultado = service.actualizarDonacion(req.idDonacion(), req.razonSocialEntidadBeficiaria());
+        Donacion resultado = service.marcarDonacionComoRecibida(req.idDonacion(), req.razonSocialEntidadBeficiaria());
 
         // Assert
-        assertEquals("Fundación X", resultado.getNombreDeLaEntidadQueRecibe());
-        verify(donacionRepository, times(1)).actualizar(donacion);
+        assertEquals("Fundación X", resultado.getEntidadBeneficiariaId());
+        verify(donacionRepository, times(1)).save(donacion);
     }
 
     @Test
@@ -193,49 +216,30 @@ public class DonacionServiceImplTest {
         // Arrange
         System.out.println("\n=== INICIO TEST: agregarDonacion_completaMision_subeDeCategoriaConPrints ===");
 
-        // Creamos la categoría inicial COLABORADOR y su misión m1
         CategoriaDonante catColaborador = new CategoriaDonante("COLABORADOR", null, 1);
-        Mision m1 = new MisionHabilDonador(new Insignia("Primer Paso"), 5.0);
+        Mision m1 = new Mision("Habil donador", new Insignia("Primer Paso"), new MisionHabilDonador(5.0));
         m1.setCategoria(catColaborador);
         catColaborador.setPrimeraMision(m1);
 
-        // Creamos la siguiente categoría SOSTENEDOR y su misión m2
         CategoriaDonante catSostenedor = new CategoriaDonante("SOSTENEDOR", null, 1);
-        Mision m2 = new MisionHabilDonador(new Insignia("Segundo Paso"), 10.0);
+        Mision m2 = new Mision("Habil donador 2", new Insignia("Segundo Paso"), new MisionHabilDonador(10.0));
         m2.setCategoria(catSostenedor);
         catSostenedor.setPrimeraMision(m2);
 
-        // Encadenamos las misiones
         m1.setMisionSiguiente(m2);
         m2.setMisionAnterior(m1);
 
-        // Configuramos al donante en su estado inicial
         donante.setCategoria(catColaborador);
         donante.setMisionActual(m1);
         donante.setProgresoMisionActual(m1.calcularProgreso(donante));
 
-        System.out.println("Donante inicial:");
-        System.out.println(" - Categoria: " + donante.getCategoria().getNombre());
-        System.out.println(" - Mision actual: " + donante.getMisionActual().getInsignia().getDescripcion());
-        System.out.println(" - Progreso inicial: " + donante.getProgresoMisionActual().getProgreso() + "%");
-
-        // Mockeamos el servicio para que devuelva nuestro donante
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
-
-        // Creamos una donación de 5.0 para completar la primera misión
         req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 5.0, "Ropa", "Indumentaria", null);
 
         // Act
-        System.out.println("\nRegistrando donacion de 5.0 bienes...");
         service.agregarDonacion(req);
 
         // Assert/Prints
-        System.out.println("\nEstado del donante tras la donacion:");
-        System.out.println(" - Nueva Categoria: " + donante.getCategoria().getNombre());
-        System.out.println(" - Mision actual asignada: " + (donante.getMisionActual() != null ? donante.getMisionActual().getInsignia().getDescripcion() : "Ninguna"));
-        System.out.println(" - Categorias completadas: " + donante.getCategoriasCompletadas().stream().map(c -> c.getCategoria().getNombre()).toList());
-        System.out.println(" - Insignias ganadas: " + donante.getInsignias().stream().map(Insignia::getDescripcion).toList());
-
         assertEquals("SOSTENEDOR", donante.getCategoria().getNombre());
         assertEquals(m2, donante.getMisionActual());
         assertEquals(1, donante.getCategoriasCompletadas().size());
@@ -246,4 +250,3 @@ public class DonacionServiceImplTest {
         System.out.println("=== FIN TEST: agregarDonacion_completaMision_subeDeCategoriaConPrints ===\n");
     }
 }
-

@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.dds.incentivos.main.controllers;
 
 import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaObtenidaRequest;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.difusion.MensajeDifusion;
-import ar.edu.utn.frba.dds.incentivos.main.repositories.MensajeDifusionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DifusionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,17 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class DifusionController {
 
   @Autowired
-  private MensajeDifusionRepository repository;
-
-  @Autowired
   private DifusionService difusionService;
 
   @PostMapping("/insignia")
   public void difundirInsignia(@RequestBody InsigniaObtenidaRequest insigniaObtenida) {
-    MensajeDifusion mensajeDifusion = new MensajeDifusion(insigniaObtenida.nombreUsuario(),
-        insigniaObtenida.nombreInsignia(), insigniaObtenida.tipoMision());
-    repository.guardarMensaje(mensajeDifusion);
-
-    difusionService.difundirMensajeObtencionInsignia(mensajeDifusion);
+    difusionService.difundirMensajeObtencionInsignia(insigniaObtenida);
   }
 }
