@@ -2,7 +2,7 @@ package ar.edu.utn.frba.dds.incentivos;
 
 import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaObtenidaRequest;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.generadoresMisionCompletada.GeneradorPaqueteDonanteMisionCompletadaN8N;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.services.PaqueteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.impl.DifusionServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ public class DifusionServiceTest {
     InsigniaObtenidaRequest request = new InsigniaObtenidaRequest(0L,"Juan", "Oro", "Mision 1");
 
     // Simulamos un paquete creado por nuestro generador
-    IPaquete paqueteMock = mock(IPaquete.class);
+    Paquete paqueteMock = mock(Paquete.class);
 
     // Cuando el generador reciba los datos exactos del DTO, debe devolver nuestro paquete mockeado
     when(mockGenerador.generarPaqueteParaService("Juan", "Oro", "Mision 1"))
@@ -56,14 +56,14 @@ public class DifusionServiceTest {
   void difundirMensajeObtencionInsignia_fallaElGuardado_lanzaExcepcionHaciaArriba() {
     // GIVEN
     InsigniaObtenidaRequest request = new InsigniaObtenidaRequest(0L,"Juan", "Oro", "Mision 1");
-    IPaquete paqueteMock = mock(IPaquete.class);
+    Paquete paqueteMock = mock(Paquete.class);
 
     when(mockGenerador.generarPaqueteParaService("Juan", "Oro", "Mision 1"))
         .thenReturn(paqueteMock);
 
     // Simulamos que al intentar guardar el paquete en base de datos, ocurre un error
     doThrow(new RuntimeException("Error en base de datos al guardar paquete"))
-        .when(mockPaqueteService).guardarPaquete(any(IPaquete.class));
+        .when(mockPaqueteService).guardarPaquete(any(Paquete.class));
 
     // WHEN & THEN
     // Comprobamos que el servicio deja propagar (burbujear) la excepción, en vez de tragársela

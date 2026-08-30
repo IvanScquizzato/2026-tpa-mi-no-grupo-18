@@ -4,6 +4,10 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
@@ -12,13 +16,13 @@ import java.util.HashSet;
 
 @Getter
 @Setter
-public class MisionCompletitud extends Mision implements EstadoMision {
+@Entity
+@DiscriminatorValue("completitud")
+public class MisionCompletitud extends EstadoMision {
+    @Column(name = "catidad_categorias_distintas")
     private Double cantidadCategoriasDistintas;
 
-    public MisionCompletitud(Insignia insignia, Double cantidadCategoriasDistintas) {
-        super(insignia);
-        this.setNombre("MisionCompletitud");
-        this.setMision(this);
+    public MisionCompletitud(Double cantidadCategoriasDistintas) {
         this.cantidadCategoriasDistintas = cantidadCategoriasDistintas;
     }
 
@@ -38,8 +42,8 @@ public class MisionCompletitud extends Mision implements EstadoMision {
         double progreso = distinctCategories * 100.0 / cantidadCategoriasDistintas;
         return new ProgresoMision(progreso, distinctCategories, cantidadCategoriasDistintas);
     }
-
-    private void otorgarRecompensa(Donante donante) {
-        donante.otorgarInsignia(this.getInsignia());
+    @Override
+    public Boolean esDeRacha(){
+        return false;
     }
 }

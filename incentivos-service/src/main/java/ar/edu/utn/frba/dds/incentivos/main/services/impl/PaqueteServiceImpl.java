@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.incentivos.main.services.impl;
 
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.EnrutadorDePaquetes;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.PaqueteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.PaqueteService;
 import java.util.Comparator;
@@ -21,18 +21,19 @@ public class PaqueteServiceImpl implements PaqueteService {
 
   @Override
   public void enviarPaquetes() {
-    List<IPaquete> paquetes = repository.findAllNoEnviados().stream().sorted(Comparator.comparing(IPaquete::obtenerFecha)).toList();
+    List<Paquete> paquetes = repository.findByFueEnviadoFalse().stream().sorted(Comparator.comparing(Paquete::getFechaDeCreacion)).toList();
     paquetes.forEach(paquete ->{
       try{
         enrutador.enviar(paquete);
-        repository.eliminar(paquete);
+        paquete.marcarComoEnviado();
+        repository.save(paquete);
       }
       catch (Exception ignored){}
     });
   }
 
   @Override
-  public void guardarPaquete(IPaquete paquete) {
-    repository.guardar(paquete);
+  public void guardarPaquete(Paquete paquete) {
+    repository.save(paquete);
   }
 }

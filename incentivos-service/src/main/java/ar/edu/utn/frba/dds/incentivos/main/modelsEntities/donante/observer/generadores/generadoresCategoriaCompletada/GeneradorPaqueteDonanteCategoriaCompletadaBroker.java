@@ -5,7 +5,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.Categ
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.CategoriaCompletadaEvento;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteCategoriaCompletada;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker.PaqueteBroker;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker.PropertiesBroker;
 import java.nio.charset.StandardCharsets;
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 @NoArgsConstructor
 public class GeneradorPaqueteDonanteCategoriaCompletadaBroker implements IGeneradorPaqueteDonanteCategoriaCompletada {
   @Override
-  public Optional<IPaquete> generarPaqueteSiCorresponde(CategoriaCompletadaEvento categoriaCompletadaEvento) {
+  public Optional<Paquete> generarPaqueteSiCorresponde(CategoriaCompletadaEvento categoriaCompletadaEvento) {
     //Mock
 
     String mensajeJson = "{\"usuarioId\": 12345, \"accion\": completo_categoria}";

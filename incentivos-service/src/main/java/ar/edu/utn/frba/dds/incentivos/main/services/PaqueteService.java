@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.incentivos.main.services;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 
 public interface PaqueteService {
   void enviarPaquetes();
-  void guardarPaquete(IPaquete paquete);
+  void guardarPaquete(Paquete paquete);
 }

@@ -4,6 +4,9 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
@@ -13,13 +16,13 @@ import java.util.Comparator;
 
 @Getter
 @Setter
-public class MisionRacha extends Mision implements EstadoMision {
+@Entity
+@DiscriminatorValue("racha")
+public class MisionRacha extends EstadoMision {
+    @Column(name = "meses_consecutivos")
     private Double mesesConsecutivos;
 
-    public MisionRacha(Insignia insignia, Double mesesConsecutivos) {
-        super(insignia);
-        this.setNombre("MisionRacha");
-        this.setMision(this);
+    public MisionRacha(Double mesesConsecutivos) {
         this.mesesConsecutivos = mesesConsecutivos;
     }
 
@@ -63,8 +66,5 @@ public class MisionRacha extends Mision implements EstadoMision {
     @Override
     public Boolean esDeRacha(){
         return true;
-    }
-    private void otorgarRecompensa(Donante donante) {
-        donante.otorgarInsignia(this.getInsignia());
     }
 }

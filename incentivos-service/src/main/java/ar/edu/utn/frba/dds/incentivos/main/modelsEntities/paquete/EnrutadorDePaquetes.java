@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class EnrutadorDePaquetes {
-  private final Map<Class<? extends IPaquete>, IPaqueteAdapter> registro;
+  private final Map<Class<? extends Paquete>, IPaqueteAdapter> registro;
 
   public EnrutadorDePaquetes(List<IPaqueteAdapter<?>> todosLosAdapters) {
 
@@ -26,7 +26,7 @@ public class EnrutadorDePaquetes {
   }
 
   // El servicio llama a este método
-  public void enviar(IPaquete paquete) {
+  public void enviar(Paquete paquete) {
     IPaqueteAdapter adapter = registro.get(paquete.getClass());
     if (adapter == null) {
       throw new RuntimeException("No hay adapter configurado para: " + paquete.getClass());

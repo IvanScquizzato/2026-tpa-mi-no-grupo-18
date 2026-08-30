@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.incentivos.main.services.impl;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.MisionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.MisionService;
+import java.util.Optional;
 
 public class MisionServiceImpl implements MisionService {
   private final MisionRepository repository;
@@ -12,7 +13,7 @@ public class MisionServiceImpl implements MisionService {
   }
 
   @Override
-  public Mision obtenerPrimeraMision() {
+  public Optional<Mision> obtenerPrimeraMision() {
     return repository.obtenerPrimeraMision();
   }
 }

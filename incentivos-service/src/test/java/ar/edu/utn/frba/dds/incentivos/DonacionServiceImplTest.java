@@ -10,9 +10,10 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.Donan
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteCategoriaCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteMisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.EstadoMision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionHabilDonador;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService; // Cambiado a interfaz
 import ar.edu.utn.frba.dds.incentivos.main.services.impl.DonacionServiceImpl;
@@ -66,7 +67,7 @@ public class DonacionServiceImplTest {
         donante.setInsignias(new ArrayList<>());
 
         CategoriaDonante catColaborador = new CategoriaDonante("COLABORADOR", null, 1);
-        Mision m1 = new MisionHabilDonador(new Insignia("Primer Paso"), 5.0);
+        Mision m1 = new Mision("Habil donador", new Insignia("Primer Paso"), new MisionHabilDonador(5.0));
         m1.setCategoria(catColaborador);
         catColaborador.setPrimeraMision(m1);
 
@@ -95,9 +96,9 @@ public class DonacionServiceImplTest {
 
         // Verificamos que NO se intentó generar ningún paquete
         verify(generadorMision, never()).generarPaqueteSiCorresponde(any());
-        assertTrue(observer.getPaquetes().isEmpty());
+        assertTrue(donante.getPaquetesPendientes().isEmpty());
 
-        verify(donacionRepository, times(1)).guardar(any());
+        verify(donacionRepository, times(1)).save(any());
         verify(donanteService, times(1)).guardarDonante(donante);
     }
 
@@ -108,7 +109,7 @@ public class DonacionServiceImplTest {
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
 
         // Simulamos que el generador crea un paquete exitosamente
-        IPaquete paqueteMock = mock(IPaquete.class);
+        Paquete paqueteMock = mock(Paquete.class);
         when(generadorMision.generarPaqueteSiCorresponde(any()))
             .thenReturn(Optional.of(paqueteMock));
 
@@ -122,8 +123,8 @@ public class DonacionServiceImplTest {
 
         // Verificamos que se llamó al generador y el observer guardó el paquete
         verify(generadorMision, times(1)).generarPaqueteSiCorresponde(argThat(record -> record.donante().equals(donante)));
-        assertEquals(1, observer.getPaquetes().size());
-        assertTrue(observer.getPaquetes().contains(paqueteMock));
+        assertEquals(1, donante.getPaquetesPendientes().size());
+        assertTrue(donante.getPaquetesPendientes().contains(paqueteMock));
     }
 
     @Test
@@ -207,7 +208,7 @@ public class DonacionServiceImplTest {
 
         // Assert
         assertEquals("Fundación X", resultado.getEntidadBeneficiariaId());
-        verify(donacionRepository, times(1)).actualizar(donacion);
+        verify(donacionRepository, times(1)).save(donacion);
     }
 
     @Test
@@ -216,12 +217,12 @@ public class DonacionServiceImplTest {
         System.out.println("\n=== INICIO TEST: agregarDonacion_completaMision_subeDeCategoriaConPrints ===");
 
         CategoriaDonante catColaborador = new CategoriaDonante("COLABORADOR", null, 1);
-        Mision m1 = new MisionHabilDonador(new Insignia("Primer Paso"), 5.0);
+        Mision m1 = new Mision("Habil donador", new Insignia("Primer Paso"), new MisionHabilDonador(5.0));
         m1.setCategoria(catColaborador);
         catColaborador.setPrimeraMision(m1);
 
         CategoriaDonante catSostenedor = new CategoriaDonante("SOSTENEDOR", null, 1);
-        Mision m2 = new MisionHabilDonador(new Insignia("Segundo Paso"), 10.0);
+        Mision m2 = new Mision("Habil donador 2", new Insignia("Segundo Paso"), new MisionHabilDonador(10.0));
         m2.setCategoria(catSostenedor);
         catSostenedor.setPrimeraMision(m2);
 

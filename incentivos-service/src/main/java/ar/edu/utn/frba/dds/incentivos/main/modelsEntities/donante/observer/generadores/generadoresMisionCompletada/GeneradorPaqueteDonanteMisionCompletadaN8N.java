@@ -7,7 +7,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.gener
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.IPaquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteN8N.PaqueteN8N;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class GeneradorPaqueteDonanteMisionCompletadaN8N implements IGeneradorPaqueteDonanteMisionCompletada {
   @Override
-  public Optional<IPaquete> generarPaqueteSiCorresponde(MisionCompletadaEvento misionCompletadaEvento) {
+  public Optional<Paquete> generarPaqueteSiCorresponde(MisionCompletadaEvento misionCompletadaEvento) {
 
     Map<String, String> body = new HashMap<>();
 
@@ -27,7 +27,7 @@ public class GeneradorPaqueteDonanteMisionCompletadaN8N implements IGeneradorPaq
 
     return Optional.of(new PaqueteN8N(body));
   }
-  public IPaquete generarPaqueteParaService(String nombreDonante, String descripcionInsigniaObtenida, String tipoMision){
+  public Paquete generarPaqueteParaService(String nombreDonante, String descripcionInsigniaObtenida, String tipoMision){
     Map<String, String> body = new HashMap<>();
 
     body.put("nombreUsuario", nombreDonante);

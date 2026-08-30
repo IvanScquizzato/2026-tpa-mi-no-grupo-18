@@ -1,8 +1,9 @@
-package ar.edu.utn.frba.dds.incentivos.main.repositories.impl;
+/*package ar.edu.utn.frba.dds.incentivos.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.common.utils.GeneradorIdSecuencial;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonacionRepository;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -16,12 +17,12 @@ public class DonacionRepositoryImpl implements DonacionRepository {
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
     @Override
-    public Optional<Donacion> findById(Long id) {
+    public Optional<Donacion> findById(@NonNull Long id) {
         return donaciones.stream().filter(donacion -> donacion.getId().equals(id)).findFirst();
     }
 
     @Override
-    public void guardar(Donacion donacion) {
+    public Donacion save(Donacion donacion) {
         if(donacion.getId() == null){
             donacion.setId(generadorId.siguiente());
             donaciones.add(donacion);
@@ -54,3 +55,4 @@ public class DonacionRepositoryImpl implements DonacionRepository {
         return donaciones.stream().filter(donacion -> Objects.equals(donacion.getIdDonante(), idDonante)).toList();
     }
 }
+*/
