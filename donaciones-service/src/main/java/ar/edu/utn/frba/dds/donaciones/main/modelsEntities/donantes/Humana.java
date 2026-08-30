@@ -2,6 +2,10 @@ package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,7 +24,11 @@ import java.time.Period;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+
+
 public class Humana {
+
+  private Long id;
   private String nombre;
   private String apellido;
   private LocalDate fechaDeNacimiento;
