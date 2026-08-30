@@ -17,13 +17,28 @@ interface Notificador {
 
 class EmailCanal {
     +soporta(tipoContacto:TipoDeContacto)
-    + enviar(notificacion: Notificacion): boolean
+     +enviar(notificacion:Notificacion, contacto : String) boolean
+}
+
+interface AdapterEmailCanal{
+    +enviar(notificacion:Notificacion, contacto : String) boolean
+}
+
+class JavaMailSenderAdapter implements AdapterEmailCanal{
+     +enviar(notificacion:Notificacion, contacto : String) boolean
 }
 
 class WhatsappCanal {
-
     +soporta(tipoContacto:TipoDeContacto)
-    + enviar(notificacion: Notificacion, contacto:String): boolean
+    +enviar(notificacion:Notificacion, contacto : String) boolean
+}
+
+interface AdapterWhatsAppCanal{
+    +enviar(notificacion:Notificacion, contacto : String) boolean
+}
+
+class WhatsAppSenderAdapter implements AdapterWhatsAppCanal{
+     +enviar(notificacion:Notificacion, contacto : String) boolean
 }
 
 class MensajeCanal {
@@ -31,6 +46,20 @@ class MensajeCanal {
     +soporta(tipoContacto:TipoDeContacto)
     + enviar(notificacion: Notificacion, contacto:String): boolean
 }
+
+interface AdapterMensajeCanal{
+    +enviar(notificacion:Notificacion, contacto : String) boolean
+}
+
+class MensajeSenderAdapter implements AdapterMensajeCanal{
+     +enviar(notificacion:Notificacion, contacto : String) boolean
+}
+
+
+
+EmailCanal --> AdapterEmailCanal
+WhatsappCanal --> AdapterWhatsAppCanal
+MensajeCanal --> AdapterMensajeCanal
 
 Notificador <|.. EmailCanal
 Notificador <|.. WhatsappCanal
@@ -65,7 +94,7 @@ class PlantillaCanal {
     - fechaEnvio : LocalDateTime
         ' Canal
     - canal : TipoDeContacto
-
+    - variableMensaje : Map <String, String>
 
 }
 
@@ -86,6 +115,7 @@ class Destinatario {
 class MedioDeContacto {
     - valor: String
     - tipo: TipoDeContacto
+    - esPreferido: Boolean
 }
 
 class EstadoNotificacion {
