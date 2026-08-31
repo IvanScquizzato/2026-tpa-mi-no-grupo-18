@@ -115,18 +115,18 @@ public class DataInitializer implements CommandLineRunner {
         Donacion donacion4 = new Donacion(LocalDate.now().minusDays(15), 25.0, "ROPA", null, donante3, "Catedral");
         donacion4.setFueRecibida(true);
         donacion4.setFechaDeRecepcion(LocalDate.now().minusDays(15));
- 
+
         // Asociar donaciones a donantes
         donante1.registrarDonacion(donacion1);
         donante1.registrarDonacion(donacion2);
         donante2.registrarDonacion(donacion3);
         donante3.registrarDonacion(donacion4);
- 
+
         // Guardar en repositorios
         donante1 = donanteRepository.save(donante1);
         donante2 = donanteRepository.save(donante2);
         donante3 = donanteRepository.save(donante3);
- 
+
         // Calcular progreso inicial
         donante1.setProgresoMisionActual(mision1.calcularProgreso(donante1));
         donante2.setProgresoMisionActual(mision1.calcularProgreso(donante2));
@@ -135,7 +135,7 @@ public class DataInitializer implements CommandLineRunner {
         donante1 = donanteRepository.save(donante1);
         donante2 = donanteRepository.save(donante2);
         donante3 = donanteRepository.save(donante3);
- 
+
         // 5. Crear y guardar Ranking
         RankingDonantes ranking = new RankingDonantes();
         ranking.setRanking(List.of(new DonanteEnRanking(donante3, 1), new DonanteEnRanking(donante2, 2), new DonanteEnRanking(donante1, 3))); // 3 es 1ero, 2 es 2do, 1 es 3ero

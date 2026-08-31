@@ -50,11 +50,12 @@ public class DonacionServiceImpl implements DonacionService {
             donacionFromDb.marcarComoRecibida(entidadId);
 
             Donante donante = donacionFromDb.getDonante();
-
-            donante.completarMisionSiCompletadaYGenerarNotificaciones();
+            if (donante != null) {
+                donante.completarMisionSiCompletadaYGenerarNotificaciones();
+                this.donanteService.guardarDonante(donante);
+            }
 
             this.donacionRepository.save(donacionFromDb);
-            this.donanteService.guardarDonante(donante);
             return donacionFromDb;
         } catch (Exception e) {
             throw new RuntimeException(e);

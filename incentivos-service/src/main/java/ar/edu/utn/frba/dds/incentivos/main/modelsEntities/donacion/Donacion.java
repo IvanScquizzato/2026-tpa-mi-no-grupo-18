@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion;
 
+
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -41,11 +42,13 @@ public class Donacion {
     @JoinColumn(name = "donante_id", referencedColumnName = "id")
     private Donante donante;
 
+
     @Column(name = "fue_recibida")
     private Boolean fueRecibida;
 
     @Column(name = "entidad_beneficiaria_id")
     private String entidadBeneficiariaId;
+
 
     public Donacion(LocalDate fechaDeCreacion, Double cantidadDeBien, String categoria, Long id, Donante donante, String entidadBeneficiariaId) {
         this.fechaDeCreacion = fechaDeCreacion;

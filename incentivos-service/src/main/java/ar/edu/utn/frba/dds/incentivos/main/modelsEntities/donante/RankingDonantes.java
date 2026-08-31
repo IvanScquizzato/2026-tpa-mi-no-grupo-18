@@ -8,9 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
-
 import jakarta.persistence.Table;
-
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.Data;
@@ -19,7 +17,6 @@ import lombok.AllArgsConstructor;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-
 
 @Data
 @NoArgsConstructor
