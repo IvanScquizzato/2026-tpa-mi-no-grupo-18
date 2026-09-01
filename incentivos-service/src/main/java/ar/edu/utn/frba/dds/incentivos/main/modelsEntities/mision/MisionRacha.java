@@ -14,8 +14,11 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Comparator;
 
+import lombok.NoArgsConstructor;
+
 @Getter
 @Setter
+@NoArgsConstructor
 @Entity
 @DiscriminatorValue("racha")
 public class MisionRacha extends EstadoMision {

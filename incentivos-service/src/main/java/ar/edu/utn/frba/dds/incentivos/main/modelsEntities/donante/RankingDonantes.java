@@ -8,9 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.Data;
@@ -19,7 +17,6 @@ import lombok.AllArgsConstructor;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import org.hibernate.annotations.EmbeddedColumnNaming;
 
 @Data
 @NoArgsConstructor
@@ -29,7 +26,7 @@ public class RankingDonantes {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "ranking_id", referencedColumnName = "id")
     private List<DonanteEnRanking> ranking;
 

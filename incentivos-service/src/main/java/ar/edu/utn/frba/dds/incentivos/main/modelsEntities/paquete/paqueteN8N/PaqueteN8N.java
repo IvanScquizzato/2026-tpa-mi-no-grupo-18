@@ -13,7 +13,10 @@ import lombok.Getter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import lombok.NoArgsConstructor;
+
 @Entity @DiscriminatorValue("N8N")
+@NoArgsConstructor
 public class PaqueteN8N extends Paquete {
   public enum EstadoMensaje {
     PENDIENTE, ENVIADO, ERROR
@@ -29,7 +32,7 @@ public class PaqueteN8N extends Paquete {
   @Getter
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(name = "mensaje_JSON")
-  private final Map<String, String> mensajeJson;
+  private Map<String, String> mensajeJson;
 
 
   public PaqueteN8N(Map<String, String> mensajeJson) {

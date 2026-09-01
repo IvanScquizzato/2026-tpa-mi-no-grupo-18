@@ -12,8 +12,11 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.List;
 
+import lombok.NoArgsConstructor;
+
 @Getter
 @Setter
+@NoArgsConstructor
 @Entity
 @DiscriminatorValue("habilDonador")
 public class MisionHabilDonador extends EstadoMision {
