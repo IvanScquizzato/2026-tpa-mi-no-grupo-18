@@ -90,7 +90,7 @@ package "modelsEntities.donantes" {
 
     class Representante {
         - nombre: String
-        - contacto: MedioDeContacto
+        - contactos: List<MedioDeContacto>
     }
 
     class TipoPersonaJuridica {

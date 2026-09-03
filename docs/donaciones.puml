@@ -201,7 +201,7 @@ class EntidadBeneficiaria {
 
 class Representante {
   -String nombre
-  -MedioDeContacto contacto
+  -List<MedioDeContacto> contactos
 }
 
 class Juridica {
