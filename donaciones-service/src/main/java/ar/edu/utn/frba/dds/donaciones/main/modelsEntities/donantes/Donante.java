@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.FormularioDeDonacion;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -19,11 +20,28 @@ import java.util.List;
 
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
+@Table (name="donante")
 public class Donante {
-  @Getter @Setter private Long id;
-  @Getter @Setter private Humana datosDePersonaHumana;
-  @Getter @Setter private Juridica datosDeEntidadRepresentada;
-  @Getter @Setter private FormularioDeDonacion bienesADonar;
+  @Id
+  @GeneratedValue
+  @Getter
+  @Setter
+  private Long id; //no se le puede poner el @column (name="id_donante") para que el nombre de la columna sea mas expresivo??
+
+  @Embedded
+  @Getter
+  @Setter
+  private Humana datosDePersonaHumana;
+
+  @Getter
+  @Setter
+  @Embedded
+  private Juridica datosDeEntidadRepresentada;
+  @Getter
+  @Setter
+
+  private FormularioDeDonacion bienesADonar;
   private List<MedioDeContacto> contactos = new ArrayList<>();
 
   public void agregarContacto(MedioDeContacto contacto) {

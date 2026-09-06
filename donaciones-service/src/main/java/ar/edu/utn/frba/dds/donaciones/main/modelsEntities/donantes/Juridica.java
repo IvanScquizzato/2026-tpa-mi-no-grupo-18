@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes;
 
+import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,6 +13,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Embeddable
 public class Juridica {
 
   private String razonSocial;

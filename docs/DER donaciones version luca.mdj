@@ -384,6 +384,22 @@
 									"top": 556,
 									"width": 250.90869140625,
 									"height": 13
+								},
+								{
+									"_type": "ERDColumnView",
+									"_id": "AAAAAAGgeNmghZIIvLY=",
+									"_parent": {
+										"$ref": "AAAAAAGgaKFfNTT5msk="
+									},
+									"model": {
+										"$ref": "AAAAAAGgeNmgfJIF41E="
+									},
+									"font": "Arial;13;0",
+									"parentStyle": true,
+									"left": 1149,
+									"top": 571,
+									"width": 250.90869140625,
+									"height": 13
 								}
 							],
 							"font": "Arial;13;0",
@@ -391,7 +407,7 @@
 							"left": 1144,
 							"top": 311,
 							"width": 260.90869140625,
-							"height": 263
+							"height": 278
 						}
 					],
 					"font": "Arial;13;0",
@@ -1333,6 +1349,22 @@
 								},
 								{
 									"_type": "ERDColumnView",
+									"_id": "AAAAAAGgeHhFVZH9Brk=",
+									"_parent": {
+										"$ref": "AAAAAAGgaNkdzjfG+Vc="
+									},
+									"model": {
+										"$ref": "AAAAAAGgeHhFSZH6nRc="
+									},
+									"font": "Arial;13;0",
+									"parentStyle": true,
+									"left": 1461,
+									"top": 686,
+									"width": 290.6767578125,
+									"height": 13
+								},
+								{
+									"_type": "ERDColumnView",
 									"_id": "AAAAAAGgaNr5cTf+i0E=",
 									"_parent": {
 										"$ref": "AAAAAAGgaNkdzjfG+Vc="
@@ -1343,7 +1375,7 @@
 									"font": "Arial;13;0",
 									"parentStyle": true,
 									"left": 1461,
-									"top": 686,
+									"top": 701,
 									"width": 290.6767578125,
 									"height": 13
 								},
@@ -1359,7 +1391,7 @@
 									"font": "Arial;13;0",
 									"parentStyle": true,
 									"left": 1461,
-									"top": 701,
+									"top": 716,
 									"width": 290.6767578125,
 									"height": 13
 								},
@@ -1375,7 +1407,7 @@
 									"font": "Arial;13;0",
 									"parentStyle": true,
 									"left": 1461,
-									"top": 716,
+									"top": 731,
 									"width": 290.6767578125,
 									"height": 13
 								},
@@ -1391,7 +1423,7 @@
 									"font": "Arial;13;0",
 									"parentStyle": true,
 									"left": 1461,
-									"top": 731,
+									"top": 746,
 									"width": 290.6767578125,
 									"height": 13
 								}
@@ -1401,7 +1433,7 @@
 							"left": 1456,
 							"top": 591,
 							"width": 300.6767578125,
-							"height": 158
+							"height": 173
 						}
 					],
 					"font": "Arial;13;0",
@@ -4178,6 +4210,16 @@
 					"name": "nombrePais",
 					"type": "VARCHAR",
 					"length": "255"
+				},
+				{
+					"_type": "ERDColumn",
+					"_id": "AAAAAAGgeNmgfJIF41E=",
+					"_parent": {
+						"$ref": "AAAAAAGgaKFfNDT1DuU="
+					},
+					"name": "codigoIsoPais",
+					"type": "VARCHAR",
+					"length": "10"
 				}
 			]
 		},
@@ -4872,6 +4914,15 @@
 					},
 					"name": "unidad_medida",
 					"type": "VARCHAR",
+					"length": 0
+				},
+				{
+					"_type": "ERDColumn",
+					"_id": "AAAAAAGgeHhFSZH6nRc=",
+					"_parent": {
+						"$ref": "AAAAAAGgaNkdzjfCvdA="
+					},
+					"name": "unidadDeMedida",
 					"length": 0
 				},
 				{
