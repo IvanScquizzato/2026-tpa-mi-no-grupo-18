@@ -1437,9 +1437,9 @@
 							"parentStyle": true,
 							"left": 1800,
 							"top": 845,
-							"width": 221.166015625,
+							"width": 239.22509765625,
 							"height": 13,
-							"text": "EstadoDonacion"
+							"text": "EstadoDeUnaDonacion"
 						},
 						{
 							"_type": "ERDColumnCompartmentView",
@@ -1464,23 +1464,23 @@
 									"parentStyle": true,
 									"left": 1805,
 									"top": 868,
-									"width": 211.166015625,
+									"width": 229.22509765625,
 									"height": 13
 								},
 								{
 									"_type": "ERDColumnView",
-									"_id": "AAAAAAGgaN7p0zgk6rA=",
+									"_id": "AAAAAAGgdCW6lpHCkck=",
 									"_parent": {
 										"$ref": "AAAAAAGgaN6cCzgPBY0="
 									},
 									"model": {
-										"$ref": "AAAAAAGgaN7pzDghJG4="
+										"$ref": "AAAAAAGgdCW6ipG/nIA="
 									},
 									"font": "Arial;13;0",
 									"parentStyle": true,
 									"left": 1805,
 									"top": 883,
-									"width": 211.166015625,
+									"width": 229.22509765625,
 									"height": 13
 								},
 								{
@@ -1496,7 +1496,7 @@
 									"parentStyle": true,
 									"left": 1805,
 									"top": 898,
-									"width": 211.166015625,
+									"width": 229.22509765625,
 									"height": 13
 								},
 								{
@@ -1512,7 +1512,23 @@
 									"parentStyle": true,
 									"left": 1805,
 									"top": 913,
-									"width": 211.166015625,
+									"width": 229.22509765625,
+									"height": 13
+								},
+								{
+									"_type": "ERDColumnView",
+									"_id": "AAAAAAGgaN7p0zgk6rA=",
+									"_parent": {
+										"$ref": "AAAAAAGgaN6cCzgPBY0="
+									},
+									"model": {
+										"$ref": "AAAAAAGgaN7pzDghJG4="
+									},
+									"font": "Arial;13;0",
+									"parentStyle": true,
+									"left": 1805,
+									"top": 928,
+									"width": 229.22509765625,
 									"height": 13
 								},
 								{
@@ -1529,7 +1545,7 @@
 									"parentStyle": true,
 									"left": 2333,
 									"top": 1048,
-									"width": 211.166015625,
+									"width": 229.22509765625,
 									"height": 13
 								}
 							],
@@ -1537,15 +1553,15 @@
 							"parentStyle": true,
 							"left": 1800,
 							"top": 863,
-							"width": 221.166015625,
-							"height": 68
+							"width": 239.22509765625,
+							"height": 83
 						}
 					],
 					"font": "Arial;13;0",
 					"parentStyle": false,
 					"left": 1800,
 					"top": 840,
-					"width": 221.166015625,
+					"width": 239.22509765625,
 					"height": 136,
 					"nameLabel": {
 						"$ref": "AAAAAAGgaN6cCzgOpY4="
@@ -3732,11 +3748,38 @@
 					},
 					"font": "Arial;13;0",
 					"parentStyle": false,
-					"left": 2061,
-					"top": 895,
+					"left": 2040,
+					"top": 832,
+					"width": 171.09716796875,
+					"height": 236,
+					"text": "enum TipoDeEstado {\n        DEPOSITO\n        ASIGNACION_REALIZADA\n        LISTA_PARA_ENTREGAR\n        EN_TRASLADO\n        ENTREGADA\n        ENTREGA_FALLIDA\n        VENCIDO\n    }"
+				},
+				{
+					"_type": "UMLTextView",
+					"_id": "AAAAAAGgdCLieJGz288=",
+					"_parent": {
+						"$ref": "AAAAAAGgaKFPJDTxcGo="
+					},
+					"font": "Arial;13;0",
+					"parentStyle": false,
+					"left": 1751,
+					"top": 995,
 					"width": 100,
-					"height": 55,
-					"text": "tipo_estado:\n\ncreo que serian los del enum"
+					"height": 25
+				},
+				{
+					"_type": "UMLTextView",
+					"_id": "AAAAAAGgdCMIhZG3vC8=",
+					"_parent": {
+						"$ref": "AAAAAAGgaKFPJDTxcGo="
+					},
+					"font": "Arial;13;0",
+					"parentStyle": false,
+					"left": 1704,
+					"top": 981,
+					"width": 100,
+					"height": 77,
+					"text": "segun Claudio: estadoActual = caché del ultimo estado del historial"
 				}
 			]
 		},
@@ -4846,7 +4889,7 @@
 			"_parent": {
 				"$ref": "AAAAAAGgaKFPJDTw5x8="
 			},
-			"name": "EstadoDonacion",
+			"name": "EstadoDeUnaDonacion",
 			"ownedElements": [
 				{
 					"_type": "ERDRelationship",
@@ -4886,17 +4929,18 @@
 					},
 					"name": "id_estado_donacion",
 					"type": "INT",
-					"length": "11"
+					"length": "11",
+					"primaryKey": true
 				},
 				{
 					"_type": "ERDColumn",
-					"_id": "AAAAAAGgaN7pzDghJG4=",
+					"_id": "AAAAAAGgdCW6ipG/nIA=",
 					"_parent": {
 						"$ref": "AAAAAAGgaN6cCzgLT+o="
 					},
-					"name": "motivo",
-					"type": "VARCHAR",
-					"length": 0
+					"name": "donacion_id",
+					"length": 0,
+					"foreignKey": true
 				},
 				{
 					"_type": "ERDColumn",
@@ -4904,7 +4948,7 @@
 					"_parent": {
 						"$ref": "AAAAAAGgaN6cCzgLT+o="
 					},
-					"name": "tipo_estado",
+					"name": "tipoDeEstado",
 					"type": "CHECK",
 					"length": 0
 				},
@@ -4914,8 +4958,18 @@
 					"_parent": {
 						"$ref": "AAAAAAGgaN6cCzgLT+o="
 					},
-					"name": "fecha_alta",
+					"name": "fecha_estado",
 					"type": "DATETIME",
+					"length": 0
+				},
+				{
+					"_type": "ERDColumn",
+					"_id": "AAAAAAGgaN7pzDghJG4=",
+					"_parent": {
+						"$ref": "AAAAAAGgaN6cCzgLT+o="
+					},
+					"name": "motivo",
+					"type": "VARCHAR",
 					"length": 0
 				},
 				{
