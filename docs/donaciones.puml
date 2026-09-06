@@ -6,6 +6,11 @@ enum TipoDeContacto {
   TELEFONO
 }
 
+enum TipoPersona {
+  HUMANA
+  JURIDICA
+}
+
 class MedioDeContacto {
   -TipoDeContacto tipo
   -String valor
@@ -49,6 +54,7 @@ class Humana {
 
 class Donante {
   -Long id
+  -TipoPersona tipoPersona
   -Humana datosDePersona
   -Juridica datosDeEntidadRepresentada
   -List<FormularioDeDonacion> formulariosDeDonacion
@@ -286,6 +292,7 @@ Direccion --> Ciudad
 
 Humana --> Direccion
 
+Donante --> TipoPersona
 Donante --> Humana
 Donante --> Juridica
 Donante --> FormularioDeDonacion

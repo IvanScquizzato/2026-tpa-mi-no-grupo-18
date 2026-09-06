@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.FormularioD
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -28,6 +29,13 @@ public class Donante {
   @Getter
   @Setter
   private Long id; //no se le puede poner el @column (name="id_donante") para que el nombre de la columna sea mas expresivo??
+
+
+// Almacenará "HUMANA" o "JURIDICA" en la base de datos
+  @Enumerated(jakarta.persistence.EnumType.STRING)
+  @Column(name = "tipoPersona", nullable = false)
+  private TipoPersona tipoPersona;
+
 
   @Embedded
   @Getter

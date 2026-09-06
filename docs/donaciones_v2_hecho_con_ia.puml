@@ -61,12 +61,18 @@ package "modelsEntities.localizacionGeograficaDeEntidades" {
 package "modelsEntities.donantes" {
     class Donante {
         - id: Long
+        - tipoPersona: TipoPersona
         - datosDePersonaHumana: Humana
         - datosDeEntidadRepresentada: Juridica
         - bienesADonar: FormularioDeDonacion
         - contactos: List<MedioDeContacto>
         + agregarContacto(contacto: MedioDeContacto): void
         + getContactos(): List<MedioDeContacto>
+    }
+
+    enum TipoPersona {
+      HUMANA
+      JURIDICA
     }
 
     class Humana {
@@ -325,6 +331,7 @@ Donante "1" --> "0..1" Humana : datosDePersonaHumana
 Donante "1" --> "0..1" Juridica : datosDeEntidadRepresentada
 Donante "1" --> "0..1" FormularioDeDonacion : bienesADonar
 Donante "1" *--> "*" MedioDeContacto : contactos
+Donante  -->  TipoPersona
 
 ' Donaciones
 Bien "1" --> "0..1" Foto : foto

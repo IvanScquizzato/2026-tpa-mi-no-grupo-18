@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,6 +17,7 @@ import java.util.List;
 @Embeddable
 public class Juridica {
 
+  @Column(name="razonSocial")
   private String razonSocial;
   private TipoPersonaJuridica tipoJuridicia;
   private String rubro;
