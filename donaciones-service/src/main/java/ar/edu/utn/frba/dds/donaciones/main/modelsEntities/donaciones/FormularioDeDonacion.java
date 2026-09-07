@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
@@ -40,15 +41,24 @@ public class FormularioDeDonacion {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
+  @OneToOne
+  @JoinColumn(name = "id_donante", referencedColumnName = "id_donante")
+  private Donante donante;
+
   /**
    * Lado duenio de donante 1--N formulario_de_donacion.
    * Del lado de Donante, el campo bienesADonar tiene que quedar como
    * {@code @OneToOne(mappedBy = "donante")} (o pasar a lista) para no duplicar
    * la columna donante_id.
+   *
+   * EDIT 07/sept: al parecer, el donante tiene solo 1 formularioDeDonacion, no una lista de formularios
+   * por lo que la relaciones 1 a 1. edito el atributo abajo para que corresponda con esta logica y dejo comentado lo anterior
    */
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "donante_id", referencedColumnName = "id")
-  private Donante donante;
+  //@ManyToOne(fetch = FetchType.LAZY)
+  //@JoinColumn(name = "donante_id", referencedColumnName = "id")
+  //private Donante donante;
+
+
 
   @Column(name = "fecha_creacion")
   private LocalDate fechaDeCreacion;

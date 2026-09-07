@@ -5,6 +5,16 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Representante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -27,18 +37,40 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
+@Table(name = "EntidadesBeneficiarias")
 public class EntidadBeneficiaria {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_entidadBeneficiaria")
     private Long id;
+    @Column(name = "razonSocial", nullable = false)
     private String razonSocial;
+
+    @Embedded
     private TipoEntidad tipo;
+
+    @Embedded
     private Direccion direccion;
+
     @Getter(lombok.AccessLevel.NONE)
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name="id_titularEntidadBeneficiaria", referencedColumnName="id_entidadBeneficiaria")
     private List<MedioDeContacto> contactos = new ArrayList<>();
+
     @Getter(lombok.AccessLevel.NONE)
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name="id_entidadBeneficiaria", referencedColumnName="id_entidadBeneficiaria")
     private List<Necesidad> necesidades = new ArrayList<>();
+
     @Getter(AccessLevel.NONE)
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name="id_entidadBeneficiariaRepresentada", referencedColumnName="id_entidadBeneficiaria")
     private List<Representante> representantes = new ArrayList<>();
+
     @Getter(AccessLevel.NONE)
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name="id_entidadBeneficiaAsignada", referencedColumnName="id_entidadBeneficiaria")
     private List<Donacion> donacionesRecibidas = new ArrayList<>();
 
     public EntidadBeneficiaria(String razonSocial, TipoEntidad tipo) {

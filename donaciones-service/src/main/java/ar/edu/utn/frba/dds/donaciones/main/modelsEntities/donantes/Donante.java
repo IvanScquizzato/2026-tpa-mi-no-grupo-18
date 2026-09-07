@@ -14,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -55,15 +56,20 @@ public class Donante {
   @Getter
   @Setter
 
-  //private FormularioDeDonacion bienesADonar;
+// El valor "donante" hace referencia explícita al nombre del atributo en la clase FormularioDeDonacion
+  @OneToOne(mappedBy = "donante", cascade = CascadeType.ALL) //uso mapped by para resolver la bidireccionalidad uno a uno, el FK va a estar en FormularioDeDonacion
+  private FormularioDeDonacion bienesADonar;
+
   /**
   acá hay un problema: el donante deberia tener muchos formularios de donacion, porque deberia poder donar muchos donaciones en cada uno
   Entonces, si la relacion es uno a uno, hay que cambiar como se mapea la entidad en FormularioDeDonacion
     si la relacion es uno a muchos, hay que cambiar aca la logica porque deberia ser una Lista de formularios de donacion
 */
   @OneToMany(cascade = CascadeType.ALL)
-  @JoinColumn(name="id_titular", referencedColumnName="id_donante")
+  @JoinColumn(name="id_titularDonante", referencedColumnName="id_donante")
   private List<MedioDeContacto> contactos = new ArrayList<>();
+
+
 
   public void agregarContacto(MedioDeContacto contacto) {
     this.contactos.add(contacto);

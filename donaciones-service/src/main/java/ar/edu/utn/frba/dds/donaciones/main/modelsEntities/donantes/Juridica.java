@@ -31,7 +31,7 @@ public class Juridica {
   private String rubro;
 
   @OneToMany(cascade = CascadeType.ALL)
-  @JoinColumn(name="id_entidadRepresentada", referencedColumnName="id_donante")
+  @JoinColumn(name="id_donantePersonaJuridicaRepresentado", referencedColumnName="id_donante")
   private List<Representante> representantes = new ArrayList<>();
 
   public void agregarRepresentante(Representante representante) {

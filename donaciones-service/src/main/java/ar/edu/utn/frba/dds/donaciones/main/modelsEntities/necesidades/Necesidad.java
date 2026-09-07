@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import lombok.AccessLevel;
@@ -19,6 +21,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity @Table(name = "Necesidades")
 public class Necesidad {
     private Long id;
     private Double cantidad;

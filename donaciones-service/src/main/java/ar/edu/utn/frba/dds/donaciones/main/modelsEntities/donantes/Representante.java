@@ -31,7 +31,7 @@ public class Representante {
   private String nombre;
 
   @OneToMany(cascade = CascadeType.ALL)
-  @JoinColumn(name="id_titular", referencedColumnName="id_representante")
+  @JoinColumn(name="id_titularRepresentante", referencedColumnName="id_representante")
   private List<MedioDeContacto> contactos = new ArrayList<>();
 
 }
