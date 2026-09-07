@@ -1,0 +1,20 @@
+package ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+public class DonacionEnEntrega {
+  private Long id;
+  private String subcategoria;
+  private Double cantidad;
+  private Double pesoKg;
+}

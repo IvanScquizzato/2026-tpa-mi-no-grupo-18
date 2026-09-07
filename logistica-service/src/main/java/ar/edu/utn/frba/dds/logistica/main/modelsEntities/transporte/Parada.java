@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+import dev.morphia.annotations.Reference;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -14,6 +16,7 @@ public class Parada {
     private Long id;
     private Integer numeroDeParada;
     private LocalDateTime fechaEntrega;
+
+    @Reference(lazy = true)
     private Entrega entrega;
 }
-
