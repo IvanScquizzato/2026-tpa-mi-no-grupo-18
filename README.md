@@ -51,7 +51,12 @@
 🔗 [Ver documento](https://docs.google.com/document/d/1NygFBmFC_y125-28ArhdnoBOQlyiMP66yODs3qrzpEE/edit?tab=t.0)
 
 
+# 📦 Cuarta Entrega
 
+## 📄 Documentación
+
+### Justificaciones de Diseño
+🔗 [Ver documento](https://docs.google.com/document/d/1R7mYfkQNDO-iCJk4SIzsZGX5Z62m-fTK8wQ9e5iFG1g/edit?tab=t.0)
 
 
 
