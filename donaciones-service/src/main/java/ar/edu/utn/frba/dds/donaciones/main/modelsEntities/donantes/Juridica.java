@@ -1,7 +1,11 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,8 +23,15 @@ public class Juridica {
 
   @Column(name="razonSocial")
   private String razonSocial;
-  private TipoPersonaJuridica tipoJuridicia;
+
+  @Embedded
+  private TipoPersonaJuridica tipoJuridica;
+
+  @Column(name="rubro")
   private String rubro;
+
+  @OneToMany(cascade = CascadeType.ALL)
+  @JoinColumn(name="id_entidadRepresentada", referencedColumnName="id_donante")
   private List<Representante> representantes = new ArrayList<>();
 
   public void agregarRepresentante(Representante representante) {
