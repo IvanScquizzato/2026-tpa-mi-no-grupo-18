@@ -167,7 +167,7 @@ public class DonanteServiceImpl implements DonanteService {
     List<Donante> donantes = donanteRepository.findAll();
 
     for (Donante donante : donantes) {
-      List<Donacion> donacionesDelDonante = donacionRepository.findByIdOwner(donante.getId());
+      List<Donacion> donacionesDelDonante = donacionRepository.findByIdDonante(donante.getId());
 
       Optional<Donacion> ultimaDonacion = donacionesDelDonante.stream()
           .max(Comparator.comparing(Donacion::getFechaDeCreacion));
