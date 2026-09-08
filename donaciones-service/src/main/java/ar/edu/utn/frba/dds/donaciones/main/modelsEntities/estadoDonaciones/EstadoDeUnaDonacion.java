@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,10 +12,22 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity @Table(name="EstadosDeDonaciones")
 public class EstadoDeUnaDonacion {
+  @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Enumerated( value = EnumType.STRING )
+  @Column(name = "tipo_estado")
   private TipoDeEstado tipo;
+
+  @Column( name = "fecha")
   private LocalDate fecha;
+
+  @Column( name = "descripcion" )
   private String descripcion;
+
+  @Column( name = "autor_del_cambio" )
   private String autorDelCambioDeEstado;
 
 }

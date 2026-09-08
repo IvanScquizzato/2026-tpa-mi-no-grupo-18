@@ -5,8 +5,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.Estad
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,17 +23,48 @@ import org.hibernate.annotations.SQLJoinTableRestriction;
 @AllArgsConstructor
 @Entity @Table(name = "Donaciones")
 public class Donacion {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // Se usa para la lógica de la aplicación
+    @Column(name="id_donante", nullable = true)
     private Long idDonante;
+
+    @Column(name="fecha_creacion", nullable = false)
     private LocalDate fechaDeCreacion;
+
+    /**
+     * Esto se podría quitar, pero para no romper nada ahora, vamos a dejarlo como está
+     * El paso correcto sería que cada bien tenga una subcategoría y que sean iguales para todos4
+     * No persistirlo en la donación
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name="subcategoria_id",
+            referencedColumnName = "id"
+    )
     private Subcategoria subcategoria;
+
     @Getter(lombok.AccessLevel.NONE)
+    @OneToMany( mappedBy = "donacion", cascade = CascadeType.ALL, orphanRemoval = true )
     private List<Bien> bienes = new ArrayList<>();
+
+    @Column(name="descripcion_general")
     private String descripcionGeneral;
+
     @Getter
+    // No recuerdo si la cardinalidad es correcta
+    @OneToOne
+    @JoinColumn(name="necesidad_id")
+
     private Necesidad necesidad;
+    @OneToOne
+    @JoinColumn(name="periodo_id")
     private Periodo periodo;
+
     @Getter(lombok.AccessLevel.NONE)
+    @OneToMany( cascade = CascadeType.REMOVE, fetch = FetchType.EAGER )
+    @JoinColumn( name = "donacion_id" )
     private List<EstadoDeUnaDonacion> estadosDeDonaciones = new ArrayList<>();
 
     public void agregarBien(Bien bien) {
