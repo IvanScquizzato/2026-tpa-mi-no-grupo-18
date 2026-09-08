@@ -1,3 +1,3 @@
 CREATE DATABASE IF NOT EXISTS notificaciones_service;
 CREATE DATABASE IF NOT EXISTS incentivos_service;
-CREATE DATABASE IF NOT EXISTS BDD_donaciones;
+CREATE DATABASE IF NOT EXISTS donaciones_service;
