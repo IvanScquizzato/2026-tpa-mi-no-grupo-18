@@ -85,6 +85,18 @@ public class Bien {
   @Column(name = "estado", length = 20)
   private EstadoDeBienNoPerecedero estado;
 
+  public Bien(Donacion donacion, String nombre, String descripcion, Foto foto, Double cantidad, Subcategoria subcategoria, String unidadDeMedida, LocalDate fechaVencimiento, EstadoDeBienNoPerecedero estado) {
+    this.donacion = donacion;
+    this.nombre = nombre;
+    this.descripcion = descripcion;
+    this.foto = foto;
+    this.cantidad = cantidad;
+    this.subcategoria = subcategoria;
+    this.unidadDeMedida = unidadDeMedida;
+    this.fechaVencimiento = fechaVencimiento;
+    this.estado = estado;
+  }
+
 
   public Boolean noEstaVencido(){
 

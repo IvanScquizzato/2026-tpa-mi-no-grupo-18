@@ -34,4 +34,12 @@ public class Representante {
   @JoinColumn(name="id_titularRepresentante", referencedColumnName="id_representante")
   private List<MedioDeContacto> contactos = new ArrayList<>();
 
+  public Representante(String nombre, MedioDeContacto contacto) {
+    this.nombre = nombre;
+    this.contactos.add(contacto);
+  }
+
+  public MedioDeContacto getContacto() {
+    return this.contactos.isEmpty() ? null : this.contactos.get(0);
+  }
 }

@@ -22,6 +22,12 @@ public class MedioDeContacto{
 	@Id @GeneratedValue(strategy = GenerationType.IDENTITY) @Column(name = "id_medioDeContacto")
 	private Long id_medioDeContacto;
 
+	public MedioDeContacto(TipoDeContacto tipoDeContacto, String valorDelContacto, Boolean esPreferido) {
+		this.tipoDeContacto = tipoDeContacto;
+		this.valorDelContacto = valorDelContacto;
+		this.esPreferido = esPreferido;
+	}
+
 	@Enumerated(jakarta.persistence.EnumType.STRING)
 	@Column(name = "tipoDeContacto", nullable = false)
 	private TipoDeContacto tipoDeContacto;

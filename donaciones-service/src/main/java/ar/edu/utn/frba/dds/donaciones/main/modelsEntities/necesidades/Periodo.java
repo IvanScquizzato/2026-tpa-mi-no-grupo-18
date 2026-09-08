@@ -6,14 +6,31 @@ import java.time.Period;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@NoArgsConstructor
 @Entity @Table(name="Periodos")
 public class Periodo {
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
+
+  public Periodo(Long id, Period periodoDeLaNecesidad, LocalDate fechaInicio, Double cantidadDonada) {
+    this.id = id;
+    this.periodoDeLaNecesidad = periodoDeLaNecesidad;
+    this.fechaInicio = fechaInicio;
+    this.fechaFin = fechaInicio.plus(periodoDeLaNecesidad);
+    this.cantidadDonada = cantidadDonada;
+  }
+
+  public Periodo(Period periodoDeLaNecesidad, LocalDate fechaInicio, Double cantidadDonada) {
+    this.periodoDeLaNecesidad = periodoDeLaNecesidad;
+    this.fechaInicio = fechaInicio;
+    this.fechaFin = fechaInicio.plus(periodoDeLaNecesidad);
+    this.cantidadDonada = cantidadDonada;
+  }
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "id_necesidad")
@@ -28,10 +45,6 @@ public class Periodo {
   @Column(name="fecha_fin")
   private LocalDate fechaFin;
 
-  public Periodo(Long id, Period periodoDeLaNecesidad, LocalDate fechaInicio, Double cantidadDonada) {
-    this.id = id;
-    this.periodoDeLaNecesidad = periodoDeLaNecesidad;
-    this.fechaInicio = fechaInicio;
-    this.fechaFin = fechaInicio.plus(periodoDeLaNecesidad);
-  }
+  @Column(name="cantidad_donada")
+  private Double cantidadDonada;
 }

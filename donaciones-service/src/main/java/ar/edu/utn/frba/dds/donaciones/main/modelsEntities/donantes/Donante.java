@@ -69,6 +69,13 @@ public class Donante {
   @JoinColumn(name="id_titularDonante", referencedColumnName="id_donante")
   private List<MedioDeContacto> contactos = new ArrayList<>();
 
+  public Donante(TipoPersona tipoPersona, Humana datosDePersonaHumana, Juridica datosDeEntidadRepresentada, FormularioDeDonacion bienesADonar, List<MedioDeContacto> contactos) {
+    this.tipoPersona = tipoPersona;
+    this.datosDePersonaHumana = datosDePersonaHumana;
+    this.datosDeEntidadRepresentada = datosDeEntidadRepresentada;
+    this.bienesADonar = bienesADonar;
+    this.contactos = contactos;
+  }
 
 
   public void agregarContacto(MedioDeContacto contacto) {

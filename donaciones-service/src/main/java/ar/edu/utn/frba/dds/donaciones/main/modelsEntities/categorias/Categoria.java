@@ -38,6 +38,11 @@ public class Categoria {
     @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Subcategoria> subcategorias = new ArrayList<>();
 
+    public Categoria(String nombre, List<Subcategoria> subcategorias) {
+        this.nombre = nombre;
+        this.subcategorias = subcategorias;
+    }
+
 
     public void agregarSubcategoria(Subcategoria subcategoria) {
         if (this.subcategorias == null) {

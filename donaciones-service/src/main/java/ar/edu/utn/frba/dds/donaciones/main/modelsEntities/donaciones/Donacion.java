@@ -26,6 +26,17 @@ public class Donacion {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    public Donacion(Long idDonante, LocalDate fechaDeCreacion, Subcategoria subcategoria, List<Bien> bienes, String descripcionGeneral, Necesidad necesidad, Periodo periodo, List<EstadoDeUnaDonacion> estadosDeDonaciones) {
+        this.idDonante = idDonante;
+        this.fechaDeCreacion = fechaDeCreacion;
+        this.subcategoria = subcategoria;
+        this.bienes = bienes;
+        this.descripcionGeneral = descripcionGeneral;
+        this.necesidad = necesidad;
+        this.periodo = periodo;
+        this.estadosDeDonaciones = estadosDeDonaciones;
+    }
+
     // Se usa para la lógica de la aplicación
     @Column(name="id_donante", nullable = true)
     private Long idDonante;

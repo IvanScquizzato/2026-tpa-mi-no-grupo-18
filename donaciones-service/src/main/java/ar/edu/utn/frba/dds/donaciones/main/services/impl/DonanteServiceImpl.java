@@ -111,7 +111,7 @@ public class DonanteServiceImpl implements DonanteService {
     if (juridicaRequest.tipoJuridica() != null) {
       TipoPersonaJuridica tipo = new TipoPersonaJuridica();
       tipo.setTipo(juridicaRequest.tipoJuridica());
-      juridica.setTipoJuridicia(tipo);
+      juridica.setTipoJuridica(tipo);
     }
     this.agregarRepresentantes(juridica, juridicaRequest.representantes());
     return juridica;

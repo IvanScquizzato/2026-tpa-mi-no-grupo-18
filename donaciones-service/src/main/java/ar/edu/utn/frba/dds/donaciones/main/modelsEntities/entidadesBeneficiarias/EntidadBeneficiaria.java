@@ -73,6 +73,16 @@ public class EntidadBeneficiaria {
     @JoinColumn(name="id_entidadBeneficiaAsignada", referencedColumnName="id_entidadBeneficiaria")
     private List<Donacion> donacionesRecibidas = new ArrayList<>();
 
+    public EntidadBeneficiaria(String razonSocial, TipoEntidad tipo, Direccion direccion, List<MedioDeContacto> contactos, List<Necesidad> necesidades, List<Representante> representantes, List<Donacion> donacionesRecibidas) {
+        this.razonSocial = razonSocial;
+        this.tipo = tipo;
+        this.direccion = direccion;
+        this.contactos = contactos;
+        this.necesidades = necesidades;
+        this.representantes = representantes;
+        this.donacionesRecibidas = donacionesRecibidas;
+    }
+
     public EntidadBeneficiaria(String razonSocial, TipoEntidad tipo) {
         this.razonSocial = razonSocial;
         this.tipo = tipo;

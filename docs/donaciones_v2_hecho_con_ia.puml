@@ -87,7 +87,7 @@ package "modelsEntities.donantes" {
 
     class Juridica {
         - razonSocial: String
-        - tipoJuridicia: TipoPersonaJuridica
+        - tipoJuridica: TipoPersonaJuridica
         - rubro: String
         - representantes: List<Representante>
         + agregarRepresentante(representante: Representante): void
@@ -324,7 +324,7 @@ Direccion "1" --> "1" Ciudad : ciudad
 
 ' Donantes
 Humana "1" --> "0..1" Direccion : direccion
-Juridica "1" --> "1" TipoPersonaJuridica : tipoJuridicia
+Juridica "1" --> "1" TipoPersonaJuridica : tipoJuridica
 Juridica "1" *--> "*" Representante : representantes
 Representante "1" --> "1" MedioDeContacto : contacto
 Donante "1" --> "0..1" Humana : datosDePersonaHumana

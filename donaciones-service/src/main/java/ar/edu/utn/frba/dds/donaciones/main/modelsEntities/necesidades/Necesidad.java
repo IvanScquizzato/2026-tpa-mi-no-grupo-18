@@ -28,6 +28,22 @@ public class Necesidad {
     @Id @GeneratedValue( strategy = GenerationType.IDENTITY )
     private Long id;
 
+    public Necesidad(Double cantidad, Double cantidadDonadaTotal, LocalDate fechaCreacion, Subcategoria subcategoria, String descripcion, TipoNecesidad tipoDeNecesidad, String UnidadDeMedida, Period periodoCorrespondiente, LocalDate inicioRecurrencia, EntidadBeneficiaria entidadBeneficiaria, List<Periodo> historialPeriodos, Double cantidadDonada, Donacion donacion) {
+        this.cantidad = cantidad;
+        this.cantidadDonadaTotal = cantidadDonadaTotal;
+        this.fechaCreacion = fechaCreacion;
+        this.subcategoria = subcategoria;
+        this.descripcion = descripcion;
+        this.tipoDeNecesidad = tipoDeNecesidad;
+        this.UnidadDeMedida = UnidadDeMedida;
+        this.periodoCorrespondiente = periodoCorrespondiente;
+        this.inicioRecurrencia = inicioRecurrencia;
+        this.entidadBeneficiaria = entidadBeneficiaria;
+        this.historialPeriodos = historialPeriodos;
+        this.cantidadDonada = cantidadDonada;
+        this.donacion = donacion;
+    }
+
     @Column(name = "cantidad")
     private Double cantidad;
 

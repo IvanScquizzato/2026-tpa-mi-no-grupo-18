@@ -34,4 +34,11 @@ public class DonantePruebaPersistencia {
 
     @Column(name = "es_activo")
     private Boolean activo;
+
+    public DonantePruebaPersistencia(String nombre, String apellido, String documento, Boolean activo) {
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.documento = documento;
+        this.activo = activo;
+    }
 }

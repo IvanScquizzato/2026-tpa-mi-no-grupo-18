@@ -41,6 +41,13 @@ public class FormularioDeDonacion {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
+  public FormularioDeDonacion(Donante donante, LocalDate fechaDeCreacion, String descripcionGeneral, List<Bien> bienes) {
+    this.donante = donante;
+    this.fechaDeCreacion = fechaDeCreacion;
+    this.descripcionGeneral = descripcionGeneral;
+    this.bienes = bienes;
+  }
+
   @OneToOne
   @JoinColumn(name = "id_donante", referencedColumnName = "id_donante")
   private Donante donante;

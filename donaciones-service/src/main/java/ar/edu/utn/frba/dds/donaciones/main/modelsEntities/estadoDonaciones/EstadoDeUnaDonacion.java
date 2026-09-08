@@ -14,6 +14,12 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Entity @Table(name="EstadosDeDonaciones")
 public class EstadoDeUnaDonacion {
+  public EstadoDeUnaDonacion(TipoDeEstado tipo, LocalDate fecha, String descripcion, String autorDelCambioDeEstado) {
+    this.tipo = tipo;
+    this.fecha = fecha;
+    this.descripcion = descripcion;
+    this.autorDelCambioDeEstado = autorDelCambioDeEstado;
+  }
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
@@ -29,5 +35,6 @@ public class EstadoDeUnaDonacion {
 
   @Column( name = "autor_del_cambio" )
   private String autorDelCambioDeEstado;
+
 
 }
