@@ -194,7 +194,6 @@ public class DataInitializer {
                     EntidadBeneficiaria entidad = entidadOpt.get();
                     
                     Necesidad necesidadLeche = new Necesidad();
-                    necesidadLeche.setId(999L);
                     necesidadLeche.setCantidad(20.0);
                     necesidadLeche.setCantidadDonadaTotal(20.0);
                     necesidadLeche.setFechaCreacion(LocalDate.now());
@@ -213,7 +212,7 @@ public class DataInitializer {
                     entidadBeneficiariaRepository.guardar(entidad);
                 }
                 
-                donacionRepository.guardar(donacionLeche);
+                donacionRepository.save(donacionLeche);
             }
 
             // 4. FORZAR MATCHMAKING INICIAL

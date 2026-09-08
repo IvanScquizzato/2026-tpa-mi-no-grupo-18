@@ -68,12 +68,12 @@ public class Necesidad {
     )
     private List<Periodo> historialPeriodos = new ArrayList<>();
 
-    // Se pasó de Periodo a esta entidad
-    @Column(name="cantidad_donada", columnDefinition = "FLOAT")
-    private Double cantidadDonada;
+    // Se pasaría de Periodo a esta entidad
+    // @Column(name="cantidad_donada", columnDefinition = "FLOAT")
+    // private Double cantidadDonada;
 
     // No estaba implementado en el modelo de objetos, pero sí en el modelo de datos
-    @OneToOne( fetch = FetchType.LAZY)
+    @OneToOne( fetch = FetchType.LAZY, optional = true )
     @JoinColumn(
             name="donacion_id",
             referencedColumnName = "id"

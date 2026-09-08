@@ -30,4 +30,10 @@ public class EstadoDeUnaDonacion {
   @Column( name = "autor_del_cambio" )
   private String autorDelCambioDeEstado;
 
+  public EstadoDeUnaDonacion(TipoDeEstado nuevoTipo, LocalDate localDate, String motivo, String s) {
+    this.tipo = nuevoTipo;
+    this.fecha = localDate;
+    this.descripcion = motivo;
+    this.autorDelCambioDeEstado = s;
+  }
 }

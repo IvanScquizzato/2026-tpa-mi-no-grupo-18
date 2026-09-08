@@ -19,17 +19,8 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Representante;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import lombok.*;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -59,8 +50,7 @@ public class EntidadBeneficiaria {
     private List<MedioDeContacto> contactos = new ArrayList<>();
 
     @Getter(lombok.AccessLevel.NONE)
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name="id_entidadBeneficiaria", referencedColumnName="id_entidadBeneficiaria")
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "entidadBeneficiaria", orphanRemoval = true)
     private List<Necesidad> necesidades = new ArrayList<>();
 
     @Getter(AccessLevel.NONE)
@@ -97,6 +87,7 @@ public class EntidadBeneficiaria {
     }
 
     public void agregarNecesidad(Necesidad necesidad) {
+        necesidad.setEntidadBeneficiaria(this);
         this.necesidades.add(necesidad);
     }
 

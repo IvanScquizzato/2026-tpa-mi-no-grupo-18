@@ -15,7 +15,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import org.hibernate.annotations.SQLJoinTableRestriction;
 
 @Getter
 @Setter
@@ -26,7 +25,7 @@ public class Donacion {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Se usa para la lógica de la aplicación
+    // Se usa para la lógica de la aplicación, no existe en el DER
     @Column(name="id_donante", nullable = true)
     private Long idDonante;
 
@@ -54,20 +53,21 @@ public class Donacion {
 
     @Getter
     // No recuerdo si la cardinalidad es correcta
-    @OneToOne
+    @OneToOne(optional = true)
     @JoinColumn(name="necesidad_id")
-
     private Necesidad necesidad;
-    @OneToOne
+
+    @OneToOne( optional = true )
     @JoinColumn(name="periodo_id")
     private Periodo periodo;
 
     @Getter(lombok.AccessLevel.NONE)
-    @OneToMany( cascade = CascadeType.REMOVE, fetch = FetchType.EAGER )
+    @OneToMany( cascade = CascadeType.ALL, fetch = FetchType.LAZY )
     @JoinColumn( name = "donacion_id" )
     private List<EstadoDeUnaDonacion> estadosDeDonaciones = new ArrayList<>();
 
     public void agregarBien(Bien bien) {
+        bien.setDonacion(this);
         this.bienes.add(bien);
     }
 
