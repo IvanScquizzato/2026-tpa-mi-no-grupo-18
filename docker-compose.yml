@@ -152,8 +152,8 @@ services:
       CLIENT_SECRET: ${CLIENT_SECRET}
       MONGO_HOST: mongo
       MONGO_PORT: "27017"
-      MONGO_USERNAME: ${MONGO_ROOT_USER:donatrack}
-      MONGO_PASSWORD: ${MONGO_ROOT_PASSWORD:donatrack}
+      MONGO_USERNAME: ${MONGO_ROOT_USER:-donatrack}
+      MONGO_PASSWORD: ${MONGO_ROOT_PASSWORD:-donatrack}
       MONGO_DATABASE: logistica
     ports:
       - "8083:8083"
