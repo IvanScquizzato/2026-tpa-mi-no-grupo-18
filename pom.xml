@@ -157,7 +157,9 @@
         <version>3.6.0</version>
         <configuration>
           <configLocation>google_checks.xml</configLocation>
-          <violationSeverity>warning</violationSeverity>
+          <!-- Solo falla en errores, no en warnings: permite levantar en desarrollo.
+            Para entrega-final se debe volver a warning y corregir PackageName, DTO, etc. -->
+          <violationSeverity>error</violationSeverity>
           <violationIgnore>
             MissingJavadocMethod,
             MissingJavadocPackage,

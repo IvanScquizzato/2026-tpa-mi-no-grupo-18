@@ -1,31 +1,31 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
-import org.springframework.stereotype.Service;
-
-import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.*;
-
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
+import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class DonanteServiceImpl implements DonanteService {
 
   private final DonanteRepository donanteRepository;

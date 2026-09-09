@@ -35,12 +35,15 @@ public class DonacionServiceImpl implements DonacionService {
             (donacionReq.entidadBeneficiaria() != null ? donacionReq.entidadBeneficiaria().toString():null)
         );
 
-        donante.registrarDonacion(donacion);
+        // La donación llega con ID asignado por donaciones-service: para Hibernate es detached.
+        // Se persiste/mergea primero y se registra en el donante la copia managed, para que el
+        // cascade PERSIST de guardarDonante no alcance el objeto detached original.
+        Donacion guardada = donacionRepository.save(donacion);
+        donante.registrarDonacion(guardada);
         donante.completarMisionSiCompletadaYGenerarNotificaciones();
 
-        donacionRepository.save(donacion);
         donanteService.guardarDonante(donante);
-        return donacion;
+        return guardada;
     }
 
     @Override

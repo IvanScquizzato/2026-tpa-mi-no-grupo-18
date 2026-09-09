@@ -1,9 +1,7 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.FormularioDeDonacion;
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -16,18 +14,17 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table (name="Donantes")
+@Table(name = "Donantes")
 public class Donante {
 
   @Getter
@@ -45,16 +42,10 @@ public class Donante {
   @Column(name = "tipoPersona")
   private TipoPersona tipoPersona;
 
+  @Embedded @Getter @Setter private Humana datosDePersonaHumana;
 
-  @Embedded
-  @Getter
-  @Setter
-  private Humana datosDePersonaHumana;
+  @Getter @Setter @Embedded private Juridica datosDeEntidadRepresentada;
 
-  @Getter
-  @Setter
-  @Embedded
-  private Juridica datosDeEntidadRepresentada;
   @Getter
   @Setter
 
