@@ -38,7 +38,7 @@ public class CategoriaServiceImpl implements CategoriaService {
     public CategoriaResponse crear(CategoriaRequest request) {
         Categoria categoria = new Categoria();
         categoria.setNombre(request.nombre());
-        categoriaRepository.guardar(categoria);
+        categoriaRepository.save(categoria);
         return mapearCategoriaResponse(categoria);
     }
 
@@ -46,14 +46,14 @@ public class CategoriaServiceImpl implements CategoriaService {
     public CategoriaResponse actualizar(Long id, CategoriaRequest request) {
         Categoria categoria = buscarEntidadPorId(id);
         categoria.setNombre(request.nombre());
-        categoriaRepository.guardar(categoria);
+        categoriaRepository.save(categoria);
         return mapearCategoriaResponse(categoria);
     }
 
     @Override
     public void eliminar(Long id) {
         buscarEntidadPorId(id);
-        categoriaRepository.eliminar(id);
+        categoriaRepository.deleteById(id);
     }
 
     @Override
@@ -70,7 +70,7 @@ public class CategoriaServiceImpl implements CategoriaService {
 
     @Override
     public Long guardar(Categoria categoria) {
-        return categoriaRepository.guardar(categoria);
+        return categoriaRepository.save(categoria).getId();
     }
 
     private CategoriaResponse mapearCategoriaResponse(Categoria categoria) {

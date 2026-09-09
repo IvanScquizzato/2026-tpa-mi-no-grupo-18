@@ -3,29 +3,27 @@ package ar.edu.utn.frba.dds.donaciones.main.repositories.impl;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial;
-import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-@Repository
-public class DonanteRepositoryImpl implements DonanteRepository {
+public class DonanteRepositoryImpl {
   private final List<Donante> donantes = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
-  @Override
+  //@Override
   public List<Donante> findAll(){
     return new ArrayList<>(donantes);
   }
 
-  @Override
+  //@Override
   public Optional <Donante> findById(Long id){
     return donantes.stream().filter(donante -> donante.getId().equals(id)).findFirst();
   }
 
-  @Override
+  //@Override
   public void guardarDonante(Donante donante){
     if(donante.getId() == null){
       donante.setId(generadorId.siguiente());
@@ -38,7 +36,7 @@ public class DonanteRepositoryImpl implements DonanteRepository {
     }
   }
 
-  @Override
+  //@Override
   public void eliminarDonante(Long id){
     donantes.removeIf(donante -> donante.getId().equals(id));
   }

@@ -38,7 +38,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
 
     @Override
     public List<SubcategoriaResponse> obtenerPorCategoriaId(Long categoriaId) {
-        return subcategoriaRepository.findByCategoriaId(categoriaId).stream()
+        return subcategoriaRepository.findByCategoria_Id(categoriaId).stream()
                 .map(this::mapearSubcategoriaResponse)
                 .collect(Collectors.toList());
     }
@@ -55,7 +55,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
             categoria.agregarSubcategoria(subcategoria);
         }
 
-        subcategoriaRepository.guardar(subcategoria);
+        subcategoriaRepository.save(subcategoria);
         return mapearSubcategoriaResponse(subcategoria);
     }
 
@@ -71,7 +71,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
             categoria.agregarSubcategoria(subcategoria);
         }
 
-        subcategoriaRepository.guardar(subcategoria);
+        subcategoriaRepository.save(subcategoria);
         return mapearSubcategoriaResponse(subcategoria);
     }
 
@@ -81,7 +81,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
         if (subcategoria.getCategoria() != null) {
             subcategoria.getCategoria().getSubcategorias().remove(subcategoria);
         }
-        subcategoriaRepository.eliminar(id);
+        subcategoriaRepository.deleteById(id);
     }
 
     @Override
@@ -98,7 +98,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
 
     @Override
     public Long guardar(Subcategoria subcategoria) {
-        return subcategoriaRepository.guardar(subcategoria);
+        return subcategoriaRepository.save(subcategoria).getId();
     }
 
     private SubcategoriaResponse mapearSubcategoriaResponse(Subcategoria subcategoria) {

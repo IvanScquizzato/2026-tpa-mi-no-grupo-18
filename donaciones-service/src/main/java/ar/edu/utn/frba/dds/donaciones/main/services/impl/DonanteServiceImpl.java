@@ -98,7 +98,7 @@ public class DonanteServiceImpl implements DonanteService {
       donante.setDatosDeEntidadRepresentada(juridica);
       this.agregarContactos(donante, juridicoReq.contactos());
     }
-    this.donanteRepository.guardarDonante(donante);
+    this.donanteRepository.save(donante);
     DonanteResponse donanteResponse = this.mapear(donante);
     this.incentivosClient.agregarDonante(donanteResponse);
     return donanteResponse;
@@ -157,7 +157,7 @@ public class DonanteServiceImpl implements DonanteService {
   public void eliminarDonante(Long id){
     this.donanteRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
-    this.donanteRepository.eliminarDonante(id);
+    this.donanteRepository.deleteById(id);
   }
   //-----------------------------------------Delete de un donante--------------------------------------------------------
 
