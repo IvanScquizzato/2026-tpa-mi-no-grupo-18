@@ -17,4 +17,5 @@ public class DonacionEnEntrega {
   private String subcategoria;
   private Double cantidad;
   private Double pesoKg;
+  private Long donanteId;
 }
