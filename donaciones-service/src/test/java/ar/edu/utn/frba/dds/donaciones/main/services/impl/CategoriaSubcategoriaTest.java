@@ -9,17 +9,20 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.CategoriaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SubcategoriaRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.impl.CategoriaRepositoryImpl;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.impl.SubcategoriaRepositoryImpl;
 import ar.edu.utn.frba.dds.donaciones.main.services.CategoriaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 class CategoriaSubcategoriaTest {
 
@@ -30,10 +33,41 @@ class CategoriaSubcategoriaTest {
 
     @BeforeEach
     void setUp() {
-        categoriaRepository = new CategoriaRepositoryImpl();
-        subcategoriaRepository = new SubcategoriaRepositoryImpl();
+        categoriaRepository = Mockito.mock(CategoriaRepository.class);
+        subcategoriaRepository = Mockito.mock(SubcategoriaRepository.class);
         categoriaService = new CategoriaServiceImpl(categoriaRepository);
         subcategoriaService = new SubcategoriaServiceImpl(subcategoriaRepository, categoriaRepository);
+
+        when(categoriaRepository.save(any(Categoria.class))).thenAnswer(invocation -> {
+            Categoria c = invocation.getArgument(0);
+            if (c.getId() == null) c.setId(1L);
+            return c;
+        });
+
+        when(categoriaRepository.findById(1L)).thenAnswer(invocation -> {
+            Categoria c = new Categoria();
+            c.setId(1L);
+            c.setNombre("Alimentos");
+            return Optional.of(c);
+        });
+
+        when(subcategoriaRepository.save(any(Subcategoria.class))).thenAnswer(invocation -> {
+            Subcategoria s = invocation.getArgument(0);
+            if (s.getId() == null) s.setId(1L);
+            return s;
+        });
+
+        when(subcategoriaRepository.findByCategoria_Id(1L)).thenAnswer(invocation -> {
+            Categoria c = new Categoria();
+            c.setId(1L);
+            c.setNombre("Alimentos");
+            Subcategoria s = new Subcategoria("Arroz", c, "KG");
+            s.setId(1L);
+            return Collections.singletonList(s);
+        });
+
+        when(subcategoriaRepository.findById(999L)).thenReturn(Optional.empty());
+        when(subcategoriaRepository.findByNombre("Inexistente")).thenReturn(Optional.empty());
     }
 
     @Test

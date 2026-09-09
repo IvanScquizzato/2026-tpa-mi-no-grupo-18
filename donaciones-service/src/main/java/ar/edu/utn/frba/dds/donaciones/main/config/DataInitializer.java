@@ -62,38 +62,38 @@ public class DataInitializer {
             if (categoriaRepository.findAll().isEmpty()) {
                 Categoria catAlimentos = new Categoria();
                 catAlimentos.setNombre("Alimentos");
-                categoriaRepository.guardar(catAlimentos);
+                categoriaRepository.save(catAlimentos);
 
                 Subcategoria subArroz = new Subcategoria("Arroz", catAlimentos, "KG");
-                subcategoriaRepository.guardar(subArroz);
+                subcategoriaRepository.save(subArroz);
                 catAlimentos.agregarSubcategoria(subArroz);
 
                 Subcategoria subArrozBlanco = new Subcategoria("Arroz Blanco", catAlimentos, "KG");
-                subcategoriaRepository.guardar(subArrozBlanco);
+                subcategoriaRepository.save(subArrozBlanco);
                 catAlimentos.agregarSubcategoria(subArrozBlanco);
 
                 Subcategoria subLeche = new Subcategoria("Leche Larga Vida", catAlimentos, "L");
-                subcategoriaRepository.guardar(subLeche);
+                subcategoriaRepository.save(subLeche);
                 catAlimentos.agregarSubcategoria(subLeche);
 
                 Categoria catVestimenta = new Categoria();
                 catVestimenta.setNombre("Vestimenta");
-                categoriaRepository.guardar(catVestimenta);
+                categoriaRepository.save(catVestimenta);
 
                 Subcategoria subCamperas = new Subcategoria("Camperas", catVestimenta, "UNIDADES");
-                subcategoriaRepository.guardar(subCamperas);
+                subcategoriaRepository.save(subCamperas);
                 catVestimenta.agregarSubcategoria(subCamperas);
 
                 Subcategoria subRopa = new Subcategoria("Ropa", catVestimenta, "UNIDADES");
-                subcategoriaRepository.guardar(subRopa);
+                subcategoriaRepository.save(subRopa);
                 catVestimenta.agregarSubcategoria(subRopa);
 
                 Categoria catMobiliario = new Categoria();
                 catMobiliario.setNombre("Mobiliario");
-                categoriaRepository.guardar(catMobiliario);
+                categoriaRepository.save(catMobiliario);
 
                 Subcategoria subSillas = new Subcategoria("Sillas", catMobiliario, "UNIDADES");
-                subcategoriaRepository.guardar(subSillas);
+                subcategoriaRepository.save(subSillas);
                 catMobiliario.agregarSubcategoria(subSillas);
             }
 
@@ -165,7 +165,7 @@ public class DataInitializer {
                     datosHumana.setApellido("Leche");
                     donanteLeche.setDatosDePersonaHumana(datosHumana);
                     donanteLeche.agregarContacto(new MedioDeContacto(TipoDeContacto.EMAIL, "donante.leche@example.com", true));
-                    donanteRepository.guardarDonante(donanteLeche);
+                    donanteRepository.save(donanteLeche);
                 }
 
                 Donacion donacionLeche = new Donacion();

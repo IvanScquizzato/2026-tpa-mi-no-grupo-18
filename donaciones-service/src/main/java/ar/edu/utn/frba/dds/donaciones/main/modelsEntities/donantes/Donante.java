@@ -40,7 +40,7 @@ public class Donante {
 
 // Almacenará "HUMANA" o "JURIDICA" en la base de datos. Queda pendiente argregar la logica para que se complete
   @Enumerated(jakarta.persistence.EnumType.STRING)
-  @Column(name = "tipoPersona", nullable = false)
+  @Column(name = "tipoPersona")
   private TipoPersona tipoPersona;
 
 
