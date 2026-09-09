@@ -30,7 +30,7 @@ import java.util.List;
 @Entity
 @Table(
     name = "formulario_de_donacion",
-    indexes = @Index(name = "idx_formulario_donante", columnList = "donante_id")
+    indexes = @Index(name = "idx_formulario_donante", columnList = "id_donante", unique = true)
 )
 @Getter
 @Setter

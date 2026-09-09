@@ -35,7 +35,14 @@ public class Humana {
 
   @Transient
   private Long id; //  con poner @Transient alcanza para ignorar este id y no persistirlo? porque existe este campo en 1er lugar? si ya hay un id en donante
-  @Column(nullable = false, name = "nombre")
+  /**
+   * No puede ser NOT NULL: Humana y Juridica son embeddables mutuamente excluyentes
+   * sobre la misma tabla donantes, y un donante juridico deja este bloque entero en null.
+   * Una columna NOT NULL adentro hace que Hibernate trate al embeddable como obligatorio
+   * y rechace el insert del donante juridico. La obligatoriedad segun tipoPersona se
+   * valida a nivel aplicacion.
+   */
+  @Column(name = "nombre")
   private String nombre;
 
   @Column(name = "apellido")

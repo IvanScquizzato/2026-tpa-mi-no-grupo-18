@@ -58,9 +58,15 @@ public class EntidadBeneficiaria {
     @JoinColumn(name="id_titularEntidadBeneficiaria", referencedColumnName="id_entidadBeneficiaria")
     private List<MedioDeContacto> contactos = new ArrayList<>();
 
+    /**
+     * Lado inverso: la FK vive en necesidades.entidad_beneficiaria_id, mapeada por
+     * Necesidad.entidadBeneficiaria. Usar mappedBy (y no un @JoinColumn propio) evita
+     * que la relacion quede duplicada en dos columnas distintas de la misma tabla.
+     * Para dar de alta una necesidad usar siempre agregarNecesidad, que sincroniza
+     * las dos puntas.
+     */
     @Getter(lombok.AccessLevel.NONE)
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name="id_entidadBeneficiaria", referencedColumnName="id_entidadBeneficiaria")
+    @OneToMany(mappedBy = "entidadBeneficiaria", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Necesidad> necesidades = new ArrayList<>();
 
     @Getter(AccessLevel.NONE)

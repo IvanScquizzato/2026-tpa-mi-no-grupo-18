@@ -21,6 +21,7 @@ import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
   private final NecesidadRepository necesidadRepository;
@@ -58,6 +60,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  @Transactional
   public EntidadBeneficiariaResponse crear(EntidadBeneficiariaRequest request) {
     EntidadBeneficiaria entidad = new EntidadBeneficiaria();
     this.actualizarDatosDesdeRequest(entidad, request);
@@ -66,6 +69,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  @Transactional
   public EntidadBeneficiariaResponse actualizar(Long id, EntidadBeneficiariaRequest request) {
     EntidadBeneficiaria entidad = this.obtenerEntidad(id);
     this.actualizarDatosDesdeRequest(entidad, request);
@@ -74,12 +78,14 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  @Transactional
   public void eliminar(Long id) {
     this.obtenerEntidad(id);
     this.entidadBeneficiariaRepository.deleteById(id);
   }
 
   @Override
+  @Transactional
   public void agregarNecesidad(Long id, NecesidadRequest request) {
     EntidadBeneficiaria entidad = this.obtenerEntidad(id);
     
@@ -122,6 +128,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  @Transactional
   public void eliminarNecesidad(Long id, Long idNecesidad) {
     EntidadBeneficiaria entidad = this.obtenerEntidad(id);
     boolean removed = entidad.getNecesidades().removeIf(n -> n.getId().equals(idNecesidad));
@@ -239,6 +246,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  @Transactional
   public void guardarEntidad(EntidadBeneficiaria entidadBeneficiaria){
     this.entidadBeneficiariaRepository.save(entidadBeneficiaria);
   }

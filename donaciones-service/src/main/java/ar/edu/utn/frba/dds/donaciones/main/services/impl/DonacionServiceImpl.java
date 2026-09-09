@@ -40,6 +40,7 @@ import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 
@@ -51,6 +52,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
+@Transactional(readOnly = true)
 public class DonacionServiceImpl implements DonacionService {
   private final DonacionRepository donacionRepository;
   private final DonanteService donanteService;
@@ -111,6 +113,7 @@ public class DonacionServiceImpl implements DonacionService {
 
 
   @Override
+  @Transactional
   public List<DonacionResponse> crearDonacion(CrearDonacionRequest request){
 
     this.donanteService.obtenerDonante(request.idDonante());
@@ -149,6 +152,7 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
+  @Transactional
   public DonacionResponse actualizarEstado(Long id, CambiarEstadoRequest request) {
     Donacion donacion = donacionRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
@@ -220,6 +224,7 @@ public class DonacionServiceImpl implements DonacionService {
   }
 
   @Override
+  @Transactional
   public void eliminarDonacion(Long id){
     this.donacionRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
@@ -261,6 +266,7 @@ public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion(){
             periodo.getFechaFin(),
             periodo.getCantidadDonada())).toList();
   }
+@Transactional
 public void realizarMatcheoDonaciones(){
   List<Necesidad> todasLasNecesidades = entidadBeneficiariaService.findAllNecesidades();
 
@@ -276,6 +282,7 @@ public void realizarMatcheoDonaciones(){
           });
 }
   @Override
+  @Transactional
   public void seleccionarNecesidad(Long idMatcheo,Long idNecesidadRecibidora, AdministradorRequest request){
     Necesidad necesidad = entidadBeneficiariaService.findByNecesidadId(idNecesidadRecibidora);
     MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new ResourceNotFoundException("No se encontró el matcheo con ID: " + idMatcheo));

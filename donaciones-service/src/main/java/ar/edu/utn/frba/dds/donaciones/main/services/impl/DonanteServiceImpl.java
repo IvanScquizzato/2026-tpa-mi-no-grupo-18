@@ -13,6 +13,7 @@ import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
@@ -26,6 +27,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 public class DonanteServiceImpl implements DonanteService {
 
   private final DonanteRepository donanteRepository;
@@ -86,6 +88,7 @@ public class DonanteServiceImpl implements DonanteService {
 
   //---------------------------------------Post del nuevo donante-------------------------------------------------------
   @Override
+  @Transactional
   public DonanteResponse agregarDonante(DonanteCreateRequest request){
     Donante donante = new Donante();
 
@@ -156,6 +159,7 @@ public class DonanteServiceImpl implements DonanteService {
 
   //-----------------------------------------Delete de un donante--------------------------------------------------------
   @Override
+  @Transactional
   public void eliminarDonante(Long id){
     this.donanteRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
@@ -191,8 +195,12 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId) {
-    List<MedioDeContacto> medioDeContactoPrincipal = this.donanteRepository.findById(usuariosId).get().getContactos();
-    return null;
+    Donante donante = this.obtenerDonante(usuariosId);
+    return donante.getContactos().stream()
+        .filter(MedioDeContacto::getEsPreferido)
+        .findFirst()
+        .orElseThrow(() -> new ResourceNotFoundException(
+            "El donante con id " + usuariosId + " no tiene un medio de contacto preferido"));
   }
 
   private String obtenerNombreDonante(Donante donante) {
