@@ -159,7 +159,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         });
     }
 
-    private void pasarPedirRutaATrue(List<DonacionEnEntrega> donaciones) {
+    private void pasarPedirRutaATrue(List<Donacion> donaciones) {
         donaciones.forEach(donacion -> {
             donacion.cambiarEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
             donacionRepository.guardar(donacion);
