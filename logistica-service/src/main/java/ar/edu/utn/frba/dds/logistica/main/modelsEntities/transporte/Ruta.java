@@ -6,11 +6,16 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
+
 @Getter
 @Setter
 @NoArgsConstructor
 @ToString
+@Entity("rutas")
 public class Ruta {
+    @Id
     private Long id;
     private Double distanciaARecorrer;
     private LocalDateTime fechaDeComienzoDeViaje;
@@ -22,7 +27,8 @@ public class Ruta {
     @Setter(AccessLevel.NONE)
     private List<EstadoDeLaRuta> estadosDeLaRuta = new ArrayList<>();
 
-    public Ruta(Long id, Double distanciaARecorrer, LocalDateTime fechaDeComienzoDeViaje, LocalDateTime fechaFinDeViaje, List<Parada> paradas, List<EstadoDeLaRuta> estadosDeLaRuta) {
+    public Ruta(Long id, Double distanciaARecorrer, LocalDateTime fechaDeComienzoDeViaje, LocalDateTime fechaFinDeViaje,
+            List<Parada> paradas, List<EstadoDeLaRuta> estadosDeLaRuta) {
         this.id = id;
         this.distanciaARecorrer = distanciaARecorrer;
         this.fechaDeComienzoDeViaje = fechaDeComienzoDeViaje;
@@ -30,7 +36,6 @@ public class Ruta {
         this.paradas = paradas != null ? new ArrayList<>(paradas) : new ArrayList<>();
         this.estadosDeLaRuta = estadosDeLaRuta != null ? new ArrayList<>(estadosDeLaRuta) : new ArrayList<>();
     }
-
 
     public void agregarParada(Parada parada) {
         this.paradas.add(parada);

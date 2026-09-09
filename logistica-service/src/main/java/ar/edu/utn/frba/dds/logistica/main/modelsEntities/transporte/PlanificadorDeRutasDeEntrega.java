@@ -13,6 +13,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -35,7 +36,8 @@ public class PlanificadorDeRutasDeEntrega {
     private OptimizadorRutasAdapter optimizadorRutasAdapter;
     private int maximoPorLote = 100;
 
-    public List<PlanificadorRutaRequest> generarLotes(List<Camion> camiones, List<EntidadBeneficiaria> entidadesBeneficiarias) {
+    public List<PlanificadorRutaRequest> generarLotes(List<Camion> camiones,
+            List<EntidadBeneficiaria> entidadesBeneficiarias) {
         List<PlanificadorRutaRequest> requests = new ArrayList<>();
         List<Truck> trucks = camiones.stream().map(this::toDtoTruck).toList();
         List<DeliveryYDonaciones> deliveries = new ArrayList<>();
@@ -43,12 +45,12 @@ public class PlanificadorDeRutasDeEntrega {
             double peso = 0;
             double volumen = 0;
             List<Donacion> donacionesParaDelivery = new ArrayList<>();
-            for (Donacion donacion : entidad.getDonacionesAsignadas().stream().filter(Donacion::estaListaParaPlanificar).toList()) {
+            for (Donacion donacion : entidad.getDonacionesAsignadas().stream().filter(Donacion::estaListaParaPlanificar)
+                    .toList()) {
                 double finalPeso = peso;
                 double finalVolumen = volumen;
-                if (camiones.stream().anyMatch(c ->
-                        c.getCapacidadEnKg() >= finalPeso + donacion.getPesoKg()
-                                && c.getVolumen() >= finalVolumen + donacion.getVolumen())) {
+                if (camiones.stream().anyMatch(c -> c.getCapacidadEnKg() >= finalPeso + donacion.getPesoKg()
+                        && c.getVolumen() >= finalVolumen + donacion.getVolumen())) {
                     donacionesParaDelivery.add(donacion);
                     peso += donacion.getPesoKg();
                     volumen += donacion.getVolumen();
@@ -78,24 +80,22 @@ public class PlanificadorDeRutasDeEntrega {
             requests.add(new PlanificadorRutaRequest(
                     UUID.randomUUID().toString(),
                     deliveries.subList(deliveryActual, deliveryActual + siguienteCorte),
-                    trucks
-            ));
+                    trucks));
             deliveryActual += siguienteCorte;
         }
         return requests;
     }
 
     public void solicitarPlanificacion(PlanificadorRutaRequest planificadorRutaRequest,
-                                       Integer horarioComienzo, Integer horarioFin,
-                                       Double warehouseLatitude, Double warehouseLongitude, String warehouseAddress) {
+            Integer horarioComienzo, Integer horarioFin,
+            Double warehouseLatitude, Double warehouseLongitude, String warehouseAddress) {
         RequestApiRutas apiRequest = crearRequestApi(
                 planificadorRutaRequest,
                 horarioComienzo,
                 horarioFin,
                 warehouseLatitude,
                 warehouseLongitude,
-                warehouseAddress
-        );
+                warehouseAddress);
         if (optimizadorRutasAdapter != null) {
             optimizadorRutasAdapter.solicitarPlanificacion(apiRequest);
         }
@@ -109,21 +109,22 @@ public class PlanificadorDeRutasDeEntrega {
     }
 
     public RequestApiRutas crearRequestApi(PlanificadorRutaRequest planificadorRutaRequest,
-                                          Integer horarioComienzo, Integer horarioFin,
-                                          Double warehouseLatitude, Double warehouseLongitude, String warehouseAddress) {
+            Integer horarioComienzo, Integer horarioFin,
+            Double warehouseLatitude, Double warehouseLongitude, String warehouseAddress) {
         return new RequestApiRutas(
                 planificadorRutaRequest.getRequestId(),
                 new TimeWindow(
-                        LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioComienzo, 0, 0)).format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")),
-                        LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioFin, 0, 0)).format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'"))),
+                        LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioComienzo, 0, 0))
+                                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")),
+                        LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioFin, 0, 0))
+                                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'"))),
                 new Warehouse(
                         warehouseLatitude,
                         warehouseLongitude,
-                        warehouseAddress
-                ),
-                planificadorRutaRequest.getDeliveriesYDonaciones().stream().map(DeliveryYDonaciones::getDelivery).toList(),
-                planificadorRutaRequest.getTrucks()
-        );
+                        warehouseAddress),
+                planificadorRutaRequest.getDeliveriesYDonaciones().stream().map(DeliveryYDonaciones::getDelivery)
+                        .toList(),
+                planificadorRutaRequest.getTrucks());
     }
 
     public Parada crearParada(StopPlan stop, Entrega entrega) {
@@ -150,7 +151,15 @@ public class PlanificadorDeRutasDeEntrega {
         entrega.setLatitud(delivery.latitude());
         entrega.setLongitud(delivery.longitude());
         entrega.setFueRecibidoPorLaEntidad(false);
-        donaciones.forEach(entrega::agregarDonacion);
+        for (Donacion donacion : donaciones) {
+            DonacionEnEntrega donacionEnEntrega = new DonacionEnEntrega(
+                    donacion.getId(),
+                    donacion.getSubcategoria(),
+                    donacion.getCantidad(),
+                    donacion.getPesoKg(),
+                    donacion.getDonanteId());
+            entrega.agregarDonacion(donacionEnEntrega);
+        }
         return entrega;
     }
 
@@ -158,8 +167,7 @@ public class PlanificadorDeRutasDeEntrega {
         return new Truck(
                 camion.getId().toString(),
                 camion.getCapacidadEnKg(),
-                camion.getVolumen()
-        );
+                camion.getVolumen());
     }
 
     private Delivery toDtoDelivery(EntidadBeneficiaria entidad, List<Donacion> donaciones) {
@@ -173,9 +181,9 @@ public class PlanificadorDeRutasDeEntrega {
                 deliveryCode,
                 entidad.getDireccion().getLatitud(),
                 entidad.getDireccion().getLongitud(),
-                entidad.getDireccion().getCalle() + " " + entidad.getDireccion().getAltura() + ", " + entidad.getDireccion().getCiudad().getNombre(),
+                entidad.getDireccion().getCalle() + " " + entidad.getDireccion().getAltura() + ", "
+                        + entidad.getDireccion().getCiudad().getNombre(),
                 donaciones.stream().mapToDouble(Donacion::getPesoKg).sum(),
-                donaciones.stream().mapToDouble(Donacion::getVolumen).sum()
-        );
+                donaciones.stream().mapToDouble(Donacion::getVolumen).sum());
     }
 }

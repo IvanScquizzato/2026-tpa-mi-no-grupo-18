@@ -63,6 +63,24 @@ services:
     networks:
       - donatrack
 
+  mongo:
+    image: mongo:7.0
+    container_name: donatrack-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - donatrack
+
   incentivos-service:
     build:
       context: .
@@ -121,6 +139,8 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mongo:
+        condition: service_healthy
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
@@ -130,6 +150,11 @@ services:
       SERVICES_INCENTIVOS_URL: http://incentivos-service:8081/incentivos-service
       XSIGNATURE: ${XSIGNATURE}
       CLIENT_SECRET: ${CLIENT_SECRET}
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      MONGO_USERNAME: ${MONGO_ROOT_USER:-donatrack}
+      MONGO_PASSWORD: ${MONGO_ROOT_PASSWORD:-donatrack}
+      MONGO_DATABASE: logistica
     ports:
       - "8083:8083"
     networks:
