@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class SubcategoriaRepositoryImpl {
+public class SubcategoriaRepositoryMemoria {
     private final List<Subcategoria> subcategorias = new ArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 

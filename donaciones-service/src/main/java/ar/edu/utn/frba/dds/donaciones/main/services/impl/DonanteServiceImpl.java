@@ -92,10 +92,12 @@ public class DonanteServiceImpl implements DonanteService {
     if (request instanceof HumanoCreateRequest humanoReq) {
       Humana humana = this.crearHumano(humanoReq);
       donante.setDatosDePersonaHumana(humana);
+      donante.setTipoPersona(TipoPersona.HUMANA);
       this.agregarContactos(donante, humanoReq.contactos());
     } else if (request instanceof JuridicoCreateRequest juridicoReq) {
       Juridica juridica = this.crearJuridica(juridicoReq);
       donante.setDatosDeEntidadRepresentada(juridica);
+      donante.setTipoPersona(TipoPersona.JURIDICA);
       this.agregarContactos(donante, juridicoReq.contactos());
     }
     this.donanteRepository.save(donante);

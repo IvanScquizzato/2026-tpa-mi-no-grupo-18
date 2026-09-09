@@ -6,10 +6,9 @@ import ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
-public class DonanteRepositoryImpl {
+public class DonanteRepositoryMemoria {
   private final List<Donante> donantes = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
