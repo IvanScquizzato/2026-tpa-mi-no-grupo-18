@@ -3,35 +3,33 @@ package ar.edu.utn.frba.dds.donaciones.main.repositories.impl;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.CategoriaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial;
-import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
-public class CategoriaRepositoryImpl implements CategoriaRepository {
+public class CategoriaRepositoryMemoria {
     private final List<Categoria> categorias = new ArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
-    @Override
+    //@Override
     public List<Categoria> findAll() {
         return new ArrayList<>(categorias);
     }
 
-    @Override
+    //@Override
     public Optional<Categoria> findById(Long id) {
         if (id == null) return Optional.empty();
         return categorias.stream().filter(c -> id.equals(c.getId())).findFirst();
     }
 
-    @Override
+    //@Override
     public Optional<Categoria> findByNombre(String nombre) {
         if (nombre == null) return Optional.empty();
         return categorias.stream().filter(c -> c.getNombre() != null && c.getNombre().equalsIgnoreCase(nombre)).findFirst();
     }
 
-    @Override
+    //@Override
     public Long guardar(Categoria categoria) {
         if (categoria.getId() == null) {
             categoria.setId(generadorId.siguiente());
@@ -43,7 +41,7 @@ public class CategoriaRepositoryImpl implements CategoriaRepository {
         return categoria.getId();
     }
 
-    @Override
+    //@Override
     public void eliminar(Long id) {
         if (id != null) {
             categorias.removeIf(c -> id.equals(c.getId()));

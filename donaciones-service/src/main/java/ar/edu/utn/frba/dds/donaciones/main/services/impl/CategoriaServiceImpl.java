@@ -9,11 +9,13 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategori
 import ar.edu.utn.frba.dds.donaciones.main.repositories.CategoriaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.CategoriaService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 public class CategoriaServiceImpl implements CategoriaService {
     private final CategoriaRepository categoriaRepository;
 
@@ -35,25 +37,28 @@ public class CategoriaServiceImpl implements CategoriaService {
     }
 
     @Override
+    @Transactional
     public CategoriaResponse crear(CategoriaRequest request) {
         Categoria categoria = new Categoria();
         categoria.setNombre(request.nombre());
-        categoriaRepository.guardar(categoria);
+        categoriaRepository.save(categoria);
         return mapearCategoriaResponse(categoria);
     }
 
     @Override
+    @Transactional
     public CategoriaResponse actualizar(Long id, CategoriaRequest request) {
         Categoria categoria = buscarEntidadPorId(id);
         categoria.setNombre(request.nombre());
-        categoriaRepository.guardar(categoria);
+        categoriaRepository.save(categoria);
         return mapearCategoriaResponse(categoria);
     }
 
     @Override
+    @Transactional
     public void eliminar(Long id) {
         buscarEntidadPorId(id);
-        categoriaRepository.eliminar(id);
+        categoriaRepository.deleteById(id);
     }
 
     @Override
@@ -69,8 +74,9 @@ public class CategoriaServiceImpl implements CategoriaService {
     }
 
     @Override
+    @Transactional
     public Long guardar(Categoria categoria) {
-        return categoriaRepository.guardar(categoria);
+        return categoriaRepository.save(categoria).getId();
     }
 
     private CategoriaResponse mapearCategoriaResponse(Categoria categoria) {

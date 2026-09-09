@@ -1,8 +1,12 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.converters.PeriodConverter;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.converters.TipoNecesidadConverter;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
+import jakarta.persistence.*;
+
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import lombok.AccessLevel;
@@ -19,19 +23,78 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity @Table(name = "Necesidades")
 public class Necesidad {
+    @Id @GeneratedValue( strategy = GenerationType.IDENTITY )
     private Long id;
+
+    public Necesidad(Double cantidad, Double cantidadDonadaTotal, LocalDate fechaCreacion, Subcategoria subcategoria, String descripcion, TipoNecesidad tipoDeNecesidad, String UnidadDeMedida, Period periodoCorrespondiente, LocalDate inicioRecurrencia, EntidadBeneficiaria entidadBeneficiaria, List<Periodo> historialPeriodos, Double cantidadDonada, Donacion donacion) {
+        this.cantidad = cantidad;
+        this.cantidadDonadaTotal = cantidadDonadaTotal;
+        this.fechaCreacion = fechaCreacion;
+        this.subcategoria = subcategoria;
+        this.descripcion = descripcion;
+        this.tipoDeNecesidad = tipoDeNecesidad;
+        this.UnidadDeMedida = UnidadDeMedida;
+        this.periodoCorrespondiente = periodoCorrespondiente;
+        this.inicioRecurrencia = inicioRecurrencia;
+        this.entidadBeneficiaria = entidadBeneficiaria;
+        this.historialPeriodos = historialPeriodos;
+        this.cantidadDonada = cantidadDonada;
+        this.donacion = donacion;
+    }
+
+    @Column(name = "cantidad")
     private Double cantidad;
+
+    @Column(name = "cantidad_donada_total")
     private Double cantidadDonadaTotal = 0.0;
+
+    @Column(name = "fecha_creacion")
     private LocalDate fechaCreacion;
+
+    @ManyToOne( fetch = FetchType.LAZY )
+    @JoinColumn( name = "subcategoria_id" )
     private Subcategoria subcategoria;
+
+    @Column( name = "descripcion" )
     private String descripcion;
+
+    @Convert( converter = TipoNecesidadConverter.class )
+    @Column( name = "tipo_necesidad" )
     private TipoNecesidad tipoDeNecesidad;
+
+    @Column( name = "unidad_medida")
     private String UnidadDeMedida;
+
+    @Convert( converter = PeriodConverter.class )
+    @Column( name = "periodo_correspondiente" )
     private Period periodoCorrespondiente;
+
+    @Column( name = "inicio_recurrencia" )
     private LocalDate inicioRecurrencia;
+
+    @ManyToOne( fetch = FetchType.LAZY)
+    @JoinColumn( name = "entidad_beneficiaria_id")
     private EntidadBeneficiaria entidadBeneficiaria;
+
+    @OneToMany(
+            mappedBy = "necesidad",
+            cascade = CascadeType.REMOVE
+    )
     private List<Periodo> historialPeriodos = new ArrayList<>();
+
+    // Se pasó de Periodo a esta entidad
+    @Column(name="cantidad_donada", columnDefinition = "FLOAT")
+    private Double cantidadDonada;
+
+    // No estaba implementado en el modelo de objetos, pero sí en el modelo de datos
+    @OneToOne( fetch = FetchType.LAZY)
+    @JoinColumn(
+            name="donacion_id",
+            referencedColumnName = "id"
+    )
+    private Donacion donacion;
 
     public List<Donacion> getDonacionesUltimoTrimestreDeEntidad(){
         return entidadBeneficiaria.ultimasDonacionesDelTrimestre();

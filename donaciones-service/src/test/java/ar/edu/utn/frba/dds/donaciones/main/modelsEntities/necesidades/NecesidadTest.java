@@ -119,7 +119,7 @@ class NecesidadTest {
       Periodo ultimoPeriodo = necesidad.getUltimoPeriodo();
 
       assertNotNull(ultimoPeriodo);
-      assertEquals(0L, ultimoPeriodo.getId());
+      assertNull(ultimoPeriodo.getId(), "El ID debería ser null antes de persistir");
       assertEquals(inicio, ultimoPeriodo.getFechaInicio());
       assertEquals(inicio.plusDays(10), ultimoPeriodo.getFechaFin());
       assertEquals(0.0, ultimoPeriodo.getCantidadDonada());
@@ -185,7 +185,7 @@ class NecesidadTest {
 
       // Este test prueba la lógica desde la clase Donacion
       Donacion donacion = new Donacion();
-      donacion.setPeriodo(new Periodo(1L, Period.ofDays(10), LocalDate.now(), 0.0));
+      donacion.setPeriodo(new Periodo(Period.ofDays(10), LocalDate.now(), 0.0));
 
       // Espiamos la necesidad (usamos un spy en vez de mock para poder verificar llamadas sin perder el estado real)
       Necesidad necesidadSpy = spy(necesidad);

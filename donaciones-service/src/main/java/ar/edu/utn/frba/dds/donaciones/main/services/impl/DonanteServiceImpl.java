@@ -13,6 +13,7 @@ import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
@@ -26,6 +27,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 public class DonanteServiceImpl implements DonanteService {
 
   private final DonanteRepository donanteRepository;
@@ -86,19 +88,22 @@ public class DonanteServiceImpl implements DonanteService {
 
   //---------------------------------------Post del nuevo donante-------------------------------------------------------
   @Override
+  @Transactional
   public DonanteResponse agregarDonante(DonanteCreateRequest request){
     Donante donante = new Donante();
 
     if (request instanceof HumanoCreateRequest humanoReq) {
       Humana humana = this.crearHumano(humanoReq);
       donante.setDatosDePersonaHumana(humana);
+      donante.setTipoPersona(TipoPersona.HUMANA);
       this.agregarContactos(donante, humanoReq.contactos());
     } else if (request instanceof JuridicoCreateRequest juridicoReq) {
       Juridica juridica = this.crearJuridica(juridicoReq);
       donante.setDatosDeEntidadRepresentada(juridica);
+      donante.setTipoPersona(TipoPersona.JURIDICA);
       this.agregarContactos(donante, juridicoReq.contactos());
     }
-    this.donanteRepository.guardarDonante(donante);
+    this.donanteRepository.save(donante);
     DonanteResponse donanteResponse = this.mapear(donante);
     this.incentivosClient.agregarDonante(donanteResponse);
     return donanteResponse;
@@ -111,7 +116,7 @@ public class DonanteServiceImpl implements DonanteService {
     if (juridicaRequest.tipoJuridica() != null) {
       TipoPersonaJuridica tipo = new TipoPersonaJuridica();
       tipo.setTipo(juridicaRequest.tipoJuridica());
-      juridica.setTipoJuridicia(tipo);
+      juridica.setTipoJuridica(tipo);
     }
     this.agregarRepresentantes(juridica, juridicaRequest.representantes());
     return juridica;
@@ -154,10 +159,11 @@ public class DonanteServiceImpl implements DonanteService {
 
   //-----------------------------------------Delete de un donante--------------------------------------------------------
   @Override
+  @Transactional
   public void eliminarDonante(Long id){
     this.donanteRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
-    this.donanteRepository.eliminarDonante(id);
+    this.donanteRepository.deleteById(id);
   }
   //-----------------------------------------Delete de un donante--------------------------------------------------------
 
@@ -167,7 +173,7 @@ public class DonanteServiceImpl implements DonanteService {
     List<Donante> donantes = donanteRepository.findAll();
 
     for (Donante donante : donantes) {
-      List<Donacion> donacionesDelDonante = donacionRepository.findByIdOwner(donante.getId());
+      List<Donacion> donacionesDelDonante = donacionRepository.findByIdDonante(donante.getId());
 
       Optional<Donacion> ultimaDonacion = donacionesDelDonante.stream()
           .max(Comparator.comparing(Donacion::getFechaDeCreacion));
@@ -189,8 +195,12 @@ public class DonanteServiceImpl implements DonanteService {
 
   @Override
   public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId) {
-    List<MedioDeContacto> medioDeContactoPrincipal = this.donanteRepository.findById(usuariosId).get().getContactos();
-    return null;
+    Donante donante = this.obtenerDonante(usuariosId);
+    return donante.getContactos().stream()
+        .filter(MedioDeContacto::getEsPreferido)
+        .findFirst()
+        .orElseThrow(() -> new ResourceNotFoundException(
+            "El donante con id " + usuariosId + " no tiene un medio de contacto preferido"));
   }
 
   private String obtenerNombreDonante(Donante donante) {
