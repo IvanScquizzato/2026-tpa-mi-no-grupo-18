@@ -210,10 +210,10 @@ public class DataInitializer {
                     donacionLeche.setNecesidad(necesidadLeche);
                     entidad.agregarDonacion(donacionLeche);
                     
-                    entidadBeneficiariaRepository.guardar(entidad);
+                    entidadBeneficiariaRepository.save(entidad);
                 }
                 
-                donacionRepository.guardar(donacionLeche);
+                donacionRepository.save(donacionLeche);
             }
 
             // 4. FORZAR MATCHMAKING INICIAL

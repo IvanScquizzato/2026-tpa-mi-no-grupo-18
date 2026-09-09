@@ -36,5 +36,4 @@ public class EstadoDeUnaDonacion {
   @Column( name = "autor_del_cambio" )
   private String autorDelCambioDeEstado;
 
-
 }

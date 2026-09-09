@@ -11,27 +11,26 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Repository
-public class DonacionRepositoryImpl implements DonacionRepository {
+public class DonacionRepositoryImpl {
   private final List<Donacion> donaciones = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
-  @Override
+  //@Override
   public List<Donacion> findAll(){
     return new ArrayList<>(donaciones);
   }
 
-  @Override
+  //@Override
   public Optional<Donacion> findById(Long id){
     return donaciones.stream().filter(donacion -> donacion.getId().equals(id)).findFirst();
   }
 
-  @Override
+  //@Override
   public List<Donacion> findByIdOwner(Long idOwner){
     return donaciones.stream().filter(donacion -> donacion.getIdDonante().equals(idOwner)).collect(Collectors.toList());
   }
 
-  @Override
+  //@Override
   public Long guardar(Donacion donacion){
     if(donacion.getId() == null){
       donacion.setId(generadorId.siguiente());
@@ -45,7 +44,7 @@ public class DonacionRepositoryImpl implements DonacionRepository {
     return donacion.getId();
   }
 
-  @Override
+  //@Override
   public void eliminarDonacion(Long id){
     donaciones.removeIf(donacion -> donacion.getId().equals(id));
   }

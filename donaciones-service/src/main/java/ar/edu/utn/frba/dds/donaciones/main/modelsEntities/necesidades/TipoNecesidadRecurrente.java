@@ -51,7 +51,6 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
         if (periodos.isEmpty()){
           periodos.add(
               new Periodo(
-                  0L,
                   necesidad.getPeriodoCorrespondiente(),
                   necesidad.getInicioRecurrencia(),
                   0.0)
@@ -60,7 +59,6 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
         else{
           periodos.add(
               new Periodo(
-                  (long) periodos.size(),
                   necesidad.getPeriodoCorrespondiente(),
                   periodos.getLast().getFechaFin(),
                   0.0)

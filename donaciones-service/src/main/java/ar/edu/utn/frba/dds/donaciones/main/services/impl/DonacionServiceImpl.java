@@ -106,7 +106,7 @@ public class DonacionServiceImpl implements DonacionService {
   public List<DonacionResponse> obtenerDonaciones(Long id){
     //Validamos que el donante exista antes de buscar sus donaciones
     this.donanteService.obtenerDonante(id);
-    return donacionRepository.findByIdOwner(id).stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
+    return donacionRepository.findByIdDonante(id).stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
   }
 
 
@@ -125,7 +125,7 @@ public class DonacionServiceImpl implements DonacionService {
     donaciones.forEach(donacion -> {
       donacion.setIdDonante(request.idDonante());
       donacion.setDescripcionGeneral(request.descripcionGeneral());
-      Long idDonacion = this.donacionRepository.guardar(donacion);
+      Donacion guardada = this.donacionRepository.save(donacion);
 
       String subcategoriaNombre = donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría";
       String categoriaNombre = (donacion.getSubcategoria() != null && donacion.getSubcategoria().getCategoria() != null)
@@ -133,7 +133,7 @@ public class DonacionServiceImpl implements DonacionService {
               : "Sin categoría";
 
       this.incentivosClient.agregarDonacion(
-              idDonacion,
+              guardada.getId(),
               request.idDonante(),
               donacion.getCantidad(),
               subcategoriaNombre,
@@ -178,7 +178,7 @@ public class DonacionServiceImpl implements DonacionService {
       }
     }
 
-    this.donacionRepository.guardar(donacion);
+    this.donacionRepository.save(donacion);
     return this.mapearDonacionResponse(donacion);
   }
 
@@ -223,7 +223,7 @@ public class DonacionServiceImpl implements DonacionService {
   public void eliminarDonacion(Long id){
     this.donacionRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
-    this.donacionRepository.eliminarDonacion(id);
+    this.donacionRepository.deleteById(id);
   }
 
 @Override
@@ -295,7 +295,7 @@ public void realizarMatcheoDonaciones(){
 
     this.entidadBeneficiariaService.guardarEntidad(necesidad.getEntidadBeneficiaria());
 
-    donacionRepository.guardar(donacion);
+    donacionRepository.save(donacion);
     
     try {
         incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());

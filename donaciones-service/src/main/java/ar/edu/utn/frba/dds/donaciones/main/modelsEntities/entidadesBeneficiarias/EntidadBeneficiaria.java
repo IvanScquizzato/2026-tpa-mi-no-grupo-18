@@ -59,7 +59,7 @@ public class EntidadBeneficiaria {
     private List<MedioDeContacto> contactos = new ArrayList<>();
 
     @Getter(lombok.AccessLevel.NONE)
-    @OneToMany(cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name="id_entidadBeneficiaria", referencedColumnName="id_entidadBeneficiaria")
     private List<Necesidad> necesidades = new ArrayList<>();
 
@@ -107,6 +107,7 @@ public class EntidadBeneficiaria {
     }
 
     public void agregarNecesidad(Necesidad necesidad) {
+        necesidad.setEntidadBeneficiaria(this);
         this.necesidades.add(necesidad);
     }
 
