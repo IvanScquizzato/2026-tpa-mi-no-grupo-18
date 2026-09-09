@@ -8,6 +8,8 @@ import com.mongodb.client.MongoClients;
 import dev.morphia.Datastore;
 import dev.morphia.Morphia;
 
+import java.util.List;
+
 @Configuration
 public class MorphiaConfig {
 
@@ -26,10 +28,11 @@ public class MorphiaConfig {
   public Datastore datastore() {
     String connectionString = String.format("mongodb://%s:%s@%s:%s", username, password, host, port);
     MongoClient mongoClient = MongoClients.create(connectionString);
-    Datastore datastore = Morphia.createDatastore(mongoClient, database);
-    datastore.getMapper().mapPackage("ar.edu.utn.frba.dds.logistica.main.modelsEntities"); // le dice a Morphia dónde
-                                                                                           // buscar las clases @Entity
-    datastore.ensureIndexes();
-    return datastore;
+
+    dev.morphia.config.MorphiaConfig config = dev.morphia.config.MorphiaConfig.load()
+        .database(database)
+        .packages(List.of("ar.edu.utn.frba.dds.logistica.main.modelsEntities"));
+
+    return Morphia.createDatastore(mongoClient, config);
   }
 }

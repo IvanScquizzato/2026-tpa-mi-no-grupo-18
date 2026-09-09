@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.web.service.annotation.GetExchange;
+import dev.morphia.annotations.Entity;
 
 import java.util.List;
 
@@ -14,6 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Setter
+@Entity
 public class DeliveryYDonaciones {
     Delivery delivery;
     List<Donacion> donaciones;
