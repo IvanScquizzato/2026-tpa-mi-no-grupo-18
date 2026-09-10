@@ -22,6 +22,8 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.EstadoDeBienNoPerecedero;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.SegmentadorDeFormularioDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Juridica;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
@@ -371,10 +373,10 @@ public void realizarMatcheoDonaciones(){
   }
 
   private String obtenerNombreDonante(Donante donante) {
-    if (donante.getDatosDePersonaHumana() != null) {
-        return donante.getDatosDePersonaHumana().getNombre() + " " + donante.getDatosDePersonaHumana().getApellido();
-    } else if (donante.getDatosDeEntidadRepresentada() != null) {
-        return donante.getDatosDeEntidadRepresentada().getRazonSocial();
+    if (donante instanceof Humana h) {
+        return h.getNombre() + " " + h.getApellido();
+    } else if (donante instanceof Juridica j) {
+        return j.getRazonSocial();
     }
     return "Donante";
   }

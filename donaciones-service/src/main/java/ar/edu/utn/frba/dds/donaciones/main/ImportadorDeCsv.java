@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+// TODO charlarlo con Agus, esto está deprecado?
 @NoArgsConstructor
 public class ImportadorDeCsv {
     public List<Donante> ImportarCsv(MultipartFile file) {
@@ -56,28 +57,19 @@ public class ImportadorDeCsv {
     }
 
     private Donante mapearDonante(CSVRecord record) {
-        Donante donante = new Donante();
+        String tipoPersona = record.get("TipoPersona").trim().toUpperCase();
 
-        String tipoPersona = record.get("TipoPersona");
+        Donante donante;
         if (Objects.equals(tipoPersona, "HUMANA")) {
-            Humana humana = mapearHumana(record.get("Nombre/Razón Social"), record.get("Documento"));
-            donante.setDatosDePersonaHumana(humana);
+            donante = mapearHumana(record.get("Nombre/Razón Social"), record.get("Documento"));
         } else if (Objects.equals(tipoPersona, "JURIDICA")) {
-            Juridica juridica = mapearJuridica(record.get("Nombre/Razón Social"), record.get("Documento"));
-            donante.setDatosDeEntidadRepresentada(juridica);
+            donante = mapearJuridica(record.get("Nombre/Razón Social"), record.get("Documento"));
         } else {
             throw new IllegalArgumentException("Tipo de persona inválido: " + tipoPersona);
         }
 
-        if (!Objects.equals(record.get("Email"), "")) {
-            MedioDeContacto contacto = new MedioDeContacto(TipoDeContacto.EMAIL, record.get("Email"), true);
-            donante.agregarContacto(contacto);
-        }
-
-        if (!Objects.equals(record.get("Teléfono"), "")) {
-            MedioDeContacto contacto = new MedioDeContacto(TipoDeContacto.TELEFONO, record.get("Teléfono"), true);
-            donante.agregarContacto(contacto);
-        }
+        agregarContactoSiPresente(donante, TipoDeContacto.EMAIL, record.get("Email"));
+        agregarContactoSiPresente(donante, TipoDeContacto.TELEFONO, record.get("Teléfono"));
 
         return donante;
     }
@@ -102,17 +94,22 @@ public class ImportadorDeCsv {
 
     private void imprimirDonantesImportados(List<Donante> donantes) {
         for (Donante donante : donantes) {
-            if (donante.getDatosDePersonaHumana() != null) {
-                System.out.print(donante.getDatosDePersonaHumana().getNombre() + " ");
-                System.out.print(donante.getDatosDePersonaHumana().getApellido() + " ");
-            } else if (donante.getDatosDeEntidadRepresentada() != null) {
-                System.out.print(donante.getDatosDeEntidadRepresentada().getRazonSocial() + " ");
+            if (donante instanceof Humana h) {
+                System.out.print(h.getNombre() + " " + h.getApellido());
+            } else if (donante instanceof Juridica j) {
+                System.out.print(j.getRazonSocial() + " ");
             }
 
             if (!donante.getContactos().isEmpty()) {
-                System.out.print(donante.getContactos().get(0).getValorDelContacto());
+                System.out.print(donante.getContactos().getFirst().getValorDelContacto());
             }
             System.out.println();
+        }
+    }
+
+    private void agregarContactoSiPresente(Donante donante, TipoDeContacto tipoDeContacto, String valor) {
+        if (valor != null && !valor.isBlank()) {
+            donante.agregarContacto(new MedioDeContacto(tipoDeContacto, valor.trim(), true));
         }
     }
 }

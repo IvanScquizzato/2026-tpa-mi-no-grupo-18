@@ -169,12 +169,9 @@ public class DataInitializer {
                 // Donación 3: Leche Larga Vida (asignada a Entidad 1L, estado LISTA_PARA_ENTREGAR).
                 // Los ids los asigna la base (IDENTITY). Fijarlos a mano hace que Spring Data
                 // considere la entidad detached y haga merge sobre una fila que no existe.
-                Donante donanteLeche = new Donante();
-                Humana datosHumana = new Humana();
-                datosHumana.setNombre("Juan");
-                datosHumana.setApellido("Leche");
-                donanteLeche.setDatosDePersonaHumana(datosHumana);
-                donanteLeche.setTipoPersona(TipoPersona.HUMANA);
+                Humana donanteLeche = new Humana();
+                donanteLeche.setNombre("Juan");
+                donanteLeche.setApellido("Leche");
                 donanteLeche.agregarContacto(new MedioDeContacto(TipoDeContacto.EMAIL, "donante.leche@example.com", true));
                 donanteRepository.save(donanteLeche);
 

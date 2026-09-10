@@ -52,11 +52,11 @@ public class DonanteServiceImpl implements DonanteService {
   private DonanteResponse mapear(Donante donante){
     String nombre;
     String tipo;
-    if (donante.getDatosDePersonaHumana() != null) {
-      nombre = donante.getDatosDePersonaHumana().getNombre() + " " + donante.getDatosDePersonaHumana().getApellido();
+    if (donante instanceof Humana h) {
+      nombre = h.getNombre() + " " + h.getApellido();
       tipo = "HUMANA";
-    } else if (donante.getDatosDeEntidadRepresentada() != null) {
-      nombre = donante.getDatosDeEntidadRepresentada().getRazonSocial();
+    } else if (donante instanceof Juridica j) {
+      nombre = j.getRazonSocial();
       tipo = "JURIDICA";
     } else {
       nombre = "Sin nombre";
@@ -90,18 +90,16 @@ public class DonanteServiceImpl implements DonanteService {
   @Override
   @Transactional
   public DonanteResponse agregarDonante(DonanteCreateRequest request){
-    Donante donante = new Donante();
 
+    Donante donante;
     if (request instanceof HumanoCreateRequest humanoReq) {
-      Humana humana = this.crearHumano(humanoReq);
-      donante.setDatosDePersonaHumana(humana);
-      donante.setTipoPersona(TipoPersona.HUMANA);
+      donante = this.crearHumano(humanoReq);
       this.agregarContactos(donante, humanoReq.contactos());
     } else if (request instanceof JuridicoCreateRequest juridicoReq) {
-      Juridica juridica = this.crearJuridica(juridicoReq);
-      donante.setDatosDeEntidadRepresentada(juridica);
-      donante.setTipoPersona(TipoPersona.JURIDICA);
+      donante = this.crearJuridica(juridicoReq);
       this.agregarContactos(donante, juridicoReq.contactos());
+    } else {
+      throw new IllegalArgumentException("Tipo de donante desconocido: " + request.getClass());
     }
     this.donanteRepository.save(donante);
     DonanteResponse donanteResponse = this.mapear(donante);
@@ -204,10 +202,10 @@ public class DonanteServiceImpl implements DonanteService {
   }
 
   private String obtenerNombreDonante(Donante donante) {
-    if (donante.getDatosDePersonaHumana() != null) {
-      return donante.getDatosDePersonaHumana().getNombre() + " " + donante.getDatosDePersonaHumana().getApellido();
-    } else if (donante.getDatosDeEntidadRepresentada() != null) {
-      return donante.getDatosDeEntidadRepresentada().getRazonSocial();
+    if (donante instanceof Humana h) {
+      return h.getNombre() + " " + h.getApellido();
+    } else if (donante instanceof Juridica j) {
+      return j.getRazonSocial();
     }
     return "Donante";
   }

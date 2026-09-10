@@ -1,11 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,8 +13,9 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Embeddable
-public class Juridica {
+@Entity
+@DiscriminatorValue("juridica")
+public class Juridica extends Donante {
 
   @Column(name="razonSocial")
   private String razonSocial;
@@ -36,9 +32,5 @@ public class Juridica {
 
   public void agregarRepresentante(Representante representante) {
     this.representantes.add(representante);
-  }
-
-  public List<Representante> getRepresentantes() {
-    return this.representantes;
   }
 }
