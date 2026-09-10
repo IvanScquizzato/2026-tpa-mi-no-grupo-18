@@ -14,23 +14,23 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@DiscriminatorValue("juridica")
+@DiscriminatorValue("JURIDICA")
 public class Juridica extends Donante {
 
-  @Column(name="razonSocial")
-  private String razonSocial;
+    @Column(name = "razonSocial")
+    private String razonSocial;
 
-  @Embedded
-  private TipoPersonaJuridica tipoJuridica;
+    @Embedded
+    private TipoPersonaJuridica tipoJuridica;
 
-  @Column(name="rubro")
-  private String rubro;
+    @Column(name = "rubro")
+    private String rubro;
 
-  @OneToMany(cascade = CascadeType.ALL)
-  @JoinColumn(name="id_donantePersonaJuridicaRepresentado", referencedColumnName="id_donante")
-  private List<Representante> representantes = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_donantePersonaJuridicaRepresentado", referencedColumnName = "id_donante")
+    private List<Representante> representantes = new ArrayList<>();
 
-  public void agregarRepresentante(Representante representante) {
-    this.representantes.add(representante);
-  }
+    public void agregarRepresentante(Representante representante) {
+        this.representantes.add(representante);
+    }
 }

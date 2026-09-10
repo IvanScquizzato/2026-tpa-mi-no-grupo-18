@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
-
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,21 +17,21 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@DiscriminatorValue("humana")
-public class Humana extends Donante{
+@DiscriminatorValue("HUMANA")
+public class Humana extends Donante {
 
-  @Column(name = "nombre")
-  private String nombre;
+    @Column(name = "nombre")
+    private String nombre;
 
-  @Column(name = "apellido")
-  private String apellido;
+    @Column(name = "apellido")
+    private String apellido;
 
-  @Column(name = "fechaDeNacimiento")
-  private LocalDate fechaDeNacimiento;
-  @Column(name = "genero")
-  private String genero;
-  @Column(name="numeroDeDocumento")
-  private String numeroDeDocumento;
-  @Embedded
-  private Direccion direccion;
+    @Column(name = "fechaDeNacimiento")
+    private LocalDate fechaDeNacimiento;
+    @Column(name = "genero")
+    private String genero;
+    @Column(name = "numeroDeDocumento")
+    private String numeroDeDocumento;
+    @Embedded
+    private Direccion direccion;
 }
