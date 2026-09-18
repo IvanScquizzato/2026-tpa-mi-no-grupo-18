@@ -1,0 +1,44 @@
+<html th:replace="~{layout/base :: html}">
+<nav th:fragment="listaNavegacion" class="navegacionPrincipal" aria-label="Menú principal">
+  <ul class="listaNavegacion">
+    <li><a th:href="@{/personaAdministradora/registrarDonante}" class="enlaceNavegacion" th:classappend="${vistaActual == 'registrarDonante'} ? 'enlaceNavegacionActivo'">Registrar donante</a></li>
+    <li><a th:href="@{/personaAdministradora/actualizarDonaciones}" class="enlaceNavegacion" th:classappend="${vistaActual == 'actualizarDonaciones'} ? 'enlaceNavegacionActivo'">Actualizar donaciones</a></li>
+    <li><a th:href="@{/personaAdministradora/registrarDonacion}" class="enlaceNavegacion" th:classappend="${vistaActual == 'registrarDonacion'} ? 'enlaceNavegacionActivo'">Registrar donaciones</a></li>
+    <li><a th:href="@{/personaAdministradora/camiones}" class="enlaceNavegacion" th:classappend="${vistaActual == 'camiones'} ? 'enlaceNavegacionActivo'">Camiones</a></li>
+    <li><a th:href="@{/personaAdministradora/ranking}" class="enlaceNavegacion" th:classappend="${vistaActual == 'ranking'} ? 'enlaceNavegacionActivo'">Ranking</a></li>
+  </ul>
+</nav>
+
+<a th:fragment="botonUnirse">
+
+</a>
+<a th:fragment="botonUnirseMovil">
+
+</a>
+<div th:fragment="perfilOpciones">
+  <a href="#" class="enlaceDesplegable enlaceDeshabilitado" aria-disabled="true">
+    <i class="fas fa-receipt"></i> Mis donaciones (Próximamente)
+  </a>
+  <a href="#" class="enlaceDesplegable enlaceDeshabilitado" aria-disabled="true">
+    <i class="fas fa-building-ngo"></i> Entidades (Próximamente)
+  </a>
+  <a href="#" class="enlaceDesplegable enlaceDeshabilitado" aria-disabled="true">
+    <i class="fas fa-gift"></i> Incentivos (Próximamente)
+  </a>
+  <a href="login.html" class="enlaceDesplegable">
+    <i class="fas fa-right-to-bracket"></i> Iniciar sesión
+  </a>
+</div>
+<ul th:fragment="listaMovil" class="listaMovil">
+  <li><a th:href="@{/}" class="enlaceMovil">Inicio</a></li>
+  <li><a th:href="@{/quienesSomos}" class="enlaceMovil">Quiénes Somos</a></li>
+  <li><a th:href="@{/programas}" class="enlaceMovil">Programas</a></li>
+  <li><a th:href="@{/proyectos}" class="enlaceMovil">Proyectos</a></li>
+  <li><a th:href="@{/empresas}" class="enlaceMovil">Empresas</a></li>
+  <li><hr class="divisorMenuMovil"></li>
+  <li><a href="../../PersonaDonante/indexs/misDonaciones.html" class="enlaceMovil"><i class="fas fa-receipt"></i> Mis donaciones</a></li>
+  <li><a href="../../PersonaDonante/indexs/entidadesBeneficiarias.html" class="enlaceMovil"><i class="fas fa-building-ngo"></i> Entidades</a></li>
+  <li><a href="../../PersonaDonante/indexs/incentivos.html" class="enlaceMovil"><i class="fas fa-gift"></i> Incentivos</a></li>
+  <li><a href="../../PersonaDonante/indexs/mapaDonaciones.html" class="enlaceMovil"><i class="fas fa-map-location-dot"></i> Mapa de donaciones</a></li>
+</ul>
+</html>

@@ -1,20 +1,19 @@
 <html th:replace="~{layout/base :: html}">
-
     <nav th:fragment="listaNavegacion" class="navegacionPrincipal" aria-label="Menú principal">
-        <ul  class="listaNavegacion" class="navegacionPrincipal" aria-label="Menú principal">
-            <li><a href="#" class="enlaceNavegacion enlaceNavegacionActivo">Inicio</a></li>
-            <li><a href="quienesSomos.html" class="enlaceNavegacion">Quiénes Somos</a></li>
-            <li><a href="programas.html" class="enlaceNavegacion">Programas</a></li>
-            <li><a href="#proyectos" class="enlaceNavegacion">Proyectos</a></li>
-            <li><a href="empresas.html" class="enlaceNavegacion">Empresas</a></li>
+        <ul  class="listaNavegacion" aria-label="Menú principal">
+            <li><a th:href="@{/}" class="enlaceNavegacion" th:classappend="${vistaActual == 'inicio'} ? 'enlaceNavegacionActivo'">Inicio</a></li>
+            <li><a th:href="@{/quienesSomos}" class="enlaceNavegacion" th:classappend="${vistaActual == 'quienesSomos'} ? 'enlaceNavegacionActivo'">Quiénes Somos</a></li>
+            <li><a th:href="@{/programas}" class="enlaceNavegacion" th:classappend="${vistaActual == 'programas'} ? 'enlaceNavegacionActivo'">Programas</a></li>
+            <li><a th:href="@{/proyectos}" class="enlaceNavegacion" th:classappend="${vistaActual == 'proyectos'} ? 'enlaceNavegacionActivo'">Proyectos</a></li>
+            <li><a th:href="@{/empresas}" class="enlaceNavegacion" th:classappend="${vistaActual == 'empresas'} ? 'enlaceNavegacionActivo'">Empresas</a></li>
         </ul>
     </nav>
 
-    <a th:fragment="botonUnirse" href="registro.html" class="botonPrimario" id="botonUnirseCabecera" aria-label="Unirse como voluntario o donante">
+    <a th:fragment="botonUnirse" th:href="@{/registro}" class="botonPrimario" id="botonUnirseCabecera" aria-label="Unirse como voluntario o donante">
         <i class="fas fa-hand-holding-heart"></i>
         <span>Unite a nosotros</span>
     </a>
-    <a th:fragment="botonUnirseMovil" href="registro.html" class="botonPrimario botonMenuMovilAlineado">
+    <a th:fragment="botonUnirseMovil" th:href="@{/registro}" class="botonPrimario botonMenuMovilAlineado">
         <i class="fas fa-hand-holding-heart"></i>
         <span>Unite a nosotros</span>
     </a>
@@ -31,21 +30,20 @@
         <a href="../../PersonaDonante/indexs/mapaDonaciones.html" class="enlaceDesplegable">
             <i class="fas fa-map-location-dot"></i> Mapa de donaciones
         </a>
-        <a href="login.html" class="enlaceDesplegable">
+        <a th:href="@{/login}" class="enlaceDesplegable">
             <i class="fas fa-right-to-bracket"></i> Iniciar sesión
         </a>
     </div>
     <ul th:fragment="listaMovil" class="listaMovil">
-        <li><a href="#" class="enlaceMovil">Inicio</a></li>
-        <li><a href="quienesSomos.html" class="enlaceMovil">Quiénes Somos</a></li>
-        <li><a href="programas.html" class="enlaceMovil">Programas</a></li>
-        <li><a href="#proyectos" class="enlaceMovil">Proyectos</a></li>
-        <li><a href="empresas.html" class="enlaceMovil">Empresas</a></li>
+        <li><a th:href="@{/}" class="enlaceMovil">Inicio</a></li>
+        <li><a th:href="@{/quienesSomos}" class="enlaceMovil">Quiénes Somos</a></li>
+        <li><a th:href="@{/programas}" class="enlaceMovil">Programas</a></li>
+        <li><a th:href="@{/proyectos}" class="enlaceMovil">Proyectos</a></li>
+        <li><a th:href="@{/empresas}" class="enlaceMovil">Empresas</a></li>
         <li><hr class="divisorMenuMovil"></li>
         <li><a href="../../PersonaDonante/indexs/misDonaciones.html" class="enlaceMovil"><i class="fas fa-receipt"></i> Mis donaciones</a></li>
         <li><a href="../../PersonaDonante/indexs/entidadesBeneficiarias.html" class="enlaceMovil"><i class="fas fa-building-ngo"></i> Entidades</a></li>
         <li><a href="../../PersonaDonante/indexs/incentivos.html" class="enlaceMovil"><i class="fas fa-gift"></i> Incentivos</a></li>
         <li><a href="../../PersonaDonante/indexs/mapaDonaciones.html" class="enlaceMovil"><i class="fas fa-map-location-dot"></i> Mapa de donaciones</a></li>
     </ul>
-
 </html>
