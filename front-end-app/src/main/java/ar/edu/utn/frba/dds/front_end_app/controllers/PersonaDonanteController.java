@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class PersonaDonanteController {
   @GetMapping("/")
   public String home(Model model) {
-    return "redirect:/misDonaciones";
+    return "redirect:/personaDonante/misDonaciones";
   }
 
   @GetMapping("/misDonaciones")

@@ -1,3 +1,6 @@
 spring:
   application:
     name: front-end-app
+auth:
+  service:
+    url: http://localhost:8083/api
