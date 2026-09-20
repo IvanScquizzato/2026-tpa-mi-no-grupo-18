@@ -42,7 +42,14 @@ public class RankingDonantes {
         return YearMonth.from(this.fechaRanking);
     }
     public int obtenerPosicion(Long idDonante) {
-        return ranking.stream().map(d -> d.getDonante().getId()).toList().indexOf(idDonante) + 1;
+        if (idDonante == null || ranking == null) return 0;
+        for (int i = 0; i < ranking.size(); i++) {
+            Donante d = ranking.get(i).getDonante();
+            if (d != null && (idDonante.equals(d.getId()) || idDonante.equals(d.getIdDonanteDonacionesService()))) {
+                return i + 1;
+            }
+        }
+        return 0;
     }
     public void generarRanking(List<Donante> donantes){
         AtomicInteger index = new AtomicInteger(1);

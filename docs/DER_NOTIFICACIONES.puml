@@ -34,6 +34,8 @@ entity "ArchivoAdjunto" as archivoAdjunto {
 entity "Destinatario" as destinatario {
   *id : BIGINT <<PK>>
   --
+  id_destinatario_origen : BIGINT
+  tipo_destinatario : VARCHAR(50)
   nombreCompleto: VARCHAR(255)
 }
 

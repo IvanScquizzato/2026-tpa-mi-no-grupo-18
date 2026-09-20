@@ -39,7 +39,7 @@ public class Donacion {
     private LocalDate fechaDeRecepcion;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "donante_id", referencedColumnName = "id")
+    @JoinColumn(name = "donante_id", referencedColumnName = "id_donante")
     private Donante donante;
 
 

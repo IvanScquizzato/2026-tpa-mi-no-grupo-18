@@ -44,13 +44,17 @@ import java.util.List;
 public class Donante {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_donante")
     private Long id;
+
+    @Column(name = "id_donante_donaciones_service", unique = true)
+    private Long idDonanteDonacionesService;
 
     @Transient
     private DonanteEventoObserver observer;
 
     @Getter @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name="donante_id", referencedColumnName="id")
+    @JoinColumn(name="donante_id", referencedColumnName="id_donante")
     List<Paquete> paquetesPendientes = new ArrayList<>();
 
     @Column(name = "nombre_usuario")
@@ -68,7 +72,7 @@ public class Donante {
     private List<Insignia> insignias = new ArrayList<>();
 
     @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "donante_id", referencedColumnName = "id")
+    @JoinColumn(name = "donante_id", referencedColumnName = "id_donante")
     private List<MisionCompletada> misionesCompletadas = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -76,30 +80,31 @@ public class Donante {
     private Mision misionActual;
 
     @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "donante_id", referencedColumnName = "id")
+    @JoinColumn(name = "donante_id", referencedColumnName = "id_donante")
     private List<CategoriaCompletada> categoriasCompletadas = new ArrayList<>();
 
     @Embedded
     private ProgresoMision progresoMisionActual;
 
     @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "donante_id", referencedColumnName = "id")
+    @JoinColumn(name = "donante_id", referencedColumnName = "id_donante")
     private List<MedioDeContacto> medioContacto = new ArrayList<>();
 
     @Column(name = "fecha_inicio_mision_actual")
     private LocalDate fechaInicioMisionActual = LocalDate.now();
 
-    public Donante(DonanteObserverFactory observerFactory, Long id, Mision misionActual, List<MedioDeContacto> medioContacto, String nombreUsuario) {
-        this.observer = observerFactory.generar(this);
-        this.id = id;
+    public Donante(DonanteObserverFactory observerFactory, Long idDonanteDonacionesService, Mision misionActual, List<MedioDeContacto> medioContacto, String nombreUsuario) {
+        this.observer = observerFactory != null ? observerFactory.generar(this) : null;
+        this.id = null;
+        this.idDonanteDonacionesService = idDonanteDonacionesService;
         this.donaciones = new ArrayList<>();
         this.insignias = new ArrayList<>();
         this.misionesCompletadas = new ArrayList<>();
         this.misionActual = misionActual;
-        this.categoria = misionActual.getCategoria();
+        this.categoria = misionActual != null ? misionActual.getCategoria() : null;
         this.categoriasCompletadas = new ArrayList<>();
         this.progresoMisionActual = null;
-        this.medioContacto = medioContacto;
+        this.medioContacto = medioContacto != null ? medioContacto : new ArrayList<>();
         this.fechaInicioMisionActual = LocalDate.now();
         this.nombreUsuario = nombreUsuario;
     }

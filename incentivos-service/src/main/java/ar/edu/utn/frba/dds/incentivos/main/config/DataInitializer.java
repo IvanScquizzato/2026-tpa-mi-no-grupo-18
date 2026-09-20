@@ -40,6 +40,10 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        if (donanteRepository.count() > 0 || categoriaDonanteRepository.count() > 0) {
+            System.out.println("Incentivos: Los datos iniciales ya existen. Omitiendo seed.");
+            return;
+        }
         System.out.println("Cargando datos iniciales de Incentivos...");
 
         // 1. Crear insignias
@@ -73,6 +77,7 @@ public class DataInitializer implements CommandLineRunner {
 
         // 4. Crear Donantes
         Donante donante1 = new Donante();
+        donante1.setIdDonanteDonacionesService(1L);
         donante1.setNombreUsuario("dante");
         donante1.setCategoria(catActivo);
         donante1.setMisionActual(mision1);
@@ -83,6 +88,7 @@ public class DataInitializer implements CommandLineRunner {
         )));
 
         Donante donante2 = new Donante();
+        donante2.setIdDonanteDonacionesService(2L);
         donante2.setNombreUsuario("facundo");
         donante2.setCategoria(catInicial);
         donante2.setMisionActual(mision1);
@@ -92,6 +98,7 @@ public class DataInitializer implements CommandLineRunner {
         )));
  
         Donante donante3 = new Donante();
+        donante3.setIdDonanteDonacionesService(3L);
         donante3.setNombreUsuario("donante3");
         donante3.setCategoria(catLeyenda);
         donante3.setMisionActual(mision1);

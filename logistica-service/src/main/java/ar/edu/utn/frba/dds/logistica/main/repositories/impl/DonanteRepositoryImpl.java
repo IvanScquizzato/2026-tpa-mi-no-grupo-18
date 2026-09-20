@@ -32,6 +32,13 @@ public class DonanteRepositoryImpl implements DonanteRepository {
     }
 
     @Override
+    public Optional<Donante> findByIdDonanteDonacionesService(Long idDonanteDonacionesService) {
+        return donantes.stream()
+                .filter(d -> idDonanteDonacionesService != null && idDonanteDonacionesService.equals(d.getIdDonanteDonacionesService()))
+                .findFirst();
+    }
+
+    @Override
     public List<Donante> findAll() {
         return new ArrayList<>(donantes);
     }

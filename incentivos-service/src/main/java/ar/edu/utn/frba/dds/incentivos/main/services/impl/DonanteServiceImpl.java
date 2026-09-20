@@ -37,7 +37,8 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public DonanteResponse agregarDonante(CrearDonanteRequest donanteRequest) {
         try {
-            Optional<Donante> existing = this.donanteRepository.findById(donanteRequest.id());
+            Optional<Donante> existing = this.donanteRepository.findByIdDonanteDonacionesService(donanteRequest.id())
+                    .or(() -> this.donanteRepository.findById(donanteRequest.id()));
             if(existing.isPresent()){
                 return mapToResponse(existing.get());
             }
@@ -78,7 +79,19 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public Optional<Donante> findById(Long id) {
-        return this.donanteRepository.findById(id);
+        if (id == null) return Optional.empty();
+        return this.donanteRepository.findById(id)
+                .or(() -> this.donanteRepository.findByIdDonanteDonacionesService(id));
+    }
+
+    @Override
+    public Optional<Donante> findByIdDonanteDonacionesService(Long idDonanteDonacionesService) {
+        return this.donanteRepository.findByIdDonanteDonacionesService(idDonanteDonacionesService);
+    }
+
+    @Override
+    public Optional<Donante> buscarPorCualquierId(Long id) {
+        return findById(id);
     }
 
     @Override
@@ -98,6 +111,7 @@ public class DonanteServiceImpl implements DonanteService {
         }
         return new DonanteResponse(
             donante.getId(),
+            donante.getIdDonanteDonacionesService(),
             donante.getDonaciones() != null ? donante.getDonaciones().stream().map(this::mapDonacion).toList() : List.of(),
             mapCategoria(donante.getCategoria()),
             donante.getInsignias(),

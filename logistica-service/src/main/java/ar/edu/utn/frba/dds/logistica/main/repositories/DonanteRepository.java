@@ -7,6 +7,7 @@ import java.util.Optional;
 public interface DonanteRepository {
     Long guardar(Donante donante);
     Optional<Donante> findById(Long id);
+    Optional<Donante> findByIdDonanteDonacionesService(Long idDonanteDonacionesService);
     List<Donante> findAll();
     void eliminar(Long id);
 }

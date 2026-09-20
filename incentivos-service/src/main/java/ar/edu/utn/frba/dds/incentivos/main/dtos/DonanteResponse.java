@@ -8,6 +8,7 @@ import java.util.List;
 
 public record DonanteResponse(
     Long id,
+    Long idDonanteDonacionesService,
     List<DonacionDto> donaciones,
     CategoriaDonanteDto categoria,
     List<Insignia> insignias,

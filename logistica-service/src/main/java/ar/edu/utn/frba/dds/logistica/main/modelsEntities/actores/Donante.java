@@ -14,6 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 public class Donante {
     private Long id;
+    private Long idDonanteDonacionesService;
 
     @Setter(AccessLevel.NONE)
     private List<MedioDeContacto> contactos = new ArrayList<>();

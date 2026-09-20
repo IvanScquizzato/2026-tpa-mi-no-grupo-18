@@ -12,6 +12,7 @@ entity donante_en_ranking{
 }
 entity donante{
     * id: BIGINT <<PK>>
+    * id_donante_donaciones_service: BIGINT <<UNIQUE>>
     * nombre_usuario: VARCHAR
     * categoria_id: BIGINT <<FK>>
     * mision_actual_id: BIGINT <<FK>>
