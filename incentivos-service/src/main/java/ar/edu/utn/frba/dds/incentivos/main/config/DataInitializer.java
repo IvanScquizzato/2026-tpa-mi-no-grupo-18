@@ -107,19 +107,19 @@ public class DataInitializer implements CommandLineRunner {
             new MedioDeContacto(TipoDeContacto.SMS, "+5491166778899")
         )));
  
-        // 4. Crear Donaciones
-        Donacion donacion1 = new Donacion(LocalDate.now().minusDays(5), 3.0, "ALIMENTOS", null, donante1, "Catedral");
+        // 4. Crear Donaciones iniciales con IDs de prueba
+        Donacion donacion1 = new Donacion(LocalDate.now().minusDays(5), 3.0, "ALIMENTOS", 901L, donante1, "Catedral");
         donacion1.setFueRecibida(true);
         donacion1.setFechaDeRecepcion(LocalDate.now().minusDays(5));
 
-        Donacion donacion2 = new Donacion(LocalDate.now().minusDays(2), 2.0, "ROPA", null, donante1, null);
+        Donacion donacion2 = new Donacion(LocalDate.now().minusDays(2), 2.0, "ROPA", 902L, donante1, null);
         donacion2.setFueRecibida(false);
         
-        Donacion donacion3 = new Donacion(LocalDate.now().minusDays(12), 10.0, "ALIMENTOS", null, donante2, "Hogar de Dia");
+        Donacion donacion3 = new Donacion(LocalDate.now().minusDays(12), 10.0, "ALIMENTOS", 903L, donante2, "Hogar de Dia");
         donacion3.setFueRecibida(true);
         donacion3.setFechaDeRecepcion(LocalDate.now().minusDays(12));
 
-        Donacion donacion4 = new Donacion(LocalDate.now().minusDays(15), 25.0, "ROPA", null, donante3, "Catedral");
+        Donacion donacion4 = new Donacion(LocalDate.now().minusDays(15), 25.0, "ROPA", 904L, donante3, "Catedral");
         donacion4.setFueRecibida(true);
         donacion4.setFechaDeRecepcion(LocalDate.now().minusDays(15));
 

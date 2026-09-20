@@ -46,7 +46,9 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public Donacion marcarDonacionComoRecibida(Long idDonacion, String entidadId) {
         try {
-            Donacion donacionFromDb = this.findById(idDonacion);
+            Donacion donacionFromDb = this.donacionRepository.findByIdDonacionDonacionesService(idDonacion)
+                    .orElseGet(() -> this.donacionRepository.findById(idDonacion)
+                            .orElseThrow(() -> new RuntimeException("Donacion no encontrada con ID: " + idDonacion)));
             donacionFromDb.marcarComoRecibida(entidadId);
 
             Donante donante = donacionFromDb.getDonante();
@@ -64,7 +66,9 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public Donacion findById(Long idDonacion) throws Exception {
-        return this.donacionRepository.findById(idDonacion).orElseThrow();
+        return this.donacionRepository.findById(idDonacion)
+                .or(() -> this.donacionRepository.findByIdDonacionDonacionesService(idDonacion))
+                .orElseThrow();
     }
 
     @Override

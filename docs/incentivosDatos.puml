@@ -24,6 +24,7 @@ ranking_de_donantes ||--|{ donante_en_ranking
 donante ||--o{ donante_en_ranking
 entity donacion{
     * id: BIGINT <<PK>>
+    id_donacion_donaciones_service: BIGINT
     * donante_id: BIGINT <<FK>>
     * fecha_de_creacion: DATETIME
     * cantidad_de_bien: DOUBLE

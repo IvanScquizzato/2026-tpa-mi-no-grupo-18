@@ -14,6 +14,7 @@ import java.util.List;
 @ToString
 public class EntidadBeneficiaria {
     private Long id;
+    private Long idEntidadDonacionesService;
     private String razonSocial;
     private Direccion direccion;
 

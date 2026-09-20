@@ -24,7 +24,11 @@ import java.time.LocalDate;
 public class Donacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_donacion")
     private Long id;
+
+    @Column(name = "id_donacion_donaciones_service")
+    private Long idDonacionDonacionesService;
 
     @Column(name = "fecha_de_creacion")
     private LocalDate fechaDeCreacion;
@@ -50,12 +54,12 @@ public class Donacion {
     private String entidadBeneficiariaId;
 
 
-    public Donacion(LocalDate fechaDeCreacion, Double cantidadDeBien, String categoria, Long id, Donante donante, String entidadBeneficiariaId) {
+    public Donacion(LocalDate fechaDeCreacion, Double cantidadDeBien, String categoria, Long idDonacionDonacionesService, Donante donante, String entidadBeneficiariaId) {
         this.fechaDeCreacion = fechaDeCreacion;
         this.cantidadDeBien = cantidadDeBien;
         this.categoria = categoria;
         this.fechaDeRecepcion = null;
-        this.id = id;
+        this.idDonacionDonacionesService = idDonacionDonacionesService;
         this.donante = donante;
         this.fueRecibida = false;
         this.entidadBeneficiariaId = entidadBeneficiariaId;
