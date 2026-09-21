@@ -83,7 +83,9 @@ public class Donacion {
         this.bienes.add(bien);
     }
 
-    public String getNombreBien(){return this.bienes.getFirst().getNombre();}
+    public String getNombreBien() {
+        return (this.bienes != null && !this.bienes.isEmpty()) ? this.bienes.getFirst().getNombre() : null;
+    }
 
     public List<Bien> getBienes() {
         return this.bienes;
@@ -102,7 +104,9 @@ public class Donacion {
     }
 
     public LocalDate fechaUltimoEstado() {
-        return this.getEstadosDeDonaciones().getLast().getFecha();
+        return (this.getEstadosDeDonaciones() != null && !this.getEstadosDeDonaciones().isEmpty())
+                ? this.getEstadosDeDonaciones().getLast().getFecha()
+                : null;
     }
 
     public Boolean noEstaVencida(){
@@ -110,7 +114,9 @@ public class Donacion {
     }
 
     public TipoDeEstado getUltimoEstado(){
-        return this.getEstadosDeDonaciones().getLast().getTipo();
+        return (this.getEstadosDeDonaciones() != null && !this.getEstadosDeDonaciones().isEmpty())
+                ? this.getEstadosDeDonaciones().getLast().getTipo()
+                : null;
     }
 
      public LocalDate fechaMasProximaDeVencimiento() {
@@ -123,7 +129,11 @@ public class Donacion {
 
 
     public Boolean puedeCambiarDeEstado(TipoDeEstado nuevoEstado){
-        return switch (this.getUltimoEstado()){
+        TipoDeEstado ultimo = this.getUltimoEstado();
+        if (ultimo == null) {
+            return false;
+        }
+        return switch (ultimo){
             case TipoDeEstado.DEPOSITO -> nuevoEstado == TipoDeEstado.VENCIDO || nuevoEstado == TipoDeEstado.ASIGNACION_REALIZADA;
             case TipoDeEstado.ASIGNACION_REALIZADA -> nuevoEstado == TipoDeEstado.LISTA_PARA_ENTREGAR ;
             case TipoDeEstado.LISTA_PARA_ENTREGAR -> nuevoEstado == TipoDeEstado.EN_TRASLADO;

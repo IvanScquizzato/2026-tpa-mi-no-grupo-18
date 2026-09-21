@@ -77,9 +77,9 @@ public class DonacionServiceImpl implements DonacionService {
     public DonacionResponse mapearDonacionResponse(Donacion donacion) {
         List<BienResponse> bienesResponse = this.mapearBienes(donacion.getBienes());
 
-        EstadoDeUnaDonacion ultimoEstado = donacion.getEstadosDeDonaciones().getLast();
-        TipoDeEstado estadoResponse = ultimoEstado.getTipo();
-        LocalDate fechaUltimaActualizacion = ultimoEstado.getFecha();
+        List<EstadoDeUnaDonacion> estados = donacion.getEstadosDeDonaciones();
+        TipoDeEstado estadoResponse = (estados != null && !estados.isEmpty()) ? estados.getLast().getTipo() : null;
+        LocalDate fechaUltimaActualizacion = (estados != null && !estados.isEmpty()) ? estados.getLast().getFecha() : null;
 
         return new DonacionResponse(
                 donacion.getId(),
@@ -286,7 +286,9 @@ public class DonacionServiceImpl implements DonacionService {
                 new PrioridadSubAtendidos()
         ));
         this.donacionRepository.findAll().stream()
-                .filter(donacion -> donacion.getEstadosDeDonaciones().getLast().getTipo() == TipoDeEstado.DEPOSITO)
+                .filter(donacion -> donacion.getEstadosDeDonaciones() != null
+                        && !donacion.getEstadosDeDonaciones().isEmpty()
+                        && donacion.getEstadosDeDonaciones().getLast().getTipo() == TipoDeEstado.DEPOSITO)
                 .forEach(donacion -> {
                     MatcheoSugerido sugerencia = matcheador.seleccionarNecesidad(donacion, todasLasNecesidades);
                     sugerenciaMatchRepository.guardar(sugerencia);
@@ -377,8 +379,13 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
+        if (eventoInicioDeRuta == null) {
+            return;
+        }
         for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
-            notificarUsuarioEventPublisher.publicarNotificacion(dto.medioDeContacto(), dto.mensaje());
+            if (dto != null && dto.medioDeContacto() != null) {
+                notificarUsuarioEventPublisher.publicarNotificacion(dto.medioDeContacto(), dto.mensaje());
+            }
         }
     }
 
@@ -394,12 +401,24 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public MedioDeContacto recuperarMedioContactoDonante(Long id) {
         Donante donante = donanteService.obtenerDonante(id);
-        return donante.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
+        if (donante == null || donante.getContactos() == null || donante.getContactos().isEmpty()) {
+            return null;
+        }
+        return donante.getContactos().stream()
+                .filter(MedioDeContacto::getEsPreferido)
+                .findFirst()
+                .orElse(donante.getContactos().getFirst());
     }
 
     @Override
     public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial) {
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.findByRazonSocial(razonSocial);
-        return entidadBeneficiaria.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
+        if (entidadBeneficiaria == null || entidadBeneficiaria.getContactos() == null || entidadBeneficiaria.getContactos().isEmpty()) {
+            return null;
+        }
+        return entidadBeneficiaria.getContactos().stream()
+                .filter(MedioDeContacto::getEsPreferido)
+                .findFirst()
+                .orElse(entidadBeneficiaria.getContactos().getFirst());
     }
 }

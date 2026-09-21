@@ -26,7 +26,7 @@ public class SegmentadorDeFormularioDonacion {
           donacion.setFechaDeCreacion(LocalDate.now());
           
           // La subcategoría de la donación es la del primer bien del grupo
-          if (bienes.getFirst().getSubcategoria() != null) {
+          if (bienes != null && !bienes.isEmpty() && bienes.getFirst().getSubcategoria() != null) {
               donacion.setSubcategoria(bienes.getFirst().getSubcategoria());
           }
           
