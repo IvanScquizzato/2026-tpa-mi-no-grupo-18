@@ -4,7 +4,7 @@
 
 ### 🧠 Justificaciones de diseño
 🔗 [Ver documento](https://docs.google.com/document/d/1hnRyATl2tYwvx3nSUxXD7ZwAPLStlG5Wqn7GE9Bb6Uw/edit?tab=t.0)
-
+.
 ---
 
 ### 🎯 Casos de uso
