@@ -1,0 +1,2223 @@
+{
+  "info": {
+    "_postman_id": "e7b1a2c3-9876-4321-bcde-55a0f1e2d3c4",
+    "name": "DonaTrack - Suite E2E Completa del Sistema",
+    "description": "Colección completa e integrada para probar los 4 microservicios de DonaTrack (Donaciones, Incentivos, Notificaciones y Logística), tanto de manera individual por servicio como a través del flujo End-to-End integral con extracción dinámica de variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl_donaciones",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "baseUrl_incentivos",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "baseUrl_notificaciones",
+      "value": "http://localhost:8082",
+      "type": "string"
+    },
+    {
+      "key": "baseUrl_logistica",
+      "value": "http://localhost:8083",
+      "type": "string"
+    },
+    {
+      "key": "categoriaId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "subcategoriaId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "donanteId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "entidadId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "donacionId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "matcheoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "necesidadId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "camionId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "rutaId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "entregaId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00. Health & Conectividad",
+      "item": [
+        {
+          "name": "Health Check - Donaciones Service (8080)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080"
+            },
+            "description": "Verifica que el servicio de Donaciones esté corriendo en el puerto 8080."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Responde mensaje de bienvenida', function () {",
+                  "    pm.expect(pm.response.text()).to.include('Donaciones');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health Check - Incentivos Service (8081)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/incentivos/1/metricas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "incentivos",
+                "1",
+                "metricas"
+              ]
+            },
+            "description": "Verifica que el servicio de Incentivos responda en el puerto 8081."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health Check - Logistica Service (8083)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/logistica-service/camiones",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "logistica-service",
+                "camiones"
+              ]
+            },
+            "description": "Verifica que el servicio de Logística responda en el puerto 8083."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01. Donaciones Service (Puerto 8080)",
+      "item": [
+        {
+          "name": "Categorías y Subcategorías",
+          "item": [
+            {
+              "name": "Listar Categorías",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/categorias",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "categorias"
+                  ]
+                },
+                "description": "Obtiene todas las categorías cargadas en el sistema (ej. Alimentos, Vestimenta, Mobiliario)."
+              },
+              "response": []
+            },
+            {
+              "name": "Crear Categoría",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/categorias",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "categorias"
+                  ]
+                },
+                "description": "Crea una nueva categoría de donaciones.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Higiene y Limpieza\"\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status code is 200 or 201', function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "});",
+                      "var jsonData = pm.response.json();",
+                      "if (jsonData.id) {",
+                      "    pm.collectionVariables.set('categoriaId', jsonData.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Obtener Categoría por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/categorias/{{categoriaId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "categorias",
+                    "{{categoriaId}}"
+                  ]
+                },
+                "description": "Obtiene el detalle de una categoría por su identificador."
+              },
+              "response": []
+            },
+            {
+              "name": "Listar Subcategorías de una Categoría",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/categorias/{{categoriaId}}/subcategorias",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "categorias",
+                    "{{categoriaId}}",
+                    "subcategorias"
+                  ]
+                },
+                "description": "Obtiene las subcategorías que pertenecen a la categoría especificada."
+              },
+              "response": []
+            },
+            {
+              "name": "Listar Todas las Subcategorías",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/subcategorias",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "subcategorias"
+                  ]
+                },
+                "description": "Obtiene todas las subcategorías registradas."
+              },
+              "response": []
+            },
+            {
+              "name": "Crear Subcategoría",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/subcategorias",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "subcategorias"
+                  ]
+                },
+                "description": "Crea una nueva subcategoría indicando a qué categoría pertenece.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Jabón Líquido\",\n  \"categoriaId\": 1,\n  \"unidadDeMedida\": \"L\"\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status code is 200 or 201', function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "});",
+                      "var jsonData = pm.response.json();",
+                      "if (jsonData.id) {",
+                      "    pm.collectionVariables.set('subcategoriaId', jsonData.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Obtener Subcategoría por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/subcategorias/{{subcategoriaId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "subcategorias",
+                    "{{subcategoriaId}}"
+                  ]
+                },
+                "description": "Obtiene los datos de una subcategoría por ID."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Donantes",
+          "item": [
+            {
+              "name": "Listar Todos los Donantes",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donantes",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donantes"
+                  ]
+                },
+                "description": "Devuelve la lista de donantes humanos y jurídicos registrados."
+              },
+              "response": []
+            },
+            {
+              "name": "Crear Donante Persona Humana",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donantes",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donantes"
+                  ]
+                },
+                "description": "Registra un donante humano. Donaciones automáticamente sincroniza con Incentivos (POST /donante).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tipo\": \"HUMANA\",\n  \"nombre\": \"Esteban\",\n  \"apellido\": \"Quito\",\n  \"fechaDeNacimiento\": \"1992-04-10\",\n  \"genero\": \"Masculino\",\n  \"numeroDeDocumento\": \"36895123\",\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"esteban.quito@example.com\"\n    },\n    {\n      \"tipo\": \"WHATSAPP\",\n      \"valor\": \"+5491122334455\"\n    }\n  ]\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Donante creado exitosamente', function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "});",
+                      "var jsonData = pm.response.json();",
+                      "if (jsonData.id) {",
+                      "    pm.collectionVariables.set('donanteId', jsonData.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Crear Donante Persona Jurídica",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donantes",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donantes"
+                  ]
+                },
+                "description": "Registra un donante jurídico con razón social y rubro.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tipo\": \"JURIDICA\",\n  \"razonSocial\": \"Distribuidora Mayorista SA\",\n  \"tipoJuridica\": \"EMPRESA\",\n  \"rubro\": \"Distribución de Alimentos\",\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"contacto@distribuidorasa.com\"\n    },\n    {\n      \"tipo\": \"SMS\",\n      \"valor\": \"+5491155443322\"\n    }\n  ],\n  \"representantes\": []\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener Donante por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donantes/{{donanteId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donantes",
+                    "{{donanteId}}"
+                  ]
+                },
+                "description": "Obtiene los detalles del donante creado."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Entidades Beneficiarias y Necesidades",
+          "item": [
+            {
+              "name": "Listar Entidades Beneficiarias",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/entidades-beneficiarias",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "entidades-beneficiarias"
+                  ]
+                },
+                "description": "Obtiene el listado de todas las entidades beneficiarias registradas (comedores, hogares, ONGs)."
+              },
+              "response": []
+            },
+            {
+              "name": "Crear Entidad Beneficiaria",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/entidades-beneficiarias",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "entidades-beneficiarias"
+                  ]
+                },
+                "description": "Crea una nueva entidad beneficiaria con dirección y medios de contacto.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"razonSocial\": \"Comedor Caritas Felices\",\n  \"tipoEntidad\": \"COMEDOR\",\n  \"calle\": \"Av. San Martín\",\n  \"altura\": 450,\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"caritasfelices@gmail.com\"\n    },\n    {\n      \"tipo\": \"WHATSAPP\",\n      \"valor\": \"+5491199887766\"\n    }\n  ],\n  \"representantes\": []\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Entidad creada exitosamente', function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "});",
+                      "var jsonData = pm.response.json();",
+                      "if (jsonData.id) {",
+                      "    pm.collectionVariables.set('entidadId', jsonData.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Obtener Entidad Beneficiaria por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/entidades-beneficiarias/{{entidadId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "entidades-beneficiarias",
+                    "{{entidadId}}"
+                  ]
+                },
+                "description": "Obtiene el detalle de una entidad beneficiaria y sus necesidades asociadas."
+              },
+              "response": []
+            },
+            {
+              "name": "Agregar Necesidad a Entidad",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/entidades-beneficiarias/{{entidadId}}/necesidades",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "entidades-beneficiarias",
+                    "{{entidadId}}",
+                    "necesidades"
+                  ]
+                },
+                "description": "Carga una necesidad extraordinaria o recurrente a la entidad para que pueda matchear con donaciones.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"subcategoriaId\": 1,\n  \"subcategoria\": \"Arroz\",\n  \"cantidad\": 50.0,\n  \"unidadDeMedida\": \"KG\",\n  \"descripcion\": \"Necesitamos arroz para el menú de los almuerzos\",\n  \"tipoNecesidad\": \"EXTRAORDINARIA\",\n  \"periodo\": null,\n  \"inicioRecurrencia\": null\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Necesidad agregada', function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Donaciones y Matchmaking",
+          "item": [
+            {
+              "name": "Listar Todas las Donaciones",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donaciones",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donaciones"
+                  ]
+                },
+                "description": "Obtiene todas las donaciones registradas con su historial de estados y bienes."
+              },
+              "response": []
+            },
+            {
+              "name": "Crear Nueva Donación",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donaciones",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donaciones"
+                  ]
+                },
+                "description": "Crea la donación en estado DEPOSITO y la comunica automáticamente a Incentivos.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"idDonante\": 1,\n  \"descripcionGeneral\": \"Donación de alimentos secos\",\n  \"bienes\": [\n    {\n      \"nombre\": \"Arroz Blanco Grano Largo\",\n      \"descripcion\": \"Bolsa de arroz 5kg\",\n      \"cantidad\": 10.0,\n      \"unidadDeMedida\": \"KG\",\n      \"subcategoriaId\": 1,\n      \"estado\": \"NUEVO\",\n      \"fechaVencimiento\": \"2027-06-30\",\n      \"urlFoto\": \"https://example.com/arroz.jpg\"\n    }\n  ]\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Donación creada exitosamente', function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "});",
+                      "var jsonData = pm.response.json();",
+                      "if (Array.isArray(jsonData) && jsonData.length > 0) {",
+                      "    pm.collectionVariables.set('donacionId', jsonData[0].id);",
+                      "} else if (jsonData.id) {",
+                      "    pm.collectionVariables.set('donacionId', jsonData.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Listar Donaciones de un Donante",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donaciones/donante/{{donanteId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donaciones",
+                    "donante",
+                    "{{donanteId}}"
+                  ]
+                },
+                "description": "Obtiene el historial de donaciones de un donante específico."
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar Estado de Donación Manualmente",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donaciones/{{donacionId}}/estado",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donaciones",
+                    "{{donacionId}}",
+                    "estado"
+                  ]
+                },
+                "description": "Permite forzar un cambio de estado válido según la máquina de estados de Donación.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nuevoEstado\": \"DEPOSITO\",\n  \"motivo\": \"Verificación física en depósito\",\n  \"fechaNuevoEstado\": \"2026-09-20\",\n  \"autorDelCambio\": \"Operador Depósito\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Consultar Sugerencias del Matcheador",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donaciones/matcheador",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donaciones",
+                    "matcheador"
+                  ]
+                },
+                "description": "Ejecuta el algoritmo de matcheo y devuelve las sugerencias calculadas basadas en compatibilidad y subatención."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Sugerencias obtenidas', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "var jsonData = pm.response.json();",
+                      "if (Array.isArray(jsonData) && jsonData.length > 0) {",
+                      "    pm.collectionVariables.set('matcheoId', jsonData[0].id);",
+                      "    if (jsonData[0].necesidadesSugeridas && jsonData[0].necesidadesSugeridas.length > 0) {",
+                      "        pm.collectionVariables.set('necesidadId', jsonData[0].necesidadesSugeridas[0].id);",
+                      "    }",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Seleccionar Match (Confirmar Asignación)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/donaciones-service/donaciones/matcheador/{{matcheoId}}/{{necesidadId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "donaciones-service",
+                    "donaciones",
+                    "matcheador",
+                    "{{matcheoId}}",
+                    "{{necesidadId}}"
+                  ]
+                },
+                "description": "El administrador confirma la asignación sugerida. Esto dispara: 1) Cambio de estado a ASIGNACION_REALIZADA, 2) PUT a Incentivos, 3) POST /logistica-service/recepcion/asignacion, 4) POST a Notificaciones.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"autorDelCambio\": \"Administrador\"\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Match confirmado exitosamente', function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Incentivos Service (Puerto 8081)",
+      "item": [
+        {
+          "name": "Registrar Donante en Incentivos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/donante",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "donante"
+              ]
+            },
+            "description": "Crea o sincroniza un donante en el servicio de Incentivos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"juan.perez@example.com\"\n    }\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar Donación en Incentivos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/donacion",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "donacion"
+              ]
+            },
+            "description": "Registra una nueva donación para acumular hacia las metas del donante.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDonacion\": 905,\n  \"idDonante\": 1,\n  \"fecha\": \"2026-09-20\",\n  \"CantidadDeBien\": 15.0,\n  \"subcategoria\": \"Arroz\",\n  \"categoria\": \"Alimentos\",\n  \"idEntidadBeneficiaria\": 1\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar Donación como Recibida",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/donacion/905?nombreDeLaEntidad=Comedor+Los+Bajitos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "donacion",
+                "905"
+              ],
+              "query": [
+                {
+                  "key": "nombreDeLaEntidad",
+                  "value": "Comedor+Los+Bajitos"
+                }
+              ]
+            },
+            "description": "Marca la donación como entregada y recibida por la entidad. Dispara la evaluación de misiones y avance de categorías de gamificación."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar Métricas de Actividad del Donante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/incentivos/{{donanteId}}/metricas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "incentivos",
+                "{{donanteId}}",
+                "metricas"
+              ]
+            },
+            "description": "Obtiene estadísticas del donante: cantidad de donaciones realizadas, puntos acumulados y balance de actividad."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar Misiones Completadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/incentivos/{{donanteId}}/misiones",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "incentivos",
+                "{{donanteId}}",
+                "misiones"
+              ]
+            },
+            "description": "Devuelve las misiones que el donante ya ha completado con éxito."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar Insignias del Donante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/incentivos/{{donanteId}}/insignias",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "incentivos",
+                "{{donanteId}}",
+                "insignias"
+              ]
+            },
+            "description": "Devuelve el listado de medallas/insignias ganadas por el donante."
+          },
+          "response": []
+        },
+        {
+          "name": "Difundir Insignia Obtenida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/incentivos-service/difusion/insignia",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "incentivos-service",
+                "difusion",
+                "insignia"
+              ]
+            },
+            "description": "Envía un evento de difusión al webhook externo configurado (n8n/redes).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDonante\": 1,\n  \"nombreInsignia\": \"Donador Estrella\",\n  \"mensaje\": \"¡Felicitaciones! Has completado la meta mensual de donaciones.\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Notificación Service (Puerto 8082)",
+      "item": [
+        {
+          "name": "Enviar Notificación General",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/notificaciones/enviar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "notificaciones",
+                "enviar"
+              ]
+            },
+            "description": "Envía un mensaje personalizado a través de los canales de contacto del destinatario (Twilio / Email / WhatsApp).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDestinatarioOrigen\": 1,\n  \"tipoDestinatario\": \"DONANTE\",\n  \"nombre\": \"Juan Pérez\",\n  \"mensaje\": \"¡Gracias por colaborar con DonaTrack! Tu aporte hace la diferencia.\",\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"juan.perez@example.com\"\n    }\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notificar por Inactividad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/notificaciones/inactividad",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "notificaciones",
+                "inactividad"
+              ]
+            },
+            "description": "Dispara la plantilla de reactivación/inactividad para donantes que llevan tiempo sin colaborar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDestinatarioOrigen\": 1,\n  \"tipoDestinatario\": \"DONANTE\",\n  \"nombre\": \"Juan Pérez\",\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"juan.perez@example.com\"\n    }\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notificar Asignación a Entidad Beneficiaria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/notificaciones/asignacion-entidad",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "notificaciones",
+                "asignacion-entidad"
+              ]
+            },
+            "description": "Avisa a la entidad que una nueva donación ha sido asignada a sus necesidades.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDestinatarioOrigen\": 1,\n  \"nombre\": \"Comedor Los Bajitos\",\n  \"detalleDonacion\": \"50 KG de Arroz y 30 Sillas de madera\",\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"losbajitos@gmail.com\"\n    }\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notificar Asignación a Donante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/notificaciones/asignacion-donante",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "notificaciones",
+                "asignacion-donante"
+              ]
+            },
+            "description": "Avisa al donante a qué entidad específica beneficiará su donación solidaria.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDestinatarioOrigen\": 1,\n  \"tipoDestinatario\": \"DONANTE\",\n  \"nombre\": \"Juan Pérez\",\n  \"detalleDonacion\": \"50 KG de Arroz\",\n  \"nombreEntidad\": \"Comedor Los Bajitos\",\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"juan.perez@example.com\"\n    }\n  ]\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Logística Service (Puerto 8083)",
+      "item": [
+        {
+          "name": "Camiones y Flota",
+          "item": [
+            {
+              "name": "Listar Todos los Camiones",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/camiones",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "camiones"
+                  ]
+                },
+                "description": "Lista la flota de camiones disponibles para la distribución."
+              },
+              "response": []
+            },
+            {
+              "name": "Agregar Nuevo Camión",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/camiones",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "camiones"
+                  ]
+                },
+                "description": "Registra un nuevo vehículo con su capacidad de carga en kg y volumen m3.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patente\": \"AF-987-ZZ\",\n  \"capacidadEnKg\": 4500.0,\n  \"volumen\": 18.0,\n  \"altura\": 3.0,\n  \"nombreChofer\": \"Mario Rossi\",\n  \"direccion\": \"Av. Rivadavia 5000, CABA\",\n  \"latitud\": -34.6185,\n  \"longitud\": -58.435\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Camión registrado', function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "});",
+                      "var jsonData = pm.response.json();",
+                      "if (jsonData.id) {",
+                      "    pm.collectionVariables.set('camionId', jsonData.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Obtener Camión por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/camiones/{{camionId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "camiones",
+                    "{{camionId}}"
+                  ]
+                },
+                "description": "Obtiene las características técnicas y chofer asignado de un camión."
+              },
+              "response": []
+            },
+            {
+              "name": "Modificar Chofer del Camión",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/plain"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/camiones/{{camionId}}/chofer",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "camiones",
+                    "{{camionId}}",
+                    "chofer"
+                  ]
+                },
+                "description": "Actualiza el conductor asignado a un camión.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "Roberto Sanchez"
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Recepción y Pesaje de Donaciones",
+          "item": [
+            {
+              "name": "Recibir Asignación de Donación",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/recepcion/asignacion",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "recepcion",
+                    "asignacion"
+                  ]
+                },
+                "description": "Endpoint consumido tras el match para ingresar la donación a la cola de logística.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"donacionId\": 105,\n  \"donanteId\": 1,\n  \"subcategoria\": \"Arroz Blanco\",\n  \"cantidad\": 50.0,\n  \"fechaVencimiento\": \"2027-06-30\",\n  \"entidadId\": 1,\n  \"razonSocialEntidad\": \"Comedor Los Bajitos\",\n  \"direccionEntidad\": \"Av. Siempreviva 742, CABA\",\n  \"latitudDestino\": -34.598414,\n  \"longitudDestino\": -58.420215\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cargar Pesaje de Donación",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/recepcion/pesaje-donacion/103",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "recepcion",
+                    "pesaje-donacion",
+                    "103"
+                  ]
+                },
+                "description": "Registra el pesaje y cubicaje real de una donación que estaba PENDIENTE_DE_PESAJE. La habilita a LISTA_PARA_PLANIFICAR.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"peso\": 25.5,\n  \"volumen\": 0.08\n}"
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Rutas y Planificación",
+          "item": [
+            {
+              "name": "Confirmar Planificación de Rutas (Simulación API Rutas)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/rutas/confirmar",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "rutas",
+                    "confirmar"
+                  ]
+                },
+                "description": "Simula la respuesta del microservicio externo de ruteo para consolidar la ruta y sus paradas.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"event_id\": \"evt-postman-01\",\n  \"event_type\": \"routing-completed\",\n  \"request_id\": \"req-seed-01\",\n  \"timestamp\": \"2026-09-20T19:00:00\",\n  \"data\": {\n    \"routes\": [\n      {\n        \"truckId\": \"1\",\n        \"assignedRouteId\": \"ruta-caba-01\",\n        \"estimatedStartTime\": \"2026-09-21T08:30:00\",\n        \"estimatedEndTime\": \"2026-09-21T13:00:00\",\n        \"totalDistanceKm\": 28.4,\n        \"totalDurationMins\": 140,\n        \"stops\": [\n          {\n            \"stopNumber\": 1,\n            \"deliveryCode\": \"DEL-LOSPIBES-01\",\n            \"estimatedArrivalTime\": \"2026-09-21T09:30:00\"\n          }\n        ]\n      }\n    ],\n    \"unassignedDeliveries\": []\n  }\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Rutas procesadas exitosamente', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Listar Rutas Generadas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/rutas",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "rutas"
+                  ]
+                },
+                "description": "Obtiene las rutas creadas con sus paradas, camión asignado y estado."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "var jsonData = pm.response.json();",
+                      "if (Array.isArray(jsonData) && jsonData.length > 0) {",
+                      "    pm.collectionVariables.set('rutaId', jsonData[0].id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Obtener Ruta por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/rutas/{{rutaId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "rutas",
+                    "{{rutaId}}"
+                  ]
+                },
+                "description": "Obtiene los datos detallados de una ruta específica."
+              },
+              "response": []
+            },
+            {
+              "name": "Iniciar Ruta de Entrega",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/plain"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/rutas/{{rutaId}}/iniciar-ruta",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "rutas",
+                    "{{rutaId}}",
+                    "iniciar-ruta"
+                  ]
+                },
+                "description": "Cambia el estado de la ruta a VIAJE_COMENZADO y publica el evento 'inicio.ruta' en RabbitMQ.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "Mario Rossi"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Ruta iniciada', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "    pm.expect(pm.response.json().estado).to.eql('VIAJE_COMENZADO');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Gestión de Entregas",
+          "item": [
+            {
+              "name": "Listar Entregas Pendientes",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/entregas/pendientes",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "entregas",
+                    "pendientes"
+                  ]
+                },
+                "description": "Obtiene las entregas programadas que aún no han sido completadas."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "var jsonData = pm.response.json();",
+                      "if (Array.isArray(jsonData) && jsonData.length > 0) {",
+                      "    pm.collectionVariables.set('entregaId', jsonData[0].id);",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Obtener Entrega por ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/entregas/{{entregaId}}",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "entregas",
+                    "{{entregaId}}"
+                  ]
+                },
+                "description": "Detalle de una entrega con sus donaciones y entidad receptora."
+              },
+              "response": []
+            },
+            {
+              "name": "Marcar Entrega como Completada",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/entregas/{{entregaId}}/estado",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "entregas",
+                    "{{entregaId}}",
+                    "estado"
+                  ]
+                },
+                "description": "Finaliza la entrega y emite el evento 'entrega.exito' en RabbitMQ, lo que hace que Donaciones marque la donación como ENTREGADA.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nuevoEstado\": \"COMPLETADA\",\n  \"observaciones\": \"Entrega concretada con éxito en la sede del comedor.\",\n  \"fecha\": \"2026-09-20\"\n}"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Entrega completada', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Marcar Entrega como No Satisfactoria (Fallida)",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8083/logistica-service/entregas/{{entregaId}}/estado",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8083",
+                  "path": [
+                    "logistica-service",
+                    "entregas",
+                    "{{entregaId}}",
+                    "estado"
+                  ]
+                },
+                "description": "Registra el fallo de entrega y publica 'entrega.no.satisfactoria' para re-planificación.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nuevoEstado\": \"FALLIDA\",\n  \"observaciones\": \"La entidad se encontraba cerrada en el horario de visita.\",\n  \"fecha\": \"2026-09-20\"\n}"
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Flujo E2E Completo (Paso a Paso)",
+      "description": "Secuencia ordenada que orquesta todo el ciclo de vida del sistema DonaTrack de punta a punta: Registro de donante y entidad -> Creación de donación -> Matchmaking automático -> Notificaciones -> Logística y Ruteo -> Completitud e Incentivos.",
+      "item": [
+        {
+          "name": "Paso 1: [Donaciones] Crear Donante Humano",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/donaciones-service/donantes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "donaciones-service",
+                "donantes"
+              ]
+            },
+            "description": "Crea un donante en Donaciones. El servicio automáticamente sincroniza el nuevo donante con Incentivos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"HUMANA\",\n  \"nombre\": \"Valeria\",\n  \"apellido\": \"Sosa\",\n  \"fechaDeNacimiento\": \"1994-08-14\",\n  \"genero\": \"Femenino\",\n  \"numeroDeDocumento\": \"38456123\",\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"valeria.sosa@example.com\"\n    },\n    {\n      \"tipo\": \"WHATSAPP\",\n      \"valor\": \"+5491177665544\"\n    }\n  ]\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Donante creado exitosamente', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.collectionVariables.set('donanteId', data.id);",
+                  "console.log('Nuevo donante ID:', data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 2: [Donaciones] Crear Entidad Beneficiaria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/donaciones-service/entidades-beneficiarias",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias"
+              ]
+            },
+            "description": "Registra una nueva entidad en el sistema.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razonSocial\": \"Hogar Luz y Vida\",\n  \"tipoEntidad\": \"HOGAR\",\n  \"calle\": \"Av. Corrientes\",\n  \"altura\": 3200,\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"luzyvida@gmail.com\"\n    },\n    {\n      \"tipo\": \"WHATSAPP\",\n      \"valor\": \"+5491133221100\"\n    }\n  ],\n  \"representantes\": []\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Entidad creada exitosamente', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.collectionVariables.set('entidadId', data.id);",
+                  "console.log('Nueva entidad ID:', data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 3: [Donaciones] Cargar Necesidad a la Entidad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/donaciones-service/entidades-beneficiarias/{{entidadId}}/necesidades",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias",
+                "{{entidadId}}",
+                "necesidades"
+              ]
+            },
+            "description": "Publica la necesidad de la entidad para el matcheador.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subcategoriaId\": 1,\n  \"subcategoria\": \"Arroz\",\n  \"cantidad\": 25.0,\n  \"unidadDeMedida\": \"KG\",\n  \"descripcion\": \"Necesidad urgente de arroz para raciones semanales\",\n  \"tipoNecesidad\": \"EXTRAORDINARIA\",\n  \"periodo\": null,\n  \"inicioRecurrencia\": null\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Necesidad registrada', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 4: [Donaciones] Donante Realiza una Donación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/donaciones-service/donaciones",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "donaciones-service",
+                "donaciones"
+              ]
+            },
+            "description": "Crea la donación en estado DEPOSITO y la notifica a Incentivos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDonante\": 1,\n  \"descripcionGeneral\": \"Caja con 25 kg de arroz de primera marca\",\n  \"bienes\": [\n    {\n      \"nombre\": \"Arroz Doble Carolina\",\n      \"descripcion\": \"Paquetes de 1kg cerrados\",\n      \"cantidad\": 25.0,\n      \"unidadDeMedida\": \"KG\",\n      \"subcategoriaId\": 1,\n      \"estado\": \"NUEVO\",\n      \"fechaVencimiento\": \"2027-10-15\",\n      \"urlFoto\": \"https://example.com/arroz-carolina.jpg\"\n    }\n  ]\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Donación registrada en depósito', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "var idDonacion = Array.isArray(data) ? data[0].id : data.id;",
+                  "pm.collectionVariables.set('donacionId', idDonacion);",
+                  "console.log('Nueva donación ID:', idDonacion);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 5: [Donaciones] Consultar Matcheo de la Donación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/donaciones-service/donaciones/matcheador",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "donaciones-service",
+                "donaciones",
+                "matcheador"
+              ]
+            },
+            "description": "Obtiene las sugerencias generadas. Guarda los IDs de matcheo y de la necesidad sugerida."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sugerencias de matcheo obtenidas', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var list = pm.response.json();",
+                  "pm.expect(list.length).to.be.greaterThan(0);",
+                  "pm.collectionVariables.set('matcheoId', list[0].id);",
+                  "if (list[0].necesidadesSugeridas && list[0].necesidadesSugeridas.length > 0) {",
+                  "    pm.collectionVariables.set('necesidadId', list[0].necesidadesSugeridas[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 6: [Donaciones] Administrador Confirma el Match",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/donaciones-service/donaciones/matcheador/{{matcheoId}}/{{necesidadId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "donaciones-service",
+                "donaciones",
+                "matcheador",
+                "{{matcheoId}}",
+                "{{necesidadId}}"
+              ]
+            },
+            "description": "Confirma la asignación de la donación a la necesidad. Comunica automáticamente a Logística (recepción de donación), Incentivos (actualización de donación) y Notificaciones (al donante y a la entidad).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"autorDelCambio\": \"Admin General\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Asignación confirmada por administrador', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 7: [Logística] Cargar Pesaje Real de la Donación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8083/logistica-service/recepcion/pesaje-donacion/{{donacionId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "logistica-service",
+                "recepcion",
+                "pesaje-donacion",
+                "{{donacionId}}"
+              ]
+            },
+            "description": "En el depósito de logística se pesa y mide la mercadería. Pasa su estado a LISTA_PARA_PLANIFICAR.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peso\": 26.2,\n  \"volumen\": 0.075\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pesaje registrado con éxito', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 8: [Logística] Confirmar Hoja de Ruta del Camión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8083/logistica-service/rutas/confirmar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "logistica-service",
+                "rutas",
+                "confirmar"
+              ]
+            },
+            "description": "Genera la ruta asignada al camión con sus paradas de entrega.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"evt-flow-001\",\n  \"event_type\": \"routing-completed\",\n  \"request_id\": \"req-flow-001\",\n  \"timestamp\": \"2026-09-20T19:30:00\",\n  \"data\": {\n    \"routes\": [\n      {\n        \"truckId\": \"1\",\n        \"assignedRouteId\": \"ruta-e2e-01\",\n        \"estimatedStartTime\": \"2026-09-21T08:00:00\",\n        \"estimatedEndTime\": \"2026-09-21T12:00:00\",\n        \"totalDistanceKm\": 25.0,\n        \"totalDurationMins\": 120,\n        \"stops\": [\n          {\n            \"stopNumber\": 1,\n            \"deliveryCode\": \"DEL-HOGAR-01\",\n            \"estimatedArrivalTime\": \"2026-09-21T09:15:00\"\n          }\n        ]\n      }\n    ],\n    \"unassignedDeliveries\": []\n  }\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ruta consolidada', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 9: [Logística] Iniciar Ruta de Distribución",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8083/logistica-service/rutas/1/iniciar-ruta",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "logistica-service",
+                "rutas",
+                "1",
+                "iniciar-ruta"
+              ]
+            },
+            "description": "El chofer inicia el recorrido. Se emite el evento 'inicio.ruta' por RabbitMQ hacia Donaciones.",
+            "body": {
+              "mode": "raw",
+              "raw": "Mario Rossi"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ruta en viaje', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 10: [Logística] Marcar Entrega como Exitosa",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8083/logistica-service/entregas/1/estado",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8083",
+              "path": [
+                "logistica-service",
+                "entregas",
+                "1",
+                "estado"
+              ]
+            },
+            "description": "Se concreta la entrega en destino. Logística publica 'entrega.exito' en RabbitMQ, lo que hace que Donaciones cambie el estado a ENTREGADA.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevoEstado\": \"COMPLETADA\",\n  \"observaciones\": \"Donación entregada en mano a los directores del hogar.\",\n  \"fecha\": \"2026-09-21\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Entrega completada', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 11: [Incentivos] Consultar Métricas y Puntos del Donante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/incentivos/{{donanteId}}/metricas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "incentivos",
+                "{{donanteId}}",
+                "metricas"
+              ]
+            },
+            "description": "Verifica que el donante haya sumado puntos, actividad y progreso de misiones tras la donación concretada."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Métricas obtenidas con éxito', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 12: [Notificaciones] Enviar Notificación de Agradecimiento Final",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/notificaciones/enviar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "notificaciones",
+                "enviar"
+              ]
+            },
+            "description": "Envía la notificación final al donante informando el éxito de la entrega.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDestinatarioOrigen\": 1,\n  \"tipoDestinatario\": \"DONANTE\",\n  \"nombre\": \"Valeria Sosa\",\n  \"mensaje\": \"¡Tu donación de 25 KG de Arroz ha llegado al Hogar Luz y Vida! Gracias por sumar tu granito de arena.\",\n  \"contactos\": [\n    {\n      \"tipo\": \"EMAIL\",\n      \"valor\": \"valeria.sosa@example.com\"\n    }\n  ]\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Notificación enviada', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -25,7 +25,7 @@ public class SecurityConfig {
     http
         .authorizeHttpRequests(auth -> auth
             // Recursos estáticos y login público
-            .requestMatchers("/","/quienesSomos","/programas","/empresas", "/proyectos","/login","/registro", "/css/**", "/js/**", "/images/**").permitAll()
+            .requestMatchers("/","/quienesSomos","/programas","/empresas", "/proyectos","/login","/registro", "/css/**", "/js/**", "/images/**", "/img/**").permitAll()
             //.anyRequest().authenticated()
             .anyRequest().permitAll()
         )
