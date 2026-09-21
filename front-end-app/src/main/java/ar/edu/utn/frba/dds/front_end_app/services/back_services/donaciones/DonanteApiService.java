@@ -1,6 +1,7 @@
-package ar.edu.utn.frba.dds.front_end_app.services;
+package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,15 +11,19 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.util.List;
 
 @Service
-public class AccesoApiService {
+public class DonanteApiService {
 
-    private static final Logger log = LoggerFactory.getLogger(AccesoApiService.class);
+    private static final Logger log = LoggerFactory.getLogger(DonanteApiService.class);
     private final String donacionesServiceUrl;
     private final WebClient webClient;
+    // private final WebApiCallerService webApiCaller;
 
-    public AccesoApiService(@Value("${donaciones.service.url:http://localhost:8080/donaciones-service}") String donacionesServiceUrl) {
+    public DonanteApiService(
+            @Value("${donaciones.service.url:http://localhost:8080/donaciones-service}") String donacionesServiceUrl,
+            WebApiCallerService webApiCaller) {
         this.donacionesServiceUrl = donacionesServiceUrl;
         this.webClient = WebClient.builder().build();
+        // this.webApiCaller = webApiCaller;
     }
 
     public List<DonanteDto> getAll() {
@@ -26,13 +31,17 @@ public class AccesoApiService {
             String url = donacionesServiceUrl + "/donantes";
             log.info("Llamando a donaciones-service en: {}", url);
 
+            //llamada directa con WebClient
             List<DonanteDto> response = webClient
-                .get()
-                .uri(url)
-                .retrieve()
-                .bodyToFlux(DonanteDto.class)
-                .collectList()
-                .block();
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToFlux(DonanteDto.class)
+                    .collectList()
+                    .block();
+
+            //con WebApiCallerService (necesito token en sesion):
+            // List<DonanteDto> response = webApiCaller.getList(url, DonanteDto.class);
 
             return response != null ? response : List.of();
         } catch (Exception e) {
