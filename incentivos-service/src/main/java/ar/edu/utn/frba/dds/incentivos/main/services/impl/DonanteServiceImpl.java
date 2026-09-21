@@ -119,7 +119,6 @@ public class DonanteServiceImpl implements DonanteService {
             d.getCantidadDeBien(),
             d.getCategoria(),
             d.getFechaDeRecepcion(),
-            d.getIdDonante(),
             d.getFueRecibida(),
             d.getEntidadBeneficiariaId()
         );

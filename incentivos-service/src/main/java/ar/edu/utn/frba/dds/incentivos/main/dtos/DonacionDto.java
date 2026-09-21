@@ -8,7 +8,6 @@ public record DonacionDto(
     Double cantidadDeBien,
     String categoria,
     LocalDate fechaDeRecepcion,
-    Long idDonante,
     Boolean fueRecibida,
     String nombreDeLaEntidadQueRecibe
 ) {}

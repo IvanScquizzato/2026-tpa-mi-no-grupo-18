@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.notificacion.main.services;
 
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.Notificador;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.Destinatario;
+import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.estadosNotificacion.TipoDeEstado;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.gestorNotificacion.GestorNotificaciones;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.MedioDeContacto;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.TipoDeContacto;
@@ -12,13 +13,17 @@ import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class NotificacionServiceImpl implements NotificacionService {
 
     @Autowired
@@ -45,22 +50,13 @@ public class NotificacionServiceImpl implements NotificacionService {
     public void notificarAsignacionEntidad(String nombreEntidad, List<MedioDeContactoDto> contactos, String detalleDonacion) {
         try {
             Notificacion notificacion = crearNotificacionBase(nombreEntidad, contactos);
-            
-            // Versión ultra-compacta (Bajo 160 caracteres para SMS Trial)
-            /*String mensajeCompacto = "NUEVA DONACION ASIGNADA\n" +
-                                   "Hola " + nombreEntidad + ", se te asigno:\n" +
-                                   "Detalle: " + detalleDonacion + "\n" +
-                                   "Por favor coordina recepcion. ¡Gracias!" ;
-            
-            notificacion.setMensaje(mensajeCompacto);*/
-
 
             PlantillaCanal plantilla = notificacion.getPlantillaCanal();
             Map<String, String> variables = plantilla.getVariables();
             variables.put("1", nombreEntidad);
             variables.put("2", detalleDonacion);
             plantilla.setNombrePlantilla("DONACION_ASIGNADA_ENTIDAD");
-            
+
             enviar(notificacion);
         } catch (Exception e) {
             System.err.println("Error en notificarAsignacionEntidad: " + e.getMessage());
@@ -107,12 +103,12 @@ public class NotificacionServiceImpl implements NotificacionService {
         Notificacion notificacion = new Notificacion();
         notificacion.setDestinatario(destinatario);
         notificacion.setEstadoNotificaciones(new ArrayList<>());
-        
+
         PlantillaCanal plantilla = new PlantillaCanal();
         plantilla.setAsunto("Notificación de DonaTrack");
         plantilla.setRemitente("no-reply@donatrack.org");
         notificacion.setPlantillaCanal(plantilla);
-        
+
         return notificacion;
     }
 
@@ -123,14 +119,14 @@ public class NotificacionServiceImpl implements NotificacionService {
         }
 
         // 1. Guardamos la notificación inicialmente (Estado Pendiente/Creada)
-        repository.guardar(notificacion);
+        repository.save(notificacion);
 
         // 2. El Gestor se encarga de enviar y actualizar el objeto Notificacion con nuevos estados
         GestorNotificaciones gestorNotificaciones = new GestorNotificaciones(notificadores);
         gestorNotificaciones.despachadorDeNotificaciones(notificacion, notificacion.getMensaje());
 
         // 3. Volvemos a guardar para persistir los cambios de estado (ENVIADA o ERROR)
-        repository.guardar(notificacion);
+        repository.save(notificacion);
     }
 
     private MedioDeContacto mapearMedioDeContacto(MedioDeContactoDto dto) {
@@ -143,3 +139,4 @@ public class NotificacionServiceImpl implements NotificacionService {
         return new MedioDeContacto(dto.getValor(), tipoMapeado, true);
     }
 }
+

@@ -2,40 +2,39 @@ package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
+import dev.morphia.Datastore;
+import dev.morphia.query.filters.Filters;
 import org.springframework.stereotype.Repository;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Function;
 
 @Repository
 public class DonacionRepositoryImpl implements DonacionRepository {
-    private final List<Donacion> donaciones = new ArrayList<>();
+    private final Datastore datastore;
+
+    public DonacionRepositoryImpl(Datastore datastore) {
+        this.datastore = datastore;
+    }
 
     @Override
     public List<Donacion> findAll() {
-        return new ArrayList<>(donaciones);
+        return datastore.find(Donacion.class).iterator().toList();
     }
 
     @Override
     public Optional<Donacion> findById(Long id) {
-        return donaciones.stream().filter(d -> d.getId().equals(id)).findFirst();
+        return Optional.ofNullable(datastore.find(Donacion.class).filter(Filters.eq("id", id)).first());
+
     }
 
     @Override
     public void guardar(Donacion donacion) {
-        this.findById(donacion.getId()).ifPresent(donaciones::remove);
-        donaciones.add(donacion);
+        datastore.save(donacion);
     }
 
     @Override
     public void eliminar(Long id) {
-        donaciones.removeIf(d -> d.getId().equals(id));
+        datastore.find(Donacion.class).filter(Filters.eq("id", id)).delete();
     }
 
-    @Override
-    public void modificarTodos(Consumer<Donacion> accion) {
-        donaciones.forEach(accion);
-    }
 }

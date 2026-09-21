@@ -31,7 +31,7 @@ public class DonacionServiceImpl implements DonacionService {
             donacionReq.CantidadDeBien(),
             donacionReq.categoria(),
             donacionReq.idDonacion(),
-            donacionReq.idDonante(),
+            donante,
             (donacionReq.entidadBeneficiaria() != null ? donacionReq.entidadBeneficiaria().toString():null)
         );
 
@@ -49,13 +49,13 @@ public class DonacionServiceImpl implements DonacionService {
             Donacion donacionFromDb = this.findById(idDonacion);
             donacionFromDb.marcarComoRecibida(entidadId);
 
-            Donante donante = donanteService.findById(donacionFromDb.getIdDonante())
-                    .orElseThrow(() -> new RuntimeException("Donante no encontrado al actualizar la recepcion"));
-
-            donante.completarMisionSiCompletadaYGenerarNotificaciones();
+            Donante donante = donacionFromDb.getDonante();
+            if (donante != null) {
+                donante.completarMisionSiCompletadaYGenerarNotificaciones();
+                this.donanteService.guardarDonante(donante);
+            }
 
             this.donacionRepository.save(donacionFromDb);
-            this.donanteService.guardarDonante(donante);
             return donacionFromDb;
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -69,7 +69,7 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public List<Donacion> findAllByUserId(Long idDonante) {
-        return this.donacionRepository.findAllByIdDonante(idDonante);
+        return this.donacionRepository.findAllByDonante_Id(idDonante);
     }
 
     @Override

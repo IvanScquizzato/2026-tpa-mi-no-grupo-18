@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion;
 
+
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -38,7 +40,8 @@ public class Donacion {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "donante_id", referencedColumnName = "id")
-    private Long idDonante;
+    private Donante donante;
+
 
     @Column(name = "fue_recibida")
     private Boolean fueRecibida;
@@ -46,13 +49,14 @@ public class Donacion {
     @Column(name = "entidad_beneficiaria_id")
     private String entidadBeneficiariaId;
 
-    public Donacion(LocalDate fechaDeCreacion, Double cantidadDeBien, String categoria, Long id, Long idDonante, String entidadBeneficiariaId) {
+
+    public Donacion(LocalDate fechaDeCreacion, Double cantidadDeBien, String categoria, Long id, Donante donante, String entidadBeneficiariaId) {
         this.fechaDeCreacion = fechaDeCreacion;
         this.cantidadDeBien = cantidadDeBien;
         this.categoria = categoria;
         this.fechaDeRecepcion = null;
         this.id = id;
-        this.idDonante = idDonante;
+        this.donante = donante;
         this.fueRecibida = false;
         this.entidadBeneficiariaId = entidadBeneficiariaId;
     }

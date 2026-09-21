@@ -3,36 +3,34 @@ package ar.edu.utn.frba.dds.donaciones.main.repositories.impl;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial;
-import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Repository
-public class SubcategoriaRepositoryImpl implements SubcategoriaRepository {
+public class SubcategoriaRepositoryMemoria {
     private final List<Subcategoria> subcategorias = new ArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
-    @Override
+    //@Override
     public List<Subcategoria> findAll() {
         return new ArrayList<>(subcategorias);
     }
 
-    @Override
+    //@Override
     public Optional<Subcategoria> findById(Long id) {
         if (id == null) return Optional.empty();
         return subcategorias.stream().filter(s -> id.equals(s.getId())).findFirst();
     }
 
-    @Override
+    //@Override
     public Optional<Subcategoria> findByNombre(String nombre) {
         if (nombre == null) return Optional.empty();
         return subcategorias.stream().filter(s -> s.getNombre() != null && s.getNombre().equalsIgnoreCase(nombre)).findFirst();
     }
 
-    @Override
+    //@Override
     public List<Subcategoria> findByCategoriaId(Long categoriaId) {
         if (categoriaId == null) return List.of();
         return subcategorias.stream()
@@ -40,7 +38,7 @@ public class SubcategoriaRepositoryImpl implements SubcategoriaRepository {
                 .collect(Collectors.toList());
     }
 
-    @Override
+    //@Override
     public Long guardar(Subcategoria subcategoria) {
         if (subcategoria.getId() == null) {
             subcategoria.setId(generadorId.siguiente());
@@ -52,7 +50,7 @@ public class SubcategoriaRepositoryImpl implements SubcategoriaRepository {
         return subcategoria.getId();
     }
 
-    @Override
+    //@Override
     public void eliminar(Long id) {
         if (id != null) {
             subcategorias.removeIf(s -> id.equals(s.getId()));

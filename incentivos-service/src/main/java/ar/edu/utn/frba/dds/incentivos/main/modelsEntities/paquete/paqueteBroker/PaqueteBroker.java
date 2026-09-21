@@ -11,8 +11,11 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import lombok.NoArgsConstructor;
+
 @Entity
 @DiscriminatorValue("Broker")
+@NoArgsConstructor
 public class PaqueteBroker extends Paquete {
 
   @Column(name = "routing_key")

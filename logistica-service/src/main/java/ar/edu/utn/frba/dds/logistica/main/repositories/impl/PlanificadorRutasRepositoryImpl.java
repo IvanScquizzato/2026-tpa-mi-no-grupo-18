@@ -1,44 +1,49 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
-
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.repositories.PlanificadorRutasRepository;
+import dev.morphia.Datastore;
+import dev.morphia.query.filters.Filters;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public class PlanificadorRutasRepositoryImpl implements PlanificadorRutasRepository {
-    private final List<PlanificadorRutaRequest> planificadores = new ArrayList<>();
+    private final Datastore datastore;
+
+    public PlanificadorRutasRepositoryImpl(Datastore datastore) {
+        this.datastore = datastore;
+    }
 
     @Override
     public String guardar(PlanificadorRutaRequest planificadorRutaRequest) {
         if (planificadorRutaRequest.getRequestId() == null) {
-            planificadorRutaRequest.setRequestId( UUID.randomUUID().toString());
-            planificadores.add(planificadorRutaRequest);
-        } else {
-            eliminar(planificadorRutaRequest.getRequestId());
-            planificadores.add(planificadorRutaRequest);
+            planificadorRutaRequest.setRequestId(UUID.randomUUID().toString());
         }
+
+        datastore.save(planificadorRutaRequest);
+
         return planificadorRutaRequest.getRequestId();
 
     }
 
     @Override
-    public Optional<PlanificadorRutaRequest> findById(String id) {
-        return planificadores.stream().filter(r -> r.getRequestId().equals(id)).findFirst();
+    public Optional<PlanificadorRutaRequest> findById(String requestId) {
+        return Optional.ofNullable(
+                datastore.find(PlanificadorRutaRequest.class).filter(Filters.eq("requestId", requestId)).first());
+
     }
 
     @Override
-    public void eliminar(String id) {
-        planificadores.removeIf(r -> r.getRequestId().equals(id));
+    public void eliminar(String requestId) {
+        datastore.find(PlanificadorRutaRequest.class).filter(Filters.eq("requestId", requestId)).delete();
     }
+
     @Override
     public List<PlanificadorRutaRequest> findAll() {
-        return new ArrayList<>(planificadores);
+        return datastore.find(PlanificadorRutaRequest.class).iterator().toList();
     }
 }
-

@@ -196,11 +196,11 @@ public class DonacionServiceImplTest {
         // Arrange
         Donacion donacion = new Donacion();
         donacion.setId(10L);
-        donacion.setIdDonante(1L);
+        donacion.setDonante(donante);
         donacion.setEntidadBeneficiariaId(null);
 
-        when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
-        when(donacionRepository.findById(10L)).thenReturn(Optional.of(donacion));
+        lenient().when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
+        lenient().when(donacionRepository.findById(10L)).thenReturn(Optional.of(donacion));
         ActualizarDonacionRequest req = new ActualizarDonacionRequest(10L, "Fundación X");
 
         // Act

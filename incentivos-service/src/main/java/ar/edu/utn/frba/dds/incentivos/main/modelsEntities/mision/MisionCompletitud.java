@@ -14,8 +14,11 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.HashSet;
 
+import lombok.NoArgsConstructor;
+
 @Getter
 @Setter
+@NoArgsConstructor
 @Entity
 @DiscriminatorValue("completitud")
 public class MisionCompletitud extends EstadoMision {

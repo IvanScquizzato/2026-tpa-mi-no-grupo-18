@@ -25,6 +25,8 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mysql:
+        condition: service_healthy
       incentivos-service:
         condition: service_started
       notificacion-service:
@@ -36,11 +38,53 @@ services:
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: "123456"
       SERVICES_INCENTIVOS_URL: http://incentivos-service:8081
       SERVICES_NOTIFICACIONES_URL: http://notificacion-service:8082
       SERVICES_LOGISTICA_URL: http://logistica-service:8083
     ports:
       - "8080:8080"
+    networks:
+      - donatrack
+
+  mysql:
+    image: mysql:8.0
+    container_name: donatrack-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql:/docker-entrypoint-initdb.d
+    networks:
+      - donatrack
+
+  mongo:
+    image: mongo:7.0
+    container_name: donatrack-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     networks:
       - donatrack
 
@@ -52,11 +96,17 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mysql:
+        condition: service_healthy
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: "123456"
     ports:
       - "8081:8081"
     networks:
@@ -70,11 +120,17 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mysql:
+        condition: service_healthy
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: "123456"
     env_file:
       - .env.twilio.local
     ports:
@@ -90,6 +146,8 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mongo:
+        condition: service_healthy
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
@@ -99,6 +157,11 @@ services:
       SERVICES_INCENTIVOS_URL: http://incentivos-service:8081/incentivos-service
       XSIGNATURE: ${XSIGNATURE}
       CLIENT_SECRET: ${CLIENT_SECRET}
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      MONGO_USERNAME: ${MONGO_ROOT_USER:-donatrack}
+      MONGO_PASSWORD: ${MONGO_ROOT_PASSWORD:-donatrack}
+      MONGO_DATABASE: logistica
     ports:
       - "8083:8083"
     networks:
@@ -107,3 +170,6 @@ services:
 networks:
   donatrack:
     driver: bridge
+
+volumes:
+  mysql-data:

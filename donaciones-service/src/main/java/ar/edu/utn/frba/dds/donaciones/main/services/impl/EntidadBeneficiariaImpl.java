@@ -11,12 +11,17 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.TipoEntidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoDeNecesidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadEnum;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
+import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -24,14 +29,22 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+  private final NecesidadRepository necesidadRepository;
   private final SubcategoriaService subcategoriaService;
+  private final Map<String, TipoNecesidad> tiposNecesidad;
   private final ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial generadorId = new ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial();
 
-  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, SubcategoriaService subcategoriaService) {
+  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, 
+                                 NecesidadRepository necesidadRepository,
+                                 SubcategoriaService subcategoriaService, 
+                                 Map<String, TipoNecesidad> tiposNecesidad) {
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+    this.necesidadRepository = necesidadRepository;
     this.subcategoriaService = subcategoriaService;
+    this.tiposNecesidad = tiposNecesidad;
   }
 
   @Override
@@ -47,33 +60,36 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  @Transactional
   public EntidadBeneficiariaResponse crear(EntidadBeneficiariaRequest request) {
     EntidadBeneficiaria entidad = new EntidadBeneficiaria();
     this.actualizarDatosDesdeRequest(entidad, request);
-    this.entidadBeneficiariaRepository.guardar(entidad);
+    this.entidadBeneficiariaRepository.save(entidad);
     return this.mapearEntidadResponse(entidad);
   }
 
   @Override
+  @Transactional
   public EntidadBeneficiariaResponse actualizar(Long id, EntidadBeneficiariaRequest request) {
     EntidadBeneficiaria entidad = this.obtenerEntidad(id);
     this.actualizarDatosDesdeRequest(entidad, request);
-    this.entidadBeneficiariaRepository.guardar(entidad);
+    this.entidadBeneficiariaRepository.save(entidad);
     return this.mapearEntidadResponse(entidad);
   }
 
   @Override
+  @Transactional
   public void eliminar(Long id) {
     this.obtenerEntidad(id);
-    this.entidadBeneficiariaRepository.eliminar(id);
+    this.entidadBeneficiariaRepository.deleteById(id);
   }
 
   @Override
+  @Transactional
   public void agregarNecesidad(Long id, NecesidadRequest request) {
     EntidadBeneficiaria entidad = this.obtenerEntidad(id);
     
     Necesidad necesidad = new Necesidad();
-    necesidad.setId(generadorId.siguiente());
     necesidad.setCantidad(request.cantidad());
     necesidad.setDescripcion(request.descripcion());
     necesidad.setFechaCreacion(LocalDate.now());
@@ -99,25 +115,27 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     }
     
     if (request.tipoNecesidad() != null) {
-      necesidad.setTipoDeNecesidad(TipoDeNecesidad.valueOf(request.tipoNecesidad().toUpperCase()));
+      necesidad.setTipoDeNecesidad(this.tiposNecesidad.get(request.tipoNecesidad().toUpperCase()));
     }
     
     if (request.periodo() != null) {
       necesidad.setPeriodoCorrespondiente(Period.parse(request.periodo()));
+      necesidad.setInicioRecurrencia(request.inicioRecurrencia());
     }
     
     entidad.agregarNecesidad(necesidad);
-    this.entidadBeneficiariaRepository.guardar(entidad);
+    this.entidadBeneficiariaRepository.save(entidad);
   }
 
   @Override
+  @Transactional
   public void eliminarNecesidad(Long id, Long idNecesidad) {
     EntidadBeneficiaria entidad = this.obtenerEntidad(id);
     boolean removed = entidad.getNecesidades().removeIf(n -> n.getId().equals(idNecesidad));
     if (!removed) {
         throw new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad + " en la entidad: " + id);
     }
-    this.entidadBeneficiariaRepository.guardar(entidad);
+    this.entidadBeneficiariaRepository.save(entidad);
   }
 
   @Override
@@ -194,10 +212,18 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
         necesidad.getCantidad(),
         necesidad.getCantidadDonada(),
-        necesidad.getPeriodoCorrespondiente()
+        necesidad.getPeriodoCorrespondiente(),
+        necesidad.getInicioRecurrencia(),
+        this.mapearPeriodos(necesidad.getHistorialPeriodos())
     );
   }
-
+  private List<PeriodoDto> mapearPeriodos(List<Periodo> periodos){
+    return periodos.stream().map(periodo ->
+        new PeriodoDto(periodo.getId(),
+            periodo.getFechaInicio(),
+            periodo.getFechaFin(),
+            periodo.getCantidadDonada())).toList();
+  }
   private RepresentanteDTO mapearRepresentante(Representante representante) {
     MedioDeContactoDTO contactoDTO = null;
     if (representante.getContacto() != null) {
@@ -211,16 +237,17 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   @Override
   public List<Necesidad> findAllNecesidades() {
-    return this.entidadBeneficiariaRepository.findAllNecesidades();
+    return this.necesidadRepository.findAll();
   }
 
   @Override
   public Necesidad findByNecesidadId(Long idNecesidad){
-    return this.entidadBeneficiariaRepository.findNecesidadById(idNecesidad).orElseThrow(() -> new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad));
+    return this.necesidadRepository.findById(idNecesidad).orElseThrow(() -> new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad));
   }
 
   @Override
+  @Transactional
   public void guardarEntidad(EntidadBeneficiaria entidadBeneficiaria){
-    this.entidadBeneficiariaRepository.guardar(entidadBeneficiaria);
+    this.entidadBeneficiariaRepository.save(entidadBeneficiaria);
   }
 }

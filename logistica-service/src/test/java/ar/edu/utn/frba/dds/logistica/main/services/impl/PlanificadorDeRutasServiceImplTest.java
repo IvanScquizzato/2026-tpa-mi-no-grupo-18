@@ -2,27 +2,24 @@ package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.*;
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.*;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.OptimizadorRutasAdapter;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Ciudad;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.*;
-import ar.edu.utn.frba.dds.logistica.main.services.impl.PlanificadorDeRutasServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -45,7 +42,7 @@ class PlanificadorDeRutasServiceImplTest {
     @Mock private DonacionRepository donacionRepository;
     @Mock private EntregaRepository entregaRepository;
     @Mock private RutaRepository rutaRepository;
-    @Mock private RestTemplate restTemplate;
+    @Mock private OptimizadorRutasAdapter optimizadorRutasAdapter;
 
     private PlanificadorDeRutasServiceImpl service;
 
@@ -53,8 +50,7 @@ class PlanificadorDeRutasServiceImplTest {
     void setUp() {
         service = new PlanificadorDeRutasServiceImpl(
                 camionRepository, planificadorRutasRepository, entidadBeneficiariaRepository,
-                donacionRepository, entregaRepository, rutaRepository, restTemplate,
-                "http://api.rutas.test", "apikey123", "secret123",
+                donacionRepository, entregaRepository, rutaRepository, optimizadorRutasAdapter,
                 "Av. Deposito 123", -34.6, -58.4, 8, 18
         );
     }
@@ -86,6 +82,7 @@ class PlanificadorDeRutasServiceImplTest {
         Delivery delivery = new Delivery(expectedDeliveryCode, -34.0, -58.0, "Calle Test 123", 10.0, 2.0);
         Donacion mockDonacion = new Donacion();
         mockDonacion.setId(99L); mockDonacion.setPesoKg(10.0); mockDonacion.setVolumen(2.0);
+        mockDonacion.setEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
 
         DeliveryYDonaciones dvd = new DeliveryYDonaciones(delivery, List.of(mockDonacion));
         PlanificadorRutaRequest request = new PlanificadorRutaRequest(requestId, List.of(dvd), Collections.emptyList());
@@ -97,49 +94,104 @@ class PlanificadorDeRutasServiceImplTest {
                 15.0, 60, List.of(stopPlan)
         );
         RoutingData routingData = new RoutingData(List.of(routePlan), Collections.emptyList());
-        RoutingResult result = new RoutingResult(null, "type", requestId, LocalDateTime.now(), routingData);
+        RoutingResult result = new RoutingResult(null, "routing-completed", requestId, LocalDateTime.now(), routingData);
 
-        Camion mockCamion = new Camion();
-        mockCamion.setId(10L);
-        when(camionRepository.findById(10L)).thenReturn(Optional.of(mockCamion));
+        Camion camion = new Camion();
+        camion.setId(10L);
+        when(camionRepository.findById(10L)).thenReturn(Optional.of(camion));
 
         // Act
         service.procesarRutas(result);
 
         // Assert
-        verify(entregaRepository, times(1)).guardar(any(Entrega.class));
-        verify(rutaRepository, times(1)).guardar(any(Ruta.class));
-        verify(camionRepository, times(1)).guardar(mockCamion);
+        verify(donacionRepository, times(1)).guardar(mockDonacion);
+        assertEquals(TipoDeEstadoDonacion.ASIGNADA_A_RUTA, mockDonacion.getEstado(), "La donación asignada a ruta debe tener estado ASIGNADA_A_RUTA");
+
+        ArgumentCaptor<Entrega> entregaCaptor = ArgumentCaptor.forClass(Entrega.class);
+        verify(entregaRepository, times(1)).guardar(entregaCaptor.capture());
+        Entrega entregaGuardada = entregaCaptor.getValue();
+        assertEquals("Calle Test 123", entregaGuardada.getDireccionEntidad());
+        assertFalse(entregaGuardada.getFueRecibidoPorLaEntidad());
+
+        ArgumentCaptor<Ruta> rutaCaptor = ArgumentCaptor.forClass(Ruta.class);
+        verify(rutaRepository, times(1)).guardar(rutaCaptor.capture());
+        Ruta rutaGuardada = rutaCaptor.getValue();
+        assertEquals(15.0, rutaGuardada.getDistanciaARecorrer());
+        assertEquals(1, rutaGuardada.getParadas().size());
+
+        verify(camionRepository, times(1)).guardar(camion);
+        assertEquals(1, camion.getRutas().size());
+        assertEquals(rutaGuardada, camion.getRutas().get(0));
+
         verify(planificadorRutasRepository, times(1)).eliminar(requestId);
-        assertFalse(mockCamion.getRutas().isEmpty(), "Al camión se le debió asignar la nueva ruta generada");
     }
 
     @Test
-    void procesarRutas_ConEntregasNoAsignadas_VuelveAPedirRuta() {
+    void procesarRutas_SiHayParadasNoAsignadas_VuelvePedirRutaATrue() {
         // Arrange
         String requestId = "req-unassigned";
-        String deliveryCode = "355";
+        String unassignedCode = "288";
 
-        Delivery delivery = new Delivery(deliveryCode, -34.0, -58.0, "Dir", 4.0, 1.0);
-        Donacion donacionRechazada = new Donacion();
-        donacionRechazada.setId(55L); donacionRechazada.setPedirRuta(false);
-        donacionRechazada.setPesoKg(4.0); donacionRechazada.setVolumen(1.0);
+        Delivery delivery = new Delivery(unassignedCode, -34.0, -58.0, "Calle No Asignada 123", 5.0, 1.0);
+        Donacion mockDonacion = new Donacion();
+        mockDonacion.setId(88L);
+        mockDonacion.setEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
 
-        DeliveryYDonaciones dvd = new DeliveryYDonaciones(delivery, List.of(donacionRechazada));
+        DeliveryYDonaciones dvd = new DeliveryYDonaciones(delivery, List.of(mockDonacion));
         PlanificadorRutaRequest request = new PlanificadorRutaRequest(requestId, List.of(dvd), Collections.emptyList());
         when(planificadorRutasRepository.findById(requestId)).thenReturn(Optional.of(request));
 
-        UnassignedDelivery unassigned = new UnassignedDelivery(deliveryCode, "Capacity exceeded");
+        UnassignedDelivery unassigned = new UnassignedDelivery(unassignedCode, "Exceso de peso");
         RoutingData routingData = new RoutingData(Collections.emptyList(), List.of(unassigned));
-        RoutingResult result = new RoutingResult(null, "type", requestId, LocalDateTime.now(), routingData);
+        RoutingResult result = new RoutingResult(null, "routing-completed", requestId, LocalDateTime.now(), routingData);
 
         // Act
         service.procesarRutas(result);
 
         // Assert
-        assertTrue(donacionRechazada.getPedirRuta(), "La donación no asignada debe volver a pedir ruta");
-        verify(donacionRepository, times(1)).guardar(donacionRechazada);
+        assertEquals(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR, mockDonacion.getEstado(), "Las donaciones no asignadas deben volver a LISTA_PARA_PLANIFICAR");
+        verify(donacionRepository, times(1)).guardar(mockDonacion);
         verify(planificadorRutasRepository, times(1)).eliminar(requestId);
+    }
+
+    @Test
+    void procesarRutas_MultiplesCamionesYRutas() {
+        // Arrange
+        String requestId = "req-multi";
+        Delivery d1 = new Delivery("101", -34.0, -58.0, "Dir 1", 10.0, 1.0);
+        Donacion don1 = new Donacion(); don1.setId(1L); don1.setPesoKg(10.0); don1.setVolumen(1.0);
+        DeliveryYDonaciones dvd1 = new DeliveryYDonaciones(d1, List.of(don1));
+
+        Delivery d2 = new Delivery("202", -34.1, -58.1, "Dir 2", 20.0, 2.0);
+        Donacion don2 = new Donacion(); don2.setId(2L); don2.setPesoKg(20.0); don2.setVolumen(2.0);
+        DeliveryYDonaciones dvd2 = new DeliveryYDonaciones(d2, List.of(don2));
+
+        PlanificadorRutaRequest request = new PlanificadorRutaRequest(requestId, List.of(dvd1, dvd2), Collections.emptyList());
+        when(planificadorRutasRepository.findById(requestId)).thenReturn(Optional.of(request));
+
+        StopPlan stop1 = new StopPlan(1, "101", LocalDateTime.now().plusHours(1));
+        RoutePlan route1 = new RoutePlan("1", "r-1", LocalDateTime.now(), LocalDateTime.now().plusHours(2), 10.0, 60, List.of(stop1));
+
+        StopPlan stop2 = new StopPlan(1, "202", LocalDateTime.now().plusHours(1));
+        RoutePlan route2 = new RoutePlan("2", "r-2", LocalDateTime.now(), LocalDateTime.now().plusHours(3), 20.0, 120, List.of(stop2));
+
+        RoutingData routingData = new RoutingData(List.of(route1, route2), Collections.emptyList());
+        RoutingResult result = new RoutingResult(null, "routing-completed", requestId, LocalDateTime.now(), routingData);
+
+        Camion c1 = new Camion(); c1.setId(1L);
+        Camion c2 = new Camion(); c2.setId(2L);
+        when(camionRepository.findById(1L)).thenReturn(Optional.of(c1));
+        when(camionRepository.findById(2L)).thenReturn(Optional.of(c2));
+
+        // Act
+        service.procesarRutas(result);
+
+        // Assert
+        verify(rutaRepository, times(2)).guardar(any(Ruta.class));
+        verify(camionRepository, times(1)).guardar(c1);
+        verify(camionRepository, times(1)).guardar(c2);
+        assertEquals(1, c1.getRutas().size());
+        assertEquals(1, c2.getRutas().size());
     }
 
     // =========================================================================
@@ -147,36 +199,39 @@ class PlanificadorDeRutasServiceImplTest {
     // =========================================================================
 
     @Test
-    void tratarPedidosNoRecibidos_CuandoEstadoEsFailed_ActualizaDonacionesYBorraPlanificador() {
+    void tratarPedidosNoRecibidos_SiNoHayPedidos_NoHaceNada() {
         // Arrange
-        String requestId = "req-failed";
-        Delivery delivery = new Delivery("991", -34.0, -58.0, "Dir", 4.0, 1.0);
-        Donacion donacion = new Donacion();
-        donacion.setId(1L); donacion.setPedirRuta(false);
-        donacion.setPesoKg(4.0); donacion.setVolumen(1.0);
-
-        DeliveryYDonaciones dvd = new DeliveryYDonaciones(delivery, List.of(donacion));
-        PlanificadorRutaRequest req = new PlanificadorRutaRequest(requestId, List.of(dvd), Collections.emptyList());
-
-        when(planificadorRutasRepository.findAll()).thenReturn(List.of(req));
-
-        RoutingError error = new RoutingError("ERROR_CODE", "Error message");
-        PollingRoutingResult pollingResult = new PollingRoutingResult(
-                requestId, "FAILED", null, null, null, error
-        );
-
-        when(restTemplate.exchange(
-                eq("http://api.rutas.test/v1/plan-route/" + requestId),
-                eq(HttpMethod.GET),
-                any(HttpEntity.class),
-                eq(PollingRoutingResult.class)
-        )).thenReturn(ResponseEntity.ok(pollingResult));
+        when(planificadorRutasRepository.findAll()).thenReturn(Collections.emptyList());
 
         // Act
         service.tratarPedidosNoRecibidos();
 
         // Assert
-        assertTrue(donacion.getPedirRuta(), "Se debe volver a marcar la donación al fallar la planificación");
+        verify(optimizadorRutasAdapter, never()).consultarEstado(anyString());
+    }
+
+    @Test
+    void tratarPedidosNoRecibidos_CuandoEstadoEsFailed_VuelvePedirRutaATrueYEliminaRequest() {
+        // Arrange
+        String requestId = "req-failed";
+        Delivery delivery = new Delivery("12", -34.0, -58.0, "Dir", 1.0, 1.0);
+        Donacion donacion = new Donacion(); donacion.setId(1L); donacion.setEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
+        DeliveryYDonaciones dvd = new DeliveryYDonaciones(delivery, List.of(donacion));
+        PlanificadorRutaRequest req = new PlanificadorRutaRequest(requestId, List.of(dvd), Collections.emptyList());
+
+        when(planificadorRutasRepository.findAll()).thenReturn(List.of(req));
+
+        PollingRoutingResult pollingResult = new PollingRoutingResult(
+                requestId, "FAILED", null, null, null, new RoutingError("ROUTING_FAILED", "Error message")
+        );
+
+        when(optimizadorRutasAdapter.consultarEstado(requestId)).thenReturn(pollingResult);
+
+        // Act
+        service.tratarPedidosNoRecibidos();
+
+        // Assert
+        assertEquals(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR, donacion.getEstado(), "Se debe volver a marcar la donación al fallar la planificación");
         verify(donacionRepository, times(1)).guardar(donacion);
         verify(planificadorRutasRepository, times(1)).eliminar(requestId);
     }
@@ -198,12 +253,7 @@ class PlanificadorDeRutasServiceImplTest {
                 requestId, "COMPLETED", null, null, mockData, null
         );
 
-        when(restTemplate.exchange(
-                eq("http://api.rutas.test/v1/plan-route/" + requestId),
-                eq(HttpMethod.GET),
-                any(HttpEntity.class),
-                eq(PollingRoutingResult.class)
-        )).thenReturn(ResponseEntity.ok(pollingResult));
+        when(optimizadorRutasAdapter.consultarEstado(requestId)).thenReturn(pollingResult);
 
         // Act
         service.tratarPedidosNoRecibidos();
@@ -229,20 +279,18 @@ class PlanificadorDeRutasServiceImplTest {
         entidad.setDireccion(dir);
 
         Donacion donacion = new Donacion();
-        donacion.setId(100L); donacion.setPedirRuta(true); donacion.setRequierePesaje(false);
+        donacion.setId(100L); donacion.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
         donacion.setPesoKg(10.0); donacion.setVolumen(2.0);
         entidad.agregarDonacionAsignada(donacion);
 
         when(entidadBeneficiariaRepository.findAll()).thenReturn(List.of(entidad));
-        when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class)))
-                .thenReturn(ResponseEntity.ok().build());
 
         // Act
         service.generarRutas();
 
         // Assert
-        verify(restTemplate, times(1)).exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class));
-        verify(donacionRepository, times(1)).modificarTodos(any());
+        verify(donacionRepository, times(1)).guardar(donacion);
+        assertEquals(TipoDeEstadoDonacion.EN_PLANIFICACION, donacion.getEstado());
 
         ArgumentCaptor<PlanificadorRutaRequest> captor = ArgumentCaptor.forClass(PlanificadorRutaRequest.class);
         verify(planificadorRutasRepository, times(1)).guardar(captor.capture());
@@ -251,6 +299,9 @@ class PlanificadorDeRutasServiceImplTest {
         assertNotNull(guardado.getRequestId());
         assertEquals(1, guardado.getDeliveriesYDonaciones().size());
         assertEquals(1, guardado.getTrucks().size());
+
+        // Verifica que se llamó al adapter mockeado
+        verify(optimizadorRutasAdapter, times(1)).solicitarPlanificacion(any(RequestApiRutas.class));
     }
 
     @Test
@@ -264,17 +315,15 @@ class PlanificadorDeRutasServiceImplTest {
         entidad.setId(2L);
         entidad.setDireccion(new Direccion("Calle", 123, new Ciudad("CABA", null), -34.0, -58.0));
 
-        Donacion d1 = new Donacion(); d1.setId(10L); d1.setPedirRuta(true); d1.setRequierePesaje(false); d1.setPesoKg(4.0); d1.setVolumen(1.0);
-        Donacion d2 = new Donacion(); d2.setId(20L); d2.setPedirRuta(true); d2.setRequierePesaje(true); d2.setPesoKg(4.0); d2.setVolumen(1.0);
-        Donacion d3 = new Donacion(); d3.setId(30L); d3.setPedirRuta(false); d3.setRequierePesaje(false); d3.setPesoKg(4.0); d3.setVolumen(1.0);
+        Donacion d1 = new Donacion(); d1.setId(10L); d1.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR); d1.setPesoKg(4.0); d1.setVolumen(1.0);
+        Donacion d2 = new Donacion(); d2.setId(20L); d2.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE); d2.setPesoKg(4.0); d2.setVolumen(1.0);
+        Donacion d3 = new Donacion(); d3.setId(30L); d3.setEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA); d3.setPesoKg(4.0); d3.setVolumen(1.0);
 
         entidad.agregarDonacionAsignada(d1);
         entidad.agregarDonacionAsignada(d2);
         entidad.agregarDonacionAsignada(d3);
 
         when(entidadBeneficiariaRepository.findAll()).thenReturn(List.of(entidad));
-        when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class)))
-                .thenReturn(ResponseEntity.ok().build());
 
         // Act
         service.generarRutas();
@@ -285,54 +334,21 @@ class PlanificadorDeRutasServiceImplTest {
 
         List<DeliveryYDonaciones> listado = captor.getValue().getDeliveriesYDonaciones();
         assertEquals(1, listado.size());
-        // Código esperado: EntidadId (2) + PrimeraDonacionId (10) = "210"
         assertEquals("210", listado.get(0).getDelivery().deliveryCode());
         assertEquals(1, listado.get(0).getDonaciones().size());
+
+        verify(optimizadorRutasAdapter, times(1)).solicitarPlanificacion(any(RequestApiRutas.class));
     }
 
-    @Test
-    void comunicarseConApi_ReintentaAnteError500() {
-        // Arrange
-        Camion camion = new Camion();
-        camion.setId(1L); camion.setCapacidadEnKg(1000.0); camion.setVolumen(50.0);
-        when(camionRepository.findAll()).thenReturn(List.of(camion));
-
-        EntidadBeneficiaria entidad = new EntidadBeneficiaria();
-        entidad.setId(1L);
-        entidad.setDireccion(new Direccion("Calle Beneficiaria", 123, new Ciudad("CABA", null), -34.0, -58.0));
-        Donacion donacion = new Donacion();
-        donacion.setId(100L); donacion.setPedirRuta(true); donacion.setRequierePesaje(false);
-        donacion.setPesoKg(10.0); donacion.setVolumen(2.0);
-        entidad.agregarDonacionAsignada(donacion);
-
-        when(entidadBeneficiariaRepository.findAll()).thenReturn(List.of(entidad));
-
-        when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class)))
-                .thenThrow(new org.springframework.web.client.HttpServerErrorException(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR))
-                .thenThrow(new org.springframework.web.client.HttpServerErrorException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE))
-                .thenReturn(ResponseEntity.ok().build());
-
-        // Act
-        service.generarRutas();
-
-        // Assert
-        verify(restTemplate, times(3)).exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class));
-    }
-
-    // =========================================================================
-    // NUEVO TEST: DIVISIÓN POR LOTES DE ENTEGAS (MAXIMO POR LOTE = 2 DELIVERIES)
-    // =========================================================================
     @Test
     void generarRutas_SeparaEnMultiplesRequestsCuandoLosDeliveriesExcedenElMaximoPorLote() {
         // Arrange
         service.setMaximoPorLote(2); // Forzamos corte cada 2 deliveries enviados a la API
 
-        // Creamos un camión con mucha capacidad para que el corte sea puramente por maximoPorLote
         Camion camionGrande = new Camion();
         camionGrande.setId(1L); camionGrande.setCapacidadEnKg(9000.0); camionGrande.setVolumen(9000.0);
         when(camionRepository.findAll()).thenReturn(List.of(camionGrande));
 
-        // Creamos 3 entidades separadas (cada una generará 1 delivery independiente de 1 donación)
         List<EntidadBeneficiaria> entidades = new ArrayList<>();
         for (long i = 1; i <= 3; i++) {
             EntidadBeneficiaria e = new EntidadBeneficiaria();
@@ -340,22 +356,19 @@ class PlanificadorDeRutasServiceImplTest {
             e.setDireccion(new Direccion("Calle " + i, (int)i, new Ciudad("CABA", null), -34.0, -58.0));
 
             Donacion d = new Donacion();
-            d.setId(i * 10); d.setPedirRuta(true); d.setRequierePesaje(false);
+            d.setId(i * 10); d.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
             d.setPesoKg(10.0); d.setVolumen(1.0);
             e.agregarDonacionAsignada(d);
             entidades.add(e);
         }
 
         when(entidadBeneficiariaRepository.findAll()).thenReturn(entidades);
-        when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class)))
-                .thenReturn(ResponseEntity.ok().build());
 
         // Act
         service.generarRutas();
 
         // Assert
-        // Tenemos 3 deliveries en total. Con maximoPorLote = 2, se deben generar 2 Requests API (uno de 2 y otro de 1)
-        verify(restTemplate, times(2)).exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class));
+        verify(optimizadorRutasAdapter, times(2)).solicitarPlanificacion(any(RequestApiRutas.class));
 
         ArgumentCaptor<PlanificadorRutaRequest> captor = ArgumentCaptor.forClass(PlanificadorRutaRequest.class);
         verify(planificadorRutasRepository, times(2)).guardar(captor.capture());
@@ -379,7 +392,7 @@ class PlanificadorDeRutasServiceImplTest {
         Donacion dCaba = new Donacion(); dCaba.setId(1L); dCaba.setPesoKg(50.0); dCaba.setVolumen(0.5);
         Donacion dBanfield = new Donacion(); dBanfield.setId(2L); dBanfield.setPesoKg(100.0); dBanfield.setVolumen(1.0);
         Donacion dPilar = new Donacion(); dPilar.setId(3L); dPilar.setPesoKg(200.0); dPilar.setVolumen(2.0);
-        Donacion dRechazada = new Donacion(); dRechazada.setId(4L); dRechazada.setPedirRuta(false); dRechazada.setPesoKg(5000.0); dRechazada.setVolumen(50.0);
+        Donacion dRechazada = new Donacion(); dRechazada.setId(4L); dRechazada.setEstado(TipoDeEstadoDonacion.EN_PLANIFICACION); dRechazada.setPesoKg(5000.0); dRechazada.setVolumen(50.0);
 
         List<DeliveryYDonaciones> dvds = List.of(
                 new DeliveryYDonaciones(delCaba, List.of(dCaba)),
@@ -430,40 +443,35 @@ class PlanificadorDeRutasServiceImplTest {
         assertEquals(2, rutaSurGuardada.getParadas().size());
 
         verify(donacionRepository, times(1)).guardar(dRechazada);
-        assertTrue(dRechazada.getPedirRuta());
+        assertEquals(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR, dRechazada.getEstado());
         verify(planificadorRutasRepository, times(1)).eliminar(requestId);
     }
+
     @Test
     void generarRutas_FraccionaDeliveriesCuandoLasDonacionesExcedenLaCapacidadMaxDeLosCamiones() {
         // Arrange
-        // Configurar un único camión con capacidad máxima estricta de 50 kg
         Camion camionLimitado = new Camion();
         camionLimitado.setId(1L);
         camionLimitado.setCapacidadEnKg(50.0);
         camionLimitado.setVolumen(50.0);
         when(camionRepository.findAll()).thenReturn(List.of(camionLimitado));
 
-        // Configurar la entidad beneficiaria de destino
         EntidadBeneficiaria entidad = new EntidadBeneficiaria();
         entidad.setId(10L);
         entidad.setDireccion(new Direccion("Av. Corrientes", 1234, new Ciudad("CABA", null), -34.6, -58.4));
 
-        // Donación 1: 40 kg (Entra perfectamente en el camión de 50 kg)
         Donacion d1 = new Donacion();
-        d1.setId(101L); d1.setPedirRuta(true); d1.setRequierePesaje(false);
+        d1.setId(101L); d1.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
         d1.setPesoKg(40.0); d1.setVolumen(5.0);
 
-        // Donación 2: 20 kg (40 + 20 = 60 kg. Supera los 50 kg del camión, forzando el fraccionamiento)
         Donacion d2 = new Donacion();
-        d2.setId(102L); d2.setPedirRuta(true); d2.setRequierePesaje(false);
+        d2.setId(102L); d2.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
         d2.setPesoKg(20.0); d2.setVolumen(5.0);
 
         entidad.agregarDonacionAsignada(d1);
         entidad.agregarDonacionAsignada(d2);
 
         when(entidadBeneficiariaRepository.findAll()).thenReturn(List.of(entidad));
-        when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(HttpEntity.class), eq(Void.class)))
-                .thenReturn(ResponseEntity.ok().build());
 
         // Act
         service.generarRutas();
@@ -475,21 +483,20 @@ class PlanificadorDeRutasServiceImplTest {
         PlanificadorRutaRequest requestGuardado = captor.getValue();
         List<DeliveryYDonaciones> deliveriesGuardados = requestGuardado.getDeliveriesYDonaciones();
 
-        // 1. Validar que se crearon 2 entregas separadas para la misma entidad debido al peso
         assertEquals(2, deliveriesGuardados.size(), "Debería haber fraccionado las donaciones en 2 entregas independientes por exceso de capacidad");
 
-        // 2. Validar la integridad del primer Delivery (Debe contener solo la Donación 1)
         DeliveryYDonaciones primerEnvio = deliveriesGuardados.get(0);
-        assertEquals("10101", primerEnvio.getDelivery().deliveryCode(), "El código del primer delivery debe ser entidadId + donacionId");
-        assertEquals(40.0, primerEnvio.getDelivery().WeightKg(), "El peso del primer delivery debe ser exactamente el de la donación 1");
+        assertEquals("10101", primerEnvio.getDelivery().deliveryCode());
+        assertEquals(40.0, primerEnvio.getDelivery().WeightKg());
         assertEquals(1, primerEnvio.getDonaciones().size());
         assertEquals(101L, primerEnvio.getDonaciones().get(0).getId());
 
-        // 3. Validar la integridad del segundo Delivery (Debe contener la Donación 2 que no cupo en el anterior)
         DeliveryYDonaciones segundoEnvio = deliveriesGuardados.get(1);
-        assertEquals("10102", segundoEnvio.getDelivery().deliveryCode(), "El código del segundo delivery debe mapear el remanente");
-        assertEquals(20.0, segundoEnvio.getDelivery().WeightKg(), "El peso del segundo delivery debe reflejar la donación fraccionada");
+        assertEquals("10102", segundoEnvio.getDelivery().deliveryCode());
+        assertEquals(20.0, segundoEnvio.getDelivery().WeightKg());
         assertEquals(1, segundoEnvio.getDonaciones().size());
         assertEquals(102L, segundoEnvio.getDonaciones().get(0).getId());
+
+        verify(optimizadorRutasAdapter, times(1)).solicitarPlanificacion(any(RequestApiRutas.class));
     }
 }

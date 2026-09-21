@@ -6,16 +6,14 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial;
-import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
-@Repository
-public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
+
+public class EntidadRepositoryMemoria {
   private final List<EntidadBeneficiaria> entidadesBeneficiarias = new ArrayList<>();
   private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
@@ -26,7 +24,7 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
   public List<Necesidad> findAllNecesidades(){
     return new ArrayList<>(entidadesBeneficiarias).stream().flatMap(e -> e.getNecesidades().stream()).toList();
   }
-  @Override
+  //@Override
   public Optional<EntidadBeneficiaria> findById(Long id){
     return entidadesBeneficiarias.stream().filter(entidad-> entidad.getId().equals(id)).findFirst();
   }
@@ -35,12 +33,12 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     return entidadBeneficiaria.flatMap(beneficiaria -> beneficiaria.getNecesidades().stream().filter(n -> Objects.equals(n.getId(), id)).findFirst());
   }
 
-    @Override
+    //@Override
     public Optional<EntidadBeneficiaria> findByRazonSocial(String razonSocial) {
       return entidadesBeneficiarias.stream().filter(entidad-> entidad.getRazonSocial().equals(razonSocial)).findFirst();
     }
 
-    @Override
+    //@Override
   public void guardar(EntidadBeneficiaria entidad){
     if(entidad.getId() == null){
       entidad.setId(generadorId.siguiente());
@@ -53,7 +51,7 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     }
   }
 
-  @Override
+  //@Override
   public void eliminar(Long id){
     this.findById(id).ifPresent(entidadesBeneficiarias::remove);
   }

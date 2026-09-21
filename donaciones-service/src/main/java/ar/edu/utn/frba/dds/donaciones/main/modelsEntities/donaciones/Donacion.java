@@ -4,6 +4,8 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategori
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,25 +15,71 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.hibernate.annotations.SQLJoinTableRestriction;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity @Table(name = "Donaciones")
 public class Donacion {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    public Donacion(Long idDonante, LocalDate fechaDeCreacion, Subcategoria subcategoria, List<Bien> bienes, String descripcionGeneral, Necesidad necesidad, Periodo periodo, List<EstadoDeUnaDonacion> estadosDeDonaciones) {
+        this.idDonante = idDonante;
+        this.fechaDeCreacion = fechaDeCreacion;
+        this.subcategoria = subcategoria;
+        this.bienes = bienes;
+        this.descripcionGeneral = descripcionGeneral;
+        this.necesidad = necesidad;
+        this.periodo = periodo;
+        this.estadosDeDonaciones = estadosDeDonaciones;
+    }
+
+    // Se usa para la lógica de la aplicación, no existe en el DER
+    @Column(name="id_donante", nullable = true)
     private Long idDonante;
+
+    @Column(name="fecha_creacion", nullable = false)
     private LocalDate fechaDeCreacion;
+
+    /**
+     * Esto se podría quitar, pero para no romper nada ahora, vamos a dejarlo como está
+     * El paso correcto sería que cada bien tenga una subcategoría y que sean iguales para todos4
+     * No persistirlo en la donación
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name="subcategoria_id",
+            referencedColumnName = "id"
+    )
     private Subcategoria subcategoria;
+
     @Getter(lombok.AccessLevel.NONE)
+    @OneToMany( mappedBy = "donacion", cascade = CascadeType.ALL, orphanRemoval = true )
     private List<Bien> bienes = new ArrayList<>();
+
+    @Column(name="descripcion_general")
     private String descripcionGeneral;
+
     @Getter
+    // No recuerdo si la cardinalidad es correcta
+    @OneToOne(optional = true)
+    @JoinColumn(name="necesidad_id")
     private Necesidad necesidad;
+
+    @OneToOne( optional = true )
+    @JoinColumn(name="periodo_id")
+    private Periodo periodo;
+
     @Getter(lombok.AccessLevel.NONE)
+    @OneToMany( cascade = CascadeType.ALL, fetch = FetchType.LAZY )
+    @JoinColumn( name = "donacion_id" )
     private List<EstadoDeUnaDonacion> estadosDeDonaciones = new ArrayList<>();
 
     public void agregarBien(Bien bien) {
+        bien.setDonacion(this);
         this.bienes.add(bien);
     }
 
@@ -85,4 +133,16 @@ public class Donacion {
         };
     }
 
+    public void asignarNecesidad(Necesidad necesidad) {
+        this.necesidad = necesidad;
+        this.periodo = necesidad.getUltimoPeriodo();
+        necesidad.agregarDonacion(this);
+    }
+    public void desasignar(){
+        if (this.necesidad != null){
+            this.necesidad.desasignar(this);
+            this.necesidad = null;
+            this.periodo = null;
+        }
+    }
 }

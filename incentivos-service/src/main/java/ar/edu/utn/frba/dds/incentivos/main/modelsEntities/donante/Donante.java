@@ -56,7 +56,7 @@ public class Donante {
     @Column(name = "nombre_usuario")
     private String nombreUsuario;
 
-    @OneToMany(mappedBy = "idDonante", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL)
     private List<Donacion> donaciones =new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)

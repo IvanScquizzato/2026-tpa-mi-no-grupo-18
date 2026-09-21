@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
-import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
@@ -10,7 +9,7 @@ import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.RutaResponse;
 import ar.edu.utn.frba.dds.logistica.main.events.InicioRutaEventPublisher;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.EstadoDeLaRuta;
@@ -28,8 +27,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta.RUTA_ASIGNADA;
-
 @Service
 public class RutaServiceImpl implements RutaService {
     private final RutaRepository repository;
@@ -40,10 +37,10 @@ public class RutaServiceImpl implements RutaService {
     private final CamionRepository camionRepository;
 
     public RutaServiceImpl(RutaRepository repository,
-                           EntregaService entregaService, InicioRutaEventPublisher inicioRutaEventPublisher,
-                           EntregaRepository entregaRepository,
-                           DonacionesClient donacionesClient,
-                           CamionRepository camionRepository) {
+            EntregaService entregaService, InicioRutaEventPublisher inicioRutaEventPublisher,
+            EntregaRepository entregaRepository,
+            DonacionesClient donacionesClient,
+            CamionRepository camionRepository) {
         this.repository = repository;
         this.entregaService = entregaService;
         this.inicioRutaEventPublisher = inicioRutaEventPublisher;
@@ -81,7 +78,7 @@ public class RutaServiceImpl implements RutaService {
         EstadoDeLaRuta nuevoEstado = new EstadoDeLaRuta(LocalDate.now(), nuevoTipo);
         ruta.agregarEstado(nuevoEstado);
 
-        //TODO NOTIFICAR AL DONANTE Y A LA ENTIDAD QUE YA COMENZO EL VIAJE
+        // TODO NOTIFICAR AL DONANTE Y A LA ENTIDAD QUE YA COMENZO EL VIAJE
         // Cuando la ruta comienza
         if (nuevoTipo == TipoDeEstadoRuta.VIAJE_COMENZADO) {
             ruta.getParadas().forEach(parada -> {
@@ -90,8 +87,7 @@ public class RutaServiceImpl implements RutaService {
                     ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                             "EN_CAMINO",
                             request.responsableDelCambio() + " inició la ruta.",
-                            LocalDate.now()
-                    );
+                            LocalDate.now());
                     entregaService.actualizarEstado(entrega.getId(), entregaRequest);
                 }
             });
@@ -103,24 +99,22 @@ public class RutaServiceImpl implements RutaService {
             ruta.getParadas().forEach(parada -> {
                 Entrega entrega = parada.getEntrega();
                 if (entrega != null) {
-                    TipoDeEstadoEntrega estadoActual = entrega.getEstadosEntrega().isEmpty() ?
-                            null : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
+                    TipoDeEstadoEntrega estadoActual = entrega.getEstadosEntrega().isEmpty() ? null
+                            : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
 
                     if (estadoActual == TipoDeEstadoEntrega.EN_CAMINO) {
                         // El chofer no pudo terminar la ruta (entregas que quedaron pendientes)
                         ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                                 "PENDIENTE",
                                 "El chofer no pudo terminar la ruta. Vuelve a estar pendiente para planificación.",
-                                LocalDate.now()
-                        );
+                                LocalDate.now());
                         entregaService.actualizarEstado(entrega.getId(), entregaRequest);
                     } else if (estadoActual == TipoDeEstadoEntrega.NO_RECIBIDA) {
                         // El intento de entrega falló (no recibida), por lo que vuelven al depósito
                         ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                                 "EN_DEPOSITO",
                                 "Devolución automática al depósito tras intento fallido de entrega.",
-                                LocalDate.now()
-                        );
+                                LocalDate.now());
                         entregaService.actualizarEstado(entrega.getId(), entregaRequest);
                     }
                 }
@@ -132,8 +126,8 @@ public class RutaServiceImpl implements RutaService {
     }
 
     private RutaResponse mapearRutaResponse(Ruta ruta) {
-        String estadoActual = ruta.getEstadosDeLaRuta().isEmpty() ? "SIN_ESTADO" :
-                ruta.getEstadosDeLaRuta().getLast().getTipoDeEstadoRuta().toString();
+        String estadoActual = ruta.getEstadosDeLaRuta().isEmpty() ? "SIN_ESTADO"
+                : ruta.getEstadosDeLaRuta().getLast().getTipoDeEstadoRuta().toString();
 
         List<ParadaResponse> paradas = ruta.getParadas().stream()
                 .map(this::mapearParadaResponse)
@@ -145,8 +139,7 @@ public class RutaServiceImpl implements RutaService {
                 ruta.getFechaDeComienzoDeViaje(),
                 ruta.getFechaFinDeViaje(),
                 estadoActual,
-                paradas
-        );
+                paradas);
     }
 
     private ParadaResponse mapearParadaResponse(Parada parada) {
@@ -159,16 +152,15 @@ public class RutaServiceImpl implements RutaService {
                 parada.getId(),
                 parada.getNumeroDeParada(),
                 parada.getFechaEntrega(),
-                entregaResponse
-        );
+                entregaResponse);
     }
 
     private EntregaResponse mapearEntrega(Entrega entrega) {
-        String ultimoEstado = entrega.getEstadosEntrega().isEmpty() ? "SIN_ESTADO" :
-                entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega().toString();
+        String ultimoEstado = entrega.getEstadosEntrega().isEmpty() ? "SIN_ESTADO"
+                : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega().toString();
 
         List<Long> donacionesIds = entrega.getDonacionesAEntregar().stream()
-                .map(Donacion::getId).collect(Collectors.toList());
+                .map(DonacionEnEntrega::getId).collect(Collectors.toList());
 
         return new EntregaResponse(
                 entrega.getId(),
@@ -177,7 +169,6 @@ public class RutaServiceImpl implements RutaService {
                 entrega.getLongitud(),
                 entrega.getFueRecibidoPorLaEntidad(),
                 ultimoEstado,
-                donacionesIds
-        );
+                donacionesIds);
     }
 }

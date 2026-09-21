@@ -49,3 +49,4 @@ public class NotificacionController {
         return "Notificación de asignación enviada al donante " + request.getNombre();
     }
 }
+

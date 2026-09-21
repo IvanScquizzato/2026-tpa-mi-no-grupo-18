@@ -11,8 +11,10 @@ public record DonacionResponse(
     List<BienResponse> bienes,
     String descripcionGeneral,
     TipoDeEstado estado,
-    LocalDate ultimaActulizacion,
-    Subcategoria subcategoria
+    LocalDate ultimaActualizacion,
+    Subcategoria subcategoria,
+    Long NecesidadAsignadaId,
+    Long PeriodoAsignadoId
 ) {
 
 }
