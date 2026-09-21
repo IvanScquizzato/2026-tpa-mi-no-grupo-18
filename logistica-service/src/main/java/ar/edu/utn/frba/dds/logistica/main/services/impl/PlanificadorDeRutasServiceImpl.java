@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
@@ -75,7 +76,8 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     @Override
     @Async
     public void procesarRutas(RoutingResult rutas) {
-        PlanificadorRutaRequest planificadorRutaRequest = planificadorRutasRepository.findById(rutas.request_id()).orElse(null);
+        PlanificadorRutaRequest planificadorRutaRequest = planificadorRutasRepository.findById(rutas.request_id())
+                .orElse(null);
         if (planificadorRutaRequest == null) {
             return;
         }
@@ -90,13 +92,14 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                         .findFirst().orElse(null);
 
                 if (deliveryActual != null) {
-                    Entrega entrega = planificadorDominio.crearEntrega(deliveryActual.getDelivery(), deliveryActual.getDonaciones());
+                    Entrega entrega = planificadorDominio.crearEntrega(deliveryActual.getDelivery(),
+                            deliveryActual.getDonaciones());
                     Parada parada = planificadorDominio.crearParada(stop, entrega);
                     paradas.add(parada);
 
                     // Marcamos las donaciones de la entrega como asignadas a ruta
-                    if (entrega.getDonacionesAEntregar() != null) {
-                        entrega.getDonacionesAEntregar().forEach(d -> {
+                    if (deliveryActual.getDonaciones() != null) {
+                        deliveryActual.getDonaciones().forEach(d -> {
                             d.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
                             donacionRepository.guardar(d);
                         });
@@ -124,11 +127,14 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         rutaRepository.findAll().forEach(System.out::println);
     }
 
-    private void tratarNoAsignados(List<UnassignedDelivery> noAsignados, List<DeliveryYDonaciones> deliveriesYDonaciones) {
-        if (noAsignados == null) return;
+    private void tratarNoAsignados(List<UnassignedDelivery> noAsignados,
+            List<DeliveryYDonaciones> deliveriesYDonaciones) {
+        if (noAsignados == null)
+            return;
         noAsignados.forEach(deliverySinAsignar -> {
             deliveriesYDonaciones.stream()
-                    .filter(delivery -> Objects.equals(delivery.getDelivery().deliveryCode(), deliverySinAsignar.deliveryCode()))
+                    .filter(delivery -> Objects.equals(delivery.getDelivery().deliveryCode(),
+                            deliverySinAsignar.deliveryCode()))
                     .findFirst()
                     .ifPresent(deliveryYDonaciones -> pasarPedirRutaATrue(deliveryYDonaciones.getDonaciones()));
         });
@@ -144,7 +150,8 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 if ("COMPLETED".equals(result.status())) {
                     this.procesarRutas(this.toDtoRoutingResult(result, p.getRequestId()));
                 } else if ("FAILED".equals(result.status())) {
-                    System.out.println("La planificacion de rutas fallo: " + (result.error() != null ? result.error().message() : ""));
+                    System.out.println("La planificacion de rutas fallo: "
+                            + (result.error() != null ? result.error().message() : ""));
                     p.getDeliveriesYDonaciones().forEach(d -> pasarPedirRutaATrue(d.getDonaciones()));
                     planificadorRutasRepository.eliminar(p.getRequestId());
                 }
@@ -165,8 +172,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 "routing-completed",
                 requestId,
                 LocalDateTime.now(),
-                result.result()
-        );
+                result.result());
     }
 
     @Override
@@ -174,9 +180,8 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         List<Camion> camiones = camionRepository.findAll();
         List<EntidadBeneficiaria> entidadesBeneficiarias = entidadBeneficiariaRepository.findAll();
 
-
-        List<PlanificadorRutaRequest> requestsApiRutas = planificadorDominio.generarLotes(camiones, entidadesBeneficiarias);
-
+        List<PlanificadorRutaRequest> requestsApiRutas = planificadorDominio.generarLotes(camiones,
+                entidadesBeneficiarias);
 
         requestsApiRutas.forEach(planificadorRutaRequest -> {
             planificadorDominio.solicitarPlanificacion(
@@ -185,18 +190,16 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                     horarioFin,
                     warehouseLatitude,
                     warehouseLongitude,
-                    warehouseAddress
-            );
+                    warehouseAddress);
 
             planificadorRutasRepository.guardar(planificadorRutaRequest);
 
-            //Las donaciones pasan a estado EN_PLANIFICACION para evitar concurrencia sin locks
-            planificadorRutaRequest.getDeliveriesYDonaciones().forEach(d ->
-                    d.getDonaciones().forEach(donacion -> {
-                        donacion.cambiarEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
-                        donacionRepository.guardar(donacion);
-                    })
-            );
+            // Las donaciones pasan a estado EN_PLANIFICACION para evitar concurrencia sin
+            // locks
+            planificadorRutaRequest.getDeliveriesYDonaciones().forEach(d -> d.getDonaciones().forEach(donacion -> {
+                donacion.cambiarEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
+                donacionRepository.guardar(donacion);
+            }));
         });
 
         System.out.println("Rutas pedidas");

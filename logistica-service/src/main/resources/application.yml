@@ -30,6 +30,14 @@ warehouse:
   latitude: -34.3556
   longitude: -58.42015
   address: Av. Corrientes 1234, CABA
+
+mongo:
+  host: ${MONGO_HOST:localhost}
+  port: ${MONGO_PORT:27017}
+  username: ${MONGO_USERNAME:-donatrack}
+  password: ${MONGO_PASSWORD:-donatrack}
+  database: ${MONGO_DATABASE:-logistica}
+
 horario:
   comienzo: 9
   fin: 18

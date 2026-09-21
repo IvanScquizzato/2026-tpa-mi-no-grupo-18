@@ -2,23 +2,28 @@ package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
+import dev.morphia.Datastore;
+import dev.morphia.query.filters.Filters;
 import org.springframework.stereotype.Repository;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
-    private final List<EntidadBeneficiaria> entidades = new ArrayList<>();
+    private final Datastore datastore;
+
+    public EntidadRepositoryImpl(Datastore datastore) {
+        this.datastore = datastore;
+    }
 
     @Override
     public List<EntidadBeneficiaria> findAll() {
-        return new ArrayList<>(entidades);
+        return datastore.find(EntidadBeneficiaria.class).iterator().toList();
     }
 
     @Override
     public Optional<EntidadBeneficiaria> findById(Long id) {
-        return entidades.stream().filter(e -> e.getId() != null && e.getId().equals(id)).findFirst();
+        return Optional.ofNullable(datastore.find(EntidadBeneficiaria.class).filter(Filters.eq("id", id)).first());
     }
 
     @Override
@@ -30,6 +35,6 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
 
     @Override
     public void guardar(EntidadBeneficiaria entidad) {
-        entidades.add(entidad);
+        datastore.save(entidad);
     }
 }

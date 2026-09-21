@@ -4,13 +4,17 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
 import java.time.LocalDate;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity("donaciones")
 public class Donacion {
+    @Id
     private Long id;
     private Long donanteId;
     private String subcategoria;
@@ -25,8 +29,10 @@ public class Donacion {
         return switch (this.estado) {
             case PENDIENTE_DE_PESAJE -> nuevoEstado == TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR;
             case LISTA_PARA_PLANIFICAR -> nuevoEstado == TipoDeEstadoDonacion.EN_PLANIFICACION;
-            case EN_PLANIFICACION -> nuevoEstado == TipoDeEstadoDonacion.ASIGNADA_A_RUTA || nuevoEstado == TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR;
-            case ASIGNADA_A_RUTA -> nuevoEstado == TipoDeEstadoDonacion.ENTREGADA || nuevoEstado == TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR;
+            case EN_PLANIFICACION -> nuevoEstado == TipoDeEstadoDonacion.ASIGNADA_A_RUTA
+                    || nuevoEstado == TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR;
+            case ASIGNADA_A_RUTA -> nuevoEstado == TipoDeEstadoDonacion.ENTREGADA
+                    || nuevoEstado == TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR;
             case ENTREGADA -> false;
         };
     }
