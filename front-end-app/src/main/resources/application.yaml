@@ -1,0 +1,28 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: front-end-app
+  thymeleaf:
+    cache: false
+
+auth:
+  service:
+    url: ${AUTH_SERVICE_URL:http://localhost:8083/api}
+
+donaciones:
+  service:
+    url: ${DONACIONES_SERVICE_URL:http://localhost:8080/donaciones-service}
+
+incentivos:
+  service:
+    url: ${INCENTIVOS_SERVICE_URL:http://localhost:8081}
+
+logistica:
+  service:
+    url: ${LOGISTICA_SERVICE_URL:http://localhost:8083/logistica-service}
+
+notificaciones:
+  service:
+    url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8082}

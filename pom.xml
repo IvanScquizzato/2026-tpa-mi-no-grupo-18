@@ -20,6 +20,7 @@
     <module>incentivos-service</module>
     <module>logistica-service</module>
     <module>notificacion-service</module>
+    <module>front-end-app</module>
   </modules>
 
   <properties>

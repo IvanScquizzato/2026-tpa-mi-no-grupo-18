@@ -1,0 +1,13 @@
+package ar.edu.utn.frba.dds.front_end_app.dto;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.List;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record DonanteDto(
+    Long id,
+    String nombre,
+    List<MedioContactoDto> contactos,
+    String tipo
+) {
+}

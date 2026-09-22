@@ -8,6 +8,7 @@ COPY logistica-service/pom.xml logistica-service/pom.xml
 COPY donaciones-service/pom.xml donaciones-service/pom.xml
 COPY incentivos-service/pom.xml incentivos-service/pom.xml
 COPY notificacion-service/pom.xml notificacion-service/pom.xml
+COPY front-end-app/pom.xml front-end-app/pom.xml
 COPY common-lib/src common-lib/src
 COPY logistica-service/src logistica-service/src
 
