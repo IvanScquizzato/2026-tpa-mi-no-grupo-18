@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,7 +29,7 @@ public class Necesidad {
     @Id @GeneratedValue( strategy = GenerationType.IDENTITY )
     private Long id;
 
-    public Necesidad(Double cantidad, Double cantidadDonadaTotal, LocalDate fechaCreacion, Subcategoria subcategoria, String descripcion, TipoNecesidad tipoDeNecesidad, String UnidadDeMedida, Period periodoCorrespondiente, LocalDate inicioRecurrencia, EntidadBeneficiaria entidadBeneficiaria, List<Periodo> historialPeriodos, Double cantidadDonada, Donacion donacion) {
+    public Necesidad(Double cantidad, Double cantidadDonadaTotal, LocalDate fechaCreacion, Subcategoria subcategoria, String descripcion, TipoNecesidad tipoDeNecesidad, String UnidadDeMedida, Period periodoCorrespondiente, LocalDate inicioRecurrencia, EntidadBeneficiaria entidadBeneficiaria, List<Periodo> historialPeriodos, Double cantidadDonada) {
         this.cantidad = cantidad;
         this.cantidadDonadaTotal = cantidadDonadaTotal;
         this.fechaCreacion = fechaCreacion;
@@ -41,7 +42,6 @@ public class Necesidad {
         this.entidadBeneficiaria = entidadBeneficiaria;
         this.historialPeriodos = historialPeriodos;
         this.cantidadDonada = cantidadDonada;
-        this.donacion = donacion;
     }
 
     @Column(name = "cantidad")
@@ -84,17 +84,13 @@ public class Necesidad {
     )
     private List<Periodo> historialPeriodos = new ArrayList<>();
 
+    @OneToMany(mappedBy = "necesidad",cascade = CascadeType.ALL)
+    private List<Donacion> donacionesAsignadas = new ArrayList<>();
+
     // Se pasó de Periodo a esta entidad
     @Column(name="cantidad_donada", columnDefinition = "FLOAT")
     private Double cantidadDonada;
 
-    // No estaba implementado en el modelo de objetos, pero sí en el modelo de datos
-    @OneToOne( fetch = FetchType.LAZY)
-    @JoinColumn(
-            name="donacion_id",
-            referencedColumnName = "id"
-    )
-    private Donacion donacion;
 
     public List<Donacion> getDonacionesUltimoTrimestreDeEntidad(){
         return entidadBeneficiaria.ultimasDonacionesDelTrimestre();
@@ -110,14 +106,20 @@ public class Necesidad {
         return this.tipoDeNecesidad.getTipoNecesidad();
     }
 
-    public Periodo getUltimoPeriodo(){
-        return this.tipoDeNecesidad.getUltimoPeriodo(this, this.historialPeriodos);
+    public Optional<Periodo> getUltimoPeriodo(){
+        Periodo periodo= this.tipoDeNecesidad.getUltimoPeriodo(this, this.historialPeriodos);
+        if (periodo == null){
+            return Optional.empty();
+        }
+        return Optional.of(periodo);
     }
     public void agregarDonacion(Donacion donacion){
+        donacionesAsignadas.add(donacion);
         this.entidadBeneficiaria.agregarDonacion(donacion);
         this.aumentarCantidad(donacion.getCantidad());
     }
     public void desasignar(Donacion donacion){
+        donacionesAsignadas.removeIf(d -> d.getId().equals(donacion.getId()));
         this.entidadBeneficiaria.removerDonacion(donacion);
         this.tipoDeNecesidad.desasignar(donacion);
     }

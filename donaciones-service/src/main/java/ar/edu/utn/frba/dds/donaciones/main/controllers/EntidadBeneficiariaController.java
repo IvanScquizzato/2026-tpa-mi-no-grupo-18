@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.donaciones.main.controllers;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadRequest;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +28,10 @@ public class EntidadBeneficiariaController {
   public EntidadBeneficiariaResponse obtenerEntidadPorId(@PathVariable Long id){
     return this.entidadBeneficiariaService.findById(id);
   }
-
+  @GetMapping("/{id}/necesidades")
+  public List<NecesidadDto> obtenerNecesidadesDeEntidad(@PathVariable Long id){
+    return this.entidadBeneficiariaService.findNecesidadesByIdEntidad(id);
+  }
   @PutMapping("/{id}")
   public EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(@PathVariable Long id, @RequestBody EntidadBeneficiariaRequest request){
     return this.entidadBeneficiariaService.actualizar(id, request);

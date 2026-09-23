@@ -1,10 +1,13 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades;
 
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import java.time.LocalDate;
 import java.time.Period;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.converters.PeriodConverter;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -42,4 +45,5 @@ public class Periodo {
 
   @Column(name="cantidad_donada")
   private Double cantidadDonada;
+
 }

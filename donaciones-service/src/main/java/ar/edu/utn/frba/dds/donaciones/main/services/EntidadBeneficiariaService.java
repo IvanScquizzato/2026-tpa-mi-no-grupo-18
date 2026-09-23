@@ -9,6 +9,7 @@ import java.util.List;
 public interface EntidadBeneficiariaService {
   public List<EntidadBeneficiariaResponse> obtenerTodas();
   public EntidadBeneficiariaResponse findById(Long id);
+  public List<NecesidadDto> findNecesidadesByIdEntidad(Long idEntidad);
   public EntidadBeneficiariaResponse crear(EntidadBeneficiariaRequest request);
   public EntidadBeneficiariaResponse actualizar(Long id, EntidadBeneficiariaRequest request);
   public void eliminar(Long id);

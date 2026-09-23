@@ -1,5 +1,9 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,5 +21,51 @@ public class EntidadBeneficiariaApiService {
             @Value("${donaciones.service.url:http://localhost:8080/donaciones-service}") String donacionesServiceUrl) {
         this.donacionesServiceUrl = donacionesServiceUrl;
         this.webClient = WebClient.builder().build();
+    }
+
+    public EntidadBeneficiariaDTO getById(Long id) {
+        try {
+            String url = donacionesServiceUrl + "/entidades-beneficiarias/" + id.toString();
+            log.info("Llamando a donaciones-service en: {}", url);
+
+            //llamada directa con WebClient
+            EntidadBeneficiariaDTO response= webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(EntidadBeneficiariaDTO.class)
+                .block();
+
+            //con WebApiCallerService (necesito token en sesion):
+            // EntidadBeneficiaria response = webApiCaller.getList(url, EntidadBeneficiariaDTO.class);
+
+            return response;
+        } catch (Exception e) {
+            log.error("Error al obtener entidad beneficiaria de {}: {}", donacionesServiceUrl, e.getMessage());
+            return null;
+        }
+    }
+    public List<NecesidadDTO> getNecesidadesByIdEntidad(Long idEntidad) {
+        try {
+            String url = donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/necesidades";
+            log.info("Llamando a donaciones-service en: {}", url);
+
+            //llamada directa con WebClient
+            List<NecesidadDTO> response= webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToFlux(NecesidadDTO.class)
+                .collectList()
+                .block();
+
+            //con WebApiCallerService (necesito token en sesion):
+            // EntidadBeneficiaria response = webApiCaller.getList(url, EntidadBeneficiariaDTO.class);
+
+            return response;
+        } catch (Exception e) {
+            log.error("Error al obtener entidad beneficiaria de {}: {}", donacionesServiceUrl, e.getMessage());
+            return null;
+        }
     }
 }

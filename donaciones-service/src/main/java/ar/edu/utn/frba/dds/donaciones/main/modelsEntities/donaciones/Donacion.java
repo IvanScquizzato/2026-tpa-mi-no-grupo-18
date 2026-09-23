@@ -65,11 +65,11 @@ public class Donacion {
 
     @Getter
     // No recuerdo si la cardinalidad es correcta
-    @OneToOne(optional = true)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="necesidad_id")
     private Necesidad necesidad;
 
-    @OneToOne( optional = true )
+    @ManyToOne( optional = true ,fetch = FetchType.LAZY)
     @JoinColumn(name="periodo_id")
     private Periodo periodo;
 
@@ -135,7 +135,7 @@ public class Donacion {
 
     public void asignarNecesidad(Necesidad necesidad) {
         this.necesidad = necesidad;
-        this.periodo = necesidad.getUltimoPeriodo();
+        this.periodo = necesidad.getUltimoPeriodo().orElse(null);
         necesidad.agregarDonacion(this);
     }
     public void desasignar(){

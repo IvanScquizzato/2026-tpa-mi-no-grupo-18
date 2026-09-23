@@ -14,7 +14,7 @@
 .necesidad-ver-mas:hover { color: var(--colorPrimario); transform: scale(1.1); }
 
 .textoReinicio { text-align: center; }
-.textoSubcategoria { text-align: center; font-weight: 800; font-size: 1.35rem; color: var(--colorTextoOscuro); }
+.textoSubcategoria { text-align: center; font-weight: 800; font-size: 1.35rem; color: var(--colorTextoOscuro);width: 60%; }
 
 .necesidad span:not(.textoSubcategoria) {
     font-size: 1.1rem;
