@@ -220,7 +220,8 @@ public class DataInitializer {
                     // apunta a una instancia transient, Hibernate aborta.
                     necesidadRepository.save(necesidadLeche);
 
-                    donacionLeche.setNecesidad(necesidadLeche);
+                    donacionLeche.asignarNecesidad(necesidadLeche);
+                    System.out.println(donacionLeche);
                     entidad.agregarDonacion(donacionLeche);
                     // Ojo: nada de entidadBeneficiariaRepository.save(entidad) aca. Dentro de la
                     // transaccion "entidad" esta managed, sus cambios se flushean solos, y save()

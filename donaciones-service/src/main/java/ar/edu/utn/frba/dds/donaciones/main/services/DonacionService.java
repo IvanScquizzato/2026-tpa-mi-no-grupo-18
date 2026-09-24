@@ -18,6 +18,7 @@ public interface DonacionService {
 
   public List<DonacionResponse> obtenerTodas();
   public List<DonacionResponse> obtenerDonaciones(Long id);
+  public List<DonacionResponse> obtenerPorIdNecesidad(Long idNecesidad);
   public List<DonacionResponse> crearDonacion(CrearDonacionRequest request);
   public void eliminarDonacion(Long id);
   public DonacionResponse actualizarEstado(Long id, CambiarEstadoRequest request);

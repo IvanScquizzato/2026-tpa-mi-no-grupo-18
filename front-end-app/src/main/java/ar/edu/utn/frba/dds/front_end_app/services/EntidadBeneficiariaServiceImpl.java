@@ -1,5 +1,9 @@
 package ar.edu.utn.frba.dds.front_end_app.services;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaSimpleResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
@@ -18,5 +22,14 @@ public class EntidadBeneficiariaServiceImpl {
   }
   public List<NecesidadDTO> getNecesidadesByIdEntidad(Long idEntidad){
     return entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
+  }
+  public NecesidadDTO getNecesidadById(Long idNecesidad){
+    return entidadBeneficiariaApiService.getNecesidadById(idNecesidad);
+  }
+  public List<SubcategoriaResponse> getSubcategorias(Long categoriaId){
+    return entidadBeneficiariaApiService.getSubcategorias(categoriaId);
+  }
+  public List<CategoriaResponseSinSubcategoria> getCategorias(){
+    return entidadBeneficiariaApiService.getCategorias();
   }
 }

@@ -74,6 +74,13 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  public NecesidadDto findNecesidadById(Long idNecesidad) {
+    return this.mapearNecesidad(
+        necesidadRepository.findById(idNecesidad)
+            .orElseThrow(()->new ResourceNotFoundException("No se encontró la necesidad con id " + idNecesidad.toString())));
+  }
+
+  @Override
   @Transactional
   public EntidadBeneficiariaResponse crear(EntidadBeneficiariaRequest request) {
     EntidadBeneficiaria entidad = new EntidadBeneficiaria();
@@ -224,7 +231,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     return new NecesidadDto(
         necesidad.getId(),
         necesidad.getSubcategoria() != null ? this.mapearSubcategoria( necesidad.getSubcategoria()) : null,
-        necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
+        necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().obtenerNombre() : null,
         necesidad.getCantidad(),
         necesidad.getCantidadDonada(),
         necesidad.getPeriodoCorrespondiente(),
@@ -316,6 +323,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     return new DonacionResponse(
         donacion.getId(),
         bienesResponse,
+        bienesResponse.stream().mapToDouble(BienResponse::cantidad).sum(),
         donacion.getDescripcionGeneral(),
         estadoResponse,
         fechaUltimaActualizacion,

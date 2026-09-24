@@ -22,11 +22,21 @@ public class Periodo {
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  public Periodo(Period periodoDeLaNecesidad, LocalDate fechaInicio, Double cantidadDonada) {
+  public Periodo(Period periodoDeLaNecesidad, LocalDate fechaInicio, Double cantidadDonada,Necesidad necesidad) {
     this.periodoDeLaNecesidad = periodoDeLaNecesidad;
     this.fechaInicio = fechaInicio;
-    this.fechaFin = fechaInicio.plus(periodoDeLaNecesidad);
+    LocalDate finTentativo = fechaInicio.plus(periodoDeLaNecesidad);
+
+    int diaOriginal = necesidad.getInicioRecurrencia().getDayOfMonth();
+
+    int maxDiasMesDestino = finTentativo.lengthOfMonth();
+
+    int diaFinal = Math.min(diaOriginal, maxDiasMesDestino);
+
+    this.fechaFin = finTentativo.withDayOfMonth(diaFinal);
     this.cantidadDonada = cantidadDonada;
+    this.id = null;
+    this.necesidad = necesidad;
   }
 
   @ManyToOne(fetch = FetchType.LAZY)

@@ -32,6 +32,10 @@ public class EntidadBeneficiariaController {
   public List<NecesidadDto> obtenerNecesidadesDeEntidad(@PathVariable Long id){
     return this.entidadBeneficiariaService.findNecesidadesByIdEntidad(id);
   }
+  @GetMapping("/necesidades/{id}")
+  public NecesidadDto obtenerNecesidadPorId(@PathVariable Long id){
+    return this.entidadBeneficiariaService.findNecesidadById(id);
+  }
   @PutMapping("/{id}")
   public EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(@PathVariable Long id, @RequestBody EntidadBeneficiariaRequest request){
     return this.entidadBeneficiariaService.actualizar(id, request);

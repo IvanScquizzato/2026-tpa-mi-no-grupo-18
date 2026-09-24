@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.donaciones.main.controllers;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaResponseSinSubcategorias;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.services.CategoriaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
@@ -24,6 +25,10 @@ public class CategoriaController {
     @GetMapping
     public List<CategoriaResponse> obtenerTodas() {
         return this.categoriaService.obtenerTodas();
+    }
+    @GetMapping(params = "incluirSubcategorias=false")
+    public List<CategoriaResponseSinSubcategorias> obtenerTodasSinSubcategoria(){
+        return this.categoriaService.obtenerTodasSinSubcategorias();
     }
 
     @GetMapping("/{id}")

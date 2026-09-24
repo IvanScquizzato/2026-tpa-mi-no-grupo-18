@@ -10,6 +10,7 @@ import java.util.List;
 public record DonacionResponse(
     Long id,
     List<BienResponse> bienes,
+    Double cantidadDonada,
     String descripcionGeneral,
     TipoDeEstado estado,
     LocalDate ultimaActualizacion,

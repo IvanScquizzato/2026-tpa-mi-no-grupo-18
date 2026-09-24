@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaResponseSinSubcategorias;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaSimpleResponse;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
@@ -28,6 +29,13 @@ public class CategoriaServiceImpl implements CategoriaService {
         return categoriaRepository.findAll().stream()
                 .map(this::mapearCategoriaResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CategoriaResponseSinSubcategorias> obtenerTodasSinSubcategorias() {
+        return categoriaRepository.findAll().stream()
+            .map(this::mapearCategoriaResponseSinSubcategorias)
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -84,5 +92,8 @@ public class CategoriaServiceImpl implements CategoriaService {
                 .map(s -> new SubcategoriaSimpleResponse(s.getId(), s.getNombre(), s.getUnidadDeMedida()))
                 .collect(Collectors.toList());
         return new CategoriaResponse(categoria.getId(), categoria.getNombre(), subcategorias);
+    }
+    private CategoriaResponseSinSubcategorias mapearCategoriaResponseSinSubcategorias(Categoria categoria){
+        return new CategoriaResponseSinSubcategorias(categoria.getId(),categoria.getNombre());
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
+/*
 @Repository
 public class SugerenciaMatchRepositoryImpl implements SugerenciaMatchRepository {
   private final List<MatcheoSugerido> sugerenciasMatch = new ArrayList<>();
@@ -38,3 +38,4 @@ public class SugerenciaMatchRepositoryImpl implements SugerenciaMatchRepository 
     return sugerenciasMatch.stream().filter(sugerido-> sugerido.getId().equals(idMatcheo)).findFirst();
   }
 }
+*/

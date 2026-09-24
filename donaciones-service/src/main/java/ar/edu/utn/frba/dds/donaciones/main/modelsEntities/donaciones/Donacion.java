@@ -65,11 +65,11 @@ public class Donacion {
 
     @Getter
     // No recuerdo si la cardinalidad es correcta
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name="necesidad_id")
     private Necesidad necesidad;
 
-    @ManyToOne( optional = true ,fetch = FetchType.LAZY)
+    @ManyToOne( optional = true ,fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name="periodo_id")
     private Periodo periodo;
 

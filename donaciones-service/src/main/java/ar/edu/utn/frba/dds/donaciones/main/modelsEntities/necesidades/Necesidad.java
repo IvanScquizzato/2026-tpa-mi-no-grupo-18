@@ -80,7 +80,7 @@ public class Necesidad {
 
     @OneToMany(
             mappedBy = "necesidad",
-            cascade = CascadeType.REMOVE
+            cascade = CascadeType.ALL
     )
     private List<Periodo> historialPeriodos = new ArrayList<>();
 

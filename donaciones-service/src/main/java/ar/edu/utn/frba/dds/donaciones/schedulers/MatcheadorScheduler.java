@@ -12,7 +12,8 @@ public class MatcheadorScheduler {
     this.donacionService = donacionService;
   }
 
-  @Scheduled (cron = "0 0 3 * * *")
+  //@Scheduled (cron = "0 0 3 * * *")
+  @Scheduled (cron = "0 * * * * *")
   public void evaluarMatcheo(){
     donacionService.realizarMatcheoDonaciones();
   }
