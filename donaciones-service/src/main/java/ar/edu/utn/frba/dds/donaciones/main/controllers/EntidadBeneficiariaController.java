@@ -53,6 +53,7 @@ public class EntidadBeneficiariaController {
 
   @PostMapping("/{id}/necesidades")
   public void agregarNecesidad(@PathVariable Long id, @RequestBody NecesidadRequest request){
+    System.out.println(request);
     this.entidadBeneficiariaService.agregarNecesidad(id, request);
   }
 

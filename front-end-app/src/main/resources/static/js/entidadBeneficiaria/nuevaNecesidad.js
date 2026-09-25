@@ -39,9 +39,9 @@ document.getElementById('formulario-nueva-necesidad').addEventListener('submit',
     if (isoDuration === 'P') {
         isoDuration = 'P0D';
     }
-
+    console.log(isoDuration);
     // Asignamos el valor al input oculto antes de que viaje la petición
-    document.getElementById('frecuenciaIso').value = isoDuration;
+    document.getElementById('periodo').value = isoDuration;
 });
 function cargarSubcategorias(categoriaSeleccionada){
     const fieldsetSubcat = document.getElementById('fieldset-subcategorias');
@@ -72,10 +72,11 @@ function cargarSubcategorias(categoriaSeleccionada){
                 const input = document.createElement('input');
                 input.type = 'radio';
                 input.id = subcategoria.nombre;
-                input.name = 'subcategoria';
+                input.name = 'subcategoriaId';
                 input.value = subcategoria.id;
                 input.dataset.unidad = subcategoria.unidadDeMedida;
                 input.required = true;
+
 
                 input.addEventListener('change', cargarCantidadNecesitada);
                 // Insertarlos en el HTML
@@ -122,7 +123,7 @@ const magnitudes = [
 ]
 
 function cargarOpcionesDeUnidades(){
-    const opcionSeleccionada = document.querySelector('input[name="subcategoria"]:checked');
+    const opcionSeleccionada = document.querySelector('input[name="subcategoriaId"]:checked');
     console.log(opcionSeleccionada);
     const unidadSeleccionada = opcionSeleccionada.dataset.unidad;
     const unidades = document.getElementById('unidad');

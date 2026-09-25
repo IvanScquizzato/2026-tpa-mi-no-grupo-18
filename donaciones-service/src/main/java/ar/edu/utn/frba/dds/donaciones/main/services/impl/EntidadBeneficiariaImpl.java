@@ -119,27 +119,19 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     Subcategoria sub = null;
     if (request.subcategoriaId() != null) {
       sub = this.subcategoriaService.buscarEntidadPorId(request.subcategoriaId());
-    } else if (request.subcategoria() != null && !request.subcategoria().isBlank()) {
-      try {
-        Long idSub = Long.parseLong(request.subcategoria());
-        sub = this.subcategoriaService.buscarEntidadPorId(idSub);
-      } catch (NumberFormatException e) {
-        sub = this.subcategoriaService.buscarEntidadPorNombre(request.subcategoria());
-      }
     }
 
     if (sub != null) {
       necesidad.setSubcategoria(sub);
       necesidad.setUnidadDeMedida(sub.getUnidadDeMedida());
-    } else if (request.unidadDeMedida() != null) {
-      necesidad.setUnidadDeMedida(request.unidadDeMedida());
     }
     
     if (request.tipoNecesidad() != null) {
       necesidad.setTipoDeNecesidad(this.tiposNecesidad.get(request.tipoNecesidad().toUpperCase()));
     }
-    
-    if (request.periodo() != null) {
+
+
+    if (request.tipoNecesidad().equals("RECURRENTE")) {
       necesidad.setPeriodoCorrespondiente(Period.parse(request.periodo()));
       necesidad.setInicioRecurrencia(request.inicioRecurrencia());
     }

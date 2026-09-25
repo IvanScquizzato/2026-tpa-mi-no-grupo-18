@@ -2,6 +2,11 @@
 <main th:fragment="contenido">
     <h1>Nueva necesidad</h1>
     <form th:action="@{/entidadBeneficiaria/crearNecesidad}" th:object="${necesidad}" method="post" id="formulario-nueva-necesidad">
+        <fieldset>
+            <legend>Descripción:</legend>
+            <label class="sr-only" for="descripcion">Descripción</label>
+            <input  type="text" id="descripcion" name="descripcion" th:field="*{descripcion}" required>
+        </fieldset>
         <fieldset onchange="toggleRecurrencia();">
             <legend>Tipo de necesidad:</legend>
             <input type="radio" id="recurrente" name="tipoNecesidad" value="RECURRENTE" th:field="*{tipoNecesidad}" required>
@@ -32,13 +37,10 @@
                 <input type="radio" th:id="${categoria.nombre}" name="categoria" th:value="${categoria.id}" required onChange="cargarSubcategorias(this.value)">
             </th:block>
         </fieldset>
-        <fieldset id="fieldset-subcategorias" style="display: none;" onchange="cargarOpcionesDeUnidades(this.dataset.unidad)">
+        <fieldset id="fieldset-subcategorias"  onchange="cargarOpcionesDeUnidades(this.dataset.unidad)">
             <legend>Subcategoría</legend>
             <div id="subcategorias-container">
-            <label for="arroz">Arroz</label>
-            <input type="radio" id="arroz" name="subcategoria" value="arroz" required>
-            <label for="fideos">Fideos</label>
-            <input type="radio" id="fideos" name="subcategoria" value="fideos" required>
+                <p>Selecciona una categoría</p>
             </div>
         </fieldset>
         <fieldset class="contenedor-cantidad">

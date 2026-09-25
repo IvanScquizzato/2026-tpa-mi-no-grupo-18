@@ -3,7 +3,7 @@
     padding: 32px; border-radius: var(--radioBorde); box-shadow: var(--sombraSuave); border: 1px solid rgba(0,0,0,0.05);
     display: flex; flex-direction: column; gap: 20px;
 }
-fieldset { border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; background-color: var(--colorFondo); transition: var(--transicionSuave); }
+fieldset { height: fit-content; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; background-color: var(--colorFondo); transition: var(--transicionSuave); }
 fieldset:focus-within { border-color: var(--colorPrimario); box-shadow: 0 0 0 3px var(--colorPrimarioBorde); background-color: var(--colorSuperficie); }
 legend { font-weight: 700; color: var(--colorTextoOscuro); padding: 0 12px; font-size: 1.1rem; }
 
@@ -18,16 +18,18 @@ input[type="radio"] {
     cursor: pointer;
 }
 
-input[type="number"], input[type="date"], select {
+input[type="text"], input[type="number"], input[type="date"], select {
     padding: 12px 16px; border: 1.5px solid #cbd5e1; border-radius: 12px; margin-top: 8px; width: 100%; font-family: inherit; font-size: 0.95rem; background-color: var(--colorSuperficie); color: var(--colorTextoOscuro); transition: var(--transicionSuave);
 }
-
+input[type="text"]{
+    margin-top: 0;
+}
 /* El select es un botón interactivo, así que le ponemos el cursor de manito */
 select {
     cursor: pointer;
 }
 
-input[type="number"]:focus, input[type="date"]:focus, select:focus {
+input[type="text"]:focus,input[type="number"]:focus, input[type="date"]:focus, select:focus {
     outline: none; border-color: var(--colorPrimario); box-shadow: 0 0 0 3px var(--colorPrimarioBorde);
 }
 

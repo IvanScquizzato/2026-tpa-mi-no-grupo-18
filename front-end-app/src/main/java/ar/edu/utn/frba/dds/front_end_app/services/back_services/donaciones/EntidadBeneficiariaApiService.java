@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -137,6 +138,18 @@ public class EntidadBeneficiariaApiService {
         } catch (Exception e) {
             log.error("Error al obtener entidad beneficiaria de {}: {}", donacionesServiceUrl, e.getMessage());
             return null;
+        }
+    }
+    public void crearNecesidad(Long entidadId, NecesidadRequest necesidad){
+        try{
+            String url = donacionesServiceUrl + "/entidades-beneficiarias/" + entidadId.toString() + "/necesidades";
+            log.info("Llamando a donaciones-service en: {}", url);
+
+            webClient.post().uri(url).bodyValue(necesidad).retrieve().toBodilessEntity().block();
+
+        }
+        catch (Exception e){
+            log.info("Error" + e.getMessage());
         }
     }
 }

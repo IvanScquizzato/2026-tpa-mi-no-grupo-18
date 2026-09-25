@@ -15,7 +15,9 @@ import java.util.List;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -56,6 +58,20 @@ public class EntidadBeneficiariaController {
     model.addAttribute("necesidad", new NecesidadRequest());
     model.addAttribute("categorias", categorias);
     return "entidadBeneficiaria/nuevaNecesidad";
+  }
+  @PostMapping("/crearNecesidad")
+  public String crearNecesidad(@ModelAttribute("necesidad") NecesidadRequest necesidad,
+                               BindingResult bindingResult, Model model){
+    try{
+      Long entidadId = 1L;
+      System.out.println(necesidad);
+      entidadBeneficiariaService.crearNecesidad(entidadId, necesidad);
+
+    }
+    catch (Exception e){
+      System.out.println("Error al crear necesidad" + e.getMessage());
+    }
+    return "redirect:/entidadBeneficiaria/misNecesidades";
   }
   @GetMapping("/subcategorias")
   @ResponseBody

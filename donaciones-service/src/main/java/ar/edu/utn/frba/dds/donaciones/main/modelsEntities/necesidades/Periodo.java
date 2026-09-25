@@ -27,13 +27,14 @@ public class Periodo {
     this.fechaInicio = fechaInicio;
     LocalDate finTentativo = fechaInicio.plus(periodoDeLaNecesidad);
 
-    int diaOriginal = necesidad.getInicioRecurrencia().getDayOfMonth();
-
-    int maxDiasMesDestino = finTentativo.lengthOfMonth();
-
-    int diaFinal = Math.min(diaOriginal, maxDiasMesDestino);
-
-    this.fechaFin = finTentativo.withDayOfMonth(diaFinal);
+    if (periodoDeLaNecesidad.getDays() == 0) {
+      int diaOriginal = necesidad.getInicioRecurrencia().getDayOfMonth();
+      int maxDiasMesDestino = finTentativo.lengthOfMonth();
+      int diaFinal = Math.min(diaOriginal, maxDiasMesDestino);
+      this.fechaFin = finTentativo.withDayOfMonth(diaFinal);
+    } else {
+      this.fechaFin = finTentativo;
+    };
     this.cantidadDonada = cantidadDonada;
     this.id = null;
     this.necesidad = necesidad;
