@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Data
 @NoArgsConstructor
@@ -13,6 +14,7 @@ public class NecesidadRequest{
   Double cantidad;
   String descripcion;
   String tipoNecesidad; // RECURRENTE / EXTRAORDINARIA
-  String periodo;     // ISO-8601 duration (ej: P1M)
+  String periodo;// ISO-8601 duration (ej: P1M)
+  @DateTimeFormat(pattern = "yyyy-MM-dd")
   LocalDate inicioRecurrencia;
 }

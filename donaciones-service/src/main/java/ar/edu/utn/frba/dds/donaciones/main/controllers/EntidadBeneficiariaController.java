@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.controllers;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
@@ -31,6 +32,10 @@ public class EntidadBeneficiariaController {
   @GetMapping("/{id}/necesidades")
   public List<NecesidadDto> obtenerNecesidadesDeEntidad(@PathVariable Long id){
     return this.entidadBeneficiariaService.findNecesidadesByIdEntidad(id);
+  }
+  @GetMapping("/{id}/donaciones")
+  public List<DonacionResponse> obtenerDonacionesAEntidad(@PathVariable Long id){
+    return this.entidadBeneficiariaService.findDonacionesByIdEntidad(id);
   }
   @GetMapping("/necesidades/{id}")
   public NecesidadDto obtenerNecesidadPorId(@PathVariable Long id){

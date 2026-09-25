@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import ar.edu.utn.frba.dds.front_end_app.services.EntidadBeneficiariaServiceImpl;
 import java.time.Period;
@@ -39,6 +40,16 @@ public class EntidadBeneficiariaController {
     return "redirect:/entidadBeneficiaria/misNecesidades";
   }
 
+
+  @GetMapping("/donacionesAsignadas")
+  public String donacionesAsignadas(Model model){
+    long id = 1;
+    List<DonacionResponse> donaciones = entidadBeneficiariaService.getDonacionesByIdEntidad(id);
+    model.addAttribute("titulo", "Donaciones asignadas");
+    model.addAttribute("vistaActual", "donacionesAsignadas");
+    model.addAttribute("donaciones",donaciones);
+    return "entidadBeneficiaria/donacionesAsignadas";
+  }
   @GetMapping("/misNecesidades")
   public String misNecesidades(Model model, Authentication authentication) {
     long id = 1;
@@ -49,6 +60,7 @@ public class EntidadBeneficiariaController {
     model.addAttribute("necesidades",necesidades);
     return "entidadBeneficiaria/misNecesidades";
   }
+
   @GetMapping("/nuevaNecesidad")
   public String nuevaNecesidad(Model model) {
     long id = 1;
@@ -66,10 +78,13 @@ public class EntidadBeneficiariaController {
       Long entidadId = 1L;
       System.out.println(necesidad);
       entidadBeneficiariaService.crearNecesidad(entidadId, necesidad);
-
     }
-    catch (Exception e){
-      System.out.println("Error al crear necesidad" + e.getMessage());
+    catch (ValidationException e){
+      convertirValidationExceptionABindingResult(e,bindingResult);
+      List<CategoriaResponseSinSubcategoria> categorias = entidadBeneficiariaService.getCategorias();
+      e.getFieldErrors().forEach((field, error) -> System.out.println(field + error));
+      model.addAttribute("categorias", categorias);
+      return "entidadBeneficiaria/nuevaNecesidad";
     }
     return "redirect:/entidadBeneficiaria/misNecesidades";
   }
@@ -81,9 +96,10 @@ public class EntidadBeneficiariaController {
   @GetMapping("/donacionesEnMovimiento")
   public String donacionesEnMovimiento(Model model) {
     long id = 1;
-    EntidadBeneficiariaDTO entidad = entidadBeneficiariaService.getEntidadById(id);
+    List<DonacionResponse> donacionesEnTraslado = entidadBeneficiariaService.getDonacionesByIdEntidad(id).stream().filter(d -> d.estado().toString().equals("EN_TRASLADO")).toList();
     model.addAttribute("titulo", "Donaciones en movimiento");
     model.addAttribute("vistaActual", "donacionesEnMovimiento");
+    model.addAttribute("donaciones", donacionesEnTraslado);
     return "entidadBeneficiaria/donacionesEnMovimiento";
   }
 
@@ -130,6 +146,11 @@ public class EntidadBeneficiariaController {
       return partes.get(0) + " y " + partes.get(1);
     } else {
       return partes.get(0) + ", " + partes.get(1) + " y " + partes.get(2);
+    }
+  }
+  private void convertirValidationExceptionABindingResult(ValidationException e, BindingResult bindingResult) {
+    if(e.hasFieldErrors()) {
+      e.getFieldErrors().forEach((field, error) -> bindingResult.rejectValue(field, "error." + field, error));
     }
   }
 }

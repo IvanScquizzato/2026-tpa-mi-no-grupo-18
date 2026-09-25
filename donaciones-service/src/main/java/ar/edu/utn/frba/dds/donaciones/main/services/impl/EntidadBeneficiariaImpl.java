@@ -74,6 +74,11 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  public List<DonacionResponse> findDonacionesByIdEntidad(Long idEntidad) {
+    return this.obtenerEntidad(idEntidad).getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList();
+  }
+
+  @Override
   public NecesidadDto findNecesidadById(Long idNecesidad) {
     return this.mapearNecesidad(
         necesidadRepository.findById(idNecesidad)

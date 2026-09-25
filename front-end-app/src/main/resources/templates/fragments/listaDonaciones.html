@@ -1,0 +1,11 @@
+<ul th:fragment="listaDonaciones(donaciones)" class="lista-donaciones centrado">
+    <li th:each="donacion : ${donaciones}" class="donacion-de-lista">
+        <span th:text="|${donacion.subcategoria.nombre} x${donacion.cantidadDonada} ${donacion.subcategoria.unidadDeMedida}|">Fideos x20 Kg</span>
+        <span th:text="${donacion.estado}" class="donacion-estado">Lista para entregar</span>
+        <button th:if="${donacion.estado.toString() != 'EN_TRASLADO' && donacion.estado.toString() != 'ENTREGADA'}" class="botonOpcionCancelar desplazadoAbajo">X</button>
+        <th:block th:if="${donacion.estado.toString() == 'EN_TRASLADO'}">
+            <a th:href="@{/entidadBeneficiaria/donacionesEnMovimiento}"><i class="fa fa-map-marker-alt pin-circular"></i></a>
+            <button class="desplazadoAbajo botonOpcion">Confirmar<br>recepción</button>
+        </th:block>
+    </li>
+</ul>

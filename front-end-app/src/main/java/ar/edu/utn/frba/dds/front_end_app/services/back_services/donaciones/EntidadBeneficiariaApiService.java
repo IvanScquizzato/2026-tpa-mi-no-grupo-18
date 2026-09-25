@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
@@ -150,6 +151,29 @@ public class EntidadBeneficiariaApiService {
         }
         catch (Exception e){
             log.info("Error" + e.getMessage());
+        }
+    }
+    public List<DonacionResponse> getDonacionesByIdEntidad(Long idEntidad){
+        try {
+            String url = donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/donaciones";
+            log.info("Llamando a donaciones-service en: {}", url);
+
+            //llamada directa con WebClient
+            List<DonacionResponse> response= webClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToFlux(DonacionResponse.class)
+                .collectList()
+                .block();
+
+            //con WebApiCallerService (necesito token en sesion):
+            // EntidadBeneficiaria response = webApiCaller.getList(url, EntidadBeneficiariaDTO.class);
+
+            return response;
+        } catch (Exception e) {
+            log.error("Error al obtener entidad beneficiaria de {}: {}", donacionesServiceUrl, e.getMessage());
+            return null;
         }
     }
 }
