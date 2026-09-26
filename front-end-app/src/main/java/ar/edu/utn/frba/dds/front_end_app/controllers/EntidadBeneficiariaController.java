@@ -75,7 +75,13 @@ public class EntidadBeneficiariaController {
   }
   @PostMapping("/crearNecesidad")
   public String crearNecesidad(@ModelAttribute("necesidad") NecesidadRequest necesidad,
-                               BindingResult bindingResult, Model model){
+                               BindingResult bindingResult, Model model, @RequestParam(value = "categoriaId", required = false) Long categoriaId,
+                               @RequestParam(value = "dias", required = false) Integer diasSeleccionados,
+                               @RequestParam(value = "meses", required = false) Long mesesSeleccionados,
+                               @RequestParam(value = "anios", required = false) Long aniosSeleccionados,
+                               @RequestParam(value = "cantidadPreConversion", required = false) Long cantidadSeleccionada,
+                               @RequestParam(value = "unidad", required = false) String unidadSeleccionada)
+  {
     try{
       Long entidadId = 1L;
       System.out.println(necesidad);
@@ -85,7 +91,15 @@ public class EntidadBeneficiariaController {
       convertirValidationExceptionABindingResult(e,bindingResult);
       List<CategoriaResponseSinSubcategoria> categorias = entidadBeneficiariaService.getCategorias();
       e.getFieldErrors().forEach((field, error) -> System.out.println(field + error));
+      List<SubcategoriaResponse> subcategorias = entidadBeneficiariaService.getSubcategorias(categoriaId);
       model.addAttribute("categorias", categorias);
+      model.addAttribute("categoriaSeleccionadaId", categoriaId);
+      model.addAttribute("diasSeleccionados", diasSeleccionados);
+      model.addAttribute("mesesSeleccionados", mesesSeleccionados);
+      model.addAttribute("aniosSeleccionados", aniosSeleccionados);
+      model.addAttribute("cantidadSeleccionada", cantidadSeleccionada);
+      model.addAttribute("unidadSeleccionada", unidadSeleccionada);
+      model.addAttribute("subcategorias", subcategorias);
       return "entidadBeneficiaria/nuevaNecesidad";
     }
     return "redirect:/entidadBeneficiaria/misNecesidades";

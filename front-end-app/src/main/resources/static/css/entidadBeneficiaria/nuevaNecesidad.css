@@ -52,3 +52,22 @@ input[type="text"]:focus,input[type="number"]:focus, input[type="date"]:focus, s
 .text-danger{
     color: var(--colorError);
 }
+.spinner-carga {
+    border: 4px solid rgba(0, 0, 0, 0.1); /* Color del fondo del anillo */
+    border-left-color: #007bff; /* Color de la parte que gira (cámbialo a tu color primario) */
+    border-radius: 50%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 40px;
+    animation: girar 1s linear infinite; /* Llama a la animación */
+}
+
+/* La animación que lo hace girar 360 grados */
+@keyframes girar {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}

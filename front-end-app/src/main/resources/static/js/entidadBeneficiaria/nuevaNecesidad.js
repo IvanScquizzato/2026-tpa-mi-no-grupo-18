@@ -24,6 +24,7 @@ function toggleRecurrencia() {
 // (Por si Thymeleaf ya trajo "HABITUAL" seleccionado tras un error de validación)
 window.addEventListener('DOMContentLoaded', (event) => {
     toggleRecurrencia();
+    cargarOpcionesDeUnidades();
 });
 document.getElementById('formulario-nueva-necesidad').addEventListener('submit', function(e) {
     const dias = parseInt(document.getElementById('dias').value) || 0;
@@ -48,7 +49,7 @@ function cargarSubcategorias(categoriaSeleccionada){
     const contenedorSubcat = document.getElementById('subcategorias-container');
 
     fieldsetSubcat.style.display = 'block';
-    contenedorSubcat.innerHTML = 'Cargando subcategorías...';
+    contenedorSubcat.innerHTML = '<div class="spinner-carga"></div>';
 
     fetch(`/entidadBeneficiaria/subcategorias?categoriaId=${categoriaSeleccionada}`)
         .then(response => response.json())
@@ -127,6 +128,7 @@ function cargarOpcionesDeUnidades(){
     console.log(opcionSeleccionada);
     const unidadSeleccionada = opcionSeleccionada.dataset.unidad;
     const unidades = document.getElementById('unidad');
+    const unidadPrevia = unidades.dataset.unidadPrevia;
     console.log("unidad seleccionada " +unidadSeleccionada);
     const unidadesRelacionadas = magnitudes.find(m=>m.unidadPrincipal===unidadSeleccionada).unidades;
     console.log(unidadesRelacionadas);
@@ -134,6 +136,9 @@ function cargarOpcionesDeUnidades(){
     unidadesRelacionadas.forEach(u => {
         const option = document.createElement('option');
         option.setAttribute('value', u.nombre);
+        if (u.nombre === unidadPrevia) {
+            option.selected = true;
+        }
         option.innerText = u.nombre;
         unidades.appendChild(option);
     })
