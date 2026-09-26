@@ -6,6 +6,9 @@
             <legend>Descripción:</legend>
             <label class="sr-only" for="descripcion">Descripción</label>
             <input  type="text" id="descripcion" name="descripcion" th:field="*{descripcion}" required>
+            <div th:if="${#fields.hasErrors('descripcion')}" class="text-danger">
+                <small th:errors="*{descripcion}">Error en nombre</small>
+            </div>
         </fieldset>
         <fieldset onchange="toggleRecurrencia();">
             <legend>Tipo de necesidad:</legend>
@@ -14,6 +17,9 @@
 
             <input type="radio" id="extraordinaria" name="tipoNecesidad" value="EXTRAORDINARIA" th:field="*{tipoNecesidad}" required>
             <label for="extraordinaria">Extraordinaria</label>
+            <div th:if="${#fields.hasErrors('tipoNecesidad')}" class="text-danger">
+                <small th:errors="*{tipoNecesidad}">Error en nombre</small>
+            </div>
         </fieldset>
         <fieldset id="fieldset-recurrencia" style="display: none;">
             <legend>Recurrencia:</legend>
@@ -26,9 +32,15 @@
             <input type="number" id="meses" min="0">
             <label for="anios">Años</label>
             <input type="number" id="anios" min="0">
+            <div th:if="${#fields.hasErrors('periodo')}" class="text-danger">
+                <small th:errors="*{periodo}">Error en nombre</small>
+            </div>
             <br>
             <label for="fechaDeInicio">A partir del: </label>
             <input type="date" id="fechaDeInicio" name="fechaDeInicio" th:field="*{inicioRecurrencia}" required>
+            <div th:if="${#fields.hasErrors('inicioRecurrencia')}" class="text-danger">
+                <small th:errors="*{inicioRecurrencia}">Error en nombre</small>
+            </div>
         </fieldset>
         <fieldset>
             <legend>Categoría</legend>
@@ -42,6 +54,9 @@
             <div id="subcategorias-container">
                 <p>Selecciona una categoría</p>
             </div>
+            <div th:if="${#fields.hasErrors('subcategoriaId')}" class="text-danger">
+                <small th:errors="*{subcateogoriaId}">Error en nombre</small>
+            </div>
         </fieldset>
         <fieldset class="contenedor-cantidad">
             <legend>Cantidad necesitada:</legend>
@@ -49,7 +64,10 @@
             <input type="hidden" id="cantidad-necesitada" required th:field="*{cantidad}">
 
             <label class="label-cantidad" for="cantidad">Cantidad</label>
-            <input class="campo-cantidad" type="number" id="cantidad" name="cantidad" min="1" required onChange="cargarCantidadNecesitada()">
+            <input class="campo-cantidad" type="number" id="cantidad" name="cantidad" step="any" min="0.00001" required onChange="cargarCantidadNecesitada()">
+            <div th:if="${#fields.hasErrors('cantidad')}" class="text-danger">
+                <small th:errors="*{cantidad}">Error en nombre</small>
+            </div>
             <br>
             <label class="label-cantidad" for="unidad">Unidad: </label>
             <select class="campo-cantidad" name="unidad" id="unidad" onChange="cargarCantidadNecesitada()">

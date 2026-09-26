@@ -10,9 +10,11 @@ import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadReque
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import ar.edu.utn.frba.dds.front_end_app.services.EntidadBeneficiariaServiceImpl;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -102,7 +104,15 @@ public class EntidadBeneficiariaController {
     model.addAttribute("donaciones", donacionesEnTraslado);
     return "entidadBeneficiaria/donacionesEnMovimiento";
   }
-
+  @PostMapping("/confirmarRecepcion/{idDonacion}")
+  public String cancelarDonacionAsignada(Model model, @PathVariable Long idDonacion, HttpServletRequest request){
+    long idEntidad = 1;
+    EntidadBeneficiariaDTO entidad = entidadBeneficiariaService.getEntidadById(idEntidad);
+    if(entidad.donacionesAsignadas().stream().anyMatch(d-> Objects.equals(d.id(), idDonacion) && d.estado().toString().equals("EN_TRASLADO"))){
+      donacionService.confirmarDonacion(idDonacion, "La entidad confirmó la recepción.", "La entidad " + entidad.razonSocial() + ", con id " + entidad.id());
+    }
+    return "redirect:" + request.getHeader("Referer");
+  }
   @GetMapping("/detalleNecesidad/{id}")
   public String detalleNecesidad(Model model, @PathVariable Long id) {
     NecesidadDTO necesidad = entidadBeneficiariaService.getNecesidadById(id);

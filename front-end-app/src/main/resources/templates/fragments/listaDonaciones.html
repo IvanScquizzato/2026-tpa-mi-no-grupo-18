@@ -2,10 +2,14 @@
     <li th:each="donacion : ${donaciones}" class="donacion-de-lista">
         <span th:text="|${donacion.subcategoria.nombre} x${donacion.cantidadDonada} ${donacion.subcategoria.unidadDeMedida}|">Fideos x20 Kg</span>
         <span th:text="${donacion.estado}" class="donacion-estado">Lista para entregar</span>
-        <button th:if="${donacion.estado.toString() != 'EN_TRASLADO' && donacion.estado.toString() != 'ENTREGADA'}" class="botonOpcionCancelar desplazadoAbajo">X</button>
         <th:block th:if="${donacion.estado.toString() == 'EN_TRASLADO'}">
             <a th:href="@{/entidadBeneficiaria/donacionesEnMovimiento}"><i class="fa fa-map-marker-alt pin-circular"></i></a>
+            <form th:action="@{/entidadBeneficiaria/confirmarRecepcion/{id}(id=${donacion.id})}"
+                  method="post"
+                  style="display: inline;"
+                  onsubmit="return confirm('¿Estás seguro que querés confirmar la recepción de la donación?');">
             <button class="desplazadoAbajo botonOpcion">Confirmar<br>recepción</button>
+            </form>
         </th:block>
     </li>
 </ul>
