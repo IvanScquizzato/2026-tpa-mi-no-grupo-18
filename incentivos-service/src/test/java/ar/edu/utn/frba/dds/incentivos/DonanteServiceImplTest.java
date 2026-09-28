@@ -43,17 +43,15 @@ class DonanteServiceImplTest {
     @BeforeEach
     void setUp() {
         donanteGuardado = new Donante();
-        donanteGuardado.setId(10L); // PK local en incentivos
-        donanteGuardado.setIdDonanteDonacionesService(100L); // ID de origen en donaciones-service
+        donanteGuardado.setId(100L);
         donanteGuardado.setNombreUsuario("testUser");
     }
 
     @Test
-    @DisplayName("agregarDonante guarda el id_donante_donaciones_service y deja id para autogenerar")
+    @DisplayName("agregarDonante guarda el donante con el ID recibido de donaciones-service")
     void agregarDonanteGuardaIdDeOrigen() {
         CrearDonanteRequest req = new CrearDonanteRequest(100L, "testUser", List.of());
 
-        when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.empty());
         when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
         when(misionService.obtenerPrimeraMision()).thenReturn(Optional.empty());
 
@@ -63,48 +61,32 @@ class DonanteServiceImplTest {
         verify(donanteRepository, times(1)).save(captor.capture());
 
         Donante guardado = captor.getValue();
-        assertNull(guardado.getId(), "El ID local debe ser nulo para que la base de datos lo autogenere");
-        assertEquals(100L, guardado.getIdDonanteDonacionesService(), "El ID de donaciones debe persistirse");
-        assertEquals(100L, response.idDonanteDonacionesService());
+        assertEquals(100L, guardado.getId(), "El ID recibido de donaciones debe persistirse");
+        assertEquals(100L, response.id());
     }
 
     @Test
-    @DisplayName("agregarDonante es idempotente si ya existe por idDonanteDonacionesService")
+    @DisplayName("agregarDonante es idempotente si ya existe por id")
     void agregarDonanteIdempotenteSiExiste() {
         CrearDonanteRequest req = new CrearDonanteRequest(100L, "testUser", List.of());
 
-        when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.of(donanteGuardado));
+        when(donanteRepository.findById(100L)).thenReturn(Optional.of(donanteGuardado));
 
         DonanteResponse response = donanteService.agregarDonante(req);
 
         assertNotNull(response);
-        assertEquals(10L, response.id());
-        assertEquals(100L, response.idDonanteDonacionesService());
+        assertEquals(100L, response.id());
         verify(donanteRepository, never()).save(any());
     }
 
     @Test
-    @DisplayName("findById busca por PK local y si no existe busca por idDonanteDonacionesService")
-    void findByIdFallbackAIdOrigen() {
-        // Cuando busca por el ID de origen (100L) que no coincide con la PK (10L):
-        when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
-        when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.of(donanteGuardado));
+    @DisplayName("findById busca directamente por PK")
+    void findByIdDirecto() {
+        when(donanteRepository.findById(100L)).thenReturn(Optional.of(donanteGuardado));
 
         Optional<Donante> resultado = donanteService.findById(100L);
 
         assertTrue(resultado.isPresent());
-        assertEquals(10L, resultado.get().getId());
-        assertEquals(100L, resultado.get().getIdDonanteDonacionesService());
-    }
-
-    @Test
-    @DisplayName("findByIdDonanteDonacionesService busca directamente por ID de origen")
-    void findByIdDonanteDonacionesServiceDirecto() {
-        when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.of(donanteGuardado));
-
-        Optional<Donante> resultado = donanteService.findByIdDonanteDonacionesService(100L);
-
-        assertTrue(resultado.isPresent());
-        assertEquals(100L, resultado.get().getIdDonanteDonacionesService());
+        assertEquals(100L, resultado.get().getId());
     }
 }

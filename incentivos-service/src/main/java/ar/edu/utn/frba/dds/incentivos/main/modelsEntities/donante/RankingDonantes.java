@@ -45,7 +45,7 @@ public class RankingDonantes {
         if (idDonante == null || ranking == null) return 0;
         for (int i = 0; i < ranking.size(); i++) {
             Donante d = ranking.get(i).getDonante();
-            if (d != null && (idDonante.equals(d.getId()) || idDonante.equals(d.getIdDonanteDonacionesService()))) {
+            if (d != null && idDonante.equals(d.getId())) {
                 return i + 1;
             }
         }

@@ -19,7 +19,6 @@ import java.util.List;
 public class EntidadBeneficiaria {
     @Id
     private Long id;
-    private Long idEntidadDonacionesService;
     private String razonSocial;
     private Direccion direccion;
 

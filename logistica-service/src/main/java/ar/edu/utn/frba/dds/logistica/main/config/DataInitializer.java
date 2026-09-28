@@ -72,10 +72,10 @@ public class DataInitializer implements CommandLineRunner {
                 Ciudad ciudadCaba = new Ciudad("CABA", caba);
                 Ciudad banfield = new Ciudad("Banfield", pba);
 
-                // --- ENTIDAD 1: Comedor "Los Pibes" ---
+                // --- ENTIDAD 1: Comedor Los Bajitos ---
                 EntidadBeneficiaria comedorLosPibes = new EntidadBeneficiaria();
                 comedorLosPibes.setId(1L);
-                comedorLosPibes.setRazonSocial("Comedor Los Pibes");
+                comedorLosPibes.setRazonSocial("Comedor Los Bajitos");
 
                 // Creamos la dirección (Usando coordenadas cercanas a UTN Medrano)
                 Direccion direccionLosPibes = new Direccion("Av. Medrano", 951, ciudadCaba, -34.598414, -58.420215);

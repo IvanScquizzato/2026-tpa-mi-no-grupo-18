@@ -75,36 +75,36 @@ public class DataInitializer implements CommandLineRunner {
         catActivo.setPrimeraMision(mision1);
         categoriaDonanteRepository.save(catActivo);
 
-        // 4. Crear Donantes
+        // 4. Crear Donantes iniciales (alineados con donaciones-service)
         Donante donante1 = new Donante();
-        donante1.setIdDonanteDonacionesService(1L);
-        donante1.setNombreUsuario("dante");
+        donante1.setId(1L);
+        donante1.setNombreUsuario("Juan Perez");
         donante1.setCategoria(catActivo);
         donante1.setMisionActual(mision1);
         donante1.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
         donante1.setMedioContacto(new ArrayList<>(List.of(
-            new MedioDeContacto(TipoDeContacto.EMAIL, "dante@test.com"),
-            new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491122334455")
+            new MedioDeContacto(TipoDeContacto.EMAIL, "juan.perez@example.com")
         )));
 
         Donante donante2 = new Donante();
-        donante2.setIdDonanteDonacionesService(2L);
-        donante2.setNombreUsuario("facundo");
+        donante2.setId(2L);
+        donante2.setNombreUsuario("UTN FRBA");
         donante2.setCategoria(catInicial);
         donante2.setMisionActual(mision1);
         donante2.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
         donante2.setMedioContacto(new ArrayList<>(List.of(
-            new MedioDeContacto(TipoDeContacto.EMAIL, "facundo@test.com")
+            new MedioDeContacto(TipoDeContacto.SMS, "1144556677")
         )));
  
         Donante donante3 = new Donante();
-        donante3.setIdDonanteDonacionesService(3L);
-        donante3.setNombreUsuario("donante3");
+        donante3.setId(3L);
+        donante3.setNombreUsuario("Facundo Test");
         donante3.setCategoria(catLeyenda);
         donante3.setMisionActual(mision1);
         donante3.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
         donante3.setMedioContacto(new ArrayList<>(List.of(
-            new MedioDeContacto(TipoDeContacto.SMS, "+5491166778899")
+            new MedioDeContacto(TipoDeContacto.SMS, "5491139393202"),
+            new MedioDeContacto(TipoDeContacto.WHATSAPP, "5491139393202")
         )));
  
         // 4. Crear Donaciones iniciales con IDs de prueba
@@ -123,16 +123,22 @@ public class DataInitializer implements CommandLineRunner {
         donacion4.setFueRecibida(true);
         donacion4.setFechaDeRecepcion(LocalDate.now().minusDays(15));
 
+        // Guardar donantes iniciales
+        donante1 = donanteRepository.save(donante1);
+        donante2 = donanteRepository.save(donante2);
+        donante3 = donanteRepository.save(donante3);
+
+        // Guardar donaciones en su propio repositorio (al quitarse cascade=ALL de Donante)
+        donacion1 = donacionRepository.save(donacion1);
+        donacion2 = donacionRepository.save(donacion2);
+        donacion3 = donacionRepository.save(donacion3);
+        donacion4 = donacionRepository.save(donacion4);
+
         // Asociar donaciones a donantes
         donante1.registrarDonacion(donacion1);
         donante1.registrarDonacion(donacion2);
         donante2.registrarDonacion(donacion3);
         donante3.registrarDonacion(donacion4);
-
-        // Guardar en repositorios
-        donante1 = donanteRepository.save(donante1);
-        donante2 = donanteRepository.save(donante2);
-        donante3 = donanteRepository.save(donante3);
 
         // Calcular progreso inicial
         donante1.setProgresoMisionActual(mision1.calcularProgreso(donante1));

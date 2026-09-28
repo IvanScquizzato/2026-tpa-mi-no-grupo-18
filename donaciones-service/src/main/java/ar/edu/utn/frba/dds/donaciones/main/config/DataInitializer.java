@@ -37,6 +37,7 @@ import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SubcategoriaRepository;
+import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -63,6 +64,7 @@ public class DataInitializer {
                                     CategoriaRepository categoriaRepository,
                                     SubcategoriaRepository subcategoriaRepository,
                                     NecesidadRepository necesidadRepository,
+                                    IncentivosClient incentivosClient,
                                     TransactionTemplate transactionTemplate) {
         // Todo el seed corre en UNA transaccion. Dos motivos:
         // 1) mantiene la sesion de Hibernate abierta, asi las entidades que se leen por
@@ -148,7 +150,7 @@ public class DataInitializer {
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
 
                 // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Sillas (Extraordinaria)
-                eb1 = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>()));
+                eb1 = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Medrano", 951, contactosEntidadTest, new ArrayList<>()));
                 entidadService.agregarNecesidad(eb1.id(), new NecesidadRequest(subArroz != null ? subArroz.getId() : null, null, 50.0, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
                 entidadService.agregarNecesidad(eb1.id(), new NecesidadRequest(subSillas != null ? subSillas.getId() : null, null, 30.0, "UNIDADES", "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
 
@@ -187,16 +189,12 @@ public class DataInitializer {
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteUtn, "Ropa de invierno", bienesRopa));
 
                 // Donación 3: Leche Larga Vida (asignada a Entidad eb1, estado LISTA_PARA_ENTREGAR).
-                // Los ids los asigna la base (IDENTITY). Fijarlos a mano hace que Spring Data
-                // considere la entidad detached y haga merge sobre una fila que no existe.
-                Humana donanteLeche = new Humana();
-                donanteLeche.setNombre("Juan");
-                donanteLeche.setApellido("Leche");
-                donanteLeche.agregarContacto(new MedioDeContacto(TipoDeContacto.EMAIL, "donante.leche@example.com", true));
-                donanteRepository.save(donanteLeche);
+                List<MedioDeContactoDTO> contactosLeche = new ArrayList<>();
+                contactosLeche.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "donante.leche@example.com"));
+                DonanteResponse dLeche = donanteService.agregarDonante(new HumanoCreateRequest("Juan", "Leche", LocalDate.of(1985, 3, 20), "Masculino", "11223344", contactosLeche));
 
                 Donacion donacionLeche = new Donacion();
-                donacionLeche.setIdDonante(donanteLeche.getId());
+                donacionLeche.setIdDonante(dLeche.id());
                 donacionLeche.setFechaDeCreacion(LocalDate.now());
                 donacionLeche.setDescripcionGeneral("Donación de Leche Larga Vida");
                 donacionLeche.setSubcategoria(subLeche);
@@ -247,6 +245,19 @@ public class DataInitializer {
                 }
 
                 donacionRepository.save(donacionLeche);
+
+                // Notificar donación 3 a Incentivos para mantener sincronía entre microservicios
+                String subcatLecheNombre = subLeche != null ? subLeche.getNombre() : "Leche Larga Vida";
+                String catLecheNombre = (subLeche != null && subLeche.getCategoria() != null) ? subLeche.getCategoria().getNombre() : "Alimentos";
+                incentivosClient.agregarDonacion(
+                        donacionLeche.getId(),
+                        dLeche.id(),
+                        20.0,
+                        subcatLecheNombre,
+                        catLecheNombre,
+                        donacionLeche.getFechaDeCreacion(),
+                        idEntidadAsociar
+                );
             }
 
             // 4. FORZAR MATCHMAKING INICIAL

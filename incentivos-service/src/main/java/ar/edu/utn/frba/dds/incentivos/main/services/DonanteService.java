@@ -10,8 +10,6 @@ import java.util.Optional;
 public interface DonanteService {
     DonanteResponse agregarDonante(CrearDonanteRequest donante);
     Optional<Donante> findById(Long id);
-    Optional<Donante> findByIdDonanteDonacionesService(Long idDonanteDonacionesService);
-    Optional<Donante> buscarPorCualquierId(Long id);
     Donante guardarDonante(Donante donante);
     List<Donante> findAll();
 }
