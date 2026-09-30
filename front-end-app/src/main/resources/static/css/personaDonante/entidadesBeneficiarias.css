@@ -17,10 +17,10 @@
 /* Encabezado de la Sección */
 .encabezadoSeccion {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 24px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
 }
 
 .tituloVista {
@@ -33,7 +33,6 @@
 .subtituloVista {
     color: var(--colorTextoMedio);
     font-size: 1.05rem;
-    margin-top: 4px;
     max-width: 720px;
 }
 
@@ -46,6 +45,7 @@
     align-items: center;
     gap: 16px;
     box-shadow: var(--sombraSuave);
+    margin-top: 8px;
 }
 
 .iconoImpacto {
@@ -138,9 +138,10 @@
     pointer-events: none;
 }
 
-.selectorFiltro {
+.selectorFiltro,
+.botonFiltroPersonalizado {
     width: 100%;
-    padding: 12px 16px 12px 40px;
+    padding: 12px 40px 12px 40px;
     font-family: inherit;
     font-size: 0.95rem;
     font-weight: 500;
@@ -152,16 +153,97 @@
     transition: var(--transicionSuave);
     min-height: 48px;
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%20%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    background-size: 16px;
 }
 
-.selectorFiltro:focus {
+.selectorFiltro:hover,
+.botonFiltroPersonalizado:hover {
+    border-color: var(--colorPrimario);
+}
+
+.selectorFiltro:focus,
+.selectorFiltro:focus-visible,
+.botonFiltroPersonalizado:focus,
+.botonFiltroPersonalizado:focus-visible {
     outline: none;
     border-color: var(--colorPrimario);
-    box-shadow: 0 0 0 3px var(--colorPrimarioBorde);
+}
+
+/* Botón que reemplaza visualmente al <select> nativo (JS) */
+.botonFiltroPersonalizado {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    font-family: inherit;
+}
+
+.botonFiltroPersonalizado .textoFiltroPersonalizado {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--colorTextoMedio);
+}
+
+/* Oculta el <select> nativo cuando el JS ya construyó el dropdown personalizado
+   (se mantiene en el DOM como respaldo si el script no llega a cargar) */
+.selectorFiltro[hidden] {
+    display: none;
+}
+
+.iconoChevronFiltro {
+    position: absolute;
+    right: 14px;
+    color: var(--colorTextoClaro);
+    font-size: 0.85rem;
+    pointer-events: none;
+    transition: transform 0.25s ease;
+}
+
+.cajaFiltroSelect.abierto .iconoChevronFiltro {
+    transform: rotate(180deg);
+    color: var(--colorPrimario);
+}
+
+/* Listado de opciones personalizado (JS) */
+.listaOpcionesFiltro {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+    background-color: var(--colorSuperficie);
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: var(--sombraMedia);
+}
+
+.opcionFiltroEntidad {
+    color: var(--colorTextoMedio);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transicionSuave);
+}
+
+.opcionFiltroEntidad:hover,
+.opcionFiltroEntidad:focus,
+.opcionFiltroEntidad:focus-visible {
+    outline: none;
+    color: var(--colorPrimario);
+    background-color: var(--colorPrimarioClaro);
+}
+
+.opcionFiltroEntidad[aria-selected="true"] {
+    color: var(--colorPrimario);
+    background-color: var(--colorPrimarioClaro);
+    font-weight: 600;
 }
 
 .etiquetasFiltroRapido {
@@ -202,9 +284,18 @@
    ========================================================================== */
 
 .cuadriculaEntidades {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    display: flex;
+    align-items: flex-start;
     gap: 24px;
+    flex-wrap: wrap;
+}
+
+.columnaEntidades {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1 1 360px;
+    min-width: 0;
 }
 
 .tarjetaEntidad {
@@ -216,6 +307,11 @@
     display: flex;
     flex-direction: column;
     transition: var(--transicionSuave);
+}
+
+/* Reparto en filas de izquierda a derecha antes de que el JS agrupe las tarjetas en columnas */
+.cuadriculaEntidades > .tarjetaEntidad {
+    flex: 1 1 360px;
 }
 
 .tarjetaEntidad:hover {
@@ -245,7 +341,7 @@
 .insigniaTipo {
     position: absolute;
     top: 12px;
-    left: 12px;
+    right: 12px;
     padding: 6px 12px;
     border-radius: 20px;
     font-size: 0.8rem;
@@ -281,7 +377,6 @@
     padding: 24px;
     display: flex;
     flex-direction: column;
-    flex: 1;
     gap: 16px;
 }
 
@@ -317,7 +412,7 @@
 .metricasEntidad {
     display: flex;
     gap: 12px;
-    flex-wrap: wrap;
+    flex-direction: column;
     padding: 12px;
     background-color: var(--colorFondo);
     border-radius: 12px;
@@ -339,11 +434,50 @@
 
 .pieTarjetaEntidad {
     margin-top: 8px;
+    padding: 16px 24px;
+    border-top: 1px solid #eef1f5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.pieTarjetaEntidad .etiquetaImpacto {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--colorTextoMedio);
+    white-space: nowrap;
+}
+
+.pieTarjetaEntidad .etiquetaImpacto i {
+    color: var(--colorPrimario);
+    font-size: 0.95rem;
+}
+
+.pieTarjetaEntidad .numeroImpacto {
+    display: inline;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--colorPrimarioHover);
 }
 
 .botonVerNecesidades {
-    width: 100%;
-    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--colorPrimario);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: var(--transicionSuave);
+}
+
+.botonVerNecesidades:hover {
+    color: var(--colorPrimarioHover);
+    text-decoration: underline;
 }
 
 /* ==========================================================================
@@ -513,11 +647,29 @@
 }
 
 .bloqueDonacionDirecta {
-    margin-top: 8px;
+    padding: 0 24px 24px;
 }
 
 .botonDonarAhora {
-    width: 100%;
+    display: flex;
+    align-items: center;
     justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 20px;
+    border-radius: var(--radioBorde);
+    background-color: var(--colorPrimario);
+    color: white;
+    font-weight: 700;
     font-size: 1.05rem;
+    text-decoration: none;
+    box-shadow: var(--sombraSuave);
+    transition: var(--transicionSuave);
+}
+
+.botonDonarAhora:hover {
+    background-color: var(--colorPrimarioHover);
+    transform: translateY(-2px);
+    box-shadow: var(--sombraMedia);
 }

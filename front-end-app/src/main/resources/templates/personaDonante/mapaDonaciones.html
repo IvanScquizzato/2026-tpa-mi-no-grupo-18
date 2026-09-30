@@ -1,14 +1,15 @@
 <html th:replace="~{layout/basePersonaDonante :: html}">
 <main th:fragment="contenido" class="seccionPrincipal">
 
-    <div class="encabezadoSeccion">
-        <div>
-            <h1 class="tituloVista">Mapa de donaciones</h1>
-            <p class="subtituloVista">Seguí tus donaciones en tránsito y encontrá los puntos de acopio más cercanos.</p>
-        </div>
+    <div class="bloqueNavegacionSuperior">
         <a class="botonVolverMisDonaciones" th:href="@{/personaDonante/misDonaciones}">
             <i class="fas fa-arrow-left" aria-hidden="true"></i> Volver a mis donaciones
         </a>
+    </div>
+
+    <div class="encabezadoSeccion">
+        <h1 class="tituloVista">Mapa de donaciones</h1>
+        <p class="subtituloVista">Seguí tus donaciones en tránsito y encontrá los puntos de acopio más cercanos.</p>
     </div>
 
     <section class="tarjetaDonacionEnRuta" th:if="${donacionEnRuta != null}">

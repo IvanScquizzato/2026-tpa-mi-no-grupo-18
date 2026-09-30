@@ -2,10 +2,8 @@
 <main class="seccionPrincipal" th:fragment="contenido">
 
     <div class="encabezadoSeccion">
-        <div>
-            <h1 class="tituloVista">Entidades beneficiarias</h1>
-            <p class="subtituloVista">Descubrí las organizaciones que reciben donaciones y elegí dónde ayudar.</p>
-        </div>
+        <h1 class="tituloVista">Entidades beneficiarias</h1>
+        <p class="subtituloVista">Descubrí las organizaciones que reciben donaciones y elegí dónde ayudar.</p>
 
         <div class="tarjetaImpactoRapido">
             <i aria-hidden="true" class="fas fa-hand-holding-heart iconoImpacto"></i>
@@ -33,6 +31,7 @@
                             th:value="${tipo}">Todas
                     </option>
                 </select>
+                <i aria-hidden="true" class="fas fa-chevron-down iconoChevronFiltro"></i>
             </div>
 
             <div class="etiquetasFiltroRapido">
@@ -140,5 +139,8 @@
 </main>
 <th:block th:fragment="estilosExtra">
     <link href="/css/personaDonante/entidadesBeneficiarias.css" rel="stylesheet">
+</th:block>
+<th:block th:fragment="scriptsExtra">
+    <script src="/js/personaDonante/entidadesBeneficiarias.js" defer></script>
 </th:block>
 </html>

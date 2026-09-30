@@ -1,12 +1,15 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaDonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CifraImpactoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.InsigniaVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsumoNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.MetricaVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.MisionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResumenDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PinMapaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PuntoCercanoDto;
@@ -141,6 +144,48 @@ public class PersonaDonanteController {
   public String incentivos(Model model) {
     model.addAttribute("titulo", "Incentivos");
     model.addAttribute("vistaActual", "incentivos");
+
+    model.addAttribute("categorias", List.of(
+        new CategoriaDonanteDto("Colaborador", "fa-seedling", "verde", false, true),
+        new CategoriaDonanteDto("Sostenedor", "fa-hand-holding-heart", "teal", false, false),
+        new CategoriaDonanteDto("Transformador", "fa-crown", "dorada", false, false)));
+    model.addAttribute("categoriaActual", "Colaborador");
+    model.addAttribute("categoriaSiguiente", "Sostenedor");
+    model.addAttribute("misionesFaltantesCategoria", 1);
+
+    model.addAttribute("filtrosCategoriaMision", List.of("Todas", "Colaborador", "Sostenedor", "Transformador"));
+
+    model.addAttribute("misiones", List.of(
+        new MisionVistaDto(1L, "Arreglar escuela primaria",
+            "Contribuí con materiales para la refacción del ala norte de la institución.",
+            "Colaborador", null, 50, 50, 100, "COMPLETADA", "Donador de muebles", null),
+
+        new MisionVistaDto(2L, "Racha solidaria",
+            "Realizá al menos una donación durante 4 meses consecutivos.",
+            "Colaborador", null, 2, 4, 50, "EN_PROGRESO", "Donante constante",
+            "Si no realizás ninguna donación este mes, perdés el progreso acumulado."),
+
+        new MisionVistaDto(3L, "Completitud",
+            "Doná artículos de 4 categorías distintas.",
+            "Sostenedor", null, 0, 4, 0, "BLOQUEADA", "Donante versátil", null),
+
+        new MisionVistaDto(4L, "Apoyo extraordinario",
+            "Contribuí a más de 40 necesidades marcadas como extraordinarias en distintas entidades.",
+            "Sostenedor", null, 0, 40, 0, "BLOQUEADA", "Donador extraordinario", null),
+
+        new MisionVistaDto(5L, "Donaciones exitosas",
+            "Lográ que 10 entidades beneficiarias reciban exitosamente el total de sus necesidades.",
+            "Transformador", null, 0, 10, 0, "BLOQUEADA", "Saciador de necesidades", null)));
+
+    model.addAttribute("insignias", List.of(
+        new InsigniaVistaDto(1L, "Donador de muebles", "Donaste más de 50 muebles.", "fa-couch", "dorada", true, true),
+        new InsigniaVistaDto(2L, "Donante constante", "Realizaste donaciones durante 4 meses consecutivos.", "fa-fire", "naranja", false, false),
+        new InsigniaVistaDto(3L, "Donante versátil", "Donaste artículos de 4 categorías distintas.", "fa-layer-group", "azul", false, false),
+        new InsigniaVistaDto(4L, "Donador extraordinario", "Contribuiste a más de 40 necesidades extraordinarias.", "fa-star", "teal", false, false),
+        new InsigniaVistaDto(5L, "Saciador de necesidades", "Tus donaciones saciaron completamente las necesidades de más de 10 entidades beneficiarias.", "fa-trophy", "dorada", false, false)));
+    model.addAttribute("insigniasObtenidas", 1);
+    model.addAttribute("insigniasTotales", 5);
+
     return "personaDonante/incentivos";
   }
   @GetMapping("/mapaDonaciones")
