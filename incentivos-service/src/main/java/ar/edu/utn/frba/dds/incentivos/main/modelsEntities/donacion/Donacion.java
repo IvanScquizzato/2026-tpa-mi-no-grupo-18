@@ -5,26 +5,52 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Persistable;
 import java.time.LocalDate;
 
+/**
+ * Representa una donación en incentivos-service.
+ * 
+ * Implementa Persistable<Long> porque el ID proviene directamente de donaciones-service
+ * y se asigna manualmente (sin @GeneratedValue). Esto le indica a Spring Data JPA
+ * que las nuevas entidades deben persistirse con persist() (INSERT) en lugar de merge(),
+ * evitando consultas previas innecesarias y conflictos en el contexto de persistencia de Hibernate.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name = "donacion")
-public class Donacion {
+public class Donacion implements Persistable<Long> {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_donacion")
     private Long id;
+
+    // Bandera transitoria para Persistable: indica si la entidad es nueva (para hacer persist)
+    // o si ya fue cargada de la base (para hacer merge).
+    @Transient
+    private boolean isNew = true;
+
+    @Override
+    public boolean isNew() {
+        return this.isNew;
+    }
+
+    @PostPersist
+    @PostLoad
+    void markNotNew() {
+        this.isNew = false;
+    }
 
     @Column(name = "fecha_de_creacion")
     private LocalDate fechaDeCreacion;
@@ -39,7 +65,7 @@ public class Donacion {
     private LocalDate fechaDeRecepcion;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "donante_id", referencedColumnName = "id")
+    @JoinColumn(name = "donante_id", referencedColumnName = "id_donante")
     private Donante donante;
 
 

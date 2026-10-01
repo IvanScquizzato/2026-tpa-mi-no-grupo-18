@@ -78,6 +78,7 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public Optional<Donante> findById(Long id) {
+        if (id == null) return Optional.empty();
         return this.donanteRepository.findById(id);
     }
 
