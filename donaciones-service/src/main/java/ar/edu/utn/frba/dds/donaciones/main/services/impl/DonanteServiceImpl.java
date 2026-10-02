@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.*;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -96,6 +97,7 @@ public class DonanteServiceImpl implements DonanteService {
       Humana humana = this.crearHumano(humanoReq);
       donante.setDatosDePersonaHumana(humana);
       donante.setTipoPersona(TipoPersona.HUMANA);
+      donante.setIdUsuarioAuth(humanoReq.idUsuarioAuth());
       this.agregarContactos(donante, humanoReq.contactos());
     } else if (request instanceof JuridicoCreateRequest juridicoReq) {
       Juridica juridica = this.crearJuridica(juridicoReq);
@@ -131,13 +133,20 @@ public class DonanteServiceImpl implements DonanteService {
     if (humanoRequest.fechaDeNacimiento() != null) {
       humana.setFechaDeNacimiento(humanoRequest.fechaDeNacimiento());
     }
+    if (humanoRequest.calle() != null || humanoRequest.altura() != null) {
+      Direccion direccion = new Direccion();
+      direccion.setCalle(humanoRequest.calle());
+      direccion.setAltura(humanoRequest.altura());
+      humana.setDireccion(direccion);
+    }
     return humana;
   }
 
   private void agregarContactos(Donante donante, List<MedioDeContactoDTO> contactosDTO) {
     if (contactosDTO != null) {
       contactosDTO.forEach(dto -> {
-        MedioDeContacto medio = new MedioDeContacto(dto.tipo(), dto.valor(), true);
+        boolean preferido = Boolean.TRUE.equals(dto.esPreferido());
+        MedioDeContacto medio = new MedioDeContacto(dto.tipo(), dto.valor(), preferido);
         donante.agregarContacto(medio);
       });
     }
