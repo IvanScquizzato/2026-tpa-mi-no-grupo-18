@@ -311,6 +311,20 @@ body {
     color: var(--colorTextoMedio);
 }
 
+button.enlaceDesplegable {
+    width: 100%;
+    border: none;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+button.enlaceDesplegable:hover {
+    color: var(--colorError, #dc2626);
+    background-color: #fef2f2;
+}
+
 /* controlMenuMovil (Checkbox Hack descontinuado - Ahora :target) */
 .controlMenuMovil {
     display: none;

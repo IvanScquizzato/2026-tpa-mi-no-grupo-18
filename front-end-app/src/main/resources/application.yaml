@@ -7,9 +7,12 @@ spring:
   thymeleaf:
     cache: false
 
+jwt:
+  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+
 auth:
   service:
-    url: ${AUTH_SERVICE_URL:http://localhost:8083/api}
+    url: ${AUTH_SERVICE_URL:http://localhost:8084/api}
 
 donaciones:
   service:
