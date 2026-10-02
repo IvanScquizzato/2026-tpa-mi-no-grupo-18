@@ -15,7 +15,7 @@
 
   <modules>
     <module>common-lib</module>
-    <!-- <module>autenticacion-service</module> -->
+    <module>autenticacion-service</module>
     <module>donaciones-service</module>
     <module>incentivos-service</module>
     <module>logistica-service</module>

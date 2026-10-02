@@ -4,6 +4,7 @@ WORKDIR /workspace
 
 COPY pom.xml .
 COPY common-lib/pom.xml common-lib/pom.xml
+COPY autenticacion-service/pom.xml autenticacion-service/pom.xml
 COPY logistica-service/pom.xml logistica-service/pom.xml
 COPY donaciones-service/pom.xml donaciones-service/pom.xml
 COPY incentivos-service/pom.xml incentivos-service/pom.xml
