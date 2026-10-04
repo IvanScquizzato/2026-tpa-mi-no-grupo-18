@@ -45,6 +45,11 @@ public class Donante {
   @Column(name = "tipoPersona")
   private TipoPersona tipoPersona;
 
+  @Getter
+  @Setter
+  @Column(name = "id_usuario_auth")
+  private Long idUsuarioAuth;
+
 
   @Embedded
   @Getter

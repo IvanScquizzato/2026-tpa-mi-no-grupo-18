@@ -29,7 +29,7 @@ public class DonanteEnRanking {
 
 
   @ManyToOne(fetch = FetchType.EAGER)
-  @JoinColumn(name = "donante_id", referencedColumnName = "id")
+  @JoinColumn(name = "donante_id", referencedColumnName = "id_donante")
   private Donante donante;
 
   @Column(name = "puesto")

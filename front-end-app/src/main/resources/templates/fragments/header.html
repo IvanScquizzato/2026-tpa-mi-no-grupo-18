@@ -6,22 +6,34 @@
         </a>
 
         <!-- Navegación para pantallas grandes -->
-        <nav th:replace=":: listaNavegacion" ></nav>
+        <nav th:replace="~{:: listaNavegacion ?: ~{}}" ></nav>
 
         <!-- Botón de CTA y Perfil -->
         <div class="grupoCabeceraDerecha">
-            <div th:replace=":: botonUnirse"></div>
+            <div th:replace="~{:: botonUnirse ?: ~{}}"></div>
+
             <!-- Contenedor del perfil de usuario con dropdown (CSS Puro Hover) -->
             <div class="perfilContenedor">
-                <button class="botonPerfil" id="botonMenuUsuario" aria-expanded="false" aria-haspopup="true" aria-label="Menú del usuario. Facundo Ramos.">
+                <button class="botonPerfil" id="botonMenuUsuario" aria-expanded="false" aria-haspopup="true" aria-label="Menú del usuario">
                     <span class="iconoPerfilRemplazo"><i class="fas fa-user-circle"></i></span>
                 </button>
                 <div class="menuDesplegable" id="menuUsuario" aria-labelledby="botonMenuUsuario">
-                    <div class="menuDesplegableCabecera">
-                        <p class="nombreUsuario">Facundo Ramos</p>
-                        <p class="correoUsuario">framos@donante.com</p>
+                    <!-- Cabecera dinámica de usuario logueado -->
+                    <div class="menuDesplegableCabecera" sec:authorize="isAuthenticated()">
+                        <p class="nombreUsuario" sec:authentication="name">Usuario</p>
+                        <p class="correoUsuario" sec:authorize="hasRole('ADMINISTRADOR')">Administrador</p>
+                        <p class="correoUsuario" sec:authorize="hasRole('DONANTE')">Donante</p>
+                        <p class="correoUsuario" sec:authorize="hasRole('ENTIDAD_BENEFICIARIA')">Entidad Beneficiaria</p>
                     </div>
-                    <div th:replace=":: perfilOpciones"></div>
+
+                    <!-- Cabecera si no ha iniciado sesión -->
+                    <div class="menuDesplegableCabecera" sec:authorize="isAnonymous()">
+                        <p class="nombreUsuario">Invitado</p>
+                        <p class="correoUsuario">Inicia sesión en DonaTrack</p>
+                    </div>
+
+                    <!-- Opciones de perfil según el layout activo -->
+                    <div th:replace="~{:: perfilOpciones}"></div>
                 </div>
             </div>
 
@@ -43,8 +55,8 @@
                 <i class="fas fa-times"></i>
             </a>
         </div>
-        <ul th:replace=":: listaMovil" ></ul>
+        <ul th:replace="~{:: listaMovil ?: ~{}}" ></ul>
 
-        <div th:replace=":: botonUnirseMovil"></div>
+        <div th:replace="~{:: botonUnirseMovil ?: ~{}}"></div>
     </div>
 </header>

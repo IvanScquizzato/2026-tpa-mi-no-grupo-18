@@ -12,6 +12,7 @@ public interface DonanteService {
   public List<DonanteResponse> obtenerTodos();
   public Donante obtenerDonante(Long id);
   public DonanteResponse buscarPorId(Long id);
+  public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth);
   public DonanteResponse agregarDonante(DonanteCreateRequest donanteCreateRequest);
   public void eliminarDonante(Long id);
   public void verificarInactividadDonantes();
