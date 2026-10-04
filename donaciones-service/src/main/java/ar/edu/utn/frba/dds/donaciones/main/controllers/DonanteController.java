@@ -33,6 +33,11 @@ public class DonanteController {
     return this.donanteService.buscarPorId(id);
   }
 
+  @GetMapping("/usuario/{idUsuarioAuth}")
+  public DonanteResponse obtenerDonantePorUsuarioAuth(@PathVariable Long idUsuarioAuth) {
+    return this.donanteService.buscarPorIdUsuarioAuth(idUsuarioAuth);
+  }
+
   @PostMapping
   public DonanteResponse agregarDonante(@RequestBody DonanteCreateRequest donanteCreateRequest){
     return this.donanteService.agregarDonante(donanteCreateRequest);

@@ -1,5 +1,10 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
+import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,15 +13,33 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/personaDonante")
 @Controller
 public class PersonaDonanteController {
+
+  private static final Logger log = LoggerFactory.getLogger(PersonaDonanteController.class);
+  private final DonanteApiService donanteApiService;
+
+  public PersonaDonanteController(DonanteApiService donanteApiService) {
+    this.donanteApiService = donanteApiService;
+  }
+
   @GetMapping("/")
   public String home(Model model) {
     return "redirect:/personaDonante/misDonaciones";
   }
 
   @GetMapping("/misDonaciones")
-  public String misDonaciones(Model model) {
+  public String misDonaciones(HttpSession session, Model model) {
     model.addAttribute("titulo", "Mis donaciones");
     model.addAttribute("vistaActual", "misDonaciones");
+
+    Long idUsuarioAuth = (Long) session.getAttribute("idUsuarioAuth");
+    log.info("Accediendo a misDonaciones con idUsuarioAuth: {}", idUsuarioAuth);
+
+    if (idUsuarioAuth != null) {
+      DonanteDto donante = donanteApiService.obtenerPorIdUsuarioAuth(idUsuarioAuth);
+      model.addAttribute("donante", donante);
+      model.addAttribute("idUsuarioAuth", idUsuarioAuth);
+    }
+
     return "personaDonante/misDonaciones";
   }
   @GetMapping("/entidadesBeneficiarias")

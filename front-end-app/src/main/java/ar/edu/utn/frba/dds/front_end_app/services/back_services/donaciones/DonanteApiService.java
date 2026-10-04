@@ -49,4 +49,38 @@ public class DonanteApiService {
             return List.of();
         }
     }
+
+    public DonanteDto crearDonante(ar.edu.utn.frba.dds.front_end_app.dto.HumanoCreateRequest request) {
+        String url = donacionesServiceUrl + "/donantes";
+        log.info("Creando donante en donaciones-service: {}", url);
+
+        return webClient
+                .post()
+                .uri(url)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(DonanteDto.class)
+                .block();
+    }
+
+    public DonanteDto obtenerPorIdUsuarioAuth(Long idUsuarioAuth) {
+        if (idUsuarioAuth == null) {
+            return null;
+        }
+        try {
+            String url = donacionesServiceUrl + "/donantes/usuario/" + idUsuarioAuth;
+            log.info("Obteniendo donante por idUsuarioAuth en: {}", url);
+
+            return webClient
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(DonanteDto.class)
+                    .block();
+        } catch (Exception e) {
+            log.error("Error al obtener donante por idUsuarioAuth {}: {}", idUsuarioAuth, e.getMessage());
+            return null;
+        }
+    }
 }
