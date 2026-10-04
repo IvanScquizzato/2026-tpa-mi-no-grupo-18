@@ -62,11 +62,17 @@ public class CustomAuthProvider implements AuthenticationProvider {
         throw new BadCredentialsException("Respuesta inválida del servicio de autenticación");
       }
 
-      // Guardar tokens JWT en la sesión HTTP para que WebApiCallerService los use en llamadas a otros microservicios
-      guardarTokensEnSesion(response.accessToken(), response.refreshToken());
-
-      // Decodificar claims del token para obtener rol y permisos
+      // Decodificar claims del token para obtener rol, permisos e idUsuarioAuth
       Claims claims = jwtClaimsReader.leerClaims(response.accessToken());
+
+      Object usuarioIdClaim = claims.get(JwtClaimsReader.CLAIM_USUARIO_ID);
+      Long usuarioId = null;
+      if (usuarioIdClaim instanceof Number num) {
+        usuarioId = num.longValue();
+      }
+
+      // Guardar tokens JWT e idUsuarioAuth en la sesión HTTP para que WebApiCallerService y controllers los usen
+      guardarTokensEnSesion(response.accessToken(), response.refreshToken(), usuarioId);
 
       List<GrantedAuthority> authorities = new ArrayList<>();
 
@@ -91,13 +97,16 @@ public class CustomAuthProvider implements AuthenticationProvider {
     }
   }
 
-  private void guardarTokensEnSesion(String accessToken, String refreshToken) {
+  private void guardarTokensEnSesion(String accessToken, String refreshToken, Long usuarioId) {
     try {
       ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
       if (attributes != null) {
         HttpServletRequest request = attributes.getRequest();
         request.getSession().setAttribute("accessToken", accessToken);
         request.getSession().setAttribute("refreshToken", refreshToken);
+        if (usuarioId != null) {
+          request.getSession().setAttribute("idUsuarioAuth", usuarioId);
+        }
       }
     } catch (Exception ignored) {
     }

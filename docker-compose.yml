@@ -33,6 +33,8 @@ services:
         condition: service_started
       logistica-service:
         condition: service_started
+      autenticacion-service:
+        condition: service_started
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
@@ -67,6 +69,25 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./docker/mysql:/docker-entrypoint-initdb.d
+    networks:
+      - donatrack
+
+  autenticacion-service:
+    build:
+      context: .
+      dockerfile: autenticacion-service/Dockerfile
+    container_name: donatrack-autenticacion-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: "123456"
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+    ports:
+      - "8084:8084"
     networks:
       - donatrack
 

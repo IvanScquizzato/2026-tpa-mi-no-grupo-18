@@ -85,6 +85,13 @@ public class DonanteServiceImpl implements DonanteService {
     return donanteRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
   }
+
+  @Override
+  public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth) {
+    Donante donante = donanteRepository.findByIdUsuarioAuth(idUsuarioAuth)
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante para el usuario de autenticación con id " + idUsuarioAuth));
+    return this.mapear(donante);
+  }
   //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
 
   //---------------------------------------Post del nuevo donante-------------------------------------------------------

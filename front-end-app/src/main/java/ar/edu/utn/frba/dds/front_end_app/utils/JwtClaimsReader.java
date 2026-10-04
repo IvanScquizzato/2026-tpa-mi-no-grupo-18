@@ -18,6 +18,7 @@ public class JwtClaimsReader {
 
   public static final String CLAIM_ROL = "rol";
   public static final String CLAIM_PERMISOS = "permisos";
+  public static final String CLAIM_USUARIO_ID = "usuarioId";
 
   private final Key key;
 

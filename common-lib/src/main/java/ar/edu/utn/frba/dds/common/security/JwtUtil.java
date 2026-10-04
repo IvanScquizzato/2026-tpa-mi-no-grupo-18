@@ -17,6 +17,7 @@ public class JwtUtil {
 
   public static final String CLAIM_ROL = "rol";
   public static final String CLAIM_PERMISOS = "permisos";
+  public static final String CLAIM_USUARIO_ID = "usuarioId";
   public static final String CLAIM_TYPE = "type";
   public static final String TYPE_REFRESH = "refresh";
 
@@ -30,18 +31,28 @@ public class JwtUtil {
   }
 
   /**
-   * Genera el access token incluyendo el rol y los permisos del usuario como claims.
+   * Genera el access token incluyendo el id, rol y los permisos del usuario como claims.
    */
-  public String generarAccessToken(String username, String rol, List<String> permisos) {
-    return Jwts.builder()
+  public String generarAccessToken(Long usuarioId, String username, String rol, List<String> permisos) {
+    var builder = Jwts.builder()
         .setSubject(username)
         .setIssuer("autenticacion-service")
         .claim(CLAIM_ROL, rol)
-        .claim(CLAIM_PERMISOS, permisos != null ? permisos : List.of())
+        .claim(CLAIM_PERMISOS, permisos != null ? permisos : List.of());
+
+    if (usuarioId != null) {
+      builder.claim(CLAIM_USUARIO_ID, usuarioId);
+    }
+
+    return builder
         .setIssuedAt(new Date())
         .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALIDITY))
         .signWith(key, SignatureAlgorithm.HS256)
         .compact();
+  }
+
+  public String generarAccessToken(String username, String rol, List<String> permisos) {
+    return generarAccessToken(null, username, rol, permisos);
   }
 
   /**

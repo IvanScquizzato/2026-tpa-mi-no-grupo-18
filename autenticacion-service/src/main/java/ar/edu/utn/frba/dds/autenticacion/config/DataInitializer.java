@@ -1,0 +1,103 @@
+package ar.edu.utn.frba.dds.autenticacion.config;
+
+import ar.edu.utn.frba.dds.autenticacion.modelEntities.Permisos;
+import ar.edu.utn.frba.dds.autenticacion.modelEntities.Rol;
+import ar.edu.utn.frba.dds.autenticacion.modelEntities.TipoRol;
+import ar.edu.utn.frba.dds.autenticacion.modelEntities.Usuario;
+import ar.edu.utn.frba.dds.autenticacion.repositories.PermisosRepository;
+import ar.edu.utn.frba.dds.autenticacion.repositories.RolRepository;
+import ar.edu.utn.frba.dds.autenticacion.repositories.UsuariosRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Component
+public class DataInitializer implements CommandLineRunner {
+
+  private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
+
+  private final UsuariosRepository usuariosRepository;
+  private final RolRepository rolRepository;
+  private final PermisosRepository permisosRepository;
+  private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+  public DataInitializer(
+      UsuariosRepository usuariosRepository,
+      RolRepository rolRepository,
+      PermisosRepository permisosRepository) {
+    this.usuariosRepository = usuariosRepository;
+    this.rolRepository = rolRepository;
+    this.permisosRepository = permisosRepository;
+  }
+
+  @Override
+  @Transactional
+  public void run(String... args) {
+    log.info("Verificando precarga de datos de autenticación (roles, permisos, usuarios)...");
+
+    // 1. Rol ADMINISTRADOR y permisos
+    Rol rolAdmin = getOrCreateRol(TipoRol.ADMINISTRADOR, List.of(
+        "REGISTRAR_DONANTE",
+        "REGISTRAR_DONACION",
+        "VER_RANKING",
+        "GESTIONAR_CAMIONES"
+    ));
+
+    // 2. Rol DONANTE y permisos
+    Rol rolDonante = getOrCreateRol(TipoRol.DONANTE, List.of(
+        "VER_MIS_DONACIONES",
+        "REGISTRAR_DONACION",
+        "VER_INCENTIVOS"
+    ));
+
+    // 3. Rol ENTIDAD_BENEFICIARIA y permisos
+    Rol rolBeneficiaria = getOrCreateRol(TipoRol.ENTIDAD_BENEFICIARIA, List.of(
+        "VER_MIS_NECESIDADES",
+        "CREAR_NECESIDAD",
+        "VER_DONACIONES_ASIGNADAS"
+    ));
+
+    // 4. Usuario Administrador (user: "admin", pass: "admin123")
+    if (usuariosRepository.findByNombreDeUsuario("admin").isEmpty()) {
+      Usuario admin = new Usuario(null, rolAdmin, "Administrador General", "admin", passwordEncoder.encode("admin123"));
+      usuariosRepository.save(admin);
+      log.info("Usuario inicial 'admin' creado en MySQL con ID: {}", admin.getId());
+    }
+
+    // 5. Usuario Donante (user: "donante_juan", pass: "1234")
+    if (usuariosRepository.findByNombreDeUsuario("donante_juan").isEmpty()) {
+      Usuario donante = new Usuario(null, rolDonante, "Juan Perez", "donante_juan", passwordEncoder.encode("1234"));
+      usuariosRepository.save(donante);
+      log.info("Usuario inicial 'donante_juan' creado en MySQL con ID: {}", donante.getId());
+    }
+
+    // 6. Usuario Entidad Beneficiaria (user: "comedor_sol", pass: "1234")
+    if (usuariosRepository.findByNombreDeUsuario("comedor_sol").isEmpty()) {
+      Usuario beneficiaria = new Usuario(null, rolBeneficiaria, "Comedor El Sol", "comedor_sol", passwordEncoder.encode("1234"));
+      usuariosRepository.save(beneficiaria);
+      log.info("Usuario inicial 'comedor_sol' creado en MySQL con ID: {}", beneficiaria.getId());
+    }
+  }
+
+  private Permisos getOrCreatePermiso(String nombre) {
+    return permisosRepository.findByPermiso(nombre)
+        .orElseGet(() -> permisosRepository.save(new Permisos(null, nombre)));
+  }
+
+  private Rol getOrCreateRol(TipoRol tipoRol, List<String> nombresPermisos) {
+    return rolRepository.findByTipoRol(tipoRol)
+        .orElseGet(() -> {
+          List<Permisos> permisos = new ArrayList<>();
+          for (String nombre : nombresPermisos) {
+            permisos.add(getOrCreatePermiso(nombre));
+          }
+          return rolRepository.save(new Rol(null, tipoRol, permisos));
+        });
+  }
+}

@@ -63,4 +63,24 @@ public class DonanteApiService {
                 .bodyToMono(DonanteDto.class)
                 .block();
     }
+
+    public DonanteDto obtenerPorIdUsuarioAuth(Long idUsuarioAuth) {
+        if (idUsuarioAuth == null) {
+            return null;
+        }
+        try {
+            String url = donacionesServiceUrl + "/donantes/usuario/" + idUsuarioAuth;
+            log.info("Obteniendo donante por idUsuarioAuth en: {}", url);
+
+            return webClient
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(DonanteDto.class)
+                    .block();
+        } catch (Exception e) {
+            log.error("Error al obtener donante por idUsuarioAuth {}: {}", idUsuarioAuth, e.getMessage());
+            return null;
+        }
+    }
 }
