@@ -17,4 +17,6 @@ public interface TipoNecesidad {
   public void desasignar(Donacion donacion);
 
   public void actualizarPeriodos(Necesidad necesidad, List<Periodo> periodos);
+
+  public String obtenerNombre();
 }

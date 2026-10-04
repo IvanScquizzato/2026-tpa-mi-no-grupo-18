@@ -42,5 +42,10 @@ public class TipoNecesidadExtraordinaria implements TipoNecesidad{
     return;
   }
 
+  @Override
+  public String obtenerNombre() {
+    return "Extraordinaria";
+  }
+
 
 }

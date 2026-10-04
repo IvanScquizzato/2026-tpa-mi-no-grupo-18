@@ -1,14 +1,21 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Representante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.TipoEntidad;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
@@ -17,8 +24,11 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesi
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,9 +47,9 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   private final Map<String, TipoNecesidad> tiposNecesidad;
   private final ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial generadorId = new ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial();
 
-  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository, 
+  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository,
                                  NecesidadRepository necesidadRepository,
-                                 SubcategoriaService subcategoriaService, 
+                                 SubcategoriaService subcategoriaService,
                                  Map<String, TipoNecesidad> tiposNecesidad) {
     this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     this.necesidadRepository = necesidadRepository;
@@ -57,6 +67,22 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   @Override
   public EntidadBeneficiariaResponse findById(Long id){
     return this.mapearEntidadResponse(this.obtenerEntidad(id));
+  }
+  @Override
+  public List<NecesidadDto> findNecesidadesByIdEntidad(Long idEntidad){
+    return this.obtenerEntidad(idEntidad).getNecesidades().stream().map(this::mapearNecesidad).toList();
+  }
+
+  @Override
+  public List<DonacionResponse> findDonacionesByIdEntidad(Long idEntidad) {
+    return this.obtenerEntidad(idEntidad).getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList();
+  }
+
+  @Override
+  public NecesidadDto findNecesidadById(Long idNecesidad) {
+    return this.mapearNecesidad(
+        necesidadRepository.findById(idNecesidad)
+            .orElseThrow(()->new ResourceNotFoundException("No se encontró la necesidad con id " + idNecesidad.toString())));
   }
 
   @Override
@@ -98,27 +124,19 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     Subcategoria sub = null;
     if (request.subcategoriaId() != null) {
       sub = this.subcategoriaService.buscarEntidadPorId(request.subcategoriaId());
-    } else if (request.subcategoria() != null && !request.subcategoria().isBlank()) {
-      try {
-        Long idSub = Long.parseLong(request.subcategoria());
-        sub = this.subcategoriaService.buscarEntidadPorId(idSub);
-      } catch (NumberFormatException e) {
-        sub = this.subcategoriaService.buscarEntidadPorNombre(request.subcategoria());
-      }
     }
 
     if (sub != null) {
       necesidad.setSubcategoria(sub);
       necesidad.setUnidadDeMedida(sub.getUnidadDeMedida());
-    } else if (request.unidadDeMedida() != null) {
-      necesidad.setUnidadDeMedida(request.unidadDeMedida());
     }
     
     if (request.tipoNecesidad() != null) {
       necesidad.setTipoDeNecesidad(this.tiposNecesidad.get(request.tipoNecesidad().toUpperCase()));
     }
-    
-    if (request.periodo() != null) {
+
+
+    if (request.tipoNecesidad().equals("RECURRENTE")) {
       necesidad.setPeriodoCorrespondiente(Period.parse(request.periodo()));
       necesidad.setInicioRecurrencia(request.inicioRecurrencia());
     }
@@ -201,20 +219,62 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       entidad.getTipo() != null ? entidad.getTipo().toString() : null,
       contactoDTOS,
       representanteDTOS,
-      necesidadesDtos
+      necesidadesDtos,
+        entidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList()
     );
   }
 
   private NecesidadDto mapearNecesidad(Necesidad necesidad) {
     return new NecesidadDto(
         necesidad.getId(),
-        necesidad.getSubcategoria() != null ? necesidad.getSubcategoria().getNombre() : "Sin subcategoría",
-        necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
+        necesidad.getSubcategoria() != null ? this.mapearSubcategoria( necesidad.getSubcategoria()) : null,
+        necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().obtenerNombre() : null,
         necesidad.getCantidad(),
         necesidad.getCantidadDonada(),
         necesidad.getPeriodoCorrespondiente(),
         necesidad.getInicioRecurrencia(),
+        necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null),
+        this.calcularTiempoRestante(necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null)),
+        necesidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList(),
         this.mapearPeriodos(necesidad.getHistorialPeriodos())
+    );
+  }
+  public String calcularTiempoRestante(LocalDate fechaFutura) {
+    if(fechaFutura == null){
+      return null;
+    }
+    // Obtenemos el momento actual (fecha y hora)
+    LocalDateTime ahora = LocalDateTime.now();
+
+    // Convertimos el LocalDate a LocalDateTime asumiendo que es a las 00:00 de ese día
+    LocalDateTime fechaFuturaConHora = fechaFutura.atStartOfDay();
+
+    Duration duracion = Duration.between(ahora, fechaFuturaConHora);
+
+    // Validamos que la fecha no haya pasado ya
+    if (duracion.isNegative() || duracion.isZero()) {
+      return "Reinicia en 0 segundos";
+    }
+
+    long dias = duracion.toDays();
+    long horas = duracion.toHours();
+    long segundos = duracion.getSeconds();
+
+    if (dias >= 1) {
+      return "Reinicia en " + dias + (dias == 1 ? " día" : " días");
+    } else if (horas >= 1) {
+      return "Reinicia en " + horas + (horas == 1 ? " hora" : " horas");
+    } else {
+      return "Reinicia en " + segundos + " segundos";
+    }
+  }
+  private SubcategoriaResponse mapearSubcategoria(Subcategoria subcategoria){
+    return new SubcategoriaResponse(
+        subcategoria.getId(),
+        subcategoria.getNombre(),
+        subcategoria.getCategoria().getId(),
+        subcategoria.getCategoria().getNombre(),
+        subcategoria.getUnidadDeMedida()
     );
   }
   private List<PeriodoDto> mapearPeriodos(List<Periodo> periodos){
@@ -250,4 +310,27 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   public void guardarEntidad(EntidadBeneficiaria entidadBeneficiaria){
     this.entidadBeneficiariaRepository.save(entidadBeneficiaria);
   }
+  public DonacionResponse mapearDonacionResponse(Donacion donacion){
+    List<BienResponse> bienesResponse = this.mapearBienes(donacion.getBienes());
+
+    EstadoDeUnaDonacion ultimoEstado = donacion.getEstadosDeDonaciones().getLast();
+    TipoDeEstado estadoResponse = ultimoEstado.getTipo();
+    LocalDate fechaUltimaActualizacion = ultimoEstado.getFecha();
+
+    return new DonacionResponse(
+        donacion.getId(),
+        bienesResponse,
+        bienesResponse.stream().mapToDouble(BienResponse::cantidad).sum(),
+        donacion.getDescripcionGeneral(),
+        estadoResponse,
+        fechaUltimaActualizacion,
+        this.mapearSubcategoria( donacion.getSubcategoria()),
+        donacion.getNecesidad() != null ? donacion.getNecesidad().getId() : null,
+        donacion.getPeriodo() != null ? donacion.getPeriodo().getId() : null
+    );
+  }
+  private List<BienResponse> mapearBienes(List<Bien> bienes) {
+    return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad(), bien.getDescripcion())).collect(Collectors.toList());
+  }
+
 }

@@ -1,0 +1,114 @@
+package ar.edu.utn.frba.dds.front_end_app.services;
+
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaSimpleResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import org.springframework.stereotype.Service;
+
+@Service
+public class EntidadBeneficiariaServiceImpl {
+  private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
+
+  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaApiService entidadBeneficiariaApiService) {
+    this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
+  }
+  public EntidadBeneficiariaDTO getEntidadById(Long id){
+    return entidadBeneficiariaApiService.getById(id);
+  }
+  public List<NecesidadDTO> getNecesidadesByIdEntidad(Long idEntidad){
+    return entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
+  }
+  public NecesidadDTO getNecesidadById(Long idNecesidad){
+    return entidadBeneficiariaApiService.getNecesidadById(idNecesidad);
+  }
+  public List<SubcategoriaResponse> getSubcategorias(Long categoriaId){
+    return entidadBeneficiariaApiService.getSubcategorias(categoriaId);
+  }
+  public List<CategoriaResponseSinSubcategoria> getCategorias(){
+    return entidadBeneficiariaApiService.getCategorias();
+  }
+  public void crearNecesidad(Long entidadId, NecesidadRequest necesidad){
+    ValidationException validationException = new ValidationException("Errores de validación");
+
+    if(necesidad.getCantidad() == null){
+      validationException.addFieldError("cantidad", "La cantidad en obligatoria");
+    }
+    else {
+      if (necesidad.getCantidad() < 0) {
+        validationException.addFieldError("cantidad", "La cantidad tiene que ser  mayor a 0");
+      }
+    }
+
+    if(necesidad.getDescripcion() == null || necesidad.getDescripcion().trim().isEmpty()){
+      validationException.addFieldError("descripcion", "La descripcion es obligatoria");
+    }
+    if(necesidad.getTipoNecesidad() == null){
+      validationException.addFieldError("tipoNecesidad", "La necesidad debe ser recurrente o extraordinaria");
+    }
+    else {
+      if (!necesidad.getTipoNecesidad().equals("RECURRENTE") && !necesidad.getTipoNecesidad().equals("EXTRAORDINARIA")) {
+        validationException.addFieldError("tipoNecesidad", "La necesidad debe ser recurrente o extraordinaria");
+      }
+      if (necesidad.getTipoNecesidad().equals("RECURRENTE")) {
+        if(necesidad.getPeriodo()==null){
+          validationException.addFieldError("periodo", "El periodo es obligatorio");
+        }
+        else {
+          if (!this.esPeriodoISO8601Valido(necesidad.getPeriodo())) {
+            validationException.addFieldError("periodo", "El periodo debe ser válido");
+          }
+          if (Period.parse(necesidad.getPeriodo()).isZero()) {
+            validationException.addFieldError("periodo", "El periodo debe ser mayor que 0");
+          }
+          if (necesidad.getInicioRecurrencia() == null) {
+            validationException.addFieldError("inicioRecurrencia", "El inicio de recurrencia es obligatorio");
+          }
+          else{
+            if (necesidad.getInicioRecurrencia().isBefore(LocalDate.now())){
+              validationException.addFieldError("inicioRecurrencia", "  El inicio de recurrencia debe ser hoy o en el futuro");
+            }
+          }
+        }
+      }
+    }
+    if(validationException.hasFieldErrors()){
+      throw validationException;
+    }
+    entidadBeneficiariaApiService.crearNecesidad(entidadId, necesidad);
+  }
+  public List<DonacionResponse> getDonacionesByIdEntidad(Long entidadId){
+    return entidadBeneficiariaApiService.getDonacionesByIdEntidad(entidadId);
+  }
+  private boolean esPeriodoISO8601Valido(String texto) {
+    if (texto == null || texto.isEmpty()) {
+      return false;
+    }
+
+    try {
+      // Intentar parsear como Period (ej. P1Y2M10D)
+      Period.parse(texto);
+      return true;
+    } catch (DateTimeParseException e1) {
+      try {
+        // Intentar parsear como Duration (ej. PT12H30M)
+        Duration.parse(texto);
+        return true;
+      } catch (DateTimeParseException e2) {
+        // Si falla en ambos, no es un formato ISO-8601 válido para Java nativo
+        return false;
+      }
+    }
+  }
+}

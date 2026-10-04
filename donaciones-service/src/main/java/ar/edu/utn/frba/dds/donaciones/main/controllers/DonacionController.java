@@ -23,7 +23,10 @@ public class DonacionController {
   }
 
   @GetMapping
-  public List<DonacionResponse> obtenerTodasLasDonaciones(){
+  public List<DonacionResponse> obtenerTodasLasDonaciones(@RequestParam(defaultValue = "") Long idNecesidad){
+    if(idNecesidad !=null){
+      return donacionService.obtenerPorIdNecesidad(idNecesidad);
+    }
     return donacionService.obtenerTodas();
   }
 

@@ -1,6 +1,21 @@
-<html th:replace="~{layout/baseEntidadBeneficiaria :: html}">
+<html th:replace="~{layout/baseEntidadBeneficiaria :: html}" xmlns:th="http://www.thymeleaf.org">
 <main th:fragment="contenido">
-
+  <h1>Mis Necesidades</h1>
+  <div class="contenedorNecesidades">
+  <ul class="listaNecesidades">
+    <li th:each="necesidad : ${necesidades}" class="necesidad">
+      <span class="textoSubcategoria" th:text="${necesidad.subcategoria.nombre}">Fideos</span>
+      <span th:text="|${necesidad.cantidadDonada}/${necesidad.cantidad} ${necesidad.subcategoria.unidadDeMedida}|">29/400 Kg</span>
+      <a th:href="@{/entidadBeneficiaria/detalleNecesidad/{id}(id=${necesidad.id})}" class="necesidad-ver-mas">
+        <i class="fa fa-info-circle fa-2x" aria-hidden="true"></i>
+      </a>
+      <div th:if="${necesidad.periodoRecurrencia != null}"  class="tiempoReinicio alerta">
+        <i class="far fa-clock"></i>[[${necesidad.tiempoParaProximoReinicio}]]
+      </div>
+    </li>
+  </ul>
+  </div>
+  <a th:href="@{/entidadBeneficiaria/nuevaNecesidad}" class="boton-aniadir-necesidad"><i class="fa-solid fa-circle-plus fa-4x"></i></a>
 </main>
 <th:block th:fragment="estilosExtra">
   <link rel="stylesheet" href="/css/entidadBeneficiaria/misNecesidades.css">

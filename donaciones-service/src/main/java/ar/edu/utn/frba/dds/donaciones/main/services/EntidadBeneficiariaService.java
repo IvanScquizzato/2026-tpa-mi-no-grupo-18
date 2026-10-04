@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.services;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.*;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
@@ -9,6 +10,9 @@ import java.util.List;
 public interface EntidadBeneficiariaService {
   public List<EntidadBeneficiariaResponse> obtenerTodas();
   public EntidadBeneficiariaResponse findById(Long id);
+  public List<NecesidadDto> findNecesidadesByIdEntidad(Long idEntidad);
+  public List<DonacionResponse> findDonacionesByIdEntidad(Long idEntidad);
+  public NecesidadDto findNecesidadById(Long idNecesidad);
   public EntidadBeneficiariaResponse crear(EntidadBeneficiariaRequest request);
   public EntidadBeneficiariaResponse actualizar(Long id, EntidadBeneficiariaRequest request);
   public void eliminar(Long id);

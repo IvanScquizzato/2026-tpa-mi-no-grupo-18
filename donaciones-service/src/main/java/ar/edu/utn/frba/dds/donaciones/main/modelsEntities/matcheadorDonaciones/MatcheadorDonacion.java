@@ -33,7 +33,7 @@ public class MatcheadorDonacion {
                     .toList();
         }
 
-        return new MatcheoSugerido(donacion.getId(), seleccionFinal);
+        return new MatcheoSugerido(donacion, seleccionFinal);
     }
     private List<Necesidad> calcularInterseccion(List<List<Necesidad>> resultadosDeSeleccion) {
         if (resultadosDeSeleccion.isEmpty()) return new ArrayList<>();

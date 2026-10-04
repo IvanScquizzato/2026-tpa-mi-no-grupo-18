@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 
@@ -11,7 +12,8 @@ public record EntidadBeneficiariaResponse(
     String tipo,
     List<MedioDeContactoDTO> contactos,
     List<RepresentanteDTO> representantes,
-    List<NecesidadDto> necesidades
+    List<NecesidadDto> necesidades,
+    List<DonacionResponse> donacionesAsignadas
 ) {
 }
 

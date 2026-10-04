@@ -53,7 +53,8 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
               new Periodo(
                   necesidad.getPeriodoCorrespondiente(),
                   necesidad.getInicioRecurrencia(),
-                  0.0)
+                  0.0,
+                  necesidad)
           );
         }
         else{
@@ -61,10 +62,16 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
               new Periodo(
                   necesidad.getPeriodoCorrespondiente(),
                   periodos.getLast().getFechaFin(),
-                  0.0)
+                  0.0,
+                  necesidad)
           );
         }
 
       }
+  }
+
+  @Override
+  public String obtenerNombre() {
+    return "Recurrente";
   }
 }

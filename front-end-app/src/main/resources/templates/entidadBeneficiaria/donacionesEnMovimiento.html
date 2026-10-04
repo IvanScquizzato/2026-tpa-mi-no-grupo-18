@@ -1,6 +1,10 @@
-<html th:replace="~{layout/baseEntidadBeneficiaria :: html}">
+<html th:replace="~{layout/baseEntidadBeneficiaria :: html}" xmlns:th="http://www.thymeleaf.org">
 <main th:fragment="contenido">
-
+  <h1>Donaciones en movimiento</h1>
+  <div class="contenedor-donaciones-mapa">
+    <th:block th:replace="~{/fragments/listaDonaciones :: listaDonaciones(${donaciones})}"></th:block>
+    <img class="mapa" src="/img/mapa.jpg" alt="Mapa con las donaciones en camino">
+  </div>
 </main>
 <th:block th:fragment="estilosExtra">
   <link rel="stylesheet" href="/css/entidadBeneficiaria/donacionesEnMovimiento.css">

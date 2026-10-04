@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

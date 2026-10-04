@@ -136,18 +136,18 @@ public class DataInitializer {
 
                 // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Sillas (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>()));
-                entidadService.agregarNecesidad(1L, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, null, 50.0, "KG", "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
-                entidadService.agregarNecesidad(1L, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, null, 30.0, "UNIDADES", "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest(subArroz != null ? subArroz.getId() : null,  50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
+                entidadService.agregarNecesidad(1L, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0,  "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
 
                 // Fundación Vida - Necesita Camperas (Extraordinaria)
                 entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>(), new ArrayList<>()));
-                entidadService.agregarNecesidad(2L, new NecesidadRequest(subCamperas != null ? subCamperas.getId() : null, null, 100.0, "UNIDADES", "Abrigos para el invierno.", "EXTRAORDINARIA", null, null));
+                entidadService.agregarNecesidad(2L, new NecesidadRequest(subCamperas != null ? subCamperas.getId() : null,  100.0,  "Abrigos para el invierno.", "EXTRAORDINARIA", null, null));
 
                 List<RepresentanteDTO> representantesTest = new ArrayList<>();
                 representantesTest.add(new RepresentanteDTO("Representante Test", new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202")));
                 
                 entidadService.crear(new EntidadBeneficiariaRequest("Entidad de Prueba Postman", "ONG", "Calle de Prueba", 1, contactosEntidadTest, representantesTest));
-                entidadService.agregarNecesidad(3L, new NecesidadRequest(subArrozBlanco != null ? subArrozBlanco.getId() : null, null, 10.0, "KG", "Necesitamos arroz para pruebas.", "EXTRAORDINARIA", null, null));
+                entidadService.agregarNecesidad(3L, new NecesidadRequest(subArrozBlanco != null ? subArrozBlanco.getId() : null,  10.0,  "Necesitamos arroz para pruebas.", "EXTRAORDINARIA", null, null));
             }
 
             // 3. Cargar Donaciones en Depósito
@@ -220,7 +220,8 @@ public class DataInitializer {
                     // apunta a una instancia transient, Hibernate aborta.
                     necesidadRepository.save(necesidadLeche);
 
-                    donacionLeche.setNecesidad(necesidadLeche);
+                    donacionLeche.asignarNecesidad(necesidadLeche);
+                    System.out.println(donacionLeche);
                     entidad.agregarDonacion(donacionLeche);
                     // Ojo: nada de entidadBeneficiariaRepository.save(entidad) aca. Dentro de la
                     // transaccion "entidad" esta managed, sus cambios se flushean solos, y save()

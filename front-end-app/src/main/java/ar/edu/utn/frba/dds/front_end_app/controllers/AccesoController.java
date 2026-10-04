@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.*;
 import ar.edu.utn.frba.dds.front_end_app.services.AccesoServiceImpl;
 import org.slf4j.Logger;
