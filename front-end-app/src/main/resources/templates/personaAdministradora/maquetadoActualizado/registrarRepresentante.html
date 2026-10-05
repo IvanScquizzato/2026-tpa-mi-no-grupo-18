@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DonaTrack - Registrar representante. Panel para asociar representantes a personas jurídicas donantes.">
+  <title>DonaTrack - Registrar representante</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="../styles/global.css">
+  <link rel="stylesheet" href="../styles/registrarRepresentante.css">
+</head>
+<body>
+
+<header class="cabeceraPrincipal">
+  <div class="contenedorCabecera">
+    <a href="../../Acceso/indexs/main.html" class="logotipo" id="logotipoPrincipal" aria-label="Volver a la página principal de DonaTrack">
+      <i class="fas fa-heart-pulse iconoCorazon"></i>
+      <span>DonaTrack</span>
+    </a>
+
+    <nav class="navegacionPrincipal" aria-label="Menú principal de administración">
+      <ul class="listaNavegacion">
+        <li><a href="gestionDeDonantes.html" class="enlaceNavegacion enlaceNavegacionActivo">Gestión de donantes</a></li>
+        <li><a href="registroDeDonaciones.html" class="enlaceNavegacion">Registro de donaciones</a></li>
+        <li><a href="asignacionDeDonaciones.html" class="enlaceNavegacion">Asignación de donaciones</a></li>
+        <li><a href="camiones.html" class="enlaceNavegacion">Camiones</a></li>
+        <li><a href="ranking.html" class="enlaceNavegacion">Ranking</a></li>
+      </ul>
+    </nav>
+
+    <div class="grupoCabeceraDerecha">
+      <div class="perfilContenedor">
+        <button class="botonPerfil" id="botonMenuUsuario" aria-expanded="false" aria-haspopup="true" aria-label="Menú de usuario. Agustín Salas, administración.">
+          <span class="iconoPerfilRemplazo"><i class="fas fa-user-circle"></i></span>
+        </button>
+        <div class="menuDesplegable" id="menuUsuario" aria-labelledby="botonMenuUsuario">
+          <div class="menuDesplegableCabecera">
+            <p class="nombreUsuario">Agustín Salas</p>
+            <p class="correoUsuario">asalas@donatrack.com</p>
+            <span class="etiquetaRol">Administración</span>
+          </div>
+          <a href="gestionDeDonantes.html" class="enlaceDesplegable">
+            <i class="fas fa-users"></i> Gestión de donantes
+          </a>
+          <a href="asignacionDeDonaciones.html" class="enlaceDesplegable">
+            <i class="fas fa-pen-to-square"></i> Asignación de donaciones
+          </a>
+          <a href="registroDeDonaciones.html" class="enlaceDesplegable">
+            <i class="fas fa-box-open"></i> Registro de donaciones
+          </a>
+          <a href="camiones.html" class="enlaceDesplegable">
+            <i class="fas fa-truck"></i> Camiones
+          </a>
+          <a href="ranking.html" class="enlaceDesplegable">
+            <i class="fas fa-ranking-star"></i> Ranking
+          </a>
+          <hr class="divisorMenu">
+          <a href="../../Acceso/indexs/main.html" class="enlaceDesplegable enlaceCerrarSesion">
+            <i class="fas fa-right-from-bracket"></i> Cerrar sesión
+          </a>
+        </div>
+      </div>
+
+      <a href="#menuLateralMovil" class="botonHamburguesa" aria-label="Abrir menú de navegación móvil">
+        <i class="fas fa-bars"></i>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="menuLateralMovil" id="menuLateralMovil">
+  <div class="cabeceraMenuMovil">
+    <span class="tituloMenuMovil">MENÚ</span>
+    <a href="#" class="botonCerrarMenuMovil" aria-label="Cerrar menú móvil">
+      <i class="fas fa-times"></i>
+    </a>
+  </div>
+  <ul class="listaMovil">
+    <li><a href="gestionDeDonantes.html" class="enlaceMovil enlaceMovilActivo"><i class="fas fa-users"></i> Gestión de donantes</a></li>
+    <li><a href="asignacionDeDonaciones.html" class="enlaceMovil"><i class="fas fa-pen-to-square"></i> Asignación de donaciones</a></li>
+    <li><a href="registroDeDonaciones.html" class="enlaceMovil"><i class="fas fa-box-open"></i> Registro de donaciones</a></li>
+    <li><a href="camiones.html" class="enlaceMovil"><i class="fas fa-truck"></i> Camiones</a></li>
+    <li><a href="ranking.html" class="enlaceMovil"><i class="fas fa-ranking-star"></i> Ranking</a></li>
+    <li><hr class="divisorMenuMovil"></li>
+    <li><a href="../../Acceso/indexs/main.html" class="enlaceMovil"><i class="fas fa-right-from-bracket"></i> Ir a Inicio Acceso</a></li>
+  </ul>
+  <div class="pieMenuMovil">
+    <span>Versión 1.0.2 - DonaTrack</span>
+  </div>
+</div>
+
+<a href="#" class="fondoOscurecidoMenu" aria-hidden="true"></a>
+
+<main class="seccionPrincipal">
+
+  <nav class="migasPan" aria-label="Ruta de navegación">
+    <a href="../../Acceso/indexs/main.html">Inicio</a>
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <a href="gestionDeDonantes.html">Gestión de donantes</a>
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <span class="migaActual" aria-current="page">Registrar representante</span>
+  </nav>
+
+  <div class="encabezadoVista">
+    <h1>Registrar representante</h1>
+    <p class="subtituloVista">Vinculá una nueva persona representante a una entidad o persona jurídica ya registrada en el sistema.</p>
+  </div>
+
+  <form class="formularioRegistroRepresentante" action="#" method="POST">
+    
+    <fieldset class="bloqueFormulario">
+      <legend class="tituloBloque">
+        <span class="numeroPaso" aria-hidden="true">1</span>
+        Persona Jurídica
+      </legend>
+      <p class="descripcionBloque">Buscá la entidad donante a la que pertenece este representante. La lista muestra únicamente personas jurídicas.</p>
+
+      <div class="grupoCampo buscadorEntidad">
+        <label class="etiquetaCampo" for="campoBuscarEntidad">Buscar entidad *</label>
+
+        <div class="cajaBusquedaEntidad">
+          <i class="fas fa-building iconoBusqueda" aria-hidden="true"></i>
+          <input type="search" id="campoBuscarEntidad" name="buscarEntidad"
+                 class="campoTexto campoBusquedaEntidad"
+                 placeholder="Ej: Supermercado La Familia o CUIT 30-71054321-9..."
+                 aria-describedby="ayudaBuscarEntidad" autocomplete="off" required>
+
+          <div class="listaResultadosEntidad">
+            <p class="tituloResultados">Entidades jurídicas sugeridas</p>
+            <ul class="grupoResultados">
+              <li>
+                <button type="button" class="resultadoEntidad">
+                  <span class="avatarResultado" aria-hidden="true">SF</span>
+                  <span class="textoResultado">
+                    <span class="nombreResultado">Supermercado La Familia</span>
+                    <span class="metaResultado">CUIT 30-71054321-9 · 2 representantes actuales</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="resultadoEntidad">
+                  <span class="avatarResultado" aria-hidden="true">PT</span>
+                  <span class="textoResultado">
+                    <span class="nombreResultado">Panadería El Trigal</span>
+                    <span class="metaResultado">CUIT 30-70998112-4 · 0 representantes actuales</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="resultadoEntidad">
+                  <span class="avatarResultado" aria-hidden="true">TS</span>
+                  <span class="textoResultado">
+                    <span class="nombreResultado">Tech Solutions S.A.</span>
+                    <span class="metaResultado">CUIT 33-65487921-9 · 1 representante actual</span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <span class="textoAyuda" id="ayudaBuscarEntidad">Escribí al menos 3 caracteres. Si la entidad no existe, primero debés darla de alta en "Registrar donante".</span>
+      </div>
+    </fieldset>
+
+    <hr class="divisorFormulario">
+
+    <fieldset class="bloqueFormulario">
+      <legend class="tituloBloque">
+        <span class="numeroPaso" aria-hidden="true">2</span>
+        Datos del representante
+      </legend>
+
+      <div class="gridDatosRepresentante">
+        <div class="grupoCampo">
+          <label class="etiquetaCampo" for="nombreRepresentante">Nombre *</label>
+          <input type="text" id="nombreRepresentante" name="nombreRepresentante" class="campoTexto" placeholder="Ej: Laura" required>
+        </div>
+
+        <div class="grupoCampo">
+          <label class="etiquetaCampo" for="apellidoRepresentante">Apellido *</label>
+          <input type="text" id="apellidoRepresentante" name="apellidoRepresentante" class="campoTexto" placeholder="Ej: Martínez" required>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="bloqueFormulario">
+      <legend class="tituloBloque">
+        <span class="numeroPaso" aria-hidden="true">3</span>
+        Medios de contacto
+      </legend>
+
+      <div class="gridDatosRepresentante">
+        <div class="grupoCampo">
+          <label class="etiquetaCampo" for="emailRepresentante">Correo electrónico *</label>
+          <div class="cajaCampoIcono">
+            <i class="fas fa-envelope iconoCampoDoble" aria-hidden="true"></i>
+            <input type="email" id="emailRepresentante" name="emailRepresentante" class="campoTexto campoConIcono" placeholder="correo@empresa.com" required>
+          </div>
+        </div>
+
+        <div class="grupoCampo">
+          <label class="etiquetaCampo" for="telefonoRepresentante">Teléfono de contacto *</label>
+          <div class="cajaCampoIcono">
+            <i class="fas fa-phone iconoCampoDoble" aria-hidden="true"></i>
+            <input type="tel" id="telefonoRepresentante" name="telefonoRepresentante" class="campoTexto campoConIcono" placeholder="Ej: 11 4567-8901" required>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="pieFormulario">
+      <span class="textoObligatorio">Los campos marcados con * son obligatorios.</span>
+      <div class="accionesFormulario">
+        <a href="gestionDeDonantes.html" class="botonOpcion">Cancelar</a>
+        <button type="submit" class="botonPrimario">
+          <i class="fas fa-user-plus" aria-hidden="true"></i> Registrar representante
+        </button>
+      </div>
+    </div>
+
+  </form>
+
+</main>
+
+<footer class="piePaginaPrincipal">
+  <div class="contenedorPiePagina">
+    <div class="columnaPie">
+      <a href="../../Acceso/indexs/main.html" class="logotipoPie">
+        <i class="fas fa-heart-pulse iconoCorazon"></i>
+        <span>DonaTrack</span>
+      </a>
+      <p class="descripcionPie">Plataforma transparente para conectar donantes, voluntarios y entidades benéficas en tiempo real.</p>
+    </div>
+    <div class="columnaPie">
+      <h3 class="tituloColumnaPie">Administración</h3>
+      <ul class="listaPie">
+        <li><a href="gestionDeDonantes.html" class="enlacePie">Gestión de donantes</a></li>
+        <li><a href="asignacionDeDonaciones.html" class="enlacePie">Asignación de donaciones</a></li>
+        <li><a href="registroDeDonaciones.html" class="enlacePie">Registro de donaciones</a></li>
+        <li><a href="camiones.html" class="enlacePie">Camiones</a></li>
+        <li><a href="ranking.html" class="enlacePie">Ranking</a></li>
+      </ul>
+    </div>
+    <div class="columnaPie">
+      <h3 class="tituloColumnaPie">Institucional</h3>
+      <ul class="listaPie">
+        <li><a href="../../Acceso/indexs/quienesSomos.html" class="enlacePie">Quiénes Somos</a></li>
+        <li><a href="../../Acceso/indexs/programas.html" class="enlacePie">Programas</a></li>
+        <li><a href="../../Acceso/indexs/empresas.html" class="enlacePie">Empresas</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="subPiePagina">
+    <p>&copy; 2026 DonaTrack. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+</body>
+</html>

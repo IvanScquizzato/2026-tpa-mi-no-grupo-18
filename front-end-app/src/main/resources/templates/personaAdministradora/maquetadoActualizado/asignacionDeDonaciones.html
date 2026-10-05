@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DonaTrack - Asignación de donaciones a entidades beneficiarias.">
+  <title>DonaTrack - Asignación de donaciones</title>
+
+  <!-- Tipografía Outfit desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Iconos FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Estilos globales del módulo Persona Administradora + CSS de la vista -->
+  <link rel="stylesheet" href="../styles/global.css">
+  <link rel="stylesheet" href="../styles/asignacionDeDonaciones.css">
+</head>
+<body>
+
+<!-- ====================== CABECERA PRINCIPAL - ADMINISTRACIÓN ====================== -->
+<header class="cabeceraPrincipal">
+  <div class="contenedorCabecera">
+    <a href="../../Acceso/indexs/main.html" class="logotipo" id="logotipoPrincipal" aria-label="Volver a la página principal de DonaTrack">
+      <i class="fas fa-heart-pulse iconoCorazon"></i>
+      <span>DonaTrack</span>
+    </a>
+
+    <!-- Navegación para pantallas grandes -->
+    <nav class="navegacionPrincipal" aria-label="Menú principal de administración">
+      <ul class="listaNavegacion">
+        <li><a href="gestionDeDonantes.html" class="enlaceNavegacion">Gestión de donantes</a></li>
+        <li><a href="registroDeDonaciones.html" class="enlaceNavegacion">Registro de donaciones</a></li>
+        <li><a href="asignacionDeDonaciones.html" class="enlaceNavegacion enlaceNavegacionActivo" aria-current="page">Asignación de donaciones</a></li>
+        <li><a href="camiones.html" class="enlaceNavegacion">Camiones</a></li>
+        <li><a href="ranking.html" class="enlaceNavegacion">Ranking</a></li>
+      </ul>
+    </nav>
+
+    <!-- Grupo de la derecha: Perfil y menú móvil -->
+    <div class="grupoCabeceraDerecha">
+      <div class="perfilContenedor">
+        <button class="botonPerfil" id="botonMenuUsuario" aria-expanded="false" aria-haspopup="true" aria-label="Menú de usuario. Agustín Salas, administración.">
+          <span class="iconoPerfilRemplazo"><i class="fas fa-user-circle"></i></span>
+        </button>
+        <div class="menuDesplegable" id="menuUsuario" aria-labelledby="botonMenuUsuario">
+          <div class="menuDesplegableCabecera">
+            <p class="nombreUsuario">Agustín Salas</p>
+            <p class="correoUsuario">asalas@donatrack.com</p>
+            <span class="etiquetaRol">Administración</span>
+          </div>
+          <a href="gestionDeDonantes.html" class="enlaceDesplegable">
+            <i class="fas fa-users"></i> Gestión de donantes
+          </a>
+          <a href="asignacionDeDonaciones.html" class="enlaceDesplegable">
+            <i class="fas fa-pen-to-square"></i> Asignación de donaciones
+          </a>
+          <a href="registroDeDonaciones.html" class="enlaceDesplegable">
+            <i class="fas fa-box-open"></i> Registro de donaciones
+          </a>
+          <a href="camiones.html" class="enlaceDesplegable">
+            <i class="fas fa-truck"></i> Camiones
+          </a>
+          <a href="ranking.html" class="enlaceDesplegable">
+            <i class="fas fa-ranking-star"></i> Ranking
+          </a>
+          <hr class="divisorMenu">
+          <a href="../../Acceso/indexs/main.html" class="enlaceDesplegable enlaceCerrarSesion">
+            <i class="fas fa-right-from-bracket"></i> Cerrar sesión
+          </a>
+        </div>
+      </div>
+
+      <a href="#menuLateralMovil" class="botonHamburguesa" aria-label="Abrir menú de navegación móvil">
+        <i class="fas fa-bars"></i>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ====================== MENÚ LATERAL MÓVIL ====================== -->
+<div class="menuLateralMovil" id="menuLateralMovil">
+  <div class="cabeceraMenuMovil">
+    <span class="tituloMenuMovil">MENÚ</span>
+    <a href="#" class="botonCerrarMenuMovil" aria-label="Cerrar menú móvil">
+      <i class="fas fa-times"></i>
+    </a>
+  </div>
+  <ul class="listaMovil">
+    <li><a href="gestionDeDonantes.html" class="enlaceMovil"><i class="fas fa-users"></i> Gestión de donantes</a></li>
+    <li><a href="asignacionDeDonaciones.html" class="enlaceMovil enlaceMovilActivo"><i class="fas fa-pen-to-square"></i> Asignación de donaciones</a></li>
+    <li><a href="registroDeDonaciones.html" class="enlaceMovil"><i class="fas fa-box-open"></i> Registro de donaciones</a></li>
+    <li><a href="camiones.html" class="enlaceMovil"><i class="fas fa-truck"></i> Camiones</a></li>
+    <li><a href="ranking.html" class="enlaceMovil"><i class="fas fa-ranking-star"></i> Ranking</a></li>
+    <li><hr class="divisorMenuMovil"></li>
+    <li><a href="../../Acceso/indexs/main.html" class="enlaceMovil"><i class="fas fa-right-from-bracket"></i> Ir a Inicio Acceso</a></li>
+  </ul>
+  <div class="pieMenuMovil">
+    <span>Versión 1.0.2 - DonaTrack</span>
+  </div>
+</div>
+
+<!-- Fondo oscurecido para el menú móvil -->
+<a href="#" class="fondoOscurecidoMenu" aria-hidden="true"></a>
+
+<!-- ====================== CONTENIDO PRINCIPAL ====================== -->
+<main class="seccionPrincipal">
+
+  <!-- Migas de pan -->
+  <nav class="migasPan" aria-label="Ruta de navegación">
+    <a href="../../Acceso/indexs/main.html">Inicio</a>
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <a href="asignacionDeDonaciones.html">Donaciones</a>
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <span class="migaActual" aria-current="page">Asignación de donaciones</span>
+  </nav>
+
+  <div class="encabezadoVista">
+    <h1>Asignación de donaciones</h1>
+    <p class="subtituloVista">Gestioná el inventario actual, marcá ítems vencidos y asigná donaciones pendientes a entidades beneficiarias.</p>
+  </div>
+
+  <!-- ============ BARRA DE FILTROS ============ -->
+  <form class="barraFiltrosDonaciones" aria-label="Filtros de donaciones">
+    <div class="grupoFiltro">
+      <label class="visualmenteOculto" for="filtroCategoria">Categoría</label>
+      <div class="cajaSelector">
+        <select id="filtroCategoria" name="categoria" class="selectorFiltro">
+          <option value="" selected>Categoría</option>
+          <option value="alimentos">Alimentos</option>
+          <option value="ropa">Ropa</option>
+          <option value="mobiliario">Mobiliario</option>
+        </select>
+        <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+      </div>
+    </div>
+
+    <div class="grupoFiltro">
+      <label class="visualmenteOculto" for="filtroEstado">Estado</label>
+      <div class="cajaSelector">
+        <select id="filtroEstado" name="estado" class="selectorFiltro">
+          <option value="" selected>Estado</option>
+          <option value="pendiente">Pendiente de Asignación</option>
+          <option value="vencido">Vencido</option>
+          <option value="entregada">Entregada</option>
+        </select>
+        <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+      </div>
+    </div>
+
+    <div class="cajaBusquedaDonacion">
+      <i class="fas fa-magnifying-glass iconoBusqueda" aria-hidden="true"></i>
+      <label class="visualmenteOculto" for="campoBuscarDonacion">Buscar donación</label>
+      <input type="search" id="campoBuscarDonacion" name="buscar" class="campoBusqueda" placeholder="Buscar por donante o ID..." autocomplete="off">
+    </div>
+  </form>
+
+  <!-- ============ LISTADO DE DONACIONES ============ -->
+  <section class="contenedorListaDonaciones" aria-label="Lista de donaciones en depósito">
+    <ul class="listaDonaciones">
+
+      <!-- Tarjeta 1: Vencida -->
+      <li>
+        <article class="tarjetaDonacion">
+          <div class="contenedorImagenDonacion" aria-hidden="true">
+            <i class="fas fa-image"></i>
+          </div>
+          
+          <div class="cuerpoTarjeta">
+            <div class="encabezadoTarjeta">
+              <h2 class="tituloDonacion">Donación #112</h2>
+              <span class="estadoDonacion estadoVencido">Vencido</span>
+            </div>
+            
+            <p class="datosDonanteTarjeta"><i class="fas fa-user" aria-hidden="true"></i> Juan Perez</p>
+            
+            <div class="detalleItemTarjeta">
+              <span><strong>Ítem:</strong> 10 mermeladas</span>
+              <span class="separadorDetalle">•</span>
+              <span><strong>Fecha:</strong> 10/10/2025</span>
+            </div>
+          </div>
+
+          <div class="accionesTarjeta">
+            <button type="button" class="botonSecundarioAccion" aria-label="Editar Donación #112">Editar</button>
+            <button type="button" class="botonPeligroAccion" aria-label="Eliminar Donación #112">Eliminar</button>
+          </div>
+        </article>
+      </li>
+
+      <!-- Tarjeta 2: Pendiente de Asignación -->
+      <li>
+        <article class="tarjetaDonacion">
+          <div class="contenedorImagenDonacion" aria-hidden="true">
+            <i class="fas fa-image"></i>
+          </div>
+          
+          <div class="cuerpoTarjeta">
+            <div class="encabezadoTarjeta">
+              <h2 class="tituloDonacion">Donación #110</h2>
+              <span class="estadoDonacion estadoPendiente">Pendiente de Asignación</span>
+            </div>
+            
+            <p class="datosDonanteTarjeta"><i class="fas fa-user" aria-hidden="true"></i> Carlos Perez</p>
+            
+            <div class="detalleItemTarjeta">
+              <span><strong>Bienes:</strong> 5 sillas</span>
+              <span class="separadorDetalle">•</span>
+              <span><strong>Fecha:</strong> 05/04/2023</span>
+            </div>
+          </div>
+
+          <div class="accionesTarjeta">
+            <!-- Dispara el modal por CSS puro -->
+            <a href="#modalAsignarDonacion" class="botonPrimario" aria-haspopup="dialog">Seleccionar Beneficiario</a>
+          </div>
+        </article>
+      </li>
+
+      <!-- Tarjeta 3: Entregada -->
+      <li>
+        <article class="tarjetaDonacion">
+          <div class="contenedorImagenDonacion" aria-hidden="true">
+            <i class="fas fa-image"></i>
+          </div>
+          
+          <div class="cuerpoTarjeta">
+            <div class="encabezadoTarjeta">
+              <h2 class="tituloDonacion">Donación #115</h2>
+              <span class="estadoDonacion estadoEntregada">Entregada</span>
+            </div>
+            
+            <p class="datosDonanteTarjeta"><i class="fas fa-user" aria-hidden="true"></i> Carlos Perez</p>
+            
+            <div class="detalleItemTarjeta">
+              <span><strong>Ítem:</strong> 1 mesa</span>
+              <span class="separadorDetalle">•</span>
+              <span><strong>Fecha:</strong> 05/04/2023</span>
+            </div>
+          </div>
+
+          <div class="accionesTarjeta">
+            <!-- Sin acciones para Entregada en el wireframe -->
+          </div>
+        </article>
+      </li>
+
+    </ul>
+
+    <!-- ============ PAGINACIÓN ============ -->
+    <div class="barraPaginacion">
+      <nav aria-label="Paginación de donaciones">
+        <ul class="listaPaginacion">
+          <li>
+            <a href="#" class="enlacePagina" aria-label="Página anterior">
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
+              <span class="etiquetaPagina">Anterior</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="enlacePagina" aria-label="Página siguiente">
+              <span class="etiquetaPagina">Siguiente</span>
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ====================== MODAL: ASIGNAR DONACIÓN ====================== -->
+  <div class="capaModal" id="modalAsignarDonacion" role="dialog" aria-modal="true" aria-labelledby="tituloModalAsignar">
+    <a href="#" class="fondoModal" aria-label="Cerrar el modal" tabindex="-1"></a>
+
+    <div class="contenidoModal">
+      <header class="cabeceraModal">
+        <h2 class="tituloModal" id="tituloModalAsignar">Seleccionar Beneficiario</h2>
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar modal">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <form class="formularioAsignacion" action="#" method="POST">
+        <div class="cuerpoModal">
+          
+          <!-- Resumen de la donación seleccionada -->
+          <div class="resumenDonacionModal">
+            <div class="filaResumen">
+              <span class="etiquetaResumen">Donación:</span>
+              <span class="valorResumen">#110</span>
+              <span class="separadorResumen">|</span>
+              <span class="valorResumen">Carlos Perez</span>
+            </div>
+            <div class="filaResumen">
+              <span class="etiquetaResumen">Bienes:</span>
+              <span class="valorResumen">5 sillas</span>
+            </div>
+          </div>
+
+          <h3 class="subtituloModal">Selección basada en el algoritmo</h3>
+
+          <!-- Opciones de entidades -->
+          <fieldset class="grupoOpcionesBeneficiario">
+            <legend class="visualmenteOculto">Entidades sugeridas por el algoritmo</legend>
+            
+            <!-- Opción 1 -->
+            <label class="opcionBeneficiario" for="entidad1">
+              <div class="contenedorRadio">
+                <input type="radio" name="beneficiario" id="entidad1" class="radioBeneficiario" value="carita_feliz" checked>
+              </div>
+              <div class="infoPrincipalBeneficiario">
+                <span class="nombreBeneficiario">Fundacion Carita Feliz</span>
+                <span class="descripcionBeneficiario">Refugio para gente sin hogar</span>
+              </div>
+              <div class="infoUbicacionBeneficiario">
+                <span class="distanciaBeneficiario">5 km</span>
+                <span class="localidadBeneficiario">Vicente Lopez</span>
+              </div>
+            </label>
+
+            <!-- Opción 2 -->
+            <label class="opcionBeneficiario" for="entidad2">
+              <div class="contenedorRadio">
+                <input type="radio" name="beneficiario" id="entidad2" class="radioBeneficiario" value="mano_amiga">
+              </div>
+              <div class="infoPrincipalBeneficiario">
+                <span class="nombreBeneficiario">Mano Amiga</span>
+                <span class="descripcionBeneficiario">Comedor para gente de tercera edad</span>
+              </div>
+              <div class="infoUbicacionBeneficiario">
+                <span class="distanciaBeneficiario">2 km</span>
+                <span class="localidadBeneficiario">Belgrano</span>
+              </div>
+            </label>
+
+            <!-- Opción 3 -->
+            <label class="opcionBeneficiario" for="entidad3">
+              <div class="contenedorRadio">
+                <input type="radio" name="beneficiario" id="entidad3" class="radioBeneficiario" value="hogar_san_jose">
+              </div>
+              <div class="infoPrincipalBeneficiario">
+                <span class="nombreBeneficiario">Hogar San Jose</span>
+                <span class="descripcionBeneficiario">Hogar para niños</span>
+              </div>
+              <div class="infoUbicacionBeneficiario">
+                <span class="distanciaBeneficiario">10 km</span>
+                <span class="localidadBeneficiario">Medrano</span>
+              </div>
+            </label>
+
+          </fieldset>
+
+        </div>
+
+        <div class="pieModal">
+          <a href="#" class="botonOpcion">Cancelar</a>
+          <button type="submit" class="botonPrimarioNegro">Asignar Donacion</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</main>
+
+<!-- ====================== PIE DE PÁGINA ====================== -->
+<footer class="piePaginaPrincipal">
+  <div class="contenedorPiePagina">
+    <div class="columnaPie">
+      <a href="../../Acceso/indexs/main.html" class="logotipoPie">
+        <i class="fas fa-heart-pulse iconoCorazon"></i>
+        <span>DonaTrack</span>
+      </a>
+      <p class="descripcionPie">Plataforma transparente para conectar donantes, voluntarios y entidades benéficas en tiempo real.</p>
+    </div>
+    <div class="columnaPie">
+      <h3 class="tituloColumnaPie">Administración</h3>
+      <ul class="listaPie">
+        <li><a href="gestionDeDonantes.html" class="enlacePie">Gestión de donantes</a></li>
+        <li><a href="asignacionDeDonaciones.html" class="enlacePie">Asignación de donaciones</a></li>
+        <li><a href="registroDeDonaciones.html" class="enlacePie">Registro de donaciones</a></li>
+        <li><a href="camiones.html" class="enlacePie">Camiones</a></li>
+        <li><a href="ranking.html" class="enlacePie">Ranking</a></li>
+      </ul>
+    </div>
+    <div class="columnaPie">
+      <h3 class="tituloColumnaPie">Institucional</h3>
+      <ul class="listaPie">
+        <li><a href="../../Acceso/indexs/quienesSomos.html" class="enlacePie">Quiénes Somos</a></li>
+        <li><a href="../../Acceso/indexs/programas.html" class="enlacePie">Programas</a></li>
+        <li><a href="../../Acceso/indexs/empresas.html" class="enlacePie">Empresas</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="subPiePagina">
+    <p>&copy; 2026 DonaTrack. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+</body>
+</html>

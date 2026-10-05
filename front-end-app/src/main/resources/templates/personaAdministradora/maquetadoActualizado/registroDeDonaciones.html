@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DonaTrack - Registro de donaciones recibidas de donantes.">
+  <title>DonaTrack - Registro de donaciones</title>
+
+  <!-- Tipografía Outfit desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Iconos FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Estilos globales del módulo Persona Administradora + CSS de la vista -->
+  <link rel="stylesheet" href="../styles/global.css">
+  <link rel="stylesheet" href="../styles/registroDeDonaciones.css">
+</head>
+<body>
+
+<!-- ====================== CABECERA PRINCIPAL - ADMINISTRACIÓN ====================== -->
+<header class="cabeceraPrincipal">
+  <div class="contenedorCabecera">
+    <a href="../../Acceso/indexs/main.html" class="logotipo" id="logotipoPrincipal" aria-label="Volver a la página principal de DonaTrack">
+      <i class="fas fa-heart-pulse iconoCorazon"></i>
+      <span>DonaTrack</span>
+    </a>
+
+    <!-- Navegación para pantallas grandes -->
+    <nav class="navegacionPrincipal" aria-label="Menú principal de administración">
+      <ul class="listaNavegacion">
+        <li><a href="gestionDeDonantes.html" class="enlaceNavegacion">Gestión de donantes</a></li>
+        <li><a href="registroDeDonaciones.html" class="enlaceNavegacion enlaceNavegacionActivo" aria-current="page">Registro de donaciones</a></li>
+        <li><a href="asignacionDeDonaciones.html" class="enlaceNavegacion">Asignación de donaciones</a></li>
+        <li><a href="camiones.html" class="enlaceNavegacion">Camiones</a></li>
+        <li><a href="ranking.html" class="enlaceNavegacion">Ranking</a></li>
+      </ul>
+    </nav>
+
+    <!-- Grupo de la derecha: Perfil y menú móvil -->
+    <div class="grupoCabeceraDerecha">
+      <div class="perfilContenedor">
+        <button class="botonPerfil" id="botonMenuUsuario" aria-expanded="false" aria-haspopup="true" aria-label="Menú de usuario. Agustín Salas, administración.">
+          <span class="iconoPerfilRemplazo"><i class="fas fa-user-circle"></i></span>
+        </button>
+        <div class="menuDesplegable" id="menuUsuario" aria-labelledby="botonMenuUsuario">
+          <div class="menuDesplegableCabecera">
+            <p class="nombreUsuario">Agustín Salas</p>
+            <p class="correoUsuario">asalas@donatrack.com</p>
+            <span class="etiquetaRol">Administración</span>
+          </div>
+          <a href="gestionDeDonantes.html" class="enlaceDesplegable">
+            <i class="fas fa-users"></i> Gestión de donantes
+          </a>
+          <a href="asignacionDeDonaciones.html" class="enlaceDesplegable">
+            <i class="fas fa-pen-to-square"></i> Asignación de donaciones
+          </a>
+          <a href="camiones.html" class="enlaceDesplegable">
+            <i class="fas fa-truck"></i> Camiones
+          </a>
+          <a href="ranking.html" class="enlaceDesplegable">
+            <i class="fas fa-ranking-star"></i> Ranking
+          </a>
+          <hr class="divisorMenu">
+          <a href="../../Acceso/indexs/main.html" class="enlaceDesplegable enlaceCerrarSesion">
+            <i class="fas fa-right-from-bracket"></i> Cerrar sesión
+          </a>
+        </div>
+      </div>
+
+      <a href="#menuLateralMovil" class="botonHamburguesa" aria-label="Abrir menú de navegación móvil">
+        <i class="fas fa-bars"></i>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ====================== MENÚ LATERAL MÓVIL ====================== -->
+<div class="menuLateralMovil" id="menuLateralMovil">
+  <div class="cabeceraMenuMovil">
+    <span class="tituloMenuMovil">MENÚ</span>
+    <a href="#" class="botonCerrarMenuMovil" aria-label="Cerrar menú móvil">
+      <i class="fas fa-times"></i>
+    </a>
+  </div>
+  <ul class="listaMovil">
+    <li><a href="gestionDeDonantes.html" class="enlaceMovil"><i class="fas fa-users"></i> Gestión de donantes</a></li>
+    <li><a href="asignacionDeDonaciones.html" class="enlaceMovil"><i class="fas fa-pen-to-square"></i> Asignación de donaciones</a></li>
+    <li><a href="registroDeDonaciones.html" class="enlaceMovil enlaceMovilActivo"><i class="fas fa-box-open"></i> Registro de donaciones</a></li>
+    <li><a href="camiones.html" class="enlaceMovil"><i class="fas fa-truck"></i> Camiones</a></li>
+    <li><a href="ranking.html" class="enlaceMovil"><i class="fas fa-ranking-star"></i> Ranking</a></li>
+    <li><hr class="divisorMenuMovil"></li>
+    <li><a href="../../Acceso/indexs/main.html" class="enlaceMovil"><i class="fas fa-right-from-bracket"></i> Ir a Inicio Acceso</a></li>
+  </ul>
+  <div class="pieMenuMovil">
+    <span>Versión 1.0.2 - DonaTrack</span>
+  </div>
+</div>
+
+<!-- Fondo oscurecido para el menú móvil -->
+<a href="#" class="fondoOscurecidoMenu" aria-hidden="true"></a>
+
+<!-- ====================== CONTENIDO PRINCIPAL ====================== -->
+<main class="seccionPrincipal">
+
+  <!-- Migas de pan: máximo 3 niveles de profundidad -->
+  <nav class="migasPan" aria-label="Ruta de navegación">
+    <a href="../../Acceso/indexs/main.html">Inicio</a>
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <a href="asignacionDeDonaciones.html">Donaciones</a>
+    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <span class="migaActual" aria-current="page">Registro de donaciones</span>
+  </nav>
+
+  <div class="encabezadoVista">
+    <h1>Registro de donaciones</h1>
+    <p class="subtituloVista">Cargá una donación recibida asociándola a un donante y detallando los ítems entregados.</p>
+  </div>
+
+  <form class="formularioRegistroDonacion" id="formularioRegistrarDonacion">
+
+    <!-- ============ PASO 1: DONANTE ============ -->
+    <fieldset class="bloqueFormulario">
+      <legend class="tituloBloque">
+        <span class="numeroPaso" aria-hidden="true">1</span>
+        Donante
+      </legend>
+
+      <!-- Donante actualmente seleccionado -->
+      <div class="tarjetaDonanteSeleccionado">
+        <span class="avatarDonante" aria-hidden="true">JD</span>
+        <div class="datosDonante">
+          <span class="etiquetaDonante">Donante seleccionado</span>
+          <span class="nombreDonante">John Doe</span>
+          <span class="detalleDonante">DNI 30.145.876 · jdoe@correo.com · 12 donaciones previas</span>
+        </div>
+        <button type="button" class="botonOpcion">
+          <i class="fas fa-arrows-rotate"></i> Cambiar donante
+        </button>
+      </div>
+
+      <!-- Buscador con sugerencias desplegables (se muestran al enfocar el campo) -->
+      <div class="grupoCampo buscadorDonante">
+        <label class="etiquetaCampo" for="campoBuscarDonante">Buscar otro donante</label>
+
+        <div class="cajaBusquedaDonante">
+          <i class="fas fa-magnifying-glass iconoBusqueda" aria-hidden="true"></i>
+          <input type="search" id="campoBuscarDonante" name="buscarDonante"
+                 class="campoTexto campoBusquedaDonante"
+                 placeholder="Buscar donante por nombre, DNI o correo..."
+                 aria-describedby="ayudaBuscarDonante" autocomplete="off">
+
+          <div class="listaResultadosDonante">
+            <p class="tituloResultados">Donantes sugeridos</p>
+            <ul class="grupoResultados">
+              <li>
+                <button type="button" class="resultadoDonante">
+                  <span class="avatarResultado" aria-hidden="true">JD</span>
+                  <span class="textoResultado">
+                    <span class="nombreResultado">John Doe</span>
+                    <span class="metaResultado">DNI 30.145.876 · Última donación: 12/03/2026</span>
+                  </span>
+                  <span class="insigniaRecurrente">Recurrente</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="resultadoDonante">
+                  <span class="avatarResultado" aria-hidden="true">MP</span>
+                  <span class="textoResultado">
+                    <span class="nombreResultado">María Pérez</span>
+                    <span class="metaResultado">DNI 28.900.431 · Última donación: 02/03/2026</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="resultadoDonante">
+                  <span class="avatarResultado" aria-hidden="true">LG</span>
+                  <span class="textoResultado">
+                    <span class="nombreResultado">Lucas Gómez</span>
+                    <span class="metaResultado">DNI 35.221.108 · Última donación: 21/02/2026</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="resultadoDonante">
+                  <span class="avatarResultado" aria-hidden="true">SF</span>
+                  <span class="textoResultado">
+                    <span class="nombreResultado">Supermercado La Familia</span>
+                    <span class="metaResultado">CUIT 30-71054321-9 · Última donación: 18/02/2026</span>
+                  </span>
+                  <span class="insigniaRecurrente">Empresa</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <span class="textoAyuda" id="ayudaBuscarDonante">Escribí al menos 3 caracteres para ver coincidencias. Si el donante no existe, registralo desde "Registrar donante".</span>
+      </div>
+    </fieldset>
+
+    <!-- ============ PASO 2: DATOS DE LA DONACIÓN ============ -->
+    <fieldset class="bloqueFormulario">
+      <legend class="tituloBloque">
+        <span class="numeroPaso" aria-hidden="true">2</span>
+        Datos de la donación
+      </legend>
+
+      <div class="gridDatosDonacion">
+        <div class="grupoCampo">
+          <label class="etiquetaCampo" for="campoFechaDonacion">Fecha de recepción *</label>
+          <input type="date" id="campoFechaDonacion" name="fechaDonacion" class="campoFecha" value="2026-04-04" required>
+        </div>
+
+        <div class="grupoCampo">
+          <label class="etiquetaCampo" for="campoDescripcionDonacion">Descripción</label>
+          <textarea id="campoDescripcionDonacion" name="descripcionDonacion" class="campoDescripcion" rows="3"
+                    placeholder="Ej: Ropa de abrigo en buen estado, entregada en la sede central."
+                    aria-describedby="ayudaDescripcion"></textarea>
+          <span class="textoAyuda" id="ayudaDescripcion">Opcional. Sumá detalles del estado de los bienes o del punto de entrega.</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- ============ PASO 3: ÍTEMS DONADOS ============ -->
+    <fieldset class="bloqueFormulario">
+      <legend class="tituloBloque tituloBloqueItems">
+        <span class="numeroPaso" aria-hidden="true">3</span>
+        Ítems donados
+        <span class="contadorItems">7 ítems cargados</span>
+      </legend>
+
+      <!-- Ítems cargados por el donante: 5 por página -->
+      <ul class="listaItems">
+
+        <!-- Ítem 1 -->
+        <li class="tarjetaItem">
+          <div class="miniaturaItem">
+            <img src="../../public/img/images (1).jpg" alt="Foto de la campera de abrigo donada" class="imagenItem">
+          </div>
+
+          <div class="datosItem">
+            <p class="nombreItem">Campera de abrigo</p>
+            <p class="descripcionItem">Campera azul talle 10, con capucha y cierre completo.</p>
+            <div class="etiquetasItem">
+              <span class="etiquetaDatoItem"><i class="fas fa-tag" aria-hidden="true"></i> Ropa</span>
+              <span class="etiquetaDatoItem"><i class="fas fa-layer-group" aria-hidden="true"></i> Campera</span>
+              <span class="etiquetaEstadoItem estadoUsado">Usado</span>
+            </div>
+          </div>
+
+          <div class="grupoCampo campoItemCantidad">
+            <label class="etiquetaItem" for="itemCantidad1">Cantidad</label>
+            <div class="controlCantidad">
+              <button type="button" class="botonCantidad" aria-label="Disminuir cantidad de camperas de abrigo">
+                <i class="fas fa-minus" aria-hidden="true"></i>
+              </button>
+              <input type="number" id="itemCantidad1" name="itemCantidad1" class="campoCantidad" value="42" min="1" step="1" required>
+              <button type="button" class="botonCantidad" aria-label="Aumentar cantidad de camperas de abrigo">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="accionesItem">
+            <a href="#modalDetalleItem1" class="botonAccionItem" aria-haspopup="dialog"
+               aria-label="Ver más información de la campera de abrigo" title="Ver más información">
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="botonAccionItem botonQuitarItem" aria-label="Quitar la campera de abrigo de la donación" title="Quitar ítem">
+              <i class="fas fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+
+        <!-- Ítem 2 -->
+        <li class="tarjetaItem">
+          <div class="miniaturaItem">
+            <img src="../../public/img/voluntarios.jpg" alt="Foto de los shorts donados" class="imagenItem">
+          </div>
+
+          <div class="datosItem">
+            <p class="nombreItem">Short deportivo</p>
+            <p class="descripcionItem">Shorts de gimnasia talles 8 a 12, sin uso.</p>
+            <div class="etiquetasItem">
+              <span class="etiquetaDatoItem"><i class="fas fa-tag" aria-hidden="true"></i> Ropa</span>
+              <span class="etiquetaDatoItem"><i class="fas fa-layer-group" aria-hidden="true"></i> Short</span>
+              <span class="etiquetaEstadoItem estadoNuevo">Nuevo</span>
+            </div>
+          </div>
+
+          <div class="grupoCampo campoItemCantidad">
+            <label class="etiquetaItem" for="itemCantidad2">Cantidad</label>
+            <div class="controlCantidad">
+              <button type="button" class="botonCantidad" aria-label="Disminuir cantidad de shorts">
+                <i class="fas fa-minus" aria-hidden="true"></i>
+              </button>
+              <input type="number" id="itemCantidad2" name="itemCantidad2" class="campoCantidad" value="10" min="1" step="1" required>
+              <button type="button" class="botonCantidad" aria-label="Aumentar cantidad de shorts">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="accionesItem">
+            <a href="#modalDetalleItem2" class="botonAccionItem" aria-haspopup="dialog"
+               aria-label="Ver más información del short deportivo" title="Ver más información">
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="botonAccionItem botonQuitarItem" aria-label="Quitar el short deportivo de la donación" title="Quitar ítem">
+              <i class="fas fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+
+        <!-- Ítem 3 -->
+        <li class="tarjetaItem">
+          <div class="miniaturaItem">
+            <img src="../../public/img/images (1).jpg" alt="Foto de las zapatillas donadas" class="imagenItem">
+          </div>
+
+          <div class="datosItem">
+            <p class="nombreItem">Zapatillas deportivas</p>
+            <p class="descripcionItem">Talles 34 al 38, con desgaste leve en la suela.</p>
+            <div class="etiquetasItem">
+              <span class="etiquetaDatoItem"><i class="fas fa-tag" aria-hidden="true"></i> Ropa</span>
+              <span class="etiquetaDatoItem"><i class="fas fa-layer-group" aria-hidden="true"></i> Calzado</span>
+              <span class="etiquetaEstadoItem estadoUsado">Usado</span>
+            </div>
+          </div>
+
+          <div class="grupoCampo campoItemCantidad">
+            <label class="etiquetaItem" for="itemCantidad3">Cantidad</label>
+            <div class="controlCantidad">
+              <button type="button" class="botonCantidad" aria-label="Disminuir cantidad de zapatillas">
+                <i class="fas fa-minus" aria-hidden="true"></i>
+              </button>
+              <input type="number" id="itemCantidad3" name="itemCantidad3" class="campoCantidad" value="6" min="1" step="1" required>
+              <button type="button" class="botonCantidad" aria-label="Aumentar cantidad de zapatillas">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="accionesItem">
+            <a href="#modalDetalleItem3" class="botonAccionItem" aria-haspopup="dialog"
+               aria-label="Ver más información de las zapatillas deportivas" title="Ver más información">
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="botonAccionItem botonQuitarItem" aria-label="Quitar las zapatillas deportivas de la donación" title="Quitar ítem">
+              <i class="fas fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+
+        <!-- Ítem 4 -->
+        <li class="tarjetaItem">
+          <div class="miniaturaItem">
+            <img src="../../public/img/voluntarios.jpg" alt="Foto de los paquetes de arroz donados" class="imagenItem">
+          </div>
+
+          <div class="datosItem">
+            <p class="nombreItem">Arroz largo fino 1 kg</p>
+            <p class="descripcionItem">Paquetes cerrados, vencimiento 11/2026.</p>
+            <div class="etiquetasItem">
+              <span class="etiquetaDatoItem"><i class="fas fa-tag" aria-hidden="true"></i> Alimentos</span>
+              <span class="etiquetaDatoItem"><i class="fas fa-layer-group" aria-hidden="true"></i> No perecederos</span>
+              <span class="etiquetaEstadoItem estadoNuevo">Nuevo</span>
+            </div>
+          </div>
+
+          <div class="grupoCampo campoItemCantidad">
+            <label class="etiquetaItem" for="itemCantidad4">Cantidad</label>
+            <div class="controlCantidad">
+              <button type="button" class="botonCantidad" aria-label="Disminuir cantidad de paquetes de arroz">
+                <i class="fas fa-minus" aria-hidden="true"></i>
+              </button>
+              <input type="number" id="itemCantidad4" name="itemCantidad4" class="campoCantidad" value="25" min="1" step="1" required>
+              <button type="button" class="botonCantidad" aria-label="Aumentar cantidad de paquetes de arroz">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="accionesItem">
+            <a href="#modalDetalleItem4" class="botonAccionItem" aria-haspopup="dialog"
+               aria-label="Ver más información del arroz largo fino" title="Ver más información">
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="botonAccionItem botonQuitarItem" aria-label="Quitar el arroz largo fino de la donación" title="Quitar ítem">
+              <i class="fas fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+
+        <!-- Ítem 5 -->
+        <li class="tarjetaItem">
+          <div class="miniaturaItem">
+            <img src="../../public/img/images (1).jpg" alt="Foto de las mesas plegables donadas" class="imagenItem">
+          </div>
+
+          <div class="datosItem">
+            <p class="nombreItem">Mesa plegable</p>
+            <p class="descripcionItem">Mesas de madera plegables para comedor, patas reforzadas.</p>
+            <div class="etiquetasItem">
+              <span class="etiquetaDatoItem"><i class="fas fa-tag" aria-hidden="true"></i> Mobiliarios</span>
+              <span class="etiquetaDatoItem"><i class="fas fa-layer-group" aria-hidden="true"></i> Mesas</span>
+              <span class="etiquetaEstadoItem estadoUsado">Usado</span>
+            </div>
+          </div>
+
+          <div class="grupoCampo campoItemCantidad">
+            <label class="etiquetaItem" for="itemCantidad5">Cantidad</label>
+            <div class="controlCantidad">
+              <button type="button" class="botonCantidad" aria-label="Disminuir cantidad de mesas plegables">
+                <i class="fas fa-minus" aria-hidden="true"></i>
+              </button>
+              <input type="number" id="itemCantidad5" name="itemCantidad5" class="campoCantidad" value="3" min="1" step="1" required>
+              <button type="button" class="botonCantidad" aria-label="Aumentar cantidad de mesas plegables">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="accionesItem">
+            <a href="#modalDetalleItem5" class="botonAccionItem" aria-haspopup="dialog"
+               aria-label="Ver más información de la mesa plegable" title="Ver más información">
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="botonAccionItem botonQuitarItem" aria-label="Quitar la mesa plegable de la donación" title="Quitar ítem">
+              <i class="fas fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+
+      </ul>
+
+      <!-- Paginación de ítems: 5 por página -->
+      <div class="barraPaginacionItems">
+        <p class="textoPaginacion">Mostrando <strong>1-5</strong> de <strong>7</strong> ítems</p>
+        <nav aria-label="Paginación de ítems donados">
+          <ul class="listaPaginacion">
+            <li>
+              <span class="enlacePagina enlacePaginaDeshabilitada" aria-disabled="true">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+              </span>
+            </li>
+            <li><a href="#" class="enlacePagina enlacePaginaActiva" aria-current="page" aria-label="Página 1 de ítems">1</a></li>
+            <li><a href="#" class="enlacePagina" aria-label="Página 2 de ítems">2</a></li>
+            <li>
+              <a href="#" class="enlacePagina" aria-label="Página siguiente de ítems">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Abre el modal de carga de ítem (ver #modalAgregarItem) -->
+      <a href="#modalAgregarItem" class="botonAgregarItem" aria-haspopup="dialog">
+        <i class="fas fa-circle-plus" aria-hidden="true"></i> Agregar otro ítem
+      </a>
+
+      <p class="avisoInformativo">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        <span>La donación quedará en estado <strong>Esperando asignación</strong> hasta vincularla con una entidad beneficiaria.</span>
+      </p>
+    </fieldset>
+
+    <!-- ============ ACCIONES ============ -->
+    <div class="pieFormulario">
+      <span class="textoObligatorio">Los campos marcados con * son obligatorios.</span>
+      <div class="accionesFormulario">
+        <a href="asignacionDeDonaciones.html" class="botonOpcion">Cancelar</a>
+        <button type="submit" class="botonPrimario">
+          <i class="fas fa-circle-check" aria-hidden="true"></i> Registrar donación
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- ====================== MODAL: AGREGAR OTRO ÍTEM ======================
+       Se abre con el enlace #modalAgregarItem y se cierra volviendo a "#".
+       Va fuera del formulario principal para no anidar dos <form>. -->
+  <div class="capaModal" id="modalAgregarItem" role="dialog" aria-modal="true" aria-labelledby="tituloModalAgregarItem">
+    <a href="#" class="fondoModal" aria-label="Cerrar el modal de agregar ítem" tabindex="-1"></a>
+
+    <div class="contenidoModal">
+      <header class="cabeceraModal">
+        <h2 class="tituloModal" id="tituloModalAgregarItem">Agregar otro ítem</h2>
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar el modal de agregar ítem">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <form class="formularioAgregarItem" id="formularioAgregarItem">
+        <div class="cuerpoModal">
+
+          <!-- Nombre del ítem: es el título que después muestra la tarjeta -->
+          <div class="grupoCampo">
+            <label class="etiquetaCampo" for="nombreItem">Nombre del ítem *</label>
+            <input type="text" id="nombreItem" name="nombreItem" class="campoTexto"
+                   placeholder="Ej: Campera de abrigo" aria-describedby="ayudaNombreItem" required>
+            <span class="textoAyuda" id="ayudaNombreItem">Usá el nombre con el que el donante identifica el ítem.</span>
+          </div>
+
+          <!-- Categoría -->
+          <div class="grupoCampo">
+            <label class="etiquetaCampo" for="categoriaItem">Seleccionar categoría *</label>
+            <div class="cajaSelector">
+              <select id="categoriaItem" name="categoriaItem" class="selectorCampo" required>
+                <option value="ropa" selected>Ropa</option>
+                <option value="alimentos">Alimentos</option>
+                <option value="mobiliarios">Mobiliarios</option>
+              </select>
+              <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+            </div>
+          </div>
+
+          <!-- Descripción -->
+          <div class="grupoCampo">
+            <label class="etiquetaCampo" for="descripcionItem">Descripción</label>
+            <input type="text" id="descripcionItem" name="descripcionItem" class="campoTexto"
+                   placeholder="Ej: Campera de abrigo azul, talle 10."
+                   aria-describedby="ayudaDescripcionItem">
+            <span class="textoAyuda" id="ayudaDescripcionItem">Opcional. Ayuda a la entidad beneficiaria a identificar el ítem.</span>
+          </div>
+
+          <!-- Foto -->
+          <div class="grupoCampo">
+            <span class="etiquetaCampo" id="etiquetaFotoItem">Foto</span>
+            <label class="zonaSubirFoto" for="fotoItem">
+              <i class="fas fa-cloud-arrow-up iconoSubir" aria-hidden="true"></i>
+              <span class="textoSubir">Subir donación</span>
+              <span class="textoAyuda">JPG o PNG, hasta 5 MB</span>
+              <input type="file" id="fotoItem" name="fotoItem" class="campoArchivo" accept="image/png, image/jpeg"
+                     aria-labelledby="etiquetaFotoItem">
+            </label>
+          </div>
+
+          <!-- Subcategoría -->
+          <div class="grupoCampo">
+            <label class="etiquetaCampo" for="subcategoriaItem">Seleccionar subcategoría *</label>
+            <div class="cajaSelector">
+              <select id="subcategoriaItem" name="subcategoriaItem" class="selectorCampo" required>
+                <option value="campera" selected>Campera</option>
+                <option value="remera">Remera</option>
+                <option value="short">Short</option>
+              </select>
+              <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+            </div>
+          </div>
+
+          <!-- ¿Está usado? -->
+          <fieldset class="grupoOpciones">
+            <legend class="etiquetaCampo">¿Está usado?</legend>
+            <div class="filaOpciones">
+              <label class="opcionRadio" for="usadoSi">
+                <input type="radio" id="usadoSi" name="estadoItem" value="usado" checked>
+                <span>Sí</span>
+              </label>
+              <label class="opcionRadio" for="usadoNo">
+                <input type="radio" id="usadoNo" name="estadoItem" value="nuevo">
+                <span>No</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Cantidad -->
+          <div class="grupoCampo grupoCantidadModal">
+            <label class="etiquetaCampo" for="cantidadItem">Cantidad *</label>
+            <div class="controlCantidad">
+              <button type="button" class="botonCantidad" aria-label="Disminuir cantidad del nuevo ítem">
+                <i class="fas fa-minus" aria-hidden="true"></i>
+              </button>
+              <input type="number" id="cantidadItem" name="cantidadItem" class="campoCantidad" value="1" min="1" step="1" required>
+              <button type="button" class="botonCantidad" aria-label="Aumentar cantidad del nuevo ítem">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="pieModal">
+          <a href="#" class="botonOpcion">Cancelar</a>
+          <button type="submit" class="botonPrimario">
+            <i class="fas fa-plus" aria-hidden="true"></i> Añadir ítem
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================== MODALES: DETALLE DE CADA ÍTEM ======================
+       Se abren desde el botón "Ver más información" de cada tarjeta de ítem. -->
+
+  <!-- Detalle del ítem 1 -->
+  <div class="capaModal" id="modalDetalleItem1" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleItem1">
+    <a href="#" class="fondoModal" aria-label="Cerrar el detalle del ítem" tabindex="-1"></a>
+
+    <div class="contenidoModal">
+      <header class="cabeceraModal">
+        <div class="titulosModal">
+          <h2 class="tituloModal" id="tituloDetalleItem1">Campera de abrigo</h2>
+          <p class="subtituloModalInfo">Ítem cargado por John Doe el 04/04/2026</p>
+        </div>
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar el detalle del ítem">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <div class="cuerpoModal">
+        <div class="detalleItem">
+          <div class="fotoDetalleItem">
+            <img src="../../public/img/images (1).jpg" alt="Foto de la campera de abrigo donada" class="imagenDetalleItem">
+          </div>
+
+          <dl class="listaDatosDetalle">
+            <div class="datoDetalle">
+              <dt>Categoría</dt>
+              <dd>Ropa</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Subcategoría</dt>
+              <dd>Campera</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Estado</dt>
+              <dd><span class="etiquetaEstadoItem estadoUsado">Usado</span></dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Cantidad</dt>
+              <dd>42 unidades</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="grupoCampo">
+          <span class="etiquetaCampo">Descripción del donante</span>
+          <p class="descripcionDetalle">Campera azul talle 10, con capucha y cierre completo.</p>
+        </div>
+      </div>
+
+      <div class="pieModal">
+        <a href="#" class="botonPrimario">Cerrar</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detalle del ítem 2 -->
+  <div class="capaModal" id="modalDetalleItem2" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleItem2">
+    <a href="#" class="fondoModal" aria-label="Cerrar el detalle del ítem" tabindex="-1"></a>
+
+    <div class="contenidoModal">
+      <header class="cabeceraModal">
+        <div class="titulosModal">
+          <h2 class="tituloModal" id="tituloDetalleItem2">Short deportivo</h2>
+          <p class="subtituloModalInfo">Ítem cargado por John Doe el 04/04/2026</p>
+        </div>
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar el detalle del ítem">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <div class="cuerpoModal">
+        <div class="detalleItem">
+          <div class="fotoDetalleItem">
+            <img src="../../public/img/voluntarios.jpg" alt="Foto de los shorts donados" class="imagenDetalleItem">
+          </div>
+
+          <dl class="listaDatosDetalle">
+            <div class="datoDetalle">
+              <dt>Categoría</dt>
+              <dd>Ropa</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Subcategoría</dt>
+              <dd>Short</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Estado</dt>
+              <dd><span class="etiquetaEstadoItem estadoNuevo">Nuevo</span></dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Cantidad</dt>
+              <dd>10 unidades</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="grupoCampo">
+          <span class="etiquetaCampo">Descripción del donante</span>
+          <p class="descripcionDetalle">Shorts de gimnasia talles 8 a 12, sin uso.</p>
+        </div>
+      </div>
+
+      <div class="pieModal">
+        <a href="#" class="botonPrimario">Cerrar</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detalle del ítem 3 -->
+  <div class="capaModal" id="modalDetalleItem3" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleItem3">
+    <a href="#" class="fondoModal" aria-label="Cerrar el detalle del ítem" tabindex="-1"></a>
+
+    <div class="contenidoModal">
+      <header class="cabeceraModal">
+        <div class="titulosModal">
+          <h2 class="tituloModal" id="tituloDetalleItem3">Zapatillas deportivas</h2>
+          <p class="subtituloModalInfo">Ítem cargado por John Doe el 04/04/2026</p>
+        </div>
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar el detalle del ítem">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <div class="cuerpoModal">
+        <div class="detalleItem">
+          <div class="fotoDetalleItem">
+            <img src="../../public/img/images (1).jpg" alt="Foto de las zapatillas donadas" class="imagenDetalleItem">
+          </div>
+
+          <dl class="listaDatosDetalle">
+            <div class="datoDetalle">
+              <dt>Categoría</dt>
+              <dd>Ropa</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Subcategoría</dt>
+              <dd>Calzado</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Estado</dt>
+              <dd><span class="etiquetaEstadoItem estadoUsado">Usado</span></dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Cantidad</dt>
+              <dd>6 pares</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="grupoCampo">
+          <span class="etiquetaCampo">Descripción del donante</span>
+          <p class="descripcionDetalle">Talles 34 al 38, con desgaste leve en la suela.</p>
+        </div>
+      </div>
+
+      <div class="pieModal">
+        <a href="#" class="botonPrimario">Cerrar</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detalle del ítem 4 -->
+  <div class="capaModal" id="modalDetalleItem4" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleItem4">
+    <a href="#" class="fondoModal" aria-label="Cerrar el detalle del ítem" tabindex="-1"></a>
+
+    <div class="contenidoModal">
+      <header class="cabeceraModal">
+        <div class="titulosModal">
+          <h2 class="tituloModal" id="tituloDetalleItem4">Arroz largo fino 1 kg</h2>
+          <p class="subtituloModalInfo">Ítem cargado por John Doe el 04/04/2026</p>
+        </div>
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar el detalle del ítem">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <div class="cuerpoModal">
+        <div class="detalleItem">
+          <div class="fotoDetalleItem">
+            <img src="../../public/img/voluntarios.jpg" alt="Foto de los paquetes de arroz donados" class="imagenDetalleItem">
+          </div>
+
+          <dl class="listaDatosDetalle">
+            <div class="datoDetalle">
+              <dt>Categoría</dt>
+              <dd>Alimentos</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Subcategoría</dt>
+              <dd>No perecederos</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Estado</dt>
+              <dd><span class="etiquetaEstadoItem estadoNuevo">Nuevo</span></dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Cantidad</dt>
+              <dd>25 paquetes</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="grupoCampo">
+          <span class="etiquetaCampo">Descripción del donante</span>
+          <p class="descripcionDetalle">Paquetes cerrados, vencimiento 11/2026.</p>
+        </div>
+      </div>
+
+      <div class="pieModal">
+        <a href="#" class="botonPrimario">Cerrar</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detalle del ítem 5 -->
+  <div class="capaModal" id="modalDetalleItem5" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleItem5">
+    <a href="#" class="fondoModal" aria-label="Cerrar el detalle del ítem" tabindex="-1"></a>
+
+    <div class="contenidoModal">
+      <header class="cabeceraModal">
+        <div class="titulosModal">
+          <h2 class="tituloModal" id="tituloDetalleItem5">Mesa plegable</h2>
+          <p class="subtituloModalInfo">Ítem cargado por John Doe el 04/04/2026</p>
+        </div>
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar el detalle del ítem">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <div class="cuerpoModal">
+        <div class="detalleItem">
+          <div class="fotoDetalleItem">
+            <img src="../../public/img/images (1).jpg" alt="Foto de las mesas plegables donadas" class="imagenDetalleItem">
+          </div>
+
+          <dl class="listaDatosDetalle">
+            <div class="datoDetalle">
+              <dt>Categoría</dt>
+              <dd>Mobiliarios</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Subcategoría</dt>
+              <dd>Mesas</dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Estado</dt>
+              <dd><span class="etiquetaEstadoItem estadoUsado">Usado</span></dd>
+            </div>
+            <div class="datoDetalle">
+              <dt>Cantidad</dt>
+              <dd>3 unidades</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="grupoCampo">
+          <span class="etiquetaCampo">Descripción del donante</span>
+          <p class="descripcionDetalle">Mesas de madera plegables para comedor, patas reforzadas.</p>
+        </div>
+      </div>
+
+      <div class="pieModal">
+        <a href="#" class="botonPrimario">Cerrar</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ====================== PIE DE PÁGINA ====================== -->
+<footer class="piePaginaPrincipal">
+  <div class="contenedorPiePagina">
+    <div class="columnaPie">
+      <a href="../../Acceso/indexs/main.html" class="logotipoPie">
+        <i class="fas fa-heart-pulse iconoCorazon"></i>
+        <span>DonaTrack</span>
+      </a>
+      <p class="descripcionPie">Plataforma transparente para conectar donantes, voluntarios y entidades benéficas en tiempo real.</p>
+    </div>
+    <div class="columnaPie">
+      <h3 class="tituloColumnaPie">Administración</h3>
+      <ul class="listaPie">
+        <li><a href="gestionDeDonantes.html" class="enlacePie">Gestión de donantes</a></li>
+        <li><a href="asignacionDeDonaciones.html" class="enlacePie">Asignación de donaciones</a></li>
+        <li><a href="registroDeDonaciones.html" class="enlacePie">Registro de donaciones</a></li>
+        <li><a href="camiones.html" class="enlacePie">Camiones</a></li>
+        <li><a href="ranking.html" class="enlacePie">Ranking</a></li>
+      </ul>
+    </div>
+    <div class="columnaPie">
+      <h3 class="tituloColumnaPie">Institucional</h3>
+      <ul class="listaPie">
+        <li><a href="../../Acceso/indexs/quienesSomos.html" class="enlacePie">Quiénes Somos</a></li>
+        <li><a href="../../Acceso/indexs/programas.html" class="enlacePie">Programas</a></li>
+        <li><a href="../../Acceso/indexs/empresas.html" class="enlacePie">Empresas</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="subPiePagina">
+    <p>&copy; 2026 DonaTrack. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+</body>
+</html>
