@@ -9,4 +9,5 @@ import java.util.Optional;
 
 public interface EntidadBeneficiariaRepository extends JpaRepository<EntidadBeneficiaria, Long> {
     Optional<EntidadBeneficiaria> findByRazonSocial(String razonSocial);
+    Optional<EntidadBeneficiaria> findByIdUsuarioAuth(Long idUsuario);
 }

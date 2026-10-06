@@ -118,7 +118,8 @@ public class LoginService {
       case ENTIDAD_BENEFICIARIA -> List.of(
           "VER_MIS_NECESIDADES",
           "CREAR_NECESIDAD",
-          "VER_DONACIONES_ASIGNADAS"
+          "VER_DONACIONES_ASIGNADAS",
+          "CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA"
       );
       default -> List.of();
     };
