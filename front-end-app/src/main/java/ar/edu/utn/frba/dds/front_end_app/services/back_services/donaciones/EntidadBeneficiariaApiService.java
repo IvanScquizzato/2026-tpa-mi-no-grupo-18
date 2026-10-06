@@ -6,8 +6,10 @@ import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
+import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,11 +23,21 @@ public class EntidadBeneficiariaApiService {
     private static final Logger log = LoggerFactory.getLogger(EntidadBeneficiariaApiService.class);
     private final String donacionesServiceUrl;
     private final WebClient webClient;
+    private final WebApiCallerService webApiCaller;
 
     public EntidadBeneficiariaApiService(
-            @Value("${donaciones.service.url:http://localhost:8080/donaciones-service}") String donacionesServiceUrl) {
+            @Value("${donaciones.service.url:http://localhost:8080/donaciones-service}") String donacionesServiceUrl,
+            WebApiCallerService webApiCaller) {
         this.donacionesServiceUrl = donacionesServiceUrl;
         this.webClient = WebClient.builder().build();
+        this.webApiCaller = webApiCaller;
+    }
+
+    // con WebApiCallerService para que viaje el token del admin
+    public EntidadBeneficiariaDTO crear(EntidadBeneficiariaRequest request) {
+        String url = donacionesServiceUrl + "/entidades-beneficiarias";
+        log.info("Llamando a donaciones-service en: {}", url);
+        return webApiCaller.post(url, request, EntidadBeneficiariaDTO.class);
     }
 
     public EntidadBeneficiariaDTO getById(Long id) {
