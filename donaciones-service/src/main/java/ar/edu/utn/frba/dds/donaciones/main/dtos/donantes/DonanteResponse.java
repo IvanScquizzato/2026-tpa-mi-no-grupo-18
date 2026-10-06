@@ -5,10 +5,10 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeConta
 
 import java.util.List;
 
-public record  DonanteResponse (
-    Long id,
-    String nombre,
-    List<MedioDeContacto> contactos,
-    String tipo
-){
+public record DonanteResponse(
+        Long id,
+        String nombre,
+        List<MedioDeContacto> contactos,
+        String tipo
+) {
 }

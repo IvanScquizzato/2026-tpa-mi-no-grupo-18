@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.ActualizarDonacionIncen
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.CrearDonanteRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.MedioDeContactoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,7 +46,9 @@ public class IncentivosRestAdapter implements IncentivosClient {
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
                 log.warn("[IncentivosAdapter] Error servidor al enviar donacion a Incentivos (intento {}/{}): {}", intentosActuales, intentosMaximos, e.getMessage());
-                if (intentosActuales == intentosMaximos) { throw e; }
+                if (intentosActuales == intentosMaximos) {
+                    throw e;
+                }
                 try {
                     Thread.sleep(tiempoDeEspera);
                 } catch (InterruptedException ie) {
@@ -80,7 +83,9 @@ public class IncentivosRestAdapter implements IncentivosClient {
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
                 log.warn("[IncentivosAdapter] Error servidor al actualizar donacion en intento {}/{}: {}", intentosActuales, intentosMaximos, e.getMessage());
-                if (intentosActuales == intentosMaximos) { throw e; }
+                if (intentosActuales == intentosMaximos) {
+                    throw e;
+                }
                 try {
                     Thread.sleep(tiempoDeEspera);
                 } catch (InterruptedException ie) {
@@ -105,10 +110,10 @@ public class IncentivosRestAdapter implements IncentivosClient {
         int intentosActuales = 0;
         long tiempoDeEspera = 1000;
 
-        List<CrearDonanteRequest.MedioDeContactoRequest> contactosList = List.of();
+        List<MedioDeContactoRequest> contactosList = List.of();
         if (donante.contactos() != null) {
             contactosList = donante.contactos().stream()
-                    .map(c -> new CrearDonanteRequest.MedioDeContactoRequest(
+                    .map(c -> new MedioDeContactoRequest(
                             c.getTipoDeContacto() != null ? c.getTipoDeContacto().name() : null,
                             c.getValorDelContacto()
                     ))
@@ -125,7 +130,9 @@ public class IncentivosRestAdapter implements IncentivosClient {
             } catch (HttpServerErrorException e) {
                 log.warn("[IncentivosAdapter] Error 500 al enviar donante (intento {}/{}): {}", intentosActuales + 1, intentosMaximos, e.getMessage());
                 intentosActuales++;
-                if (intentosActuales == intentosMaximos) { throw e; }
+                if (intentosActuales == intentosMaximos) {
+                    throw e;
+                }
                 try {
                     Thread.sleep(tiempoDeEspera);
                 } catch (InterruptedException ie) {

@@ -22,7 +22,7 @@ public class NotificacionesEventListener {
     @RabbitListener(queues = "${donatrack.events.queues.notificaciones}")
     public void onNotificarUsuario(NotificacionDonanteEntidadDto notificacionDto) {
         log.info("Se ejecuta el listener para la cola de notificaciones");
-        List<MedioDeContactoDto> medioDeContactoDto = List.of(new MedioDeContactoDto(notificacionDto.medioDeContacto().getValor(), notificacionDto.medioDeContacto().getTipoDeContacto().toString()));
+        List<MedioDeContactoDto> medioDeContactoDto = List.of(new MedioDeContactoDto(notificacionDto.medioDeContacto().getValor(), notificacionDto.medioDeContacto().getTipo()));
         this.notificacionService.enviarNotificacionGeneral("", medioDeContactoDto, notificacionDto.mensaje());
     }
 }
