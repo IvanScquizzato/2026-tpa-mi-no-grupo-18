@@ -49,7 +49,7 @@
 
     <!-- El alta redirige a la vista dedicada -->
     <div class="accionesPrincipales">
-      <a href="registrarDonante.html" class="botonPrimario">
+      <a th:href="@{/personaAdministradora/registrarDonante}" class="botonPrimario">
         <i class="fas fa-plus" aria-hidden="true"></i> Nuevo donante
       </a>
     </div>
@@ -398,7 +398,7 @@
         <div class="accionesModalSuperior">
           <span class="contadorRepresentantes">2 representantes vinculados</span>
           <!-- El alta usa la vista dedicada -->
-          <a href="registrarRepresentante.html" class="botonOpcion">
+          <a th:href="@{/personaAdministradora/registrarRepresentante}" class="botonOpcion">
             <i class="fas fa-user-plus" aria-hidden="true"></i> Añadir representante
           </a>
         </div>
