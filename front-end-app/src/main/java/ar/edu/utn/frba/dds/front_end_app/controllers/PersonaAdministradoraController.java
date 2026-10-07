@@ -28,6 +28,7 @@ public class PersonaAdministradoraController {
   public String gestionDeDonantes(Model model) {
     List<DonanteDto> donantes = donanteApiService.getAll();
     model.addAttribute("donantes", donantes);
+    model.addAttribute("totalDonantes", donantes.size());
     model.addAttribute("titulo", "Gestión de donantes");
     model.addAttribute("vistaActual", "gestionDeDonantes");
     return "personaAdministradora/gestionDeDonantes";

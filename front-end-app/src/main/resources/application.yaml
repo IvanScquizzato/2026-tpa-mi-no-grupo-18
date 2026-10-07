@@ -6,6 +6,14 @@ spring:
     name: front-end-app
   thymeleaf:
     cache: false
+    encoding: UTF-8
+    servlet:
+      content-type: text/html;charset=UTF-8
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true
 
 auth:
   service:
