@@ -1,22 +1,22 @@
-<html th:replace="~{layout/basePersonaAdministradora :: html}">
+﻿<html th:replace="~{layout/basePersonaAdministradora :: html}">
 <main th:fragment="contenido" class="seccionPrincipal">
 
 
-  <nav class="migasPan" aria-label="Ruta de navegación">
+  <nav class="migasPan" aria-label="Ruta de navegaciÃ³n">
     <a href="/acceso/main">Inicio</a>
     <i class="fas fa-chevron-right" aria-hidden="true"></i>
-    <span class="migaActual" aria-current="page">Gestión de donantes</span>
+    <span class="migaActual" aria-current="page">GestiÃ³n de donantes</span>
   </nav>
 
   <div class="encabezadoVista">
-    <h1>Gestión de donantes</h1>
-    <p class="subtituloVista">Directorio centralizado para dar de alta, editar y dar de baja donantes, y administrar los representantes de las personas jurídicas.</p>
+    <h1>GestiÃ³n de donantes</h1>
+    <p class="subtituloVista">Directorio centralizado para dar de alta, editar y dar de baja donantes, y administrar los representantes de las personas jurÃ­dicas.</p>
   </div>
 
-  <!-- Alcance de lo que la administración puede modificar -->
+  <!-- Alcance de lo que la administraciÃ³n puede modificar -->
   <p class="avisoAlcance">
     <i class="fas fa-circle-info" aria-hidden="true"></i>
-    <span>Desde acá solo se editan los <strong>datos públicos de contacto</strong> que muestra la plataforma. Las credenciales, los datos personales y las preferencias de cada cuenta las gestiona la propia persona usuaria desde su perfil.</span>
+    <span>Desde acÃ¡ solo se editan los <strong>datos pÃºblicos de contacto</strong> que muestra la plataforma. Las credenciales, los datos personales y las preferencias de cada cuenta las gestiona la propia persona usuaria desde su perfil.</span>
   </p>
 
   <!-- ============ FILTROS Y ALTA ============ -->
@@ -33,7 +33,7 @@
         <select id="filtroTipo" name="tipo" class="selectorFiltro">
           <option value="" selected>Todos los tipos</option>
           <option value="humana">Persona humana</option>
-          <option value="juridica">Persona jurídica</option>
+          <option value="juridica">Persona jurÃ­dica</option>
         </select>
         <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
       </div>
@@ -59,167 +59,81 @@
   <section class="tarjetaTabla" aria-label="Directorio de donantes registrados">
     <div class="contenedorTabla">
       <table class="tablaDirectorio">
-        <caption class="visualmenteOculto">Listado de donantes con su documento, tipo, contacto público, estado y acciones de gestión.</caption>
+        <caption class="visualmenteOculto">Listado de donantes con su documento, tipo, contacto pÃºblico, estado y acciones de gestiÃ³n.</caption>
         <thead>
           <tr>
             <th scope="col">Documento</th>
-            <th scope="col">Nombre / Razón social</th>
+            <th scope="col">Nombre / RazÃ³n social</th>
             <th scope="col">Tipo</th>
-            <th scope="col" class="columnaContacto">Contacto público</th>
+            <th scope="col" class="columnaContacto">Contacto pÃºblico</th>
             <th scope="col">Estado</th>
             <th scope="col" class="columnaAcciones">Acciones</th>
           </tr>
         </thead>
         <tbody>
-
-          <!-- Persona humana activa -->
-          <tr>
-            <td class="celdaDocumento">DNI 30.145.876</td>
+          <tr th:each="donante : ${donantes}">
+            <!-- Como el DTO no trae documento aún, mostramos el ID temporalmente -->
+            <td class="celdaDocumento" th:text="'ID ' + ${donante.id}">ID</td>
+            
             <td class="celdaNombre">
               <div class="contenidoCelda">
-                <span class="textoPrincipal">Juan Pérez</span>
-                <span class="textoSecundario">12 donaciones registradas</span>
+                <span class="textoPrincipal" th:text="${donante.nombre}">Nombre / Razón Social</span>
+                <span class="textoSecundario">-- donaciones registradas</span>
               </div>
             </td>
-            <td><span class="etiquetaTipo">Humana</span></td>
-            <td class="celdaContacto">jperez@correo.com</td>
-            <td><span class="etiquetaEstado estadoActivo">Activo</span></td>
+            
+            <td>
+              <span class="etiquetaTipo" 
+                    th:classappend="${donante.tipo != null and #strings.containsIgnoreCase(donante.tipo, 'jur')} ? 'tipoJuridica' : ''"
+                    th:text="${donante.tipo}">Tipo</span>
+            </td>
+            
+            <td class="celdaContacto" th:text="${donante.contactos != null and !donante.contactos.isEmpty()} ? ${donante.contactos[0].valorDelContacto} : 'Sin contacto'">contacto</td>
+            
+            <!-- Estado: como pediste, no lo implementamos aún -->
+            <td><span class="etiquetaEstado">N/A</span></td>
+            
             <td class="celdaAcciones">
               <div class="grupoBotonesAccion">
-                <a href="#modalEditarDonante" class="botonAccionTabla" aria-label="Editar datos públicos de Juan Pérez" title="Editar datos públicos">
+                <a href="#modalEditarDonante" class="botonAccionTabla" title="Editar datos públicos">
                   <i class="fas fa-pen" aria-hidden="true"></i>
                 </a>
-                <a href="#modalBajaDonante" class="botonAccionTabla botonPeligro" aria-label="Dar de baja a Juan Pérez" title="Dar de baja">
-                  <i class="fas fa-user-slash" aria-hidden="true"></i>
-                </a>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Persona jurídica activa con representantes -->
-          <tr>
-            <td class="celdaDocumento">CUIT 30-71054321-9</td>
-            <td class="celdaNombre">
-              <div class="contenidoCelda">
-                <span class="textoPrincipal">Supermercado La Familia</span>
-                <span class="textoSecundario">2 representantes · 8 donaciones registradas</span>
-              </div>
-            </td>
-            <td><span class="etiquetaTipo tipoJuridica">Jurídica</span></td>
-            <td class="celdaContacto">contacto@lafamilia.com</td>
-            <td><span class="etiquetaEstado estadoActivo">Activo</span></td>
-            <td class="celdaAcciones">
-              <div class="grupoBotonesAccion">
-                <a href="#modalEditarDonante" class="botonAccionTabla" aria-label="Editar datos públicos de Supermercado La Familia" title="Editar datos públicos">
-                  <i class="fas fa-pen" aria-hidden="true"></i>
-                </a>
-                <a href="#modalRepresentantes" class="botonAccionTabla botonDestacado" aria-label="Gestionar representantes de Supermercado La Familia" title="Gestionar representantes">
+                <!-- El botón de gestionar representantes se muestra solo para personas jurídicas -->
+                <a href="#modalRepresentantes" class="botonAccionTabla botonDestacado" title="Gestionar representantes" 
+                   th:if="${donante.tipo != null and #strings.containsIgnoreCase(donante.tipo, 'jur')}">
                   <i class="fas fa-users" aria-hidden="true"></i>
                 </a>
-                <a href="#modalBajaDonante" class="botonAccionTabla botonPeligro" aria-label="Dar de baja a Supermercado La Familia" title="Dar de baja">
+                <a href="#modalBajaDonante" class="botonAccionTabla botonPeligro" title="Dar de baja">
                   <i class="fas fa-user-slash" aria-hidden="true"></i>
                 </a>
               </div>
             </td>
           </tr>
-
-          <!-- Persona jurídica activa sin representantes cargados -->
-          <tr>
-            <td class="celdaDocumento">CUIT 30-70998112-4</td>
-            <td class="celdaNombre">
-              <div class="contenidoCelda">
-                <span class="textoPrincipal">Panadería El Trigal</span>
-                <span class="textoSecundario">Sin representantes · 2 donaciones registradas</span>
-              </div>
-            </td>
-            <td><span class="etiquetaTipo tipoJuridica">Jurídica</span></td>
-            <td class="celdaContacto">hola@eltrigal.com</td>
-            <td><span class="etiquetaEstado estadoActivo">Activo</span></td>
-            <td class="celdaAcciones">
-              <div class="grupoBotonesAccion">
-                <a href="#modalEditarDonante" class="botonAccionTabla" aria-label="Editar datos públicos de Panadería El Trigal" title="Editar datos públicos">
-                  <i class="fas fa-pen" aria-hidden="true"></i>
-                </a>
-                <a href="#modalRepresentantes" class="botonAccionTabla botonDestacado" aria-label="Gestionar representantes de Panadería El Trigal" title="Gestionar representantes">
-                  <i class="fas fa-users" aria-hidden="true"></i>
-                </a>
-                <a href="#modalBajaDonante" class="botonAccionTabla botonPeligro" aria-label="Dar de baja a Panadería El Trigal" title="Dar de baja">
-                  <i class="fas fa-user-slash" aria-hidden="true"></i>
-                </a>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Persona humana activa -->
-          <tr>
-            <td class="celdaDocumento">DNI 28.900.431</td>
-            <td class="celdaNombre">
-              <div class="contenidoCelda">
-                <span class="textoPrincipal">María López</span>
-                <span class="textoSecundario">9 donaciones registradas</span>
-              </div>
-            </td>
-            <td><span class="etiquetaTipo">Humana</span></td>
-            <td class="celdaContacto">marialopez@correo.com</td>
-            <td><span class="etiquetaEstado estadoActivo">Activo</span></td>
-            <td class="celdaAcciones">
-              <div class="grupoBotonesAccion">
-                <a href="#modalEditarDonante" class="botonAccionTabla" aria-label="Editar datos públicos de María López" title="Editar datos públicos">
-                  <i class="fas fa-pen" aria-hidden="true"></i>
-                </a>
-                <a href="#modalBajaDonante" class="botonAccionTabla botonPeligro" aria-label="Dar de baja a María López" title="Dar de baja">
-                  <i class="fas fa-user-slash" aria-hidden="true"></i>
-                </a>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Donante dado de baja (baja lógica): solo se puede reactivar -->
-          <tr class="filaInactiva">
-            <td class="celdaDocumento">CUIT 33-65487921-9</td>
-            <td class="celdaNombre">
-              <div class="contenidoCelda">
-                <span class="textoPrincipal">Tech Solutions S.A.</span>
-                <span class="textoSecundario">Baja del 02/03/2026 · Historial conservado</span>
-              </div>
-            </td>
-            <td><span class="etiquetaTipo tipoJuridica">Jurídica</span></td>
-            <td class="celdaContacto">info@techsol.com</td>
-            <td><span class="etiquetaEstado estadoInactivo">Dado de baja</span></td>
-            <td class="celdaAcciones">
-              <div class="grupoBotonesAccion">
-                <a href="#" class="botonAccionTabla botonReactivar" aria-label="Reactivar a Tech Solutions S.A.">
-                  <i class="fas fa-rotate-left" aria-hidden="true"></i> Reactivar
-                </a>
-              </div>
-            </td>
-          </tr>
-
         </tbody>
       </table>
     </div>
 
-    <!-- Estado vacío: se muestra cuando los filtros no arrojan resultados -->
+    <!-- Estado vacÃ­o: se muestra cuando los filtros no arrojan resultados -->
     <div class="estadoVacio">
       <i class="fas fa-user-slash" aria-hidden="true"></i>
       <p>No encontramos donantes que coincidan con los filtros aplicados.</p>
     </div>
 
-    <!-- Paginación (10 donantes por página) -->
+    <!-- PaginaciÃ³n (10 donantes por pÃ¡gina) -->
     <div class="barraPaginacion">
       <p class="textoPaginacion">Mostrando <strong>1-5</strong> de <strong>24</strong> donantes</p>
-      <nav aria-label="Paginación del directorio de donantes">
+      <nav aria-label="PaginaciÃ³n del directorio de donantes">
         <ul class="listaPaginacion">
           <li>
             <span class="enlacePagina enlacePaginaDeshabilitada" aria-disabled="true">
               <i class="fas fa-chevron-left" aria-hidden="true"></i>
             </span>
           </li>
-          <li><a href="#" class="enlacePagina enlacePaginaActiva" aria-current="page" aria-label="Página 1">1</a></li>
-          <li><a href="#" class="enlacePagina" aria-label="Página 2">2</a></li>
-          <li><a href="#" class="enlacePagina" aria-label="Página 3">3</a></li>
+          <li><a href="#" class="enlacePagina enlacePaginaActiva" aria-current="page" aria-label="PÃ¡gina 1">1</a></li>
+          <li><a href="#" class="enlacePagina" aria-label="PÃ¡gina 2">2</a></li>
+          <li><a href="#" class="enlacePagina" aria-label="PÃ¡gina 3">3</a></li>
           <li>
-            <a href="#" class="enlacePagina" aria-label="Página siguiente">
+            <a href="#" class="enlacePagina" aria-label="PÃ¡gina siguiente">
               <i class="fas fa-chevron-right" aria-hidden="true"></i>
             </a>
           </li>
@@ -229,18 +143,18 @@
   </section>
 
   <!-- ======================================================================
-       MODAL 1: EDITAR DATOS PÚBLICOS DEL DONANTE
+       MODAL 1: EDITAR DATOS PÃšBLICOS DEL DONANTE
        ====================================================================== -->
   <div class="capaModal" id="modalEditarDonante" role="dialog" aria-modal="true" aria-labelledby="tituloModalEditarDonante">
-    <a href="#" class="fondoModal" aria-label="Cerrar edición de donante" tabindex="-1"></a>
+    <a href="#" class="fondoModal" aria-label="Cerrar ediciÃ³n de donante" tabindex="-1"></a>
 
     <div class="contenidoModal">
       <header class="cabeceraModal">
         <div class="titulosModal">
-          <h2 class="tituloModal" id="tituloModalEditarDonante">Editar datos públicos</h2>
+          <h2 class="tituloModal" id="tituloModalEditarDonante">Editar datos pÃºblicos</h2>
           <p class="subtituloModalInfo">Supermercado La Familia (CUIT 30-71054321-9)</p>
         </div>
-        <a href="#" class="botonCerrarModal" aria-label="Cerrar edición de donante">
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar ediciÃ³n de donante">
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </a>
       </header>
@@ -248,7 +162,7 @@
       <form class="formularioModal" id="formularioEditarDonante">
         <div class="cuerpoModal">
 
-          <!-- Datos que la administración no puede tocar -->
+          <!-- Datos que la administraciÃ³n no puede tocar -->
           <div class="bloqueSoloLectura">
             <div class="datoSoloLectura">
               <span class="etiquetaSoloLectura"><i class="fas fa-lock" aria-hidden="true"></i> Documento</span>
@@ -256,7 +170,7 @@
             </div>
             <div class="datoSoloLectura">
               <span class="etiquetaSoloLectura"><i class="fas fa-lock" aria-hidden="true"></i> Tipo de donante</span>
-              <span class="valorSoloLectura">Persona jurídica</span>
+              <span class="valorSoloLectura">Persona jurÃ­dica</span>
             </div>
             <div class="datoSoloLectura">
               <span class="etiquetaSoloLectura"><i class="fas fa-lock" aria-hidden="true"></i> Alta en el sistema</span>
@@ -269,7 +183,7 @@
           </div>
 
           <div class="grupoCampo">
-            <label class="etiquetaCampo" for="nombrePublicoDonante">Nombre / Razón social *</label>
+            <label class="etiquetaCampo" for="nombrePublicoDonante">Nombre / RazÃ³n social *</label>
             <input type="text" id="nombrePublicoDonante" name="nombrePublicoDonante" class="campoTexto" value="Supermercado La Familia" required>
             <span class="textoAyuda">Es el nombre que ven las entidades beneficiarias y el que aparece en el ranking.</span>
           </div>
@@ -284,7 +198,7 @@
             </div>
 
             <div class="grupoCampo">
-              <label class="etiquetaCampo" for="telefonoPublicoDonante">Teléfono de contacto</label>
+              <label class="etiquetaCampo" for="telefonoPublicoDonante">TelÃ©fono de contacto</label>
               <div class="cajaCampoIcono">
                 <i class="fas fa-phone iconoCampo" aria-hidden="true"></i>
                 <input type="tel" id="telefonoPublicoDonante" name="telefonoPublicoDonante" class="campoTexto campoConIcono" value="11 4567-8901">
@@ -304,13 +218,13 @@
             <label class="etiquetaInterruptor" for="visibleRanking">
               <input type="checkbox" id="visibleRanking" name="visibleRanking" class="checkboxOculto" checked>
               <span class="interruptorVisual" aria-hidden="true"></span>
-              <span>Mostrar en el ranking público de donantes</span>
+              <span>Mostrar en el ranking pÃºblico de donantes</span>
             </label>
           </div>
 
           <p class="notaModal">
             <i class="fas fa-shield-halved" aria-hidden="true"></i>
-            <span>Los cambios afectan solo a la información pública del perfil. La persona usuaria conserva el acceso a su cuenta y puede volver a editar estos datos.</span>
+            <span>Los cambios afectan solo a la informaciÃ³n pÃºblica del perfil. La persona usuaria conserva el acceso a su cuenta y puede volver a editar estos datos.</span>
           </p>
 
         </div>
@@ -326,7 +240,7 @@
   </div>
 
   <!-- ======================================================================
-       MODAL 2: BAJA LÓGICA DEL DONANTE
+       MODAL 2: BAJA LÃ“GICA DEL DONANTE
        ====================================================================== -->
   <div class="capaModal" id="modalBajaDonante" role="dialog" aria-modal="true" aria-labelledby="tituloModalBajaDonante">
     <a href="#" class="fondoModal" aria-label="Cancelar la baja del donante" tabindex="-1"></a>
@@ -345,10 +259,10 @@
       <form class="formularioModal" id="formularioBajaDonante">
         <div class="cuerpoModal cuerpoConfirmacion">
           <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-slash"></i></span>
-          <p class="textoConfirmacion">¿Confirmás la baja de <strong>Supermercado La Familia</strong>?</p>
+          <p class="textoConfirmacion">Â¿ConfirmÃ¡s la baja de <strong>Supermercado La Familia</strong>?</p>
           <p class="detalleConfirmacion">
-            Es una <strong>baja lógica</strong>: el donante deja de aparecer en los listados y no podrá recibir nuevas donaciones,
-            pero su historial y sus donaciones ya registradas se conservan. Podés reactivarlo cuando quieras.
+            Es una <strong>baja lÃ³gica</strong>: el donante deja de aparecer en los listados y no podrÃ¡ recibir nuevas donaciones,
+            pero su historial y sus donaciones ya registradas se conservan. PodÃ©s reactivarlo cuando quieras.
           </p>
 
           <div class="grupoCampo">
@@ -357,7 +271,7 @@
               <select id="motivoBaja" name="motivoBaja" class="selectorFiltro">
                 <option value="solicitud" selected>A pedido del donante</option>
                 <option value="inactividad">Inactividad prolongada</option>
-                <option value="datosInvalidos">Datos de contacto inválidos</option>
+                <option value="datosInvalidos">Datos de contacto invÃ¡lidos</option>
                 <option value="duplicado">Registro duplicado</option>
                 <option value="otro">Otro</option>
               </select>
@@ -378,7 +292,7 @@
   </div>
 
   <!-- ======================================================================
-       MODAL 3: REPRESENTANTES (solo para personas jurídicas)
+       MODAL 3: REPRESENTANTES (solo para personas jurÃ­dicas)
        ====================================================================== -->
   <div class="capaModal" id="modalRepresentantes" role="dialog" aria-modal="true" aria-labelledby="tituloModalRepresentantes">
     <a href="#" class="fondoModal" aria-label="Cerrar panel de representantes" tabindex="-1"></a>
@@ -399,7 +313,7 @@
           <span class="contadorRepresentantes">2 representantes vinculados</span>
           <!-- El alta usa la vista dedicada -->
           <a th:href="@{/personaAdministradora/registrarRepresentante}" class="botonOpcion">
-            <i class="fas fa-user-plus" aria-hidden="true"></i> Añadir representante
+            <i class="fas fa-user-plus" aria-hidden="true"></i> AÃ±adir representante
           </a>
         </div>
 
@@ -407,14 +321,14 @@
           <li class="itemRepresentante">
             <span class="avatarRepresentante" aria-hidden="true">LM</span>
             <div class="datosRepresentante">
-              <span class="nombreRepresentante">Laura Martínez</span>
-              <span class="contactoRepresentante">laura@lafamilia.com · 11 4567-8901</span>
+              <span class="nombreRepresentante">Laura MartÃ­nez</span>
+              <span class="contactoRepresentante">laura@lafamilia.com Â· 11 4567-8901</span>
             </div>
             <div class="accionesItemRepresentante">
-              <a href="#modalEditarRepresentante" class="botonAccionTabla" aria-label="Editar datos de Laura Martínez" title="Editar">
+              <a href="#modalEditarRepresentante" class="botonAccionTabla" aria-label="Editar datos de Laura MartÃ­nez" title="Editar">
                 <i class="fas fa-pen" aria-hidden="true"></i>
               </a>
-              <a href="#modalQuitarRepresentante" class="botonAccionTabla botonPeligro" aria-label="Quitar a Laura Martínez como representante" title="Quitar">
+              <a href="#modalQuitarRepresentante" class="botonAccionTabla botonPeligro" aria-label="Quitar a Laura MartÃ­nez como representante" title="Quitar">
                 <i class="fas fa-user-minus" aria-hidden="true"></i>
               </a>
             </div>
@@ -423,14 +337,14 @@
           <li class="itemRepresentante">
             <span class="avatarRepresentante" aria-hidden="true">RS</span>
             <div class="datosRepresentante">
-              <span class="nombreRepresentante">Roberto Sánchez</span>
-              <span class="contactoRepresentante">roberto@lafamilia.com · 11 9876-5432</span>
+              <span class="nombreRepresentante">Roberto SÃ¡nchez</span>
+              <span class="contactoRepresentante">roberto@lafamilia.com Â· 11 9876-5432</span>
             </div>
             <div class="accionesItemRepresentante">
-              <a href="#modalEditarRepresentante" class="botonAccionTabla" aria-label="Editar datos de Roberto Sánchez" title="Editar">
+              <a href="#modalEditarRepresentante" class="botonAccionTabla" aria-label="Editar datos de Roberto SÃ¡nchez" title="Editar">
                 <i class="fas fa-pen" aria-hidden="true"></i>
               </a>
-              <a href="#modalQuitarRepresentante" class="botonAccionTabla botonPeligro" aria-label="Quitar a Roberto Sánchez como representante" title="Quitar">
+              <a href="#modalQuitarRepresentante" class="botonAccionTabla botonPeligro" aria-label="Quitar a Roberto SÃ¡nchez como representante" title="Quitar">
                 <i class="fas fa-user-minus" aria-hidden="true"></i>
               </a>
             </div>
@@ -439,7 +353,7 @@
 
         <p class="notaModal">
           <i class="fas fa-circle-info" aria-hidden="true"></i>
-          <span>Los representantes son el contacto operativo de la entidad. Quitar uno no elimina su cuenta personal ni las donaciones que gestionó.</span>
+          <span>Los representantes son el contacto operativo de la entidad. Quitar uno no elimina su cuenta personal ni las donaciones que gestionÃ³.</span>
         </p>
       </div>
 
@@ -459,7 +373,7 @@
       <header class="cabeceraModal">
         <div class="titulosModal">
           <h2 class="tituloModal" id="tituloModalEditarRepresentante">Editar representante</h2>
-          <p class="subtituloModalInfo">Laura Martínez · Supermercado La Familia</p>
+          <p class="subtituloModalInfo">Laura MartÃ­nez Â· Supermercado La Familia</p>
         </div>
         <a href="#modalRepresentantes" class="botonCerrarModal" aria-label="Volver al panel de representantes">
           <i class="fas fa-xmark" aria-hidden="true"></i>
@@ -476,7 +390,7 @@
 
             <div class="grupoCampo">
               <label class="etiquetaCampo" for="apellidoRepresentanteEditar">Apellido *</label>
-              <input type="text" id="apellidoRepresentanteEditar" name="apellidoRepresentante" class="campoTexto" value="Martínez" required>
+              <input type="text" id="apellidoRepresentanteEditar" name="apellidoRepresentante" class="campoTexto" value="MartÃ­nez" required>
             </div>
           </div>
 
@@ -489,7 +403,7 @@
           </div>
 
           <div class="grupoCampo">
-            <label class="etiquetaCampo" for="telefonoRepresentanteEditar">Teléfono de contacto *</label>
+            <label class="etiquetaCampo" for="telefonoRepresentanteEditar">TelÃ©fono de contacto *</label>
             <div class="cajaCampoIcono">
               <i class="fas fa-phone iconoCampo" aria-hidden="true"></i>
               <input type="tel" id="telefonoRepresentanteEditar" name="telefonoRepresentante" class="campoTexto campoConIcono" value="11 4567-8901" required>
@@ -531,7 +445,7 @@
 
       <div class="cuerpoModal cuerpoConfirmacion">
         <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-minus"></i></span>
-        <p class="textoConfirmacion">¿Quitás a <strong>Laura Martínez</strong> como representante?</p>
+        <p class="textoConfirmacion">Â¿QuitÃ¡s a <strong>Laura MartÃ­nez</strong> como representante?</p>
         <p class="detalleConfirmacion">
           Deja de figurar como contacto de la entidad y pierde los permisos para gestionar sus donaciones.
           Su cuenta personal y el historial de la entidad no se modifican.
