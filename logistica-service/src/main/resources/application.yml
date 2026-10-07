@@ -17,6 +17,10 @@ donatrack:
   events:
     exchange: eventos
     routing-keys:
+      notificacion:
+        critica: notificacion.critica
+        general: notificacion.general
+        bulk: notificacion.bulk
       inicio-ruta: inicio.ruta
       cambio-evento: cambio.evento
       entrega-exito: entrega.exito

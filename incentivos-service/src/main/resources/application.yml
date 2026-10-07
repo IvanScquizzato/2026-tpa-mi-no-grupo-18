@@ -24,3 +24,12 @@ server:
 n8n:
   webhook:
     url: ${N8N_WEBHOOK_URL:http://localhost:9999/dummy-endpoint}
+
+donatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      notificacion:
+        critica: notificacion.critica
+        general: notificacion.general
+        bulk: notificacion.bulk
