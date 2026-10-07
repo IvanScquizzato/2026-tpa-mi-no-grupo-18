@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Representante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.TipoEntidad;
@@ -68,6 +69,14 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   public EntidadBeneficiariaResponse findById(Long id){
     return this.mapearEntidadResponse(this.obtenerEntidad(id));
   }
+
+  @Override
+  public EntidadBeneficiariaResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth) {
+    EntidadBeneficiaria entidad = entidadBeneficiariaRepository.findByIdUsuarioAuth(idUsuarioAuth)
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante para el usuario de autenticación con id " + idUsuarioAuth));
+    return this.mapearEntidadResponse(entidad);
+  }
+
   @Override
   public List<NecesidadDto> findNecesidadesByIdEntidad(Long idEntidad){
     return this.obtenerEntidad(idEntidad).getNecesidades().stream().map(this::mapearNecesidad).toList();

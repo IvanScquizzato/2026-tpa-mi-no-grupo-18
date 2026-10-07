@@ -223,6 +223,7 @@ public class DataInitializer {
                     donacionLeche.asignarNecesidad(necesidadLeche);
                     System.out.println(donacionLeche);
                     entidad.agregarDonacion(donacionLeche);
+                    entidad.setIdUsuarioAuth(3L);
                     // Ojo: nada de entidadBeneficiariaRepository.save(entidad) aca. Dentro de la
                     // transaccion "entidad" esta managed, sus cambios se flushean solos, y save()
                     // sobre una entidad managed hace merge(), que COPIA el grafo: persistiria

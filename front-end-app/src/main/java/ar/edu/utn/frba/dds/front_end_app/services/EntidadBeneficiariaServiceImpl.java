@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
 import java.time.Duration;
@@ -30,8 +31,13 @@ public class EntidadBeneficiariaServiceImpl {
   public List<NecesidadDTO> getNecesidadesByIdEntidad(Long idEntidad){
     return entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
   }
-  public NecesidadDTO getNecesidadById(Long idNecesidad){
-    return entidadBeneficiariaApiService.getNecesidadById(idNecesidad);
+  public NecesidadDTO getNecesidadById(Long idEntidad, Long idNecesidad){
+    List<NecesidadDTO> necesidades = entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
+    NecesidadDTO necesidad = entidadBeneficiariaApiService.getNecesidadById(idNecesidad);
+    if (necesidades.stream().noneMatch(n -> n.id().equals(necesidad.id()))){
+      throw new UnauthorizedException("Solo puede ver sus necesidades.");
+    }
+    return necesidad;
   }
   public List<SubcategoriaResponse> getSubcategorias(Long categoriaId){
     return entidadBeneficiariaApiService.getSubcategorias(categoriaId);
@@ -90,6 +96,9 @@ public class EntidadBeneficiariaServiceImpl {
   }
   public List<DonacionResponse> getDonacionesByIdEntidad(Long entidadId){
     return entidadBeneficiariaApiService.getDonacionesByIdEntidad(entidadId);
+  }
+  public Long getEntidadIdByUsuarioId(Long usuarioId){
+    return entidadBeneficiariaApiService.obtenerPorIdUsuarioAuth(usuarioId).id();
   }
   private boolean esPeriodoISO8601Valido(String texto) {
     if (texto == null || texto.isEmpty()) {

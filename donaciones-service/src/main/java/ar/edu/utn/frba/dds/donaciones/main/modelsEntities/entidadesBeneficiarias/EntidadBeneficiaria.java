@@ -44,6 +44,10 @@ public class EntidadBeneficiaria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_entidadBeneficiaria")
     private Long id;
+
+    @Column(name = "id_usuario_auth")
+    private Long idUsuarioAuth;
+
     @Column(name = "razonSocial", nullable = false)
     private String razonSocial;
 

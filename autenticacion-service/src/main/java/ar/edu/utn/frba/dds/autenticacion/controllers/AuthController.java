@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.autenticacion.services.LoginService;
 import ar.edu.utn.frba.dds.common.security.JwtUtil;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -82,7 +83,11 @@ public class AuthController {
       TokenResponse response = new TokenResponse(newAccessToken, request.refreshToken());
 
       return ResponseEntity.ok(response);
-    } catch (Exception e) {
+    }
+    catch (ExpiredJwtException e) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build(); // <-- Esto devuelve un 401
+    }
+    catch (Exception e) {
       return ResponseEntity.badRequest().build();
     }
   }

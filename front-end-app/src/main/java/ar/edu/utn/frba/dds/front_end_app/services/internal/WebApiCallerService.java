@@ -2,7 +2,9 @@ package ar.edu.utn.frba.dds.front_end_app.services.internal;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.AuthResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.RefreshTokenDTO;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.ExpiredTokenException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -162,7 +164,13 @@ public class WebApiCallerService {
       // Actualizar tokens en sesión
       updateTokensInSession(response.accessToken(), response.refreshToken());
       return response;
-    } catch (Exception e) {
+    }
+    catch (WebClientResponseException.Unauthorized e) {
+      // Cayó acá porque el auth service devolvió un 401
+      System.out.println("El refresh token expiró (Error 401). Hay que desloguear al usuario.");
+      throw new ExpiredTokenException("El refresh token expiró");
+    }
+    catch (Exception e) {
       throw new RuntimeException("Error al refrescar token: " + e.getMessage(), e);
     }
   }
