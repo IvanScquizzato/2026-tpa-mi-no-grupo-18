@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.notificacion.main.controllers.dtos;
 
+import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
 import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,6 +14,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NotificacionRequestDto {
+    private Long idDestinatarioOrigen;
+    private TipoDestinatario tipoDestinatario;
     private String nombre;
     private String mensaje;
     private List<MedioDeContactoDto> contactos;

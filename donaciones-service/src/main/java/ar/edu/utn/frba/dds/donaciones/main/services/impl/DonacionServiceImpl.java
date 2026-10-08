@@ -1,28 +1,27 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
+import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
-import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
-import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.events.NotificarUsuarioEventPublisher;
-import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDto;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDtoSalida;
-import ar.edu.utn.frba.dds.donaciones.main.events.dtos.MensajeDonanteDto;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.EstadoDeBienNoPerecedero;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.SegmentadorDeFormularioDonacion;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.*;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Juridica;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
@@ -31,412 +30,376 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.matcheadorDonaciones.M
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Foto;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 @Transactional(readOnly = true)
 public class DonacionServiceImpl implements DonacionService {
-  private final DonacionRepository donacionRepository;
-  private final DonanteService donanteService;
-  private final EntidadBeneficiariaService entidadBeneficiariaService;
-  private final SubcategoriaService subcategoriaService;
-  private final SugerenciaMatchRepository sugerenciaMatchRepository;
-  private final IncentivosClient incentivosClient;
-  private final NotificacionClient notificacionClient;
-  private final LogisticaClient logisticaClient;
-  private final NotificarUsuarioEventPublisher notificarUsuarioEventPublisher;
+    private final DonacionRepository donacionRepository;
+    private final DonanteService donanteService;
+    private final EntidadBeneficiariaService entidadBeneficiariaService;
+    private final SubcategoriaService subcategoriaService;
+    private final SugerenciaMatchRepository sugerenciaMatchRepository;
+    private final IncentivosClient incentivosClient;
+    private final NotificacionClient notificacionClient;
+    private final LogisticaClient logisticaClient;
+    private final NotificarUsuarioEventPublisher notificarUsuarioEventPublisher;
 
-  public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher) {
-    this.donacionRepository = donacionRepository;
-    this.donanteService = donanteService;
-    this.entidadBeneficiariaService = entidadBeneficiariaService;
-    this.subcategoriaService = subcategoriaService;
-    this.sugerenciaMatchRepository = sugerenciaMatchRepository;
-    this.incentivosClient = incentivosClient;
-    this.notificacionClient = notificacionClient;
-    this.logisticaClient = logisticaClient;
-    this.notificarUsuarioEventPublisher = notificarUsuarioEventPublisher;
-  }
-
-  @Override
-  public List<DonacionResponse> obtenerTodas(){
-    return donacionRepository.findAll().stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
-  }
-
-  public DonacionResponse mapearDonacionResponse(Donacion donacion){
-    List<BienResponse> bienesResponse = this.mapearBienes(donacion.getBienes());
-
-    EstadoDeUnaDonacion ultimoEstado = donacion.getEstadosDeDonaciones().getLast();
-    TipoDeEstado estadoResponse = ultimoEstado.getTipo();
-    LocalDate fechaUltimaActualizacion = ultimoEstado.getFecha();
-
-    return new DonacionResponse(
-        donacion.getId(),
-        bienesResponse,
-        bienesResponse.stream().mapToDouble(BienResponse::cantidad).sum(),
-        donacion.getDescripcionGeneral(),
-        estadoResponse,
-        fechaUltimaActualizacion,
-        this.mapearSubcategoria(donacion.getSubcategoria()),
-        donacion.getNecesidad() != null ? donacion.getNecesidad().getId() : null,
-        donacion.getPeriodo() != null ? donacion.getPeriodo().getId() : null
-    );
-  }
-  private SubcategoriaResponse mapearSubcategoria(Subcategoria subcategoria){
-    return new SubcategoriaResponse(
-        subcategoria.getId(),
-        subcategoria.getNombre(),
-        subcategoria.getCategoria().getId(),
-        subcategoria.getCategoria().getNombre(),
-        subcategoria.getUnidadDeMedida()
-    );
-  }
-  private List<BienResponse> mapearBienes(List<Bien> bienes) {
-    return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad(), bien.getDescripcion())).collect(Collectors.toList());
-  }
-
-  @Override
-  public List<DonacionResponse> obtenerDonaciones(Long id){
-    //Validamos que el donante exista antes de buscar sus donaciones
-    this.donanteService.obtenerDonante(id);
-    return donacionRepository.findByIdDonante(id).stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
-  }
-
-  @Override
-  public List<DonacionResponse> obtenerPorIdNecesidad(Long idNecesidad) {
-    return donacionRepository.getByNecesidad_id(idNecesidad).stream().map(this::mapearDonacionResponse).toList();
-  }
-
-
-  @Override
-  @Transactional
-  public List<DonacionResponse> crearDonacion(CrearDonacionRequest request){
-
-    this.donanteService.obtenerDonante(request.idDonante());
-
-    List<Bien> bienes = request.bienes().stream()
-        .map(this::mapearBien)
-        .collect(Collectors.toList());
-
-    SegmentadorDeFormularioDonacion segmentador = new SegmentadorDeFormularioDonacion();
-    List<Donacion> donaciones = segmentador.segmentar(bienes);
-
-    donaciones.forEach(donacion -> {
-      donacion.setIdDonante(request.idDonante());
-      donacion.setDescripcionGeneral(request.descripcionGeneral());
-      Donacion guardada = this.donacionRepository.save(donacion);
-
-      String subcategoriaNombre = donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría";
-      String categoriaNombre = (donacion.getSubcategoria() != null && donacion.getSubcategoria().getCategoria() != null)
-              ? donacion.getSubcategoria().getCategoria().getNombre()
-              : "Sin categoría";
-
-      this.incentivosClient.agregarDonacion(
-              guardada.getId(),
-              request.idDonante(),
-              donacion.getCantidad(),
-              subcategoriaNombre,
-              categoriaNombre,
-              donacion.getFechaDeCreacion(),
-              null
-      );
-    });
-
-    return donaciones.stream()
-        .map(this::mapearDonacionResponse)
-        .collect(Collectors.toList());
-  }
-
-  @Override
-  @Transactional
-  public DonacionResponse actualizarEstado(Long id, CambiarEstadoRequest request) {
-    Donacion donacion = donacionRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
-
-    TipoDeEstado nuevoTipo = TipoDeEstado.valueOf(request.nuevoEstado().toUpperCase());
-
-    if(!donacion.puedeCambiarDeEstado(nuevoTipo)){
-      throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + nuevoTipo);
+    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher) {
+        this.donacionRepository = donacionRepository;
+        this.donanteService = donanteService;
+        this.entidadBeneficiariaService = entidadBeneficiariaService;
+        this.subcategoriaService = subcategoriaService;
+        this.sugerenciaMatchRepository = sugerenciaMatchRepository;
+        this.incentivosClient = incentivosClient;
+        this.notificacionClient = notificacionClient;
+        this.logisticaClient = logisticaClient;
+        this.notificarUsuarioEventPublisher = notificarUsuarioEventPublisher;
     }
 
-    EstadoDeUnaDonacion nuevoEstado = new EstadoDeUnaDonacion(
-        nuevoTipo,
-        request.fechaNuevoEstado() != null ? request.fechaNuevoEstado() : LocalDate.now(),
-        request.motivo(),
-        request.autorDelCambio()
-    );
-
-    donacion.agregarEstado(nuevoEstado);
-
-    if (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA) {
-      if (donacion.getNecesidad() != null) {
-        EntidadBeneficiaria entidad = donacion.getNecesidad().getEntidadBeneficiaria();
-        donacion.desasignar();
-        if (entidad != null) {
-          this.entidadBeneficiariaService.guardarEntidad(entidad);
-        }
-      }
+    @Override
+    public List<DonacionResponse> obtenerTodas() {
+        return donacionRepository.findAll().stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
     }
 
-    this.donacionRepository.save(donacion);
-    return this.mapearDonacionResponse(donacion);
-  }
+    public DonacionResponse mapearDonacionResponse(Donacion donacion) {
+        List<BienResponse> bienesResponse = this.mapearBienes(donacion.getBienes());
 
-  private Bien mapearBien(BienRequest request){
-    Bien bien = new Bien();
-    bien.setNombre(request.nombre());
-    bien.setDescripcion(request.descripcion());
-    bien.setCantidad(request.cantidad());
+        EstadoDeUnaDonacion ultimoEstado = donacion.getEstadosDeDonaciones().getLast();
+        TipoDeEstado estadoResponse = ultimoEstado.getTipo();
+        LocalDate fechaUltimaActualizacion = ultimoEstado.getFecha();
 
-    // Subcategoría y Unidad
-    if (request.subcategoriaId() != null) {
-      Subcategoria sub = this.subcategoriaService.buscarEntidadPorId(request.subcategoriaId());
-      bien.setSubcategoria(sub);
-      bien.setUnidadDeMedida(sub.getUnidadDeMedida());
-    } else if (request.unidadDeMedida() != null) {
-      bien.setUnidadDeMedida(request.unidadDeMedida());
-    }
-
-    //Foto
-    if (request.urlFoto() != null) {
-      bien.setFoto(new Foto(request.urlFoto(), "Foto de " + request.nombre()));
-    }
-
-    // Estado
-    if (request.estado() != null) {
-      if (request.estado().equalsIgnoreCase("NUEVO")) {
-        bien.setEstado(EstadoDeBienNoPerecedero.NUEVO);
-      } else {
-        bien.setEstado(EstadoDeBienNoPerecedero.USADO);
-      }
-    }
-
-    // Vencimiento
-    if (request.fechaVencimiento() != null) {
-      bien.setFechaVencimiento(request.fechaVencimiento());
-    }
-
-    return bien;
-  }
-
-  @Override
-  @Transactional
-  public void eliminarDonacion(Long id){
-    this.donacionRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
-    this.donacionRepository.deleteById(id);
-  }
-
-@Override
-public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion(){
-  return this.sugerenciaMatchRepository.findAll().stream()
-          .map(this::mapearSugerenciaResponse)
-          .collect(Collectors.toList());
-}
-  private SugerenciaMatchResponse mapearSugerenciaResponse(MatcheoSugerido sugerencia) {
-    return new SugerenciaMatchResponse(
-            sugerencia.getId(),
-            sugerencia.getDonacion().getId(),
-            this.mapeoNecesidades(sugerencia.getNecesidadesSugeridas()),
-            sugerencia.getYaFueSeleccionadoPorElAdministrador()
-    );
-  }
-  private List<NecesidadDto> mapeoNecesidades(List<Necesidad> necesidadesSugeridas) {
-    return necesidadesSugeridas.stream().map(necesidad -> {
-      return new NecesidadDto(
-              necesidad.getId(),
-              necesidad.getSubcategoria() != null ? this.mapearSubcategoria( necesidad.getSubcategoria()) : null,
-              necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().obtenerNombre() : null,
-              necesidad.getCantidad(),
-              necesidad.getCantidadDonada(),
-              necesidad.getPeriodoCorrespondiente(),
-              necesidad.getInicioRecurrencia(),
-              necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null),
-              this.calcularTiempoRestante(necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null)),
-              necesidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList(),
-              this.mapearPeriodos(necesidad.getHistorialPeriodos())
-      );
-    }).collect(Collectors.toList());
-  }
-  public String calcularTiempoRestante(LocalDate fechaFutura) {
-    if(fechaFutura == null){
-      return null;
-    }
-    // Obtenemos el momento actual (fecha y hora)
-    LocalDateTime ahora = LocalDateTime.now();
-
-    // Convertimos el LocalDate a LocalDateTime asumiendo que es a las 00:00 de ese día
-    LocalDateTime fechaFuturaConHora = fechaFutura.atStartOfDay();
-
-    Duration duracion = Duration.between(ahora, fechaFuturaConHora);
-
-    // Validamos que la fecha no haya pasado ya
-    if (duracion.isNegative() || duracion.isZero()) {
-      return "Reinicia en 0 segundos";
-    }
-
-    long dias = duracion.toDays();
-    long horas = duracion.toHours();
-    long segundos = duracion.getSeconds();
-
-    if (dias >= 1) {
-      return "Reinicia en " + dias + (dias == 1 ? " día" : " días");
-    } else if (horas >= 1) {
-      return "Reinicia en " + horas + (horas == 1 ? " hora" : " horas");
-    } else {
-      return "Reinicia en " + segundos + " segundos";
-    }
-  }
-  private List<PeriodoDto> mapearPeriodos(List<Periodo> periodos){
-    return periodos.stream().map(periodo ->
-        new PeriodoDto(periodo.getId(),
-            periodo.getFechaInicio(),
-            periodo.getFechaFin(),
-            periodo.getCantidadDonada())).toList();
-  }
-@Transactional
-public void realizarMatcheoDonaciones(){
-  List<Necesidad> todasLasNecesidades = entidadBeneficiariaService.findAllNecesidades();
-
-  MatcheadorDonacion matcheador = new MatcheadorDonacion(List.of(
-          new CompatibilidadSemantica(),
-          new PrioridadSubAtendidos()
-  ));
-  this.donacionRepository.findAll().stream()
-          .filter(donacion -> donacion.getEstadosDeDonaciones().getLast().getTipo() == TipoDeEstado.DEPOSITO)
-          .forEach(donacion -> {
-            MatcheoSugerido sugerencia = matcheador.seleccionarNecesidad(donacion, todasLasNecesidades);
-            sugerenciaMatchRepository.save(sugerencia);
-          });
-}
-  @Override
-  @Transactional
-  public void seleccionarNecesidad(Long idMatcheo,Long idNecesidadRecibidora, AdministradorRequest request){
-    Necesidad necesidad = entidadBeneficiariaService.findByNecesidadId(idNecesidadRecibidora);
-    MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo) .orElseThrow(() -> new ResourceNotFoundException("No se encontró el matcheo con ID: " + idMatcheo));
-    Donacion donacion = donacionRepository.findById(matcheoSugerido.getDonacion().getId()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + matcheoSugerido.getDonacion().getId()));
-
-
-    matcheoSugerido.setYaFueSeleccionadoPorElAdministrador(true);
-    sugerenciaMatchRepository.save(matcheoSugerido);
-
-
-    if(!donacion.puedeCambiarDeEstado(TipoDeEstado.ASIGNACION_REALIZADA)){
-      throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + TipoDeEstado.ASIGNACION_REALIZADA);
-    }
-
-    donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA,LocalDate.now(),"Asignacion de Donacion", request.autorDelCambio()));
-    donacion.asignarNecesidad(necesidad);
-
-    this.entidadBeneficiariaService.guardarEntidad(necesidad.getEntidadBeneficiaria());
-
-    donacionRepository.save(donacion);
-    
-    try {
-        incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
-    } catch (Exception e) {
-        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al actualizar incentivos: " + e.getMessage());
-    }
-
-    try {
-        logisticaClient.donacionAsignada(
+        return new DonacionResponse(
                 donacion.getId(),
-                donacion.getIdDonante(),
-                donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría",
-                donacion.getCantidad(),
-                donacion.fechaMasProximaDeVencimiento(),
-                necesidad.getEntidadBeneficiaria().getRazonSocial(),
-                necesidad.getEntidadBeneficiaria().getId(),
-                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
-                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
-                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null
+                bienesResponse,
+                donacion.getDescripcionGeneral(),
+                estadoResponse,
+                fechaUltimaActualizacion,
+                mapearSubcategoria(donacion.getSubcategoria()),
+                donacion.getNecesidad() != null ? donacion.getNecesidad().getId() : null,
+                donacion.getPeriodo() != null ? donacion.getPeriodo().getId() : null
         );
-    } catch (Exception e) {
-        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al notificar a logística: " + e.getMessage());
     }
 
-    // Notificaciones de asignación (Casos 2 y 3)
-    try {
-        //TODO IMPLEMENTAR CON BROKER
-        // Mapear contactos de la entidad
-        List<MedioDeContactoDto> contactosEntidad = new ArrayList<>();
-        if (necesidad.getEntidadBeneficiaria().getContactos() != null) {
-            contactosEntidad = necesidad.getEntidadBeneficiaria().getContactos().stream()
-                .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
+    private List<BienResponse> mapearBienes(List<Bien> bienes) {
+        return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad(), bien.getDescripcion())).collect(Collectors.toList());
+    }
+
+    private SubcategoriaResponse mapearSubcategoria(Subcategoria subcategoria) {
+        if (subcategoria == null) {
+            return null;
+        }
+
+        return new SubcategoriaResponse(
+                subcategoria.getId(),
+                subcategoria.getNombre(),
+                subcategoria.getCategoria() != null ? subcategoria.getCategoria().getId() : null,
+                subcategoria.getCategoria() != null ? subcategoria.getCategoria().getNombre() : null,
+                subcategoria.getUnidadDeMedida()
+        );
+    }
+
+    @Override
+    public List<DonacionResponse> obtenerDonaciones(Long id) {
+        //Validamos que el donante exista antes de buscar sus donaciones
+        this.donanteService.obtenerDonante(id);
+        return donacionRepository.findByIdDonante(id).stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
+    }
+
+
+    @Override
+    @Transactional
+    public List<DonacionResponse> crearDonacion(CrearDonacionRequest request) {
+
+        this.donanteService.obtenerDonante(request.idDonante());
+
+        List<Bien> bienes = request.bienes().stream()
+                .map(this::mapearBien)
                 .collect(Collectors.toList());
+
+        SegmentadorDeFormularioDonacion segmentador = new SegmentadorDeFormularioDonacion();
+        List<Donacion> donaciones = segmentador.segmentar(bienes);
+
+        donaciones.forEach(donacion -> {
+            donacion.setIdDonante(request.idDonante());
+            donacion.setDescripcionGeneral(request.descripcionGeneral());
+            Donacion guardada = this.donacionRepository.save(donacion);
+
+            String subcategoriaNombre = donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría";
+            String categoriaNombre = (donacion.getSubcategoria() != null && donacion.getSubcategoria().getCategoria() != null)
+                    ? donacion.getSubcategoria().getCategoria().getNombre()
+                    : "Sin categoría";
+
+            this.incentivosClient.agregarDonacion(
+                    guardada.getId(),
+                    request.idDonante(),
+                    donacion.getCantidad(),
+                    subcategoriaNombre,
+                    categoriaNombre,
+                    donacion.getFechaDeCreacion(),
+                    null
+            );
+        });
+
+        return donaciones.stream()
+                .map(this::mapearDonacionResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public DonacionResponse actualizarEstado(Long id, CambiarEstadoRequest request) {
+        Donacion donacion = donacionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
+
+        TipoDeEstado nuevoTipo = TipoDeEstado.valueOf(request.nuevoEstado().toUpperCase());
+
+        if (!donacion.puedeCambiarDeEstado(nuevoTipo)) {
+            throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + nuevoTipo);
         }
 
-        // Notificar a la entidad beneficiaria
-        if (!contactosEntidad.isEmpty()) {
-            notificacionClient.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
-        }
+        EstadoDeUnaDonacion nuevoEstado = new EstadoDeUnaDonacion(
+                nuevoTipo,
+                request.fechaNuevoEstado() != null ? request.fechaNuevoEstado() : LocalDate.now(),
+                request.motivo(),
+                request.autorDelCambio()
+        );
 
-      //TODO IMPPLEMENTAR CON BROKER
-        // Notificar al donante
-        Donante donante = donanteService.obtenerDonante(donacion.getIdDonante());
-        if (donante != null) {
-            String nombreDonante = obtenerNombreDonante(donante);
-            if (donante.getContactos() != null) {
-                List<MedioDeContactoDto> contactosDonante = donante.getContactos().stream()
-                    .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
-                    .collect(Collectors.toList());
+        donacion.agregarEstado(nuevoEstado);
 
-                if (!contactosDonante.isEmpty()) {
-                    notificacionClient.notificarAsignacionDonante(nombreDonante, contactosDonante, donacion.getDescripcionGeneral(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+        if (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA) {
+            if (donacion.getNecesidad() != null) {
+                EntidadBeneficiaria entidad = donacion.getNecesidad().getEntidadBeneficiaria();
+                donacion.desasignar();
+                if (entidad != null) {
+                    this.entidadBeneficiariaService.guardarEntidad(entidad);
                 }
             }
         }
-    } catch (Exception e) {
-        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al enviar notificaciones de asignación: " + e.getMessage());
+
+        this.donacionRepository.save(donacion);
+        return this.mapearDonacionResponse(donacion);
     }
-  }
 
-  @Override
-  public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
-    for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
-      notificarUsuarioEventPublisher.publicarNotificacion(dto.medioDeContacto(), dto.mensaje());
+    private Bien mapearBien(BienRequest request) {
+        Bien bien = new Bien();
+        bien.setNombre(request.nombre());
+        bien.setDescripcion(request.descripcion());
+        bien.setCantidad(request.cantidad());
+
+        // Subcategoría y Unidad
+        if (request.subcategoriaId() != null) {
+            Subcategoria sub = this.subcategoriaService.buscarEntidadPorId(request.subcategoriaId());
+            bien.setSubcategoria(sub);
+            bien.setUnidadDeMedida(sub.getUnidadDeMedida());
+        } else if (request.unidadDeMedida() != null) {
+            bien.setUnidadDeMedida(request.unidadDeMedida());
+        }
+
+        //Foto
+        if (request.urlFoto() != null) {
+            bien.setFoto(new Foto(request.urlFoto(), "Foto de " + request.nombre()));
+        }
+
+        // Estado
+        if (request.estado() != null) {
+            if (request.estado().equalsIgnoreCase("NUEVO")) {
+                bien.setEstado(EstadoDeBienNoPerecedero.NUEVO);
+            } else {
+                bien.setEstado(EstadoDeBienNoPerecedero.USADO);
+            }
+        }
+
+        // Vencimiento
+        if (request.fechaVencimiento() != null) {
+            bien.setFechaVencimiento(request.fechaVencimiento());
+        }
+
+        return bien;
     }
-  }
 
-  private String obtenerNombreDonante(Donante donante) {
-    if (donante.getDatosDePersonaHumana() != null) {
-        return donante.getDatosDePersonaHumana().getNombre() + " " + donante.getDatosDePersonaHumana().getApellido();
-    } else if (donante.getDatosDeEntidadRepresentada() != null) {
-        return donante.getDatosDeEntidadRepresentada().getRazonSocial();
+    @Override
+    @Transactional
+    public void eliminarDonacion(Long id) {
+        this.donacionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
+        this.donacionRepository.deleteById(id);
     }
-    return "Donante";
-  }
 
-  @Override
-  public MedioDeContacto recuperarMedioContactoDonante(Long id) {
-    Donante donante = donanteService.obtenerDonante(id);
-    return donante.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
-  }
+    @Override
+    public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion() {
+        return this.sugerenciaMatchRepository.findAll().stream()
+                .map(this::mapearSugerenciaResponse)
+                .collect(Collectors.toList());
+    }
 
-  @Override
-  public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial) {
-    EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.findByRazonSocial(razonSocial);
-    return entidadBeneficiaria.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
-  }
+    private SugerenciaMatchResponse mapearSugerenciaResponse(MatcheoSugerido sugerencia) {
+        return new SugerenciaMatchResponse(
+                sugerencia.getId(),
+                sugerencia.getIdDonacion(),
+                this.mapeoNecesidades(sugerencia.getNecesidadesSugeridas()),
+                sugerencia.getYaFueSeleccionadoPorElAdministrador()
+        );
+    }
+
+    private List<NecesidadDto> mapeoNecesidades(List<Necesidad> necesidadesSugeridas) {
+        return necesidadesSugeridas.stream().map(necesidad -> {
+            return new NecesidadDto(
+                    necesidad.getId(),
+                    necesidad.getSubcategoria() != null ? necesidad.getSubcategoria().getNombre() : "Sin subcategoría",
+                    necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
+                    necesidad.getCantidad(),
+                    necesidad.getCantidadDonada(),
+                    necesidad.getPeriodoCorrespondiente(),
+                    necesidad.getInicioRecurrencia(),
+                    this.mapearPeriodos(necesidad.getHistorialPeriodos())
+            );
+        }).collect(Collectors.toList());
+    }
+
+    private List<PeriodoDto> mapearPeriodos(List<Periodo> periodos) {
+        return periodos.stream().map(periodo ->
+                new PeriodoDto(periodo.getId(),
+                        periodo.getFechaInicio(),
+                        periodo.getFechaFin(),
+                        periodo.getCantidadDonada())).toList();
+    }
+
+    @Transactional
+    public void realizarMatcheoDonaciones() {
+        List<Necesidad> todasLasNecesidades = entidadBeneficiariaService.findAllNecesidades();
+
+        MatcheadorDonacion matcheador = new MatcheadorDonacion(List.of(
+                new CompatibilidadSemantica(),
+                new PrioridadSubAtendidos()
+        ));
+        this.donacionRepository.findAll().stream()
+                .filter(donacion -> donacion.getEstadosDeDonaciones().getLast().getTipo() == TipoDeEstado.DEPOSITO)
+                .forEach(donacion -> {
+                    MatcheoSugerido sugerencia = matcheador.seleccionarNecesidad(donacion, todasLasNecesidades);
+                    sugerenciaMatchRepository.guardar(sugerencia);
+                });
+    }
+
+    @Override
+    @Transactional
+    public void seleccionarNecesidad(Long idMatcheo, Long idNecesidadRecibidora, AdministradorRequest request) {
+        Necesidad necesidad = entidadBeneficiariaService.findByNecesidadId(idNecesidadRecibidora);
+        MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo).orElseThrow(() -> new ResourceNotFoundException("No se encontró el matcheo con ID: " + idMatcheo));
+        Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
+
+
+        matcheoSugerido.setYaFueSeleccionadoPorElAdministrador(true);
+        sugerenciaMatchRepository.guardar(matcheoSugerido);
+
+
+        if (!donacion.puedeCambiarDeEstado(TipoDeEstado.ASIGNACION_REALIZADA)) {
+            throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + TipoDeEstado.ASIGNACION_REALIZADA);
+        }
+
+        donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA, LocalDate.now(), "Asignacion de Donacion", request.autorDelCambio()));
+        donacion.asignarNecesidad(necesidad);
+
+        this.entidadBeneficiariaService.guardarEntidad(necesidad.getEntidadBeneficiaria());
+
+        donacionRepository.save(donacion);
+
+        try {
+            incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+        } catch (Exception e) {
+            Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al actualizar incentivos: " + e.getMessage());
+        }
+
+        try {
+            logisticaClient.donacionAsignada(
+                    donacion.getId(),
+                    donacion.getIdDonante(),
+                    donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría",
+                    donacion.getCantidad(),
+                    donacion.fechaMasProximaDeVencimiento(),
+                    necesidad.getEntidadBeneficiaria().getRazonSocial(),
+                    necesidad.getEntidadBeneficiaria().getId(),
+                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
+                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
+                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null
+            );
+        } catch (Exception e) {
+            Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al notificar a logística: " + e.getMessage());
+        }
+
+        // Notificaciones de asignación (Casos 2 y 3)
+        try {
+            //TODO IMPLEMENTAR CON BROKER
+            // Mapear contactos de la entidad
+            List<MedioDeContactoDto> contactosEntidad = new ArrayList<>();
+            if (necesidad.getEntidadBeneficiaria().getContactos() != null) {
+                contactosEntidad = necesidad.getEntidadBeneficiaria().getContactos().stream()
+                        .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
+                        .collect(Collectors.toList());
+            }
+
+            // Notificar a la entidad beneficiaria
+            if (!contactosEntidad.isEmpty()) {
+                notificacionClient.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
+            }
+
+            //TODO IMPPLEMENTAR CON BROKER
+            // Notificar al donante
+            Donante donante = donanteService.obtenerDonante(donacion.getIdDonante());
+            if (donante != null) {
+                String nombreDonante = obtenerNombreDonante(donante);
+                if (donante.getContactos() != null) {
+                    List<MedioDeContactoDto> contactosDonante = donante.getContactos().stream()
+                            .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
+                            .collect(Collectors.toList());
+
+                    if (!contactosDonante.isEmpty()) {
+                        notificacionClient.notificarAsignacionDonante(nombreDonante, contactosDonante, donacion.getDescripcionGeneral(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al enviar notificaciones de asignación: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
+        for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
+            notificarUsuarioEventPublisher.publicarNotificacion(dto.medioDeContacto(), dto.mensaje());
+        }
+    }
+
+    private String obtenerNombreDonante(Donante donante) {
+        if (donante instanceof Humana h) {
+            return h.getNombre() + " " + h.getApellido();
+        } else if (donante instanceof Juridica j) {
+            return j.getRazonSocial();
+        }
+        return "Donante";
+    }
+
+    @Override
+    public MedioDeContacto recuperarMedioContactoDonante(Long id) {
+        Donante donante = donanteService.obtenerDonante(id);
+        return donante.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
+    }
+
+    @Override
+    public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial) {
+        EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.findByRazonSocial(razonSocial);
+        return entidadBeneficiaria.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
+    }
 }

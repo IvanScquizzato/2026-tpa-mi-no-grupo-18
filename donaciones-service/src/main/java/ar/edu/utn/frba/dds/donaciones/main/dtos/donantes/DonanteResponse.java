@@ -8,7 +8,7 @@ import java.util.List;
 public record  DonanteResponse (
     Long id,
     String nombre,
-    List<MedioDeContacto> contactos,
+    List<MedioDeContactoDTO> contactos,
     String tipo
 ){
 }

@@ -35,7 +35,7 @@ public class Notificacion {
   private Long id;
 
   @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-  @JoinColumn(name = "destinatario_id", referencedColumnName = "id")
+  @JoinColumn(name = "destinatario_id", referencedColumnName = "id_destinatario")
   private Destinatario destinatario;
 
   @Column(name = "mensaje")
