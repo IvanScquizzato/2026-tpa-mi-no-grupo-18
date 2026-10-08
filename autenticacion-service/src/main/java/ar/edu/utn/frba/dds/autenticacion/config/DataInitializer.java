@@ -66,7 +66,7 @@ public class DataInitializer implements CommandLineRunner {
 
     // 4. Usuario Administrador (user: "admin", pass: "admin123")
     if (usuariosRepository.findByNombreDeUsuario("admin").isEmpty()) {
-      Usuario admin = new Usuario(null, rolAdmin, "Administrador General", "admin", passwordEncoder.encode("admin123"));
+      Usuario admin = new Usuario(null, rolAdmin, "Administrador General", "admin", passwordEncoder.encode("admin1234"));
       usuariosRepository.save(admin);
       log.info("Usuario inicial 'admin' creado en MySQL con ID: {}", admin.getId());
     }
