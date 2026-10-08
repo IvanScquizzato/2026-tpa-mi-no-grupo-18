@@ -5,7 +5,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import java.util.List;
 
