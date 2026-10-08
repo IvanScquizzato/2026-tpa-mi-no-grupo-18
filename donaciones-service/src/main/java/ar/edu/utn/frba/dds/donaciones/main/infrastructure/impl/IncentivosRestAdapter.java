@@ -45,7 +45,9 @@ public class IncentivosRestAdapter implements IncentivosClient {
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
                 log.warn("[IncentivosAdapter] Error servidor al enviar donacion a Incentivos (intento {}/{}): {}", intentosActuales, intentosMaximos, e.getMessage());
-                if (intentosActuales == intentosMaximos) { throw e; }
+                if (intentosActuales == intentosMaximos) {
+                    throw e;
+                }
                 try {
                     Thread.sleep(tiempoDeEspera);
                 } catch (InterruptedException ie) {
@@ -80,7 +82,9 @@ public class IncentivosRestAdapter implements IncentivosClient {
             } catch (HttpServerErrorException e) {
                 intentosActuales++;
                 log.warn("[IncentivosAdapter] Error servidor al actualizar donacion en intento {}/{}: {}", intentosActuales, intentosMaximos, e.getMessage());
-                if (intentosActuales == intentosMaximos) { throw e; }
+                if (intentosActuales == intentosMaximos) {
+                    throw e;
+                }
                 try {
                     Thread.sleep(tiempoDeEspera);
                 } catch (InterruptedException ie) {
@@ -109,8 +113,8 @@ public class IncentivosRestAdapter implements IncentivosClient {
         if (donante.contactos() != null) {
             contactosList = donante.contactos().stream()
                     .map(c -> new CrearDonanteRequest.MedioDeContactoRequest(
-                            c.getTipoDeContacto() != null ? c.getTipoDeContacto().name() : null,
-                            c.getValorDelContacto()
+                            c.tipo() != null ? c.tipo().name() : null,
+                            c.valor()
                     ))
                     .toList();
         }
@@ -125,7 +129,9 @@ public class IncentivosRestAdapter implements IncentivosClient {
             } catch (HttpServerErrorException e) {
                 log.warn("[IncentivosAdapter] Error 500 al enviar donante (intento {}/{}): {}", intentosActuales + 1, intentosMaximos, e.getMessage());
                 intentosActuales++;
-                if (intentosActuales == intentosMaximos) { throw e; }
+                if (intentosActuales == intentosMaximos) {
+                    throw e;
+                }
                 try {
                     Thread.sleep(tiempoDeEspera);
                 } catch (InterruptedException ie) {

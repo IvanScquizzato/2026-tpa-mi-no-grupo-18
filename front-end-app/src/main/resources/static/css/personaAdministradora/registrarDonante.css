@@ -14,9 +14,9 @@
 }
 
 /* ================= ENCABEZADO Y MIGAS DE PAN ================= */
-.migasPan {
-    display: flex; align-items: center; gap: 8px; font-size: 0.85rem;
-    color: var(--colorTextoClaro); font-weight: 500; margin-top: 24px;
+.migasPan { 
+    display: flex; align-items: center; gap: 8px; font-size: 0.85rem; 
+    color: var(--colorTextoClaro); font-weight: 500; margin-top: 24px; 
 }
 .migasPan a { color: var(--colorTextoMedio); text-decoration: none; transition: var(--transicionSuave); }
 .migasPan a:hover { color: var(--colorPrimario); }
@@ -349,12 +349,12 @@ input[type="number"] { -moz-appearance: textfield; }
 
 @media (max-width: 768px) {
     .formularioIndividual, .formularioImportacion { padding: 24px 20px; }
-
+    
     .selectorModoRegistro { flex-direction: column; }
     .etiquetaPestana { width: 100%; min-width: 0; }
-
+    
     .gridFormularioIndividual { grid-template-columns: 1fr; }
-
+    
     .pieFormulario { flex-direction: column-reverse; align-items: stretch; }
     .accionesFormulario { margin-left: 0; flex-direction: column-reverse; align-items: stretch; }
     .pieFormulario .botonPrimario, .pieFormulario .botonOpcion { width: 100%; }

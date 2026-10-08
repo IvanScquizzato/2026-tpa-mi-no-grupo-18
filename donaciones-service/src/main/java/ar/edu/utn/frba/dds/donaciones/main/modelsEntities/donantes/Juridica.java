@@ -1,11 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,27 +13,24 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Embeddable
-public class Juridica {
+@Entity
+@DiscriminatorValue("JURIDICA")
+public class Juridica extends Donante {
 
-  @Column(name="razonSocial")
-  private String razonSocial;
+    @Column(name = "razonSocial")
+    private String razonSocial;
 
-  @Embedded
-  private TipoPersonaJuridica tipoJuridica;
+    @Embedded
+    private TipoPersonaJuridica tipoJuridica;
 
-  @Column(name="rubro")
-  private String rubro;
+    @Column(name = "rubro")
+    private String rubro;
 
-  @OneToMany(cascade = CascadeType.ALL)
-  @JoinColumn(name="id_donantePersonaJuridicaRepresentado", referencedColumnName="id_donante")
-  private List<Representante> representantes = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_donantePersonaJuridicaRepresentado", referencedColumnName = "id_donante")
+    private List<Representante> representantes = new ArrayList<>();
 
-  public void agregarRepresentante(Representante representante) {
-    this.representantes.add(representante);
-  }
-
-  public List<Representante> getRepresentantes() {
-    return this.representantes;
-  }
+    public void agregarRepresentante(Representante representante) {
+        this.representantes.add(representante);
+    }
 }

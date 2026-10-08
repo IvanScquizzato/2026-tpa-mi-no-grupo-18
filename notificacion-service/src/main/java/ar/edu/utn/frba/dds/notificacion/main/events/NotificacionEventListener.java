@@ -23,19 +23,35 @@ public class NotificacionEventListener {
 
         switch (tipoEvento) {
             case "INACTIVIDAD":
-                notificacionService.notificarInactividad(request.getNombre(), request.getContactos());
+                notificacionService.notificarInactividad(
+                        request.getIdDestinatarioOrigen(),
+                        request.getTipoDestinatario(),
+                        request.getNombre(),
+                        request.getContactos());
                 break;
             case "ASIGNACION_ENTIDAD":
                 notificacionService.notificarAsignacionEntidad(
-                        request.getNombre(), request.getContactos(), request.getDetalleDonacion());
+                        request.getIdDestinatarioOrigen(),
+                        request.getNombre(),
+                        request.getContactos(),
+                        request.getDetalleDonacion());
                 break;
             case "ASIGNACION_DONANTE":
                 notificacionService.notificarAsignacionDonante(
-                        request.getNombre(), request.getContactos(), request.getDetalleDonacion(), request.getNombreEntidad());
+                        request.getIdDestinatarioOrigen(),
+                        request.getTipoDestinatario(),
+                        request.getNombre(),
+                        request.getContactos(),
+                        request.getDetalleDonacion(),
+                        request.getNombreEntidad());
                 break;
             case "GENERAL":
                 notificacionService.enviarNotificacionGeneral(
-                        request.getNombre(), request.getContactos(), request.getMensaje());
+                        request.getIdDestinatarioOrigen(),
+                        request.getTipoDestinatario(),
+                        request.getNombre(),
+                        request.getContactos(),
+                        request.getMensaje());
                 break;
             default:
                 System.err.println("Tipo de evento desconocido: " + tipoEvento);
