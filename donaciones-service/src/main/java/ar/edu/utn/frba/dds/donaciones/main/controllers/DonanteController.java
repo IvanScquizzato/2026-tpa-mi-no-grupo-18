@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.donaciones.main.controllers;
+﻿package ar.edu.utn.frba.dds.donaciones.main.controllers;
 
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
@@ -48,6 +48,16 @@ public class DonanteController {
     this.donanteService.eliminarDonante(id);
   }
 
+  @PatchMapping("/{id}/baja")
+  public void darDeBajaDonante(@PathVariable Long id){
+    this.donanteService.darDeBajaDonante(id);
+  }
+
+  @PatchMapping("/{id}/alta")
+  public void darDeAltaDonante(@PathVariable Long id){
+    this.donanteService.darDeAltaDonante(id);
+  }
+
   @PutMapping("/{id}")
   public DonanteResponse actualizarDonante(@PathVariable Long id ,@RequestBody DonanteUpdateRequest donante){
     //TODO
@@ -55,3 +65,4 @@ public class DonanteController {
   }
 
 }
+

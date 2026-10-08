@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.donaciones.main.services.impl;
+﻿package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
@@ -43,7 +43,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth) {
         Donante donante = donanteRepository.findByIdUsuarioAuth(idUsuarioAuth)
-                .orElseThrow(() -> new RuntimeException("No se encontró donante con idUsuarioAuth " + idUsuarioAuth));
+                .orElseThrow(() -> new RuntimeException("No se encontrÃ³ donante con idUsuarioAuth " + idUsuarioAuth));
         return this.mapear(donante);
     }
 
@@ -97,7 +97,7 @@ public class DonanteServiceImpl implements DonanteService {
 
     public Donante obtenerDonante(Long id) {
         return donanteRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ donante con id " + id));
     }
     //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
 
@@ -175,10 +175,28 @@ public class DonanteServiceImpl implements DonanteService {
     @Transactional
     public void eliminarDonante(Long id) {
         this.donanteRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ donante con id " + id));
         this.donanteRepository.deleteById(id);
     }
     //-----------------------------------------Delete de un donante--------------------------------------------------------
+
+    //-----------------------------------------Baja/Alta logica de un donante----------------------------------------------
+    @Override
+    @Transactional
+    public void darDeBajaDonante(Long id) {
+        Donante donante = this.obtenerDonante(id);
+        donante.setEstaActivo(false);
+        this.donanteRepository.save(donante);
+    }
+
+    @Override
+    @Transactional
+    public void darDeAltaDonante(Long id) {
+        Donante donante = this.obtenerDonante(id);
+        donante.setEstaActivo(true);
+        this.donanteRepository.save(donante);
+    }
+    //-----------------------------------------Baja/Alta logica de un donante----------------------------------------------
 
     //-----------------------------------------Inactividad de donantes-----------------------------------------------------
     @Override
@@ -225,5 +243,6 @@ public class DonanteServiceImpl implements DonanteService {
         return "Donante";
     }
 }
+
 
 

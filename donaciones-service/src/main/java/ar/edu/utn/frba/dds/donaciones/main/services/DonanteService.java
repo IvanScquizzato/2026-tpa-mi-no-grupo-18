@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.donaciones.main.services;
+﻿package ar.edu.utn.frba.dds.donaciones.main.services;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
@@ -15,6 +15,9 @@ public interface DonanteService {
   public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth);
   public DonanteResponse agregarDonante(DonanteCreateRequest donanteCreateRequest);
   public void eliminarDonante(Long id);
+  public void darDeBajaDonante(Long id);
+  public void darDeAltaDonante(Long id);
   public void verificarInactividadDonantes();
   public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId);
 }
+
