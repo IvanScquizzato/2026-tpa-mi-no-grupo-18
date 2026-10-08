@@ -5,35 +5,74 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
+import java.util.List;
+
 @RequestMapping("/personaAdministradora")
 @Controller
 public class PersonaAdministradoraController {
+
+  private final DonanteApiService donanteApiService;
+
+  public PersonaAdministradoraController(DonanteApiService donanteApiService) {
+    this.donanteApiService = donanteApiService;
+  }
+
   @GetMapping("/")
   public String home(Model model) {
-    return "redirect:/personaAdministradora/registrarDonante";
+    return "redirect:/personaAdministradora/gestionDeDonantes";
   }
-  @GetMapping("/registrarDonante")
-  public String registrarDonante(Model model) {
-    model.addAttribute("titulo", "Registrar donante");
-    model.addAttribute("vistaActual", "registrarDonante");
-    return "personaAdministradora/registrarDonante";
+
+  @GetMapping("/gestionDeDonantes")
+  public String gestionDeDonantes(Model model) {
+    List<DonanteDto> donantes = donanteApiService.getAll();
+    model.addAttribute("donantes", donantes);
+    model.addAttribute("totalDonantes", donantes.size());
+    model.addAttribute("titulo", "Gestión de donantes");
+    model.addAttribute("vistaActual", "gestionDeDonantes");
+    return "personaAdministradora/gestionDeDonantes";
   }
-  @GetMapping("/registrarDonacion")
-  public String registrarDonacion(Model model) {
-    model.addAttribute("titulo", "Registrar donación");
-    model.addAttribute("vistaActual", "registrarDonacion");
-    return "personaAdministradora/registrarDonacion";
+
+  @GetMapping("/registroDeDonaciones")
+  public String registroDeDonaciones(Model model) {
+    model.addAttribute("titulo", "Registro de donaciones");
+    model.addAttribute("vistaActual", "registroDeDonaciones");
+    return "personaAdministradora/registroDeDonaciones";
   }
+
+  @GetMapping("/asignacionDeDonaciones")
+  public String asignacionDeDonaciones(Model model) {
+    model.addAttribute("titulo", "Asignación de donaciones");
+    model.addAttribute("vistaActual", "asignacionDeDonaciones");
+    return "personaAdministradora/asignacionDeDonaciones";
+  }
+
+  @GetMapping("/camiones")
+  public String camiones(Model model) {
+    model.addAttribute("titulo", "Camiones");
+    model.addAttribute("vistaActual", "camiones");
+    return "personaAdministradora/camiones";
+  }
+
   @GetMapping("/ranking")
   public String ranking(Model model) {
     model.addAttribute("titulo", "Ranking");
     model.addAttribute("vistaActual", "ranking");
     return "personaAdministradora/ranking";
   }
-  @GetMapping("/camiones")
-  public String camiones(Model model) {
-    model.addAttribute("titulo", "Camiones");
-    model.addAttribute("vistaActual", "camiones");
-    return "personaAdministradora/camiones";
+
+  @GetMapping("/registrarDonante")
+  public String registrarDonante(Model model) {
+    model.addAttribute("titulo", "Registrar donante");
+    model.addAttribute("vistaActual", "registrarDonante");
+    return "personaAdministradora/registrarDonante";
+  }
+
+  @GetMapping("/registrarRepresentante")
+  public String registrarRepresentante(Model model) {
+    model.addAttribute("titulo", "Registrar representante");
+    model.addAttribute("vistaActual", "registrarRepresentante");
+    return "personaAdministradora/registrarRepresentante";
   }
 }
