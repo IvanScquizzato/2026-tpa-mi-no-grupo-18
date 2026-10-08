@@ -26,6 +26,9 @@ public class Juridica extends Donante {
     @Column(name = "rubro")
     private String rubro;
 
+    @Column(name = "CUIT")
+    private String nroCuit;
+
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "id_donantePersonaJuridicaRepresentado", referencedColumnName = "id_donante")
     private List<Representante> representantes = new ArrayList<>();
