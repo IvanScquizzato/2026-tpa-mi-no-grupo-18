@@ -84,7 +84,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   @Override
   public List<DonacionResponse> findDonacionesByIdEntidad(Long idEntidad) {
-    return this.obtenerEntidad(idEntidad).getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList();
+    return this.obtenerEntidad(idEntidad).getDonacionesRecibidas().stream().map(this::mapearDonacionResponse).toList();
   }
 
   @Override
@@ -229,11 +229,13 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       contactoDTOS,
       representanteDTOS,
       necesidadesDtos,
-        entidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList()
+        entidad.getDonacionesRecibidas().stream().map(this::mapearDonacionResponse).toList()
     );
   }
 
   private NecesidadDto mapearNecesidad(Necesidad necesidad) {
+    Periodo ultimoPeriodo = necesidad.getUltimoPeriodo();
+    LocalDate fechaFin = ultimoPeriodo != null ? ultimoPeriodo.getFechaFin() : null;
     return new NecesidadDto(
         necesidad.getId(),
         necesidad.getSubcategoria() != null ? this.mapearSubcategoria( necesidad.getSubcategoria()) : null,
@@ -242,9 +244,9 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         necesidad.getCantidadDonada(),
         necesidad.getPeriodoCorrespondiente(),
         necesidad.getInicioRecurrencia(),
-        necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null),
-        this.calcularTiempoRestante(necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null)),
-        necesidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList(),
+        fechaFin,
+        this.calcularTiempoRestante(fechaFin),
+        necesidad.getDonacion() != null ? List.of(this.mapearDonacionResponse(necesidad.getDonacion())) : List.of(),
         this.mapearPeriodos(necesidad.getHistorialPeriodos())
     );
   }

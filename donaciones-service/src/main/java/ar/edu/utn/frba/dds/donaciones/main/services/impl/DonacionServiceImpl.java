@@ -74,6 +74,13 @@ public class DonacionServiceImpl implements DonacionService {
         return donacionRepository.findAll().stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
     }
 
+    @Override
+    public List<DonacionResponse> obtenerPorIdNecesidad(Long idNecesidad) {
+        return donacionRepository.findAll().stream()
+                .filter(d -> d.getNecesidad() != null && idNecesidad.equals(d.getNecesidad().getId()))
+                .map(this::mapearDonacionResponse).collect(Collectors.toList());
+    }
+
     public DonacionResponse mapearDonacionResponse(Donacion donacion) {
         List<BienResponse> bienesResponse = this.mapearBienes(donacion.getBienes());
 
@@ -84,6 +91,7 @@ public class DonacionServiceImpl implements DonacionService {
         return new DonacionResponse(
                 donacion.getId(),
                 bienesResponse,
+                bienesResponse.stream().mapToDouble(BienResponse::cantidad).sum(),
                 donacion.getDescripcionGeneral(),
                 estadoResponse,
                 fechaUltimaActualizacion,
@@ -248,7 +256,7 @@ public class DonacionServiceImpl implements DonacionService {
     private SugerenciaMatchResponse mapearSugerenciaResponse(MatcheoSugerido sugerencia) {
         return new SugerenciaMatchResponse(
                 sugerencia.getId(),
-                sugerencia.getIdDonacion(),
+                sugerencia.getDonacion().getId(),
                 this.mapeoNecesidades(sugerencia.getNecesidadesSugeridas()),
                 sugerencia.getYaFueSeleccionadoPorElAdministrador()
         );
@@ -258,12 +266,15 @@ public class DonacionServiceImpl implements DonacionService {
         return necesidadesSugeridas.stream().map(necesidad -> {
             return new NecesidadDto(
                     necesidad.getId(),
-                    necesidad.getSubcategoria() != null ? necesidad.getSubcategoria().getNombre() : "Sin subcategoría",
-                    necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
+                    this.mapearSubcategoria(necesidad.getSubcategoria()),
+                    necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().obtenerNombre() : null,
                     necesidad.getCantidad(),
                     necesidad.getCantidadDonada(),
                     necesidad.getPeriodoCorrespondiente(),
                     necesidad.getInicioRecurrencia(),
+                    necesidad.getUltimoPeriodo() != null ? necesidad.getUltimoPeriodo().getFechaFin() : null,
+                    null,
+                    List.of(),
                     this.mapearPeriodos(necesidad.getHistorialPeriodos())
             );
         }).collect(Collectors.toList());
@@ -289,7 +300,7 @@ public class DonacionServiceImpl implements DonacionService {
                 .filter(donacion -> donacion.getEstadosDeDonaciones().getLast().getTipo() == TipoDeEstado.DEPOSITO)
                 .forEach(donacion -> {
                     MatcheoSugerido sugerencia = matcheador.seleccionarNecesidad(donacion, todasLasNecesidades);
-                    sugerenciaMatchRepository.guardar(sugerencia);
+                    sugerenciaMatchRepository.save(sugerencia);
                 });
     }
 
@@ -298,11 +309,11 @@ public class DonacionServiceImpl implements DonacionService {
     public void seleccionarNecesidad(Long idMatcheo, Long idNecesidadRecibidora, AdministradorRequest request) {
         Necesidad necesidad = entidadBeneficiariaService.findByNecesidadId(idNecesidadRecibidora);
         MatcheoSugerido matcheoSugerido = sugerenciaMatchRepository.findById(idMatcheo).orElseThrow(() -> new ResourceNotFoundException("No se encontró el matcheo con ID: " + idMatcheo));
-        Donacion donacion = donacionRepository.findById(matcheoSugerido.getIdDonacion()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + matcheoSugerido.getIdDonacion()));
+        Donacion donacion = donacionRepository.findById(matcheoSugerido.getDonacion().getId()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + matcheoSugerido.getDonacion().getId()));
 
 
         matcheoSugerido.setYaFueSeleccionadoPorElAdministrador(true);
-        sugerenciaMatchRepository.guardar(matcheoSugerido);
+        sugerenciaMatchRepository.save(matcheoSugerido);
 
 
         if (!donacion.puedeCambiarDeEstado(TipoDeEstado.ASIGNACION_REALIZADA)) {

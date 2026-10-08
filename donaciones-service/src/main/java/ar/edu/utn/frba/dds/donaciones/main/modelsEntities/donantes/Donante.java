@@ -29,6 +29,11 @@ public abstract class Donante {
   @Column(name = "id_donante")
   private Long id;
 
+  @Getter
+  @Setter
+  @Column(name = "id_usuario_auth")
+  private Long idUsuarioAuth;
+
 // El valor "donante" hace referencia explícita al nombre del atributo en la clase FormularioDeDonacion
   @OneToOne(mappedBy = "donante", cascade = CascadeType.ALL) //uso mapped by para resolver la bidireccionalidad uno a uno, el FK va a estar en FormularioDeDonacion
   private FormularioDeDonacion bienesADonar;

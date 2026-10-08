@@ -41,6 +41,12 @@ public class DonanteServiceImpl implements DonanteService {
 
     //----------------------------------------------Get de todos los donantes-------------------------------------------
     @Override
+    public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth) {
+        Donante donante = donanteRepository.findByIdUsuarioAuth(idUsuarioAuth)
+                .orElseThrow(() -> new RuntimeException("No se encontró donante con idUsuarioAuth " + idUsuarioAuth));
+        return this.mapear(donante);
+    }
+
     public List<DonanteResponse> obtenerTodos() {
         return donanteRepository.findAll().stream().map(this::mapear).collect(Collectors.toList());
     }

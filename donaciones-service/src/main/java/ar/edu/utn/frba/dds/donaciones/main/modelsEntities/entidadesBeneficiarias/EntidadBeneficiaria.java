@@ -27,6 +27,9 @@ public class EntidadBeneficiaria {
     @Column(name = "razonSocial", nullable = false)
     private String razonSocial;
 
+    @Column(name = "id_usuario_auth")
+    private Long idUsuarioAuth;
+
     @Embedded
     private TipoEntidad tipo;
 
@@ -54,7 +57,6 @@ public class EntidadBeneficiaria {
     @JoinColumn(name = "id_entidadBeneficiariaRepresentada", referencedColumnName = "id_entidadBeneficiaria")
     private List<Representante> representantes = new ArrayList<>();
 
-    @Getter(AccessLevel.NONE)
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "id_entidadBeneficiaAsignada", referencedColumnName = "id_entidadBeneficiaria")
     private List<Donacion> donacionesRecibidas = new ArrayList<>();
