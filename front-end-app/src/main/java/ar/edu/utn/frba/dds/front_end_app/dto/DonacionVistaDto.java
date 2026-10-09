@@ -7,6 +7,7 @@ public record DonacionVistaDto(
         String subcategoria,
         String descripcion,
         String estado,
+        String claseEstado,
         String imagenUrl,
         boolean destacado
 ) {

@@ -6,6 +6,10 @@
         <p class="subtituloVista">Completá misiones, subí de categoría y desbloqueá insignias por cada donación que hacés.</p>
     </div>
 
+    <p th:if="${errorCarga}" style="color:#b00020;">
+        No se pudo conectar con el servicio de incentivos. Mostrando contenido de referencia; intentá recargar en unos minutos.
+    </p>
+
     <section class="tarjetaCategoriaDonante" aria-label="Tu categoría de donante">
         <div class="resumenCategoriaActual">
             <div class="textoResumenCategoria">

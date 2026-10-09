@@ -1,63 +1,95 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaDonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CifraImpactoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.InsigniaVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsumoNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.MetricaVistaDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.MisionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResumenDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PinMapaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PuntoCercanoDto;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
+import ar.edu.utn.frba.dds.front_end_app.services.IdentidadService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper.IncentivosMapper;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @RequestMapping("/personaDonante")
 @Controller
 public class PersonaDonanteController {
+
+  private final IdentidadService identidadService;
+  private final DonacionApiService donacionApiService;
+  private final IncentivosApiService incentivosApiService;
+
+  public PersonaDonanteController(
+      IdentidadService identidadService,
+      DonacionApiService donacionApiService,
+      IncentivosApiService incentivosApiService) {
+    this.identidadService = identidadService;
+    this.donacionApiService = donacionApiService;
+    this.incentivosApiService = incentivosApiService;
+  }
+
+  @ModelAttribute("esInvitado")
+  public boolean esInvitado(HttpSession session) {
+    return identidadService.esInvitado(session);
+  }
+
   @GetMapping("/")
   public String home(Model model) {
     return "redirect:/personaDonante/misDonaciones";
   }
 
   @GetMapping("/misDonaciones")
-  public String misDonaciones(Model model) {
+  public String misDonaciones(Model model, HttpSession session) {
+    Long donanteId = identidadService.donanteIdActual(session);
+    if (donanteId == null) {
+      return "redirect:/login";
+    }
+
     model.addAttribute("titulo", "Mis donaciones");
     model.addAttribute("vistaActual", "misDonaciones");
-    model.addAttribute("donaciones", List.of(
-        new DonacionVistaDto(
-            1L, "3 camperas de abrigo", "Ropa", "Abrigos",
-            "Donacion de la campana de invierno.", "En transporte", "/img/mapa.jpg", true),
 
-        new DonacionVistaDto(
-            2L, "20 kilos de arroz", "Alimentos", "Granos",
-            "Aporte al stock del comedor para el mes de mayo.", "Entregada",
-            "/img/mapa.jpg", false),
+    List<DonacionVistaDto> donaciones;
+    boolean errorCarga = false;
+    try {
+      donaciones = donacionApiService.obtenerPorDonante(donanteId);
+    } catch (BackendNoDisponibleException e) {
+      donaciones = List.of();
+      errorCarga = true;
+    }
 
-        new DonacionVistaDto(
-            3L, "4 frazadas", "Hogar", "Camas",
-            "Frazadas para las salas del centro de salud.", "Entregada", null, false),
-
-        new DonacionVistaDto(
-            4L, "12 cuadernos y 8 lapiceras", "Educacion", "Material escolar",
-            "Material escolar para el inicio de clases.", "Esperando asignacion", null, false)));
-
-    model.addAttribute("estados", List.of(
-        "Esperando asignacion", "En transporte", "Entregada"));
-    model.addAttribute("categorias", List.of(
-        "Ropa", "Alimentos", "Hogar", "Educacion"));
-    model.addAttribute("subcategorias", List.of(
-        "Abrigos", "Granos", "Camas", "Material escolar"));
+    model.addAttribute("donaciones", donaciones);
+    model.addAttribute("errorCarga", errorCarga);
+    model.addAttribute("estados", DonacionMapper.ESTADOS_DISPONIBLES);
+    model.addAttribute("categorias", valoresDistintos(donaciones, DonacionVistaDto::categoria));
+    model.addAttribute("subcategorias", valoresDistintos(donaciones, DonacionVistaDto::subcategoria));
     return "personaDonante/misDonaciones";
+  }
+
+  private static List<String> valoresDistintos(List<DonacionVistaDto> donaciones, Function<DonacionVistaDto, String> extractor) {
+    return donaciones.stream()
+        .map(extractor)
+        .filter(Objects::nonNull)
+        .distinct()
+        .collect(Collectors.toList());
   }
   @GetMapping("/entidadesBeneficiarias")
   public String entidadesBeneficiarias(Model model) {
@@ -141,50 +173,34 @@ public class PersonaDonanteController {
     return "personaDonante/entidadesBeneficiarias";
   }
   @GetMapping("/incentivos")
-  public String incentivos(Model model) {
+  public String incentivos(Model model, HttpSession session) {
+    Long donanteId = identidadService.donanteIdActual(session);
+    if (donanteId == null) {
+      return "redirect:/login";
+    }
+
     model.addAttribute("titulo", "Incentivos");
     model.addAttribute("vistaActual", "incentivos");
 
-    model.addAttribute("categorias", List.of(
-        new CategoriaDonanteDto("Colaborador", "fa-seedling", "verde", false, true),
-        new CategoriaDonanteDto("Sostenedor", "fa-hand-holding-heart", "teal", false, false),
-        new CategoriaDonanteDto("Transformador", "fa-crown", "dorada", false, false)));
-    model.addAttribute("categoriaActual", "Colaborador");
-    model.addAttribute("categoriaSiguiente", "Sostenedor");
-    model.addAttribute("misionesFaltantesCategoria", 1);
+    IncentivosVistaDto incentivos;
+    boolean errorCarga = false;
+    try {
+      incentivos = incentivosApiService.obtenerIncentivos(donanteId);
+    } catch (BackendNoDisponibleException e) {
+      incentivos = IncentivosMapper.soloFallback();
+      errorCarga = true;
+    }
 
-    model.addAttribute("filtrosCategoriaMision", List.of("Todas", "Colaborador", "Sostenedor", "Transformador"));
-
-    model.addAttribute("misiones", List.of(
-        new MisionVistaDto(1L, "Arreglar escuela primaria",
-            "Contribuí con materiales para la refacción del ala norte de la institución.",
-            "Colaborador", null, 50, 50, 100, "COMPLETADA", "Donador de muebles", null),
-
-        new MisionVistaDto(2L, "Racha solidaria",
-            "Realizá al menos una donación durante 4 meses consecutivos.",
-            "Colaborador", null, 2, 4, 50, "EN_PROGRESO", "Donante constante",
-            "Si no realizás ninguna donación este mes, perdés el progreso acumulado."),
-
-        new MisionVistaDto(3L, "Completitud",
-            "Doná artículos de 4 categorías distintas.",
-            "Sostenedor", null, 0, 4, 0, "BLOQUEADA", "Donante versátil", null),
-
-        new MisionVistaDto(4L, "Apoyo extraordinario",
-            "Contribuí a más de 40 necesidades marcadas como extraordinarias en distintas entidades.",
-            "Sostenedor", null, 0, 40, 0, "BLOQUEADA", "Donador extraordinario", null),
-
-        new MisionVistaDto(5L, "Donaciones exitosas",
-            "Lográ que 10 entidades beneficiarias reciban exitosamente el total de sus necesidades.",
-            "Transformador", null, 0, 10, 0, "BLOQUEADA", "Saciador de necesidades", null)));
-
-    model.addAttribute("insignias", List.of(
-        new InsigniaVistaDto(1L, "Donador de muebles", "Donaste más de 50 muebles.", "fa-couch", "dorada", true, true),
-        new InsigniaVistaDto(2L, "Donante constante", "Realizaste donaciones durante 4 meses consecutivos.", "fa-fire", "naranja", false, false),
-        new InsigniaVistaDto(3L, "Donante versátil", "Donaste artículos de 4 categorías distintas.", "fa-layer-group", "azul", false, false),
-        new InsigniaVistaDto(4L, "Donador extraordinario", "Contribuiste a más de 40 necesidades extraordinarias.", "fa-star", "teal", false, false),
-        new InsigniaVistaDto(5L, "Saciador de necesidades", "Tus donaciones saciaron completamente las necesidades de más de 10 entidades beneficiarias.", "fa-trophy", "dorada", false, false)));
-    model.addAttribute("insigniasObtenidas", 1);
-    model.addAttribute("insigniasTotales", 5);
+    model.addAttribute("errorCarga", errorCarga);
+    model.addAttribute("categorias", incentivos.categorias());
+    model.addAttribute("categoriaActual", incentivos.categoriaActual());
+    model.addAttribute("categoriaSiguiente", incentivos.categoriaSiguiente());
+    model.addAttribute("misionesFaltantesCategoria", incentivos.misionesFaltantesCategoria());
+    model.addAttribute("filtrosCategoriaMision", incentivos.filtrosCategoriaMision());
+    model.addAttribute("misiones", incentivos.misiones());
+    model.addAttribute("insignias", incentivos.insignias());
+    model.addAttribute("insigniasObtenidas", incentivos.insigniasObtenidas());
+    model.addAttribute("insigniasTotales", incentivos.insigniasTotales());
 
     return "personaDonante/incentivos";
   }
@@ -195,7 +211,7 @@ public class PersonaDonanteController {
 
     model.addAttribute("donacionEnRuta", new DonacionVistaDto(
         1L, "3 camperas de abrigo", "Ropa", "Abrigos",
-        "Donación de la campaña de invierno.", "En transporte", null, true));
+        "Donación de la campaña de invierno.", "En transporte", "activo", null, true));
 
     model.addAttribute("pines", List.of(
         new PinMapaDto(1L, "Escuela Primaria 12", "pinTrasladoActivo",

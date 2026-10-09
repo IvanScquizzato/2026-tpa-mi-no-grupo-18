@@ -1,10 +1,18 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.InsigniaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.MisionResponse;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper.IncentivosMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import java.time.Duration;
+import java.util.List;
 
 @Service
 public class IncentivosApiService {
@@ -17,5 +25,39 @@ public class IncentivosApiService {
             @Value("${incentivos.service.url:http://localhost:8081}") String incentivosServiceUrl) {
         this.incentivosServiceUrl = incentivosServiceUrl;
         this.webClient = WebClient.builder().build();
+    }
+
+    /**
+     * {@code incentivos-service} solo expone misiones completadas e insignias obtenidas
+     * (sin prefijo de path, puerto propio). El resto de la vista (categorias, progreso,
+     * catalogo de insignias bloqueadas) lo completa {@link IncentivosMapper} con fallback.
+     */
+    public IncentivosVistaDto obtenerIncentivos(Long donanteId) {
+        try {
+            List<MisionResponse> misiones = webClient
+                    .get()
+                    .uri(incentivosServiceUrl + "/incentivos/" + donanteId + "/misiones")
+                    .retrieve()
+                    .bodyToFlux(MisionResponse.class)
+                    .collectList()
+                    .timeout(Duration.ofSeconds(5))
+                    .block();
+
+            List<InsigniaResponse> insignias = webClient
+                    .get()
+                    .uri(incentivosServiceUrl + "/incentivos/" + donanteId + "/insignias")
+                    .retrieve()
+                    .bodyToFlux(InsigniaResponse.class)
+                    .collectList()
+                    .timeout(Duration.ofSeconds(5))
+                    .block();
+
+            return IncentivosMapper.combinar(
+                    misiones != null ? misiones : List.of(),
+                    insignias != null ? insignias : List.of());
+        } catch (Exception e) {
+            log.error("Error al obtener incentivos de {} para donante {}: {}", incentivosServiceUrl, donanteId, e.getMessage());
+            throw new BackendNoDisponibleException("incentivos-service", e);
+        }
     }
 }

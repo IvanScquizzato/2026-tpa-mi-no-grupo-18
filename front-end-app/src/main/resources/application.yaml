@@ -7,6 +7,9 @@ spring:
   thymeleaf:
     cache: false
 
+app:
+  donante-demo-id: ${DONANTE_DEMO_ID:}
+
 auth:
   service:
     url: ${AUTH_SERVICE_URL:http://localhost:8083/api}
