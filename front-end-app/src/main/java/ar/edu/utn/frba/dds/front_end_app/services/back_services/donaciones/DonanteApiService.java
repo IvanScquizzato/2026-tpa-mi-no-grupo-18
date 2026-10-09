@@ -83,4 +83,16 @@ public class DonanteApiService {
             return null;
         }
     }
+
+    public void darDeBajaDonante(Long id) {
+        String url = donacionesServiceUrl + "/donantes/" + id + "/baja";
+        log.info("Dando de baja donante en donaciones-service: {}", url);
+        webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
+    }
+
+    public void darDeAltaDonante(Long id) {
+        String url = donacionesServiceUrl + "/donantes/" + id + "/alta";
+        log.info("Dando de alta donante en donaciones-service: {}", url);
+        webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
+    }
 }
