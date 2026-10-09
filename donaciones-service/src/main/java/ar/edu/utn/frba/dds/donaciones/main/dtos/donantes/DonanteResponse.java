@@ -9,6 +9,8 @@ public record  DonanteResponse (
     Long id,
     String nombre,
     List<MedioDeContactoDTO> contactos,
-    String tipo
+    String tipo,
+    Boolean estaActivo
 ){
 }
+

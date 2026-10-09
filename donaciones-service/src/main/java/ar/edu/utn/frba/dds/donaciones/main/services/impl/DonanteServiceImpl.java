@@ -42,14 +42,18 @@ public class DonanteServiceImpl implements DonanteService {
     //----------------------------------------------Get de todos los donantes-------------------------------------------
     @Override
     public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth) {
-        Donante donante = donanteRepository.findByIdUsuarioAuth(idUsuarioAuth)
-                .orElseThrow(() -> new RuntimeException("No se encontró donante con idUsuarioAuth " + idUsuarioAuth));
+        Donante donante = donanteRepository.findByIdUsuarioAuthActivo(idUsuarioAuth)
+                .orElseThrow(() -> new RuntimeException("No se encontrÃ³ donante activo con idUsuarioAuth " + idUsuarioAuth));
         return this.mapear(donante);
     }
 
     public List<DonanteResponse> obtenerTodos() {
+        return donanteRepository.findAllActivos().stream().map(this::mapear).collect(Collectors.toList());
+    }
+    public List<DonanteResponse> obtenerTodosIncluyendoInactivos() {
         return donanteRepository.findAll().stream().map(this::mapear).collect(Collectors.toList());
     }
+
 
 
     private DonanteResponse mapear(Donante donante) {
@@ -70,7 +74,8 @@ public class DonanteServiceImpl implements DonanteService {
                 donante.getId(),
                 nombre,
                 donante.getContactos() == null ? List.of() : donante.getContactos().stream().map(contacto -> new MedioDeContactoDTO(contacto.getTipoDeContacto(), contacto.getValorDelContacto())).toList(),
-                tipo
+                tipo,
+                donante.getEstaActivo()
         );
     }
 
@@ -91,13 +96,18 @@ public class DonanteServiceImpl implements DonanteService {
     // El mapeo del donante a response se debe hacer en el controller, no el service
     @Override
     public DonanteResponse buscarPorId(Long id) {
-        Donante donante = this.obtenerDonante(id);
+        Donante donante = this.obtenerDonanteActivo(id);
         return this.mapear(donante);
+    }
+
+    public Donante obtenerDonanteActivo(Long id) {
+        return donanteRepository.findByIdActivo(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ donante activo con id " + id));
     }
 
     public Donante obtenerDonante(Long id) {
         return donanteRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ donante con id " + id));
     }
     //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
 
@@ -175,15 +185,33 @@ public class DonanteServiceImpl implements DonanteService {
     @Transactional
     public void eliminarDonante(Long id) {
         this.donanteRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ donante con id " + id));
         this.donanteRepository.deleteById(id);
     }
     //-----------------------------------------Delete de un donante--------------------------------------------------------
 
+    //-----------------------------------------Baja/Alta logica de un donante----------------------------------------------
+    @Override
+    @Transactional
+    public void darDeBajaDonante(Long id) {
+        Donante donante = this.obtenerDonante(id);
+        donante.setEstaActivo(false);
+        this.donanteRepository.save(donante);
+    }
+
+    @Override
+    @Transactional
+    public void darDeAltaDonante(Long id) {
+        Donante donante = this.obtenerDonante(id);
+        donante.setEstaActivo(true);
+        this.donanteRepository.save(donante);
+    }
+    //-----------------------------------------Baja/Alta logica de un donante----------------------------------------------
+
     //-----------------------------------------Inactividad de donantes-----------------------------------------------------
     @Override
     public void verificarInactividadDonantes() {
-        List<Donante> donantes = donanteRepository.findAll();
+        List<Donante> donantes = donanteRepository.findAllActivos();
 
         for (Donante donante : donantes) {
             List<Donacion> donacionesDelDonante = donacionRepository.findByIdDonante(donante.getId());
@@ -208,7 +236,7 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId) {
-        Donante donante = this.obtenerDonante(usuariosId);
+        Donante donante = this.obtenerDonanteActivo(usuariosId);
         return donante.getContactos().stream()
                 .filter(MedioDeContacto::getEsPreferido)
                 .findFirst()
@@ -225,5 +253,6 @@ public class DonanteServiceImpl implements DonanteService {
         return "Donante";
     }
 }
+
 
 

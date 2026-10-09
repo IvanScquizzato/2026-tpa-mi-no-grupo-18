@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.front_end_app.controllers;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
@@ -74,5 +76,17 @@ public class PersonaAdministradoraController {
     model.addAttribute("titulo", "Registrar representante");
     model.addAttribute("vistaActual", "registrarRepresentante");
     return "personaAdministradora/registrarRepresentante";
+  }
+
+  @PostMapping("/donantes/{id}/baja")
+  public String bajaDonante(@PathVariable("id") Long id) {
+      donanteApiService.darDeBajaDonante(id);
+      return "redirect:/personaAdministradora/gestionDeDonantes";
+  }
+
+  @PostMapping("/donantes/{id}/alta")
+  public String altaDonante(@PathVariable("id") Long id) {
+      donanteApiService.darDeAltaDonante(id);
+      return "redirect:/personaAdministradora/gestionDeDonantes";
   }
 }

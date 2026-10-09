@@ -9,6 +9,7 @@ public record DonanteDto(
     Long id,
     String nombre,
     List<MedioContactoDto> contactos,
-    String tipo
+    String tipo,
+    Boolean estaActivo
 ) {
 }

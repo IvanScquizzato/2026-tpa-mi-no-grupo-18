@@ -1,4 +1,4 @@
-<html th:replace="~{layout/basePersonaAdministradora :: html}">
+﻿<html th:replace="~{layout/basePersonaAdministradora :: html}">
 <main th:fragment="contenido" class="seccionPrincipal">
 
 
@@ -26,24 +26,6 @@
         <i class="fas fa-magnifying-glass iconoBusqueda" aria-hidden="true"></i>
         <label class="visualmenteOculto" for="campoBuscarDonante">Buscar donante</label>
         <input type="search" id="campoBuscarDonante" name="buscar" class="campoBusqueda" placeholder="Buscar por nombre, DNI o CUIT..." autocomplete="off">
-      </div>
-
-      <div class="cajaSelectorFiltro">
-        <label class="visualmenteOculto" for="filtroTipo">Tipo de donante</label>
-        <select id="filtroTipo" name="tipo" class="selectorFiltro">
-          <option value="" selected>Todos los tipos</option>
-          <option value="humana">Persona humana</option>
-          <option value="juridica">Persona jurídica</option>
-        </select>
-        <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
-      </div>
-
-      <div class="controlInterruptor">
-        <label class="etiquetaInterruptor" for="mostrarInactivos">
-          <input type="checkbox" id="mostrarInactivos" name="inactivos" class="checkboxOculto" checked>
-          <span class="interruptorVisual" aria-hidden="true"></span>
-          <span>Mostrar dados de baja</span>
-        </label>
       </div>
     </form>
 
@@ -80,6 +62,84 @@
                 <span class="textoPrincipal" th:text="${donante.nombre}">Nombre / Razón Social</span>
                 <span class="textoSecundario">-- donaciones registradas</span>
               </div>
+
+<!-- Modales de Baja y Alta (Generados por fila) -->
+<div class="capaModal" th:id="'modalBajaDonante-' + ${donante.id}" role="dialog" aria-modal="true">
+  <a href="#" class="fondoModal" aria-label="Cancelar la baja del donante" tabindex="-1"></a>
+  <div class="contenidoModal contenidoModalAngosto">
+    <header class="cabeceraModal">
+      <div class="titulosModal">
+        <h2 class="tituloModal">Dar de baja</h2>
+        <p class="subtituloModalInfo" th:text="${donante.nombre}"></p>
+      </div>
+      <a href="#" class="botonCerrarModal" aria-label="Cancelar la baja del donante">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </a>
+    </header>
+    <form class="formularioModal" th:action="@{/personaAdministradora/donantes/{id}/baja(id=${donante.id})}" method="post">
+      <input type="hidden" name="_method" value="patch"/>
+      <div class="cuerpoModal cuerpoConfirmacion">
+        <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-slash"></i></span>
+        <p class="textoConfirmacion">¿Confirmás la baja de <strong th:text="${donante.nombre}"></strong>?</p>
+        <p class="detalleConfirmacion">
+          Es una <strong>baja lógica</strong>: el donante deja de aparecer en los listados y no podrá recibir nuevas donaciones,
+          pero su historial y sus donaciones ya registradas se conservan. Podés reactivarlo cuando quieras.
+        </p>
+        <div class="grupoCampo">
+          <label class="etiquetaCampo" for="motivoBaja">Motivo de la baja</label>
+          <div class="cajaSelectorFiltro">
+            <select id="motivoBaja" name="motivoBaja" class="selectorFiltro">
+              <option value="solicitud" selected>A pedido del donante</option>
+              <option value="inactividad">Inactividad prolongada</option>
+              <option value="datosInvalidos">Datos de contacto inválidos</option>
+              <option value="duplicado">Registro duplicado</option>
+              <option value="otro">Otro</option>
+            </select>
+            <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+          </div>
+          <span class="textoAyuda">Queda registrado en el historial administrativo.</span>
+        </div>
+      </div>
+      <div class="pieModal">
+        <a href="#" class="botonOpcion">Cancelar</a>
+        <button type="submit" class="botonOpcionCancelar">
+          <i class="fas fa-user-slash" aria-hidden="true"></i> Dar de baja
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="capaModal" th:id="'modalAltaDonante-' + ${donante.id}" role="dialog" aria-modal="true">
+  <a href="#" class="fondoModal" aria-label="Cancelar el alta del donante" tabindex="-1"></a>
+  <div class="contenidoModal contenidoModalAngosto">
+    <header class="cabeceraModal">
+      <div class="titulosModal">
+        <h2 class="tituloModal">Dar de alta</h2>
+        <p class="subtituloModalInfo" th:text="${donante.nombre}"></p>
+      </div>
+      <a href="#" class="botonCerrarModal" aria-label="Cancelar el alta del donante">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </a>
+    </header>
+    <form class="formularioModal" th:action="@{/personaAdministradora/donantes/{id}/alta(id=${donante.id})}" method="post">
+      <input type="hidden" name="_method" value="patch"/>
+      <div class="cuerpoModal cuerpoConfirmacion">
+        <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-check"></i></span>
+        <p class="textoConfirmacion">¿Confirmás el alta de <strong th:text="${donante.nombre}"></strong>?</p>
+        <p class="detalleConfirmacion">
+          El donante volverá a estar activo en el sistema, aparecerá en los listados y podrá volver a realizar donaciones y aparecer en el ranking público.
+        </p>
+      </div>
+      <div class="pieModal">
+        <a href="#" class="botonOpcion">Cancelar</a>
+        <button type="submit" class="botonOpcionCancelar" style="background-color: #28a745; color: white;">
+          <i class="fas fa-user-check" aria-hidden="true"></i> Dar de alta
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
             </td>
             
             <td>
@@ -91,7 +151,7 @@
             <td class="celdaContacto" th:text="${donante.contactos != null and !donante.contactos.isEmpty()} ? ${donante.contactos[0].valorDelContacto} : 'Sin contacto'">contacto</td>
             
             <!-- Estado: como pediste, no lo implementamos aún -->
-            <td><span class="etiquetaEstado">N/A</span></td>
+            <td><span class="etiquetaEstado" th:text="${donante.estaActivo != null and donante.estaActivo} ? 'Activo' : 'Dado de baja'" th:style="${donante.estaActivo != null and donante.estaActivo} ? 'color: #28a745; background-color: #e8f5e9;' : 'color: #dc3545; background-color: #f8d7da;'"></span></td>
             
             <td class="celdaAcciones">
               <div class="grupoBotonesAccion">
@@ -103,10 +163,91 @@
                    th:if="${donante.tipo != null and #strings.containsIgnoreCase(donante.tipo, 'jur')}">
                   <i class="fas fa-users" aria-hidden="true"></i>
                 </a>
-                <a href="#modalBajaDonante" class="botonAccionTabla botonPeligro" title="Dar de baja">
+                <a th:href="'#modalBajaDonante-' + ${donante.id}" class="botonAccionTabla botonPeligro" title="Dar de baja" th:if="${donante.estaActivo == null or donante.estaActivo}">
                   <i class="fas fa-user-slash" aria-hidden="true"></i>
                 </a>
+                <a th:href="'#modalAltaDonante-' + ${donante.id}" class="botonAccionTabla" style="color: #28a745; border-color: #28a745;" title="Dar de alta" th:unless="${donante.estaActivo == null or donante.estaActivo}">
+                  <i class="fas fa-user-check" aria-hidden="true"></i>
+                </a>
               </div>
+
+<!-- Modales de Baja y Alta (Generados por fila) -->
+<div class="capaModal" th:id="'modalBajaDonante-' + ${donante.id}" role="dialog" aria-modal="true">
+  <a href="#" class="fondoModal" aria-label="Cancelar la baja del donante" tabindex="-1"></a>
+  <div class="contenidoModal contenidoModalAngosto">
+    <header class="cabeceraModal">
+      <div class="titulosModal">
+        <h2 class="tituloModal">Dar de baja</h2>
+        <p class="subtituloModalInfo" th:text="${donante.nombre}"></p>
+      </div>
+      <a href="#" class="botonCerrarModal" aria-label="Cancelar la baja del donante">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </a>
+    </header>
+    <form class="formularioModal" th:action="@{/personaAdministradora/donantes/{id}/baja(id=${donante.id})}" method="post">
+      <input type="hidden" name="_method" value="patch"/>
+      <div class="cuerpoModal cuerpoConfirmacion">
+        <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-slash"></i></span>
+        <p class="textoConfirmacion">¿Confirmás la baja de <strong th:text="${donante.nombre}"></strong>?</p>
+        <p class="detalleConfirmacion">
+          Es una <strong>baja lógica</strong>: el donante deja de aparecer en los listados y no podrá recibir nuevas donaciones,
+          pero su historial y sus donaciones ya registradas se conservan. Podés reactivarlo cuando quieras.
+        </p>
+        <div class="grupoCampo">
+          <label class="etiquetaCampo" for="motivoBaja">Motivo de la baja</label>
+          <div class="cajaSelectorFiltro">
+            <select id="motivoBaja" name="motivoBaja" class="selectorFiltro">
+              <option value="solicitud" selected>A pedido del donante</option>
+              <option value="inactividad">Inactividad prolongada</option>
+              <option value="datosInvalidos">Datos de contacto inválidos</option>
+              <option value="duplicado">Registro duplicado</option>
+              <option value="otro">Otro</option>
+            </select>
+            <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+          </div>
+          <span class="textoAyuda">Queda registrado en el historial administrativo.</span>
+        </div>
+      </div>
+      <div class="pieModal">
+        <a href="#" class="botonOpcion">Cancelar</a>
+        <button type="submit" class="botonOpcionCancelar">
+          <i class="fas fa-user-slash" aria-hidden="true"></i> Dar de baja
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="capaModal" th:id="'modalAltaDonante-' + ${donante.id}" role="dialog" aria-modal="true">
+  <a href="#" class="fondoModal" aria-label="Cancelar el alta del donante" tabindex="-1"></a>
+  <div class="contenidoModal contenidoModalAngosto">
+    <header class="cabeceraModal">
+      <div class="titulosModal">
+        <h2 class="tituloModal">Dar de alta</h2>
+        <p class="subtituloModalInfo" th:text="${donante.nombre}"></p>
+      </div>
+      <a href="#" class="botonCerrarModal" aria-label="Cancelar el alta del donante">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </a>
+    </header>
+    <form class="formularioModal" th:action="@{/personaAdministradora/donantes/{id}/alta(id=${donante.id})}" method="post">
+      <input type="hidden" name="_method" value="patch"/>
+      <div class="cuerpoModal cuerpoConfirmacion">
+        <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-check"></i></span>
+        <p class="textoConfirmacion">¿Confirmás el alta de <strong th:text="${donante.nombre}"></strong>?</p>
+        <p class="detalleConfirmacion">
+          El donante volverá a estar activo en el sistema, aparecerá en los listados y podrá volver a realizar donaciones y aparecer en el ranking público.
+        </p>
+      </div>
+      <div class="pieModal">
+        <a href="#" class="botonOpcion">Cancelar</a>
+        <button type="submit" class="botonOpcionCancelar" style="background-color: #28a745; color: white;">
+          <i class="fas fa-user-check" aria-hidden="true"></i> Dar de alta
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
             </td>
           </tr>
         </tbody>
@@ -233,58 +374,6 @@
           <a href="#" class="botonOpcion">Cancelar</a>
           <button type="submit" class="botonPrimario">
             <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar cambios
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================
-       MODAL 2: BAJA LÓGICA DEL DONANTE
-       ====================================================================== -->
-  <div class="capaModal" id="modalBajaDonante" role="dialog" aria-modal="true" aria-labelledby="tituloModalBajaDonante">
-    <a href="#" class="fondoModal" aria-label="Cancelar la baja del donante" tabindex="-1"></a>
-
-    <div class="contenidoModal contenidoModalAngosto">
-      <header class="cabeceraModal">
-        <div class="titulosModal">
-          <h2 class="tituloModal" id="tituloModalBajaDonante">Dar de baja</h2>
-          <p class="subtituloModalInfo">Supermercado La Familia (CUIT 30-71054321-9)</p>
-        </div>
-        <a href="#" class="botonCerrarModal" aria-label="Cancelar la baja del donante">
-          <i class="fas fa-xmark" aria-hidden="true"></i>
-        </a>
-      </header>
-
-      <form class="formularioModal" id="formularioBajaDonante">
-        <div class="cuerpoModal cuerpoConfirmacion">
-          <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-slash"></i></span>
-          <p class="textoConfirmacion">¿Confirmás la baja de <strong>Supermercado La Familia</strong>?</p>
-          <p class="detalleConfirmacion">
-            Es una <strong>baja lógica</strong>: el donante deja de aparecer en los listados y no podrá recibir nuevas donaciones,
-            pero su historial y sus donaciones ya registradas se conservan. Podés reactivarlo cuando quieras.
-          </p>
-
-          <div class="grupoCampo">
-            <label class="etiquetaCampo" for="motivoBaja">Motivo de la baja</label>
-            <div class="cajaSelectorFiltro">
-              <select id="motivoBaja" name="motivoBaja" class="selectorFiltro">
-                <option value="solicitud" selected>A pedido del donante</option>
-                <option value="inactividad">Inactividad prolongada</option>
-                <option value="datosInvalidos">Datos de contacto inválidos</option>
-                <option value="duplicado">Registro duplicado</option>
-                <option value="otro">Otro</option>
-              </select>
-              <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
-            </div>
-            <span class="textoAyuda">Queda registrado en el historial administrativo.</span>
-          </div>
-        </div>
-
-        <div class="pieModal">
-          <a href="#" class="botonOpcion">Cancelar</a>
-          <button type="submit" class="botonOpcionCancelar">
-            <i class="fas fa-user-slash" aria-hidden="true"></i> Dar de baja
           </button>
         </div>
       </form>

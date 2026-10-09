@@ -27,6 +27,11 @@ public class DonanteController {
   public List<DonanteResponse> obtenerTodosLosDonantes(){
     return this.donanteService.obtenerTodos();
   }
+  @GetMapping("/todos")
+  public List<DonanteResponse> obtenerTodosIncluyendoInactivos(){
+    return this.donanteService.obtenerTodosIncluyendoInactivos();
+  }
+
 
   @GetMapping("/{id}")
   public DonanteResponse obtenerDonantePodId(@PathVariable Long id){
@@ -48,6 +53,16 @@ public class DonanteController {
     this.donanteService.eliminarDonante(id);
   }
 
+  @PatchMapping("/{id}/baja")
+  public void darDeBajaDonante(@PathVariable Long id){
+    this.donanteService.darDeBajaDonante(id);
+  }
+
+  @PatchMapping("/{id}/alta")
+  public void darDeAltaDonante(@PathVariable Long id){
+    this.donanteService.darDeAltaDonante(id);
+  }
+
   @PutMapping("/{id}")
   public DonanteResponse actualizarDonante(@PathVariable Long id ,@RequestBody DonanteUpdateRequest donante){
     //TODO
@@ -55,3 +70,4 @@ public class DonanteController {
   }
 
 }
+

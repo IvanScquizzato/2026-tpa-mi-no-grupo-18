@@ -38,6 +38,11 @@ public abstract class Donante {
   @OneToOne(mappedBy = "donante", cascade = CascadeType.ALL) //uso mapped by para resolver la bidireccionalidad uno a uno, el FK va a estar en FormularioDeDonacion
   private FormularioDeDonacion bienesADonar;
 
+  @Getter
+  @Setter
+  @Column(name = "estaActivo")
+  private Boolean estaActivo = true;
+
   /**
   acá hay un problema: el donante deberia tener muchos formularios de donacion, porque deberia poder donar muchos donaciones en cada uno
   Entonces, si la relacion es uno a uno, hay que cambiar como se mapea la entidad en FormularioDeDonacion

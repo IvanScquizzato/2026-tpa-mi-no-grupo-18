@@ -28,7 +28,7 @@ public class DonanteApiService {
 
     public List<DonanteDto> getAll() {
         try {
-            String url = donacionesServiceUrl + "/donantes";
+            String url = donacionesServiceUrl + "/donantes/todos";
             log.info("Llamando a donaciones-service en: {}", url);
 
             //llamada directa con WebClient
@@ -83,4 +83,18 @@ public class DonanteApiService {
             return null;
         }
     }
+
+    public void darDeBajaDonante(Long id) {
+        String url = donacionesServiceUrl + "/donantes/" + id + "/baja";
+        log.info("Dando de baja donante en donaciones-service: {}", url);
+        webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
+    }
+
+    public void darDeAltaDonante(Long id) {
+        String url = donacionesServiceUrl + "/donantes/" + id + "/alta";
+        log.info("Dando de alta donante en donaciones-service: {}", url);
+        webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
+    }
 }
+
+
