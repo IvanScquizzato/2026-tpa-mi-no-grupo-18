@@ -1,4 +1,4 @@
-﻿<html th:replace="~{layout/basePersonaAdministradora :: html}">
+<html th:replace="~{layout/basePersonaAdministradora :: html}">
 <main th:fragment="contenido" class="seccionPrincipal">
 
 
@@ -21,11 +21,50 @@
 
   <!-- ============ FILTROS Y ALTA ============ -->
   <div class="barraHerramientasDonantes">
-    <form class="filtrosDonantes" aria-label="Filtros de donantes">
+        <form class="filtrosDonantes" aria-label="Filtros de donantes"
+      hx-get="/personaAdministradora/gestionDeDonantes" 
+      hx-trigger="submit, input delay:10ms from:#campoBuscarDonante"
+      hx-target="#cuerpoTablaDonantes"
+      hx-select="#cuerpoTablaDonantes > tr"
+      hx-swap="innerHTML">
       <div class="cajaBusquedaDonante">
         <i class="fas fa-magnifying-glass iconoBusqueda" aria-hidden="true"></i>
         <label class="visualmenteOculto" for="campoBuscarDonante">Buscar donante</label>
-        <input type="search" id="campoBuscarDonante" name="buscar" class="campoBusqueda" placeholder="Buscar por nombre, DNI o CUIT..." autocomplete="off">
+        <input type="search" id="campoBuscarDonante" name="buscar" class="campoBusqueda" placeholder="Buscar por nombre..." autocomplete="off" th:value="${paramBuscar}">
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--colorTextoClaro); text-transform: uppercase; letter-spacing: 0.05em;">Filtros</span>
+        <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+            
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <label for="filtroTipo" style="font-size: 0.85rem; font-weight: 600; color: var(--colorTextoMedio);">Tipo de donante</label>
+            <div class="cajaSelectorFiltro">
+              <select id="filtroTipo" name="tipo" class="selectorFiltro">
+                <option value="todos" th:selected="${paramTipo == null or paramTipo == 'todos'}">Todos los tipos</option>
+                <option value="humana" th:selected="${paramTipo == 'humana'}">Persona humana</option>
+                <option value="juridica" th:selected="${paramTipo == 'juridica'}">Persona jur�dica</option>
+              </select>
+              <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <label for="filtroEstado" style="font-size: 0.85rem; font-weight: 600; color: var(--colorTextoMedio);">Estado del donante</label>
+            <div class="cajaSelectorFiltro">
+              <select id="filtroEstado" name="estado" class="selectorFiltro">
+                <option value="todos" th:selected="${paramEstado == null or paramEstado == 'todos'}">Todos los estados</option>
+                <option value="alta" th:selected="${paramEstado == 'alta'}">Activo</option>
+                <option value="baja" th:selected="${paramEstado == 'baja'}">Dado de baja</option>
+              </select>
+              <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+            </div>
+          </div>
+          
+          <button type="submit" class="botonOpcion" style="height: 48px; border-radius: 12px; padding: 0 20px; border: 1.5px solid #cbd5e1; background-color: var(--colorSuperficie); color: var(--colorTextoOscuro); font-weight: 600; cursor: pointer; transition: var(--transicionSuave);">
+            Aplicar
+          </button>
+        </div>
       </div>
     </form>
 
@@ -52,7 +91,7 @@
             <th scope="col" class="columnaAcciones">Acciones</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="cuerpoTablaDonantes">
           <tr th:each="donante : ${donantes}">
             <!-- Como el DTO no trae documento aún, mostramos el ID temporalmente -->
             <td class="celdaDocumento" th:text="'ID ' + ${donante.id}">ID</td>
@@ -63,84 +102,7 @@
                 <span class="textoSecundario">-- donaciones registradas</span>
               </div>
 
-<!-- Modales de Baja y Alta (Generados por fila) -->
-<div class="capaModal" th:id="'modalBajaDonante-' + ${donante.id}" role="dialog" aria-modal="true">
-  <a href="#" class="fondoModal" aria-label="Cancelar la baja del donante" tabindex="-1"></a>
-  <div class="contenidoModal contenidoModalAngosto">
-    <header class="cabeceraModal">
-      <div class="titulosModal">
-        <h2 class="tituloModal">Dar de baja</h2>
-        <p class="subtituloModalInfo" th:text="${donante.nombre}"></p>
-      </div>
-      <a href="#" class="botonCerrarModal" aria-label="Cancelar la baja del donante">
-        <i class="fas fa-xmark" aria-hidden="true"></i>
-      </a>
-    </header>
-    <form class="formularioModal" th:action="@{/personaAdministradora/donantes/{id}/baja(id=${donante.id})}" method="post">
-      <input type="hidden" name="_method" value="patch"/>
-      <div class="cuerpoModal cuerpoConfirmacion">
-        <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-slash"></i></span>
-        <p class="textoConfirmacion">¿Confirmás la baja de <strong th:text="${donante.nombre}"></strong>?</p>
-        <p class="detalleConfirmacion">
-          Es una <strong>baja lógica</strong>: el donante deja de aparecer en los listados y no podrá recibir nuevas donaciones,
-          pero su historial y sus donaciones ya registradas se conservan. Podés reactivarlo cuando quieras.
-        </p>
-        <div class="grupoCampo">
-          <label class="etiquetaCampo" for="motivoBaja">Motivo de la baja</label>
-          <div class="cajaSelectorFiltro">
-            <select id="motivoBaja" name="motivoBaja" class="selectorFiltro">
-              <option value="solicitud" selected>A pedido del donante</option>
-              <option value="inactividad">Inactividad prolongada</option>
-              <option value="datosInvalidos">Datos de contacto inválidos</option>
-              <option value="duplicado">Registro duplicado</option>
-              <option value="otro">Otro</option>
-            </select>
-            <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
-          </div>
-          <span class="textoAyuda">Queda registrado en el historial administrativo.</span>
-        </div>
-      </div>
-      <div class="pieModal">
-        <a href="#" class="botonOpcion">Cancelar</a>
-        <button type="submit" class="botonOpcionCancelar">
-          <i class="fas fa-user-slash" aria-hidden="true"></i> Dar de baja
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="capaModal" th:id="'modalAltaDonante-' + ${donante.id}" role="dialog" aria-modal="true">
-  <a href="#" class="fondoModal" aria-label="Cancelar el alta del donante" tabindex="-1"></a>
-  <div class="contenidoModal contenidoModalAngosto">
-    <header class="cabeceraModal">
-      <div class="titulosModal">
-        <h2 class="tituloModal">Dar de alta</h2>
-        <p class="subtituloModalInfo" th:text="${donante.nombre}"></p>
-      </div>
-      <a href="#" class="botonCerrarModal" aria-label="Cancelar el alta del donante">
-        <i class="fas fa-xmark" aria-hidden="true"></i>
-      </a>
-    </header>
-    <form class="formularioModal" th:action="@{/personaAdministradora/donantes/{id}/alta(id=${donante.id})}" method="post">
-      <input type="hidden" name="_method" value="patch"/>
-      <div class="cuerpoModal cuerpoConfirmacion">
-        <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-check"></i></span>
-        <p class="textoConfirmacion">¿Confirmás el alta de <strong th:text="${donante.nombre}"></strong>?</p>
-        <p class="detalleConfirmacion">
-          El donante volverá a estar activo en el sistema, aparecerá en los listados y podrá volver a realizar donaciones y aparecer en el ranking público.
-        </p>
-      </div>
-      <div class="pieModal">
-        <a href="#" class="botonOpcion">Cancelar</a>
-        <button type="submit" class="botonOpcionCancelar" style="background-color: #28a745; color: white;">
-          <i class="fas fa-user-check" aria-hidden="true"></i> Dar de alta
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-            </td>
+</td>
             
             <td>
               <span class="etiquetaTipo" 
@@ -557,3 +519,6 @@
     <link rel="stylesheet" href="/css/personaAdministradora/gestionDeDonantes.css">
 </th:block>
 </html>
+
+
+

@@ -27,9 +27,12 @@ public class DonanteController {
   public List<DonanteResponse> obtenerTodosLosDonantes(){
     return this.donanteService.obtenerTodos();
   }
-  @GetMapping("/todos")
-  public List<DonanteResponse> obtenerTodosIncluyendoInactivos(){
-    return this.donanteService.obtenerTodosIncluyendoInactivos();
+  @GetMapping("/todosIncluyendoInactivos")
+  public List<DonanteResponse> obtenerTodosIncluyendoInactivos(
+          @RequestParam(required = false) String buscar,
+          @RequestParam(required = false) String tipo,
+          @RequestParam(required = false) String estado){
+    return this.donanteService.obtenerTodosIncluyendoInactivos(buscar, tipo, estado);
   }
 
 
@@ -70,4 +73,5 @@ public class DonanteController {
   }
 
 }
+
 

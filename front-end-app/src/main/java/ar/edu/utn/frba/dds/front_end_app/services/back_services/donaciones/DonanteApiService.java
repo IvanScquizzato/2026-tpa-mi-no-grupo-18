@@ -27,25 +27,30 @@ public class DonanteApiService {
     }
 
     public List<DonanteDto> getAll() {
-        try {
-            String url = donacionesServiceUrl + "/donantes/todos";
-            log.info("Llamando a donaciones-service en: {}", url);
+        return getAll(null, null, null);
+    }
 
-            //llamada directa con WebClient
+    public List<DonanteDto> getAll(String buscar, String tipo, String estado) {
+        try {
+            log.info("Llamando a donaciones-service para buscar donantes con filtros");
+            java.net.URI targetUrl = org.springframework.web.util.UriComponentsBuilder.fromUriString(donacionesServiceUrl + "/donantes/todosIncluyendoInactivos")
+                    .queryParamIfPresent("buscar", java.util.Optional.ofNullable(buscar).filter(s -> !s.isEmpty()))
+                    .queryParamIfPresent("tipo", java.util.Optional.ofNullable(tipo).filter(s -> !s.isEmpty() && !s.equals("todos")))
+                    .queryParamIfPresent("estado", java.util.Optional.ofNullable(estado).filter(s -> !s.isEmpty() && !s.equals("todos")))
+                    .build()
+                    .toUri();
+
             List<DonanteDto> response = webClient
                     .get()
-                    .uri(url)
+                    .uri(targetUrl)
                     .retrieve()
                     .bodyToFlux(DonanteDto.class)
                     .collectList()
                     .block();
 
-            //con WebApiCallerService (necesito token en sesion):
-            // List<DonanteDto> response = webApiCaller.getList(url, DonanteDto.class);
-
             return response != null ? response : List.of();
         } catch (Exception e) {
-            log.error("Error al obtener donantes de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("Error al obtener donantes filtrados de {}: {}", donacionesServiceUrl, e.getMessage());
             return List.of();
         }
     }
@@ -96,5 +101,7 @@ public class DonanteApiService {
         webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
     }
 }
+
+
 
 
