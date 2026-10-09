@@ -48,8 +48,12 @@ public class DonanteServiceImpl implements DonanteService {
     }
 
     public List<DonanteResponse> obtenerTodos() {
+        return donanteRepository.findAllActivos().stream().map(this::mapear).collect(Collectors.toList());
+    }
+    public List<DonanteResponse> obtenerTodosIncluyendoInactivos() {
         return donanteRepository.findAll().stream().map(this::mapear).collect(Collectors.toList());
     }
+
 
 
     private DonanteResponse mapear(Donante donante) {

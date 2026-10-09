@@ -27,6 +27,11 @@ public class DonanteController {
   public List<DonanteResponse> obtenerTodosLosDonantes(){
     return this.donanteService.obtenerTodos();
   }
+  @GetMapping("/todos")
+  public List<DonanteResponse> obtenerTodosIncluyendoInactivos(){
+    return this.donanteService.obtenerTodosIncluyendoInactivos();
+  }
+
 
   @GetMapping("/{id}")
   public DonanteResponse obtenerDonantePodId(@PathVariable Long id){
