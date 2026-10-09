@@ -29,12 +29,15 @@ public class PersonaAdministradoraController {
 
   @GetMapping("/gestionDeDonantes")
   public String gestionDeDonantes(
-        @RequestParam(required = false) String buscar,
-        @RequestParam(required = false, defaultValue = "todos") String tipo,
-        @RequestParam(required = false, defaultValue = "todos") String estado,
+        @org.springframework.web.bind.annotation.RequestParam(required = false) String buscar,
+        @org.springframework.web.bind.annotation.RequestParam(required = false, defaultValue = "todos") String tipo,
+        @org.springframework.web.bind.annotation.RequestParam(required = false, defaultValue = "todos") String estado,
         Model model) {
     List<DonanteDto> donantes = donanteApiService.getAll(buscar, tipo, estado);
     model.addAttribute("donantes", donantes);
+    model.addAttribute("paramBuscar", buscar);
+    model.addAttribute("paramTipo", tipo);
+    model.addAttribute("paramEstado", estado);
     model.addAttribute("totalDonantes", donantes.size());
     model.addAttribute("titulo", "Gestión de donantes");
     model.addAttribute("vistaActual", "gestionDeDonantes");
