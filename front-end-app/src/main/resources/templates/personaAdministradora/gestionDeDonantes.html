@@ -1,4 +1,4 @@
-<html th:replace="~{layout/basePersonaAdministradora :: html}">
+﻿<html th:replace="~{layout/basePersonaAdministradora :: html}">
 <main th:fragment="contenido" class="seccionPrincipal">
 
 
@@ -27,24 +27,6 @@
         <label class="visualmenteOculto" for="campoBuscarDonante">Buscar donante</label>
         <input type="search" id="campoBuscarDonante" name="buscar" class="campoBusqueda" placeholder="Buscar por nombre, DNI o CUIT..." autocomplete="off">
       </div>
-
-      <div class="cajaSelectorFiltro">
-        <label class="visualmenteOculto" for="filtroTipo">Tipo de donante</label>
-        <select id="filtroTipo" name="tipo" class="selectorFiltro">
-          <option value="" selected>Todos los tipos</option>
-          <option value="humana">Persona humana</option>
-          <option value="juridica">Persona jurídica</option>
-        </select>
-        <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
-      </div>
-
-      <div class="controlInterruptor">
-        <label class="etiquetaInterruptor" for="mostrarInactivos">
-          <input type="checkbox" id="mostrarInactivos" name="inactivos" class="checkboxOculto" checked>
-          <span class="interruptorVisual" aria-hidden="true"></span>
-          <span>Mostrar dados de baja</span>
-        </label>
-      </div>
     </form>
 
     <!-- El alta redirige a la vista dedicada -->
@@ -71,7 +53,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr th:each="donante : ${donantes}" th:classappend="${donante.estaActivo != null and donante.estaActivo} ? '' : 'filaInactiva'">
+          <tr th:each="donante : ${donantes}">
             <!-- Como el DTO no trae documento aún, mostramos el ID temporalmente -->
             <td class="celdaDocumento" th:text="'ID ' + ${donante.id}">ID</td>
             
@@ -574,10 +556,4 @@
     <link rel="stylesheet" href="/css/personaAdministradora/global.css">
     <link rel="stylesheet" href="/css/personaAdministradora/gestionDeDonantes.css">
 </th:block>
-<style>
-  /* Pure CSS toggle logic without JS */
-  .barraHerramientasDonantes:has(#mostrarInactivos:not(:checked)) ~ .tarjetaTabla .filaInactiva {
-      display: none;
-  }
-</style>
 </html>
