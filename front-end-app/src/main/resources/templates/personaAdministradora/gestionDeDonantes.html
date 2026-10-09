@@ -1,4 +1,4 @@
-﻿<html th:replace="~{layout/basePersonaAdministradora :: html}">
+<html th:replace="~{layout/basePersonaAdministradora :: html}">
 <main th:fragment="contenido" class="seccionPrincipal">
 
 
@@ -21,11 +21,32 @@
 
   <!-- ============ FILTROS Y ALTA ============ -->
   <div class="barraHerramientasDonantes">
-    <form class="filtrosDonantes" aria-label="Filtros de donantes">
+    <form class="filtrosDonantes" aria-label="Filtros de donantes"
+      hx-get="/personaAdministradora/gestionDeDonantes" 
+      hx-trigger="input changed delay:300ms, search" 
+      hx-target="#cuerpoTablaDonantes"
+      hx-select="#cuerpoTablaDonantes > tr"
+      hx-swap="innerHTML">
       <div class="cajaBusquedaDonante">
         <i class="fas fa-magnifying-glass iconoBusqueda" aria-hidden="true"></i>
         <label class="visualmenteOculto" for="campoBuscarDonante">Buscar donante</label>
-        <input type="search" id="campoBuscarDonante" name="buscar" class="campoBusqueda" placeholder="Buscar por nombre, DNI o CUIT..." autocomplete="off">
+        <input type="search" id="campoBuscarDonante" name="buscar" class="campoBusqueda" placeholder="Buscar por nombre..." autocomplete="off">
+      </div>
+
+      <div class="cajaSelectorFiltro">
+        <label class="visualmenteOculto" for="filtroTipo">Tipo de donante</label>
+        <select id="filtroTipo" name="tipo" class="selectorFiltro">
+          <option value="todos" selected>Todos los tipos</option>
+          <option value="humana">Persona humana</option>
+          <option value="juridica">Persona jurídica</option>
+        </select>
+        <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; margin-left: 10px;">
+        <label><input type="radio" name="estado" value="todos" checked> Todos</label>
+        <label><input type="radio" name="estado" value="alta"> Alta</label>
+        <label><input type="radio" name="estado" value="baja"> Baja</label>
       </div>
     </form>
 

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RequestMapping("/personaAdministradora")
 @Controller
@@ -27,8 +28,12 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/gestionDeDonantes")
-  public String gestionDeDonantes(Model model) {
-    List<DonanteDto> donantes = donanteApiService.getAll();
+  public String gestionDeDonantes(
+        @RequestParam(required = false) String buscar,
+        @RequestParam(required = false, defaultValue = "todos") String tipo,
+        @RequestParam(required = false, defaultValue = "todos") String estado,
+        Model model) {
+    List<DonanteDto> donantes = donanteApiService.getAll(buscar, tipo, estado);
     model.addAttribute("donantes", donantes);
     model.addAttribute("totalDonantes", donantes.size());
     model.addAttribute("titulo", "Gestión de donantes");
@@ -90,3 +95,4 @@ public class PersonaAdministradoraController {
       return "redirect:/personaAdministradora/gestionDeDonantes";
   }
 }
+

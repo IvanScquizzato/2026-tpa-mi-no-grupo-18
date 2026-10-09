@@ -10,7 +10,7 @@ import java.util.List;
 public interface DonanteService {
 
   public List<DonanteResponse> obtenerTodos();
-  public List<DonanteResponse> obtenerTodosIncluyendoInactivos();
+  public List<DonanteResponse> obtenerTodosIncluyendoInactivos(String buscar, String tipo, String estado);
   public Donante obtenerDonante(Long id);
   public Donante obtenerDonanteActivo(Long id);
   public DonanteResponse buscarPorId(Long id);
@@ -22,5 +22,6 @@ public interface DonanteService {
   public void verificarInactividadDonantes();
   public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId);
 }
+
 
 

@@ -50,8 +50,28 @@ public class DonanteServiceImpl implements DonanteService {
     public List<DonanteResponse> obtenerTodos() {
         return donanteRepository.findAllActivos().stream().map(this::mapear).collect(Collectors.toList());
     }
-    public List<DonanteResponse> obtenerTodosIncluyendoInactivos() {
-        return donanteRepository.findAll().stream().map(this::mapear).collect(Collectors.toList());
+    public List<DonanteResponse> obtenerTodosIncluyendoInactivos(String buscar, String tipo, String estado) {
+        return donanteRepository.findAll().stream()
+                .filter(donante -> {
+                    if (estado != null && !estado.isEmpty() && !estado.equals("todos")) {
+                        if (estado.equals("alta") && !donante.getEstaActivo()) return false;
+                        if (estado.equals("baja") && donante.getEstaActivo()) return false;
+                    }
+                    if (tipo != null && !tipo.isEmpty() && !tipo.equals("todos")) {
+                        if (tipo.equals("humana") && !(donante instanceof Humana)) return false;
+                        if (tipo.equals("juridica") && !(donante instanceof Juridica)) return false;
+                    }
+                    if (buscar != null && !buscar.trim().isEmpty()) {
+                        String busqueda = buscar.toLowerCase().trim();
+                        String nombreCompleto = obtenerNombreDonante(donante).toLowerCase();
+                        if (!nombreCompleto.contains(busqueda)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                })
+                .map(this::mapear)
+                .collect(Collectors.toList());
     }
 
 
@@ -253,6 +273,7 @@ public class DonanteServiceImpl implements DonanteService {
         return "Donante";
     }
 }
+
 
 
 
