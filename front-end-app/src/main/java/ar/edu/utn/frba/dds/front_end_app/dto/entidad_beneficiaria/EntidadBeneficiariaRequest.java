@@ -8,6 +8,7 @@ public record EntidadBeneficiariaRequest(
     String calle,
     Integer altura,
     List<MedioDeContactoDTO> contactos,
-    List<RepresentanteDTO> representantes
+    List<RepresentanteDTO> representantes,
+    Long idUsuarioAuth
 ) {
 }

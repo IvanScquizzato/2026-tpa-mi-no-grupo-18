@@ -9,10 +9,13 @@ public record RegistroEntidadBeneficiariaForm(
     Integer altura,
     String telefono,
     String nombreRepresentante,
-    String emailRepresentante
+    String emailRepresentante,
+    String username,
+    String password,
+    String confirmPassword
 ) {
 
-  public EntidadBeneficiariaRequest toRequest() {
+  public EntidadBeneficiariaRequest toRequest(Long idUsuarioAuth) {
     return new EntidadBeneficiariaRequest(
         razonSocial,
         tipoEntidad,
@@ -21,7 +24,8 @@ public record RegistroEntidadBeneficiariaForm(
         List.of(new MedioDeContactoDTO(TipoDeContacto.TELEFONO, telefono)),
         List.of(new RepresentanteDTO(
             nombreRepresentante,
-            new MedioDeContactoDTO(TipoDeContacto.EMAIL, emailRepresentante)))
+            new MedioDeContactoDTO(TipoDeContacto.EMAIL, emailRepresentante))),
+        idUsuarioAuth
     );
   }
 }
