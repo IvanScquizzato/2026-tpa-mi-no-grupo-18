@@ -173,6 +173,10 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   private void actualizarDatosDesdeRequest(EntidadBeneficiaria entidadBeneficiaria, EntidadBeneficiariaRequest request) {
     entidadBeneficiaria.setRazonSocial(request.razonSocial());
+
+    if (request.idUsuarioAuth() != null) {
+      entidadBeneficiaria.setIdUsuarioAuth(request.idUsuarioAuth());
+    }
     
     if (request.tipoEntidad() != null) {
       TipoEntidad tipoEntidad = new TipoEntidad();
