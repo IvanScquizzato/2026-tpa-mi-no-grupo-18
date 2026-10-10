@@ -38,17 +38,15 @@ public class ImportadorDonantesService {
     }
   }
 
-  private Donante mapearDonante(
-      RegistroDonanteDto dto) {
+  private Donante mapearDonante(RegistroDonanteDto dto) {
 
-    Donante donante = new Donante();
-
+    Donante donante;
     if (dto.getTipoPersona() != null && dto.getTipoPersona().equalsIgnoreCase("HUMANA")) {
-      Humana humana = crearHumana(dto);
-      donante.setDatosDePersonaHumana(humana);
+      donante = crearHumana(dto);
     } else if (dto.getTipoPersona() != null && dto.getTipoPersona().equalsIgnoreCase("JURIDICA")) {
-      Juridica juridica = crearJuridica(dto);
-      donante.setDatosDeEntidadRepresentada(juridica);
+      donante = crearJuridica(dto);
+    } else {
+      throw new IllegalArgumentException("Tipo de donante desconocido: " + dto.getClass());
     }
 
     crearContactos(dto).forEach(donante::agregarContacto);

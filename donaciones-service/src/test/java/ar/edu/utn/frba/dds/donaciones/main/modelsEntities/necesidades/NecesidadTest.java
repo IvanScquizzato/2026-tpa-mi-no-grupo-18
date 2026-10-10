@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -119,10 +120,11 @@ class NecesidadTest {
       Periodo ultimoPeriodo = necesidad.getUltimoPeriodo();
 
       assertNotNull(ultimoPeriodo);
-      assertNull(ultimoPeriodo.getId(), "El ID debería ser null antes de persistir");
-      assertEquals(inicio, ultimoPeriodo.getFechaInicio());
-      assertEquals(inicio.plusDays(10), ultimoPeriodo.getFechaFin());
-      assertEquals(0.0, ultimoPeriodo.getCantidadDonada());
+      Periodo ultimoPeriodGet = ultimoPeriodo;
+      assertNull(ultimoPeriodGet.getId(), "El ID debería ser null antes de persistir");
+      assertEquals(inicio, ultimoPeriodGet.getFechaInicio());
+      assertEquals(inicio.plusDays(10), ultimoPeriodGet.getFechaFin());
+      assertEquals(0.0, ultimoPeriodGet.getCantidadDonada());
     }
 
     @Test
@@ -185,7 +187,7 @@ class NecesidadTest {
 
       // Este test prueba la lógica desde la clase Donacion
       Donacion donacion = new Donacion();
-      donacion.setPeriodo(new Periodo(Period.ofDays(10), LocalDate.now(), 0.0));
+      donacion.setPeriodo(new Periodo(Period.ofDays(10), LocalDate.now(), 0.0, necesidad));
 
       // Espiamos la necesidad (usamos un spy en vez de mock para poder verificar llamadas sin perder el estado real)
       Necesidad necesidadSpy = spy(necesidad);

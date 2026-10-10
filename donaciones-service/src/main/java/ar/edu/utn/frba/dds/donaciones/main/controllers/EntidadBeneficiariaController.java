@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.donaciones.main.controllers;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
@@ -24,7 +25,10 @@ public class EntidadBeneficiariaController {
   public List<EntidadBeneficiariaResponse> obtenerTodasLasEntidadesBeneficiarias(){
     return this.entidadBeneficiariaService.obtenerTodas();
   }
-
+  @GetMapping("/usuario/{idUsuarioAuth}")
+  public EntidadBeneficiariaResponse obtenerEntidadPorUsuarioAuth(@PathVariable Long idUsuarioAuth) {
+    return this.entidadBeneficiariaService.buscarPorIdUsuarioAuth(idUsuarioAuth);
+  }
   @GetMapping("/{id}")
   public EntidadBeneficiariaResponse obtenerEntidadPorId(@PathVariable Long id){
     return this.entidadBeneficiariaService.findById(id);

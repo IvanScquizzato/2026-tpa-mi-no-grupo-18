@@ -60,12 +60,13 @@ public class DataInitializer implements CommandLineRunner {
     Rol rolBeneficiaria = getOrCreateRol(TipoRol.ENTIDAD_BENEFICIARIA, List.of(
         "VER_MIS_NECESIDADES",
         "CREAR_NECESIDAD",
-        "VER_DONACIONES_ASIGNADAS"
+        "VER_DONACIONES_ASIGNADAS",
+        "CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA"
     ));
 
     // 4. Usuario Administrador (user: "admin", pass: "admin123")
     if (usuariosRepository.findByNombreDeUsuario("admin").isEmpty()) {
-      Usuario admin = new Usuario(null, rolAdmin, "Administrador General", "admin", passwordEncoder.encode("admin123"));
+      Usuario admin = new Usuario(null, rolAdmin, "Administrador General", "admin", passwordEncoder.encode("admin1234"));
       usuariosRepository.save(admin);
       log.info("Usuario inicial 'admin' creado en MySQL con ID: {}", admin.getId());
     }

@@ -15,12 +15,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.PostLoad;
-import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import java.time.YearMonth;
@@ -32,42 +32,23 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.domain.Persistable;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-/**
- * Representa un donante en incentivos-service.
- * 
- * Implementa Persistable<Long> porque su ID proviene de donaciones-service y se asigna manualmente (sin @GeneratedValue).
- * Esto permite a Spring Data JPA distinguir entre inserciones nuevas (persist) y actualizaciones (merge),
- * evitando queries redundantes y duplicación de instancias en Hibernate.
- */
 @Entity @Table(name = "donante")
 @NoArgsConstructor
 @Data
-public class Donante implements Persistable<Long> {
+public class Donante {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_donante")
     private Long id;
 
-    // Bandera transitoria para Persistable
-    @Transient
-    private boolean isNew = true;
-
-    @Override
-    public boolean isNew() {
-        return this.isNew;
-    }
-
-    @PostPersist
-    @PostLoad
-    void markNotNew() {
-        this.isNew = false;
-    }
+    @Column(name = "id_donante_donaciones_service", unique = true)
+    private Long idDonanteDonacionesService;
 
     @Transient
     private DonanteEventoObserver observer;
@@ -79,11 +60,8 @@ public class Donante implements Persistable<Long> {
     @Column(name = "nombre_usuario")
     private String nombreUsuario;
 
-    // Se quita CascadeType.ALL porque las donaciones se gestionan y persisten independientemente
-    // mediante DonacionRepository. Mantener cascade=ALL causaba colisiones en la sesión de Hibernate
-    // al guardar el donante luego de haber guardado la donación.
-    @OneToMany(mappedBy = "donante")
-    private List<Donacion> donaciones = new ArrayList<>();
+    @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL)
+    private List<Donacion> donaciones =new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id", referencedColumnName = "id")
@@ -115,9 +93,10 @@ public class Donante implements Persistable<Long> {
     @Column(name = "fecha_inicio_mision_actual")
     private LocalDate fechaInicioMisionActual = LocalDate.now();
 
-    public Donante(DonanteObserverFactory observerFactory, Long id, Mision misionActual, List<MedioDeContacto> medioContacto, String nombreUsuario) {
+    public Donante(DonanteObserverFactory observerFactory, Long idDonanteDonacionesService, Mision misionActual, List<MedioDeContacto> medioContacto, String nombreUsuario) {
         this.observer = observerFactory != null ? observerFactory.generar(this) : null;
-        this.id = id;
+        this.id = null;
+        this.idDonanteDonacionesService = idDonanteDonacionesService;
         this.donaciones = new ArrayList<>();
         this.insignias = new ArrayList<>();
         this.misionesCompletadas = new ArrayList<>();

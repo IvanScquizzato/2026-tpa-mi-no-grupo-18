@@ -46,10 +46,12 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
   @Override
   public void procesarAsignacion(DonacionAsignadaRequest request) {
     // 1. Aseguramos que la entidad exista
-    EntidadBeneficiaria entidad = entidadRepository.findById(request.getEntidadId())
+    EntidadBeneficiaria entidad = entidadRepository.findByIdEntidadDonacionesService(request.getEntidadId())
+        .or(() -> entidadRepository.findById(request.getEntidadId()))
         .orElseGet(() -> {
           EntidadBeneficiaria nueva = new EntidadBeneficiaria();
           nueva.setId(request.getEntidadId());
+          nueva.setIdEntidadDonacionesService(request.getEntidadId());
           nueva.setRazonSocial(request.getRazonSocialEntidad());
           Double lat = request.getLatitudDestino() != null ? request.getLatitudDestino() : 0.0;
           Double lon = request.getLongitudDestino() != null ? request.getLongitudDestino() : 0.0;

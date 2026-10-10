@@ -27,6 +27,13 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     }
 
     @Override
+    public Optional<EntidadBeneficiaria> findByIdEntidadDonacionesService(Long idEntidadDonacionesService) {
+        return entidades.stream()
+                .filter(e -> e.getIdEntidadDonacionesService() != null && e.getIdEntidadDonacionesService().equals(idEntidadDonacionesService))
+                .findFirst();
+    }
+
+    @Override
     public void guardar(EntidadBeneficiaria entidad) {
         datastore.save(entidad);
     }
