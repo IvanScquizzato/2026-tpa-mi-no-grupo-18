@@ -274,7 +274,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         this.mapearPeriodos(necesidad.getHistorialPeriodos())
     );
   }
-  public String calcularTiempoRestante(Necesidad necesidad) {
+  public static String calcularTiempoRestante(Necesidad necesidad) {
     Periodo periodo = necesidad.getUltimoPeriodo().orElse(null);
     if(periodo == null){
       return null;
@@ -282,7 +282,8 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     String mensaje = "Reinicia";
     LocalDate fechaFutura = periodo.getFechaFin();
 
-    if(periodo.getFechaInicio().equals(necesidad.getInicioRecurrencia())){
+    if(periodo.getFechaInicio().equals(necesidad.getInicioRecurrencia())
+    && !periodo.getFechaInicio().equals(LocalDate.now())){
       fechaFutura = periodo.getFechaInicio();
       mensaje = "Empieza";
     }
@@ -308,7 +309,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     long segundos = duracion.getSeconds();
 
     if (dias >= 1) {
-      return mensaje+" en " + dias + (dias == 1 ? " día" : " días");
+      return mensaje+" en " + (dias + (horas > 0 ? 1 :0)) + (dias == 1 ? " día" : " días");
     } else if (horas >= 1) {
       return mensaje + " en " + horas + (horas == 1 ? " hora" : " horas");
     } else {

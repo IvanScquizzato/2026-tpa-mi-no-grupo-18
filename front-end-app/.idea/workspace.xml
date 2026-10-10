@@ -5,40 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="7f97de16-31f7-465c-bddf-25a874918190" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/SecurityConfig.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/validadores/ValidadorDeAutorizacion.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/validadores/ValidadorDeAutorizacionDonante.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/validadores/ValidadorDeAutorizacionEntidad.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/validadores/ValidadorDeAutorizacionGeneral.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/dtos/Usuario.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/exceptions/UnauthorizedException.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/filters/JwtAuthenticationFilter.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/utils/JwtUtil.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/config/DataInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/config/DataInitializer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/controllers/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/controllers/AuthController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/dto/RefreshRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/dto/RefreshRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/services/LoginService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/services/LoginService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../autenticacion-service/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../autenticacion-service/src/main/resources/application.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../donaciones-service/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/CategoriaController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/CategoriaController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/DonacionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/DonacionController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/DonanteController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/DonanteController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/EntidadBeneficiariaController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/EntidadBeneficiariaController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/SubcategoriaController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/SubcategoriaController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/advice/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/advice/GlobalExceptionHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/DonanteService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/DonanteService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/EntidadBeneficiariaService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/EntidadBeneficiariaService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/DonanteServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/DonanteServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/validadores/ValidadorDeAutorizacionDonante.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/validadores/ValidadorDeAutorizacionDonante.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/DonacionServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/DonacionServiceImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/EntidadBeneficiariaImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/EntidadBeneficiariaImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/resources/application.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/controllers/EntidadBeneficiariaController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/controllers/EntidadBeneficiariaController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/RefreshTokenDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/RefreshTokenDTO.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/EntidadBeneficiariaServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/EntidadBeneficiariaServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/back_services/donaciones/DonacionApiService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/back_services/donaciones/DonacionApiService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/back_services/donaciones/DonanteApiService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/back_services/donaciones/DonanteApiService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/internal/WebApiCallerService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/internal/WebApiCallerService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -74,27 +46,27 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "DefaultHtmlFileTemplate": "HTML File",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "Spring Boot.FrontEndAppApplication.executor": "Run",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "feature/autorizacion-en-donaciones",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/iescq/Escritorio/utn tercer nivel/diseño/2026-tpa-mi-no-grupo-18-1/front-end-app",
-    "list.type.of.created.stylesheet": "CSS",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;Spring Boot.FrontEndAppApplication.executor&quot;: &quot;Run&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/autorizacion-en-donaciones&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/iescq/Escritorio/utn tercer nivel/diseño/2026-tpa-mi-no-grupo-18-1/front-end-app&quot;,
+    &quot;list.type.of.created.stylesheet&quot;: &quot;CSS&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\iescq\Escritorio\utn tercer nivel\diseño\2026-tpa-mi-no-grupo-18-1\front-end-app\src\main\resources\static\css" />

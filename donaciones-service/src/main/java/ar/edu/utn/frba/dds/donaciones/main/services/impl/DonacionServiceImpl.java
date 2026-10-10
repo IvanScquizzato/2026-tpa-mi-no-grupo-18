@@ -273,41 +273,13 @@ public List<SugerenciaMatchResponse> sugerenciaDeMatcheoDeDonacion(){
               necesidad.getPeriodoCorrespondiente(),
               necesidad.getInicioRecurrencia(),
               necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null),
-              this.calcularTiempoRestante(necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null)),
+              EntidadBeneficiariaImpl.calcularTiempoRestante(necesidad),
               necesidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList(),
               this.mapearPeriodos(necesidad.getHistorialPeriodos())
       );
     }).collect(Collectors.toList());
   }
-  public String calcularTiempoRestante(LocalDate fechaFutura) {
-    if(fechaFutura == null){
-      return null;
-    }
-    // Obtenemos el momento actual (fecha y hora)
-    LocalDateTime ahora = LocalDateTime.now();
 
-    // Convertimos el LocalDate a LocalDateTime asumiendo que es a las 00:00 de ese día
-    LocalDateTime fechaFuturaConHora = fechaFutura.atStartOfDay();
-
-    Duration duracion = Duration.between(ahora, fechaFuturaConHora);
-
-    // Validamos que la fecha no haya pasado ya
-    if (duracion.isNegative() || duracion.isZero()) {
-      return "Reinicia en 0 segundos";
-    }
-
-    long dias = duracion.toDays();
-    long horas = duracion.toHours();
-    long segundos = duracion.getSeconds();
-
-    if (dias >= 1) {
-      return "Reinicia en " + dias + (dias == 1 ? " día" : " días");
-    } else if (horas >= 1) {
-      return "Reinicia en " + horas + (horas == 1 ? " hora" : " horas");
-    } else {
-      return "Reinicia en " + segundos + " segundos";
-    }
-  }
   private List<PeriodoDto> mapearPeriodos(List<Periodo> periodos){
     return periodos.stream().map(periodo ->
         new PeriodoDto(periodo.getId(),

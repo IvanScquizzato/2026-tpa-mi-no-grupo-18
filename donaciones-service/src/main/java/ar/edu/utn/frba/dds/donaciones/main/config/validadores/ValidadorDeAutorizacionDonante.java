@@ -28,7 +28,7 @@ public class ValidadorDeAutorizacionDonante implements ValidadorDeAutorizacion{
 
   @Override
   public boolean puedeVerNecesidad(Long idNecesidad, Authentication auth) {
-    return false;
+    return true;
   }
 
   @Override
@@ -64,12 +64,12 @@ public class ValidadorDeAutorizacionDonante implements ValidadorDeAutorizacion{
 
   @Override
   public boolean puedeVerEntidad(Long idEntidad, Authentication authentication) {
-    return false;
+    return true;
   }
 
   @Override
   public boolean puedeVerNecesidadesDeEntidad(Long idEntidad, Authentication authentication) {
-    return false;
+    return true;
   }
 
   @Override
@@ -113,6 +113,4 @@ public class ValidadorDeAutorizacionDonante implements ValidadorDeAutorizacion{
     }
     return false;
   }
-
-
 }
