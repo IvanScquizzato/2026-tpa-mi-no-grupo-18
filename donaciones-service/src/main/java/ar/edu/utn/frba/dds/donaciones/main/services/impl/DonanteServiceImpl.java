@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.*;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;

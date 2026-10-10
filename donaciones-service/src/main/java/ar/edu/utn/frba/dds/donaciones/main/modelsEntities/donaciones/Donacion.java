@@ -135,7 +135,7 @@ public class Donacion {
 
     public void asignarNecesidad(Necesidad necesidad) {
         this.necesidad = necesidad;
-        this.periodo = necesidad.getUltimoPeriodo();
+        this.periodo = necesidad.getUltimoPeriodo().orElse(null);
         necesidad.agregarDonacion(this);
     }
     public void desasignar(){

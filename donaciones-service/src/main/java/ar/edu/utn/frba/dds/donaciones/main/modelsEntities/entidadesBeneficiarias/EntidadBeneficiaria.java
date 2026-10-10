@@ -59,16 +59,16 @@ public class EntidadBeneficiaria {
 
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "id_entidadBeneficiaAsignada", referencedColumnName = "id_entidadBeneficiaria")
-    private List<Donacion> donacionesRecibidas = new ArrayList<>();
+    private List<Donacion> donacionesAsignadas = new ArrayList<>();
 
-    public EntidadBeneficiaria(String razonSocial, TipoEntidad tipo, Direccion direccion, List<MedioDeContacto> contactos, List<Necesidad> necesidades, List<Representante> representantes, List<Donacion> donacionesRecibidas) {
+    public EntidadBeneficiaria(String razonSocial, TipoEntidad tipo, Direccion direccion, List<MedioDeContacto> contactos, List<Necesidad> necesidades, List<Representante> representantes, List<Donacion> donacionesAsignadas) {
         this.razonSocial = razonSocial;
         this.tipo = tipo;
         this.direccion = direccion;
         this.contactos = contactos;
         this.necesidades = necesidades;
         this.representantes = representantes;
-        this.donacionesRecibidas = donacionesRecibidas;
+        this.donacionesAsignadas = donacionesAsignadas;
     }
 
     public EntidadBeneficiaria(String razonSocial, TipoEntidad tipo) {
@@ -85,7 +85,7 @@ public class EntidadBeneficiaria {
     }
 
     public void agregarDonacion(Donacion donacion) {
-        this.donacionesRecibidas.add(donacion);
+        this.donacionesAsignadas.add(donacion);
     }
 
     public void agregarContacto(MedioDeContacto contacto) {
@@ -106,15 +106,15 @@ public class EntidadBeneficiaria {
     }
 
     public List<Donacion> ultimasDonacionesDelTrimestre() {
-        if (this.donacionesRecibidas == null) return Collections.emptyList();
+        if (this.donacionesAsignadas == null) return Collections.emptyList();
 
         LocalDate fechaLimite = LocalDate.now().minusMonths(3);
-        return donacionesRecibidas.stream().filter(donacion -> donacion.fechaUltimoEstado().isAfter(fechaLimite)).toList();
+        return donacionesAsignadas.stream().filter(donacion -> donacion.fechaUltimoEstado().isAfter(fechaLimite)).toList();
 
     }
 
     public void removerDonacion(Donacion donacion) {
-        this.donacionesRecibidas.removeIf(d -> d.getId().equals(donacion.getId()));
+        this.donacionesAsignadas.removeIf(d -> d.getId().equals(donacion.getId()));
     }
 
 }
