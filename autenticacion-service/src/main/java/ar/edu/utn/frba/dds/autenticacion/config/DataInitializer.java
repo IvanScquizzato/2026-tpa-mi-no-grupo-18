@@ -62,12 +62,15 @@ public class DataInitializer implements CommandLineRunner {
         "VER_NECESIDADES",
         "ACTUALIZAR_ENTIDAD_BENEFICIARIA",
         "VER_DONANTES",
+        "VER_DONANTES_INACTIVOS",
         "ELIMINAR_DONANTES",
         "EDITAR_DONANTES",
         "ELIMINAR_ENTIDAD_BENEFICIARIA",
         "CREAR_ENTIDAD_BENEFICIARIA",
         "CREAR_NECESIDADES",
-        "ELIMINAR_NECESIDADES"
+        "ELIMINAR_NECESIDADES",
+        "DAR_DE_BAJA_DONATE",
+        "DAR_DE_ALTA_DONATE"
     ));
 
     // 2. Rol DONANTE y permisos

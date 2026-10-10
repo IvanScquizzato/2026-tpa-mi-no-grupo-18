@@ -30,6 +30,7 @@ public class DonanteController {
     return this.donanteService.obtenerTodos();
   }
   @GetMapping("/todosIncluyendoInactivos")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES_INACTIVOS')")
   public List<DonanteResponse> obtenerTodosIncluyendoInactivos(
           @RequestParam(required = false) String buscar,
           @RequestParam(required = false) String tipo,
@@ -65,11 +66,13 @@ public class DonanteController {
   }
 
   @PatchMapping("/{id}/baja")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('DAR_DE_BAJA_DONATE')")
   public void darDeBajaDonante(@PathVariable Long id){
     this.donanteService.darDeBajaDonante(id);
   }
 
   @PatchMapping("/{id}/alta")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('DAR_DE_ALTA_DONATE')")
   public void darDeAltaDonante(@PathVariable Long id){
     this.donanteService.darDeAltaDonante(id);
   }
