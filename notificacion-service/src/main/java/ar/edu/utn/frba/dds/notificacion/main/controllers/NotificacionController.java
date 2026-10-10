@@ -15,6 +15,8 @@ public class NotificacionController {
     @PostMapping("/enviar")
     public String enviarNotificacion(@RequestBody NotificacionRequestDto request) {
         notificacionService.enviarNotificacionGeneral(
+                request.getIdDestinatarioOrigen(),
+                request.getTipoDestinatario(),
                 request.getNombre(),
                 request.getContactos(),
                 request.getMensaje()
@@ -24,13 +26,19 @@ public class NotificacionController {
 
     @PostMapping("/inactividad")
     public String notificarInactividad(@RequestBody NotificacionRequestDto request) {
-        notificacionService.notificarInactividad(request.getNombre(), request.getContactos());
+        notificacionService.notificarInactividad(
+                request.getIdDestinatarioOrigen(),
+                request.getTipoDestinatario(),
+                request.getNombre(),
+                request.getContactos()
+        );
         return "Notificación de inactividad enviada a " + request.getNombre();
     }
 
     @PostMapping("/asignacion-entidad")
     public String notificarAsignacionEntidad(@RequestBody NotificacionRequestDto request) {
         notificacionService.notificarAsignacionEntidad(
+                request.getIdDestinatarioOrigen(),
                 request.getNombre(),
                 request.getContactos(),
                 request.getDetalleDonacion()
@@ -41,6 +49,8 @@ public class NotificacionController {
     @PostMapping("/asignacion-donante")
     public String notificarAsignacionDonante(@RequestBody NotificacionRequestDto request) {
         notificacionService.notificarAsignacionDonante(
+                request.getIdDestinatarioOrigen(),
+                request.getTipoDestinatario(),
                 request.getNombre(),
                 request.getContactos(),
                 request.getDetalleDonacion(),

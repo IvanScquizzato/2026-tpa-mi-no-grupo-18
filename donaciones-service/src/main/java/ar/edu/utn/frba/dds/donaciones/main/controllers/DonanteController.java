@@ -29,6 +29,14 @@ public class DonanteController {
   public List<DonanteResponse> obtenerTodosLosDonantes(){
     return this.donanteService.obtenerTodos();
   }
+  @GetMapping("/todosIncluyendoInactivos")
+  public List<DonanteResponse> obtenerTodosIncluyendoInactivos(
+          @RequestParam(required = false) String buscar,
+          @RequestParam(required = false) String tipo,
+          @RequestParam(required = false) String estado){
+    return this.donanteService.obtenerTodosIncluyendoInactivos(buscar, tipo, estado);
+  }
+
 
   @GetMapping("/{id}")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES')" +
@@ -56,6 +64,16 @@ public class DonanteController {
     this.donanteService.eliminarDonante(id);
   }
 
+  @PatchMapping("/{id}/baja")
+  public void darDeBajaDonante(@PathVariable Long id){
+    this.donanteService.darDeBajaDonante(id);
+  }
+
+  @PatchMapping("/{id}/alta")
+  public void darDeAltaDonante(@PathVariable Long id){
+    this.donanteService.darDeAltaDonante(id);
+  }
+
   @PutMapping("/{id}")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_DONANTES')" +
       "or @validadorDeAutorizacion.puedeEditarDonante(#id,#donante, authentication)")
@@ -65,3 +83,5 @@ public class DonanteController {
   }
 
 }
+
+

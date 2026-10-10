@@ -24,15 +24,24 @@ public class DonanteApiService {
     }
 
     public List<DonanteDto> getAll() {
+        return getAll(null, null, null);
+    }
+
+    public List<DonanteDto> getAll(String buscar, String tipo, String estado) {
         try {
-            String url = donacionesServiceUrl + "/donantes";
-            log.info("Llamando a donaciones-service en: {}", url);
+            log.info("Llamando a donaciones-service para buscar donantes con filtros");
+            java.net.URI targetUrl = org.springframework.web.util.UriComponentsBuilder.fromUriString(donacionesServiceUrl + "/donantes/todosIncluyendoInactivos")
+                    .queryParamIfPresent("buscar", java.util.Optional.ofNullable(buscar).filter(s -> !s.isEmpty()))
+                    .queryParamIfPresent("tipo", java.util.Optional.ofNullable(tipo).filter(s -> !s.isEmpty() && !s.equals("todos")))
+                    .queryParamIfPresent("estado", java.util.Optional.ofNullable(estado).filter(s -> !s.isEmpty() && !s.equals("todos")))
+                    .build()
+                    .toUri();
 
             List<DonanteDto> response = webApiCaller.getList(url, DonanteDto.class);
 
             return response != null ? response : List.of();
         } catch (Exception e) {
-            log.error("Error al obtener donantes de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("Error al obtener donantes filtrados de {}: {}", donacionesServiceUrl, e.getMessage());
             return List.of();
         }
     }
@@ -58,4 +67,20 @@ public class DonanteApiService {
             return null;
         }
     }
+
+    public void darDeBajaDonante(Long id) {
+        String url = donacionesServiceUrl + "/donantes/" + id + "/baja";
+        log.info("Dando de baja donante en donaciones-service: {}", url);
+        webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
+    }
+
+    public void darDeAltaDonante(Long id) {
+        String url = donacionesServiceUrl + "/donantes/" + id + "/alta";
+        log.info("Dando de alta donante en donaciones-service: {}", url);
+        webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
+    }
 }
+
+
+
+

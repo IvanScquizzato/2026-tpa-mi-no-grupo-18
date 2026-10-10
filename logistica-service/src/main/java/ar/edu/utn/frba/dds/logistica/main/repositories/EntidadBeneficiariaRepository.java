@@ -7,5 +7,6 @@ import java.util.Optional;
 public interface EntidadBeneficiariaRepository {
     List<EntidadBeneficiaria> findAll();
     Optional<EntidadBeneficiaria> findById(Long id);
+    Optional<EntidadBeneficiaria> findByIdEntidadDonacionesService(Long idEntidadDonacionesService);
     void guardar(EntidadBeneficiaria entidad);
 }

@@ -9,5 +9,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface DonacionRepository extends JpaRepository<Donacion, Long> {
     List<Donacion> findAllByDonante_Id(Long donanteId);
+    Optional<Donacion> findByIdDonacionDonacionesService(Long idDonacionDonacionesService);
 }
 
