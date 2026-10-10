@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.services;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.*;
@@ -12,6 +13,9 @@ public interface EntidadBeneficiariaService {
   public List<EntidadBeneficiariaResponse> obtenerTodas();
   public EntidadBeneficiariaResponse findById(Long id);
   public EntidadBeneficiariaResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth);
+  public Boolean validarNecesidadDeUsuario(Long idNecesidad, Long idUsuarioAuth);
+  public Boolean validarConfirmacionDeDonacion(CambiarEstadoRequest estadoRequest, Long idDonacion, Long idUsuarioAuth);
+  public Boolean validarEntidadDeUsuario(Long idEntidad, Long idUsuarioAuth);
   public List<NecesidadDto> findNecesidadesByIdEntidad(Long idEntidad);
   public List<DonacionResponse> findDonacionesByIdEntidad(Long idEntidad);
   public NecesidadDto findNecesidadById(Long idNecesidad);

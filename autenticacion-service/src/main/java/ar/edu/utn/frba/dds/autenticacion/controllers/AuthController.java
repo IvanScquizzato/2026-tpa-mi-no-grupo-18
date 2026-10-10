@@ -36,23 +36,26 @@ public class AuthController {
   //RECIBIMOS DESDE EL AUTH PROVIDER DEL FRONTEND APP, UN JWT donde en el body se envia el user y password
   @PostMapping
   public ResponseEntity<AuthResponseDTO> loginApi(@RequestBody Map<String, String> credentials) {
+    System.out.println("hola1");
+
     try {
       String username = credentials.get("username");
       String password = credentials.get("password");
+      System.out.println("hola1");
 
       // Validación básica de credenciales
       if (username == null || username.trim().isEmpty() ||
           password == null || password.trim().isEmpty()) {
         return ResponseEntity.badRequest().build();
       }
-
+      System.out.println("hola");
       // Autenticar usuario usando el LoginService
       Usuario usuario = loginService.autenticarUsuario(username, password);
 
       // Generar tokens
       String accessToken = loginService.generarAccessToken(usuario);
       String refreshToken = loginService.generarRefreshToken(username);
-
+      System.out.println("Se generaron los tokens: " + accessToken + " y " + refreshToken);
       AuthResponseDTO response = AuthResponseDTO.builder()
           .accessToken(accessToken)
           .refreshToken(refreshToken)
@@ -64,6 +67,7 @@ public class AuthController {
     } catch (ResourceNotFoundException e) {
       return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     } catch (Exception e) {
+      System.out.println("Mensaje de error: " + e.getMessage());
       return ResponseEntity.badRequest().build();
     }
   }
@@ -71,6 +75,7 @@ public class AuthController {
   @PostMapping("/refresh")
   public ResponseEntity<TokenResponse> refresh(@RequestBody RefreshRequest request) {
     try {
+      System.out.println("Inicio " + request.refreshToken());
       Claims claims = jwtUtil.parsearClaims(request.refreshToken());
 
       // Validar que el token sea de tipo refresh
@@ -88,6 +93,7 @@ public class AuthController {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build(); // <-- Esto devuelve un 401
     }
     catch (Exception e) {
+      System.out.println("Error " + e.getMessage());
       return ResponseEntity.badRequest().build();
     }
   }

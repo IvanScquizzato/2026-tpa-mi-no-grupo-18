@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.services;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
@@ -13,6 +14,8 @@ public interface DonanteService {
   public Donante obtenerDonante(Long id);
   public DonanteResponse buscarPorId(Long id);
   public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth);
+  public Boolean validarUsuarioDeDonante(Long idDonante, Long idUsuarioAuth);
+  public Boolean validarDonacionRequestDeDonante(CrearDonacionRequest donacionRequest, Long idUsuarioAuth);
   public DonanteResponse agregarDonante(DonanteCreateRequest donanteCreateRequest);
   public void eliminarDonante(Long id);
   public void verificarInactividadDonantes();

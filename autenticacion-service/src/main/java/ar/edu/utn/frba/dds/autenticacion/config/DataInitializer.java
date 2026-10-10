@@ -46,20 +46,46 @@ public class DataInitializer implements CommandLineRunner {
         "REGISTRAR_DONANTE",
         "REGISTRAR_DONACION",
         "VER_RANKING",
-        "GESTIONAR_CAMIONES"
+        "GESTIONAR_CAMIONES",
+        "CREAR_CATEGORIAS",
+        "ACTUALIZAR_CATEGORIAS",
+        "ELIMINAR_CATEGORIAS",
+        "VER_TODAS_LAS_DONACIONES",
+        "CAMBIAR_ESTADO_DONACION",
+        "ELIMINAR_DONACION",
+        "VER_MATCHEOS",
+        "SELECCIONAR_MATCHEO",
+        "CREAR_SUBCATEGORIAS",
+        "ACTUALIZAR_SUBCATEGORIAS",
+        "ELIMINAR_SUBCATEGORIAS",
+        "VER_TODAS_LAS_ENTIDADES_BENEFICIARIAS",
+        "VER_NECESIDADES",
+        "ACTUALIZAR_ENTIDAD_BENEFICIARIA",
+        "VER_DONANTES",
+        "ELIMINAR_DONANTES",
+        "EDITAR_DONANTES",
+        "ELIMINAR_ENTIDAD_BENEFICIARIA",
+        "CREAR_ENTIDAD_BENEFICIARIA",
+        "CREAR_NECESIDADES",
+        "ELIMINAR_NECESIDADES"
     ));
 
     // 2. Rol DONANTE y permisos
     Rol rolDonante = getOrCreateRol(TipoRol.DONANTE, List.of(
+        "VER_MIS_DATOS",
+        "ACTUALIZAR_MIS_DATOS",
         "VER_MIS_DONACIONES",
         "REGISTRAR_DONACION",
-        "VER_INCENTIVOS"
+        "VER_INCENTIVOS",
+        "ELIMINAR_SU_DONACION"
     ));
 
     // 3. Rol ENTIDAD_BENEFICIARIA y permisos
     Rol rolBeneficiaria = getOrCreateRol(TipoRol.ENTIDAD_BENEFICIARIA, List.of(
+        "VER_MIS_DATOS",
+        "ACTUALIZAR_MIS_DATOS",
         "VER_MIS_NECESIDADES",
-        "CREAR_NECESIDAD",
+        "CREAR_NECESIDAD_MIA",
         "VER_DONACIONES_ASIGNADAS",
         "CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA"
     ));

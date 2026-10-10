@@ -16,20 +16,35 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EntidadBeneficiariaServiceImpl {
   private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
+  private final DonacionService donacionService;
 
-  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaApiService entidadBeneficiariaApiService) {
+  public EntidadBeneficiariaServiceImpl(EntidadBeneficiariaApiService entidadBeneficiariaApiService, DonacionService donacionService) {
     this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
+    this.donacionService = donacionService;
   }
   public EntidadBeneficiariaDTO getEntidadById(Long id){
     return entidadBeneficiariaApiService.getById(id);
   }
   public List<NecesidadDTO> getNecesidadesByIdEntidad(Long idEntidad){
     return entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
+  }
+  public void confirmarDonacionAsignadaAEntidad(Long idDonacion, Long idEntidad){
+    EntidadBeneficiariaDTO entidad = this.getEntidadById(idEntidad);
+    if(entidad.donacionesAsignadas().stream().anyMatch(d-> Objects.equals(d.id(), idDonacion) && d.estado().toString().equals("EN_TRASLADO"))){
+      donacionService.confirmarDonacion(idDonacion, "La entidad confirmó la recepción.", "La entidad " + entidad.razonSocial() + ", con id " + entidad.id());
+    }
+    else{
+      throw new UnauthorizedException("La donación que trató de confirmar no está asignada a usted.");
+    }
+  }
+  public List<DonacionResponse> getDonacionesEnTraslado(Long idEntidad){
+    return this.getDonacionesByIdEntidad(idEntidad).stream().filter(d -> d.estado().toString().equals("EN_TRASLADO")).toList();
   }
   public NecesidadDTO getNecesidadById(Long idEntidad, Long idNecesidad){
     List<NecesidadDTO> necesidades = entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);

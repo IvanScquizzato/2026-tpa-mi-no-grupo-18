@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
@@ -12,6 +13,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,6 +93,18 @@ public class DonanteServiceImpl implements DonanteService {
     Donante donante = donanteRepository.findByIdUsuarioAuth(idUsuarioAuth)
         .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante para el usuario de autenticación con id " + idUsuarioAuth));
     return this.mapear(donante);
+  }
+
+  @Override
+  public Boolean validarUsuarioDeDonante(Long idDonante, Long idUsuarioAuth) {
+    Donante donante = donanteRepository.findById(idDonante).orElseThrow(()->  new ResourceNotFoundException( "No existe donante con ese id"));
+    return Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
+  }
+
+  @Override
+  public Boolean validarDonacionRequestDeDonante(CrearDonacionRequest donacionRequest, Long idUsuarioAuth) {
+    Donante donante = donanteRepository.findById(donacionRequest.idDonante()).orElseThrow(() -> new ResourceNotFoundException("El donante no existe"));
+    return Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
   }
   //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
 

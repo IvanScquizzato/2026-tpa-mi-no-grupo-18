@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.autenticacion.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public record RefreshRequest
-    (String refreshToken)
+    (@JsonProperty("refreshToken") String refreshToken)
 {
 }

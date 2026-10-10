@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaResponseSinSu
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.services.CategoriaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,16 +38,19 @@ public class CategoriaController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('CREAR_CATEGORIAS')")
     public CategoriaResponse crear(@RequestBody CategoriaRequest request) {
         return this.categoriaService.crear(request);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ACTUALIZAR_CATEGORIAS')")
     public CategoriaResponse actualizar(@PathVariable Long id, @RequestBody CategoriaRequest request) {
         return this.categoriaService.actualizar(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ELIMINAR_CATEGORIAS')")
     public void eliminar(@PathVariable Long id) {
         this.categoriaService.eliminar(id);
     }

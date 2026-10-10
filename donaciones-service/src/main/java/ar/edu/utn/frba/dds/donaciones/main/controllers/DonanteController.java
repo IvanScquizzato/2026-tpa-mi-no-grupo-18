@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteUpdateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,31 +25,40 @@ public class DonanteController {
   }
 
   @GetMapping
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES')")
   public List<DonanteResponse> obtenerTodosLosDonantes(){
     return this.donanteService.obtenerTodos();
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES')" +
+      "or @validadorDeAutorizacion.puedeVerDonante(#id, authentication)")
   public DonanteResponse obtenerDonantePodId(@PathVariable Long id){
     return this.donanteService.buscarPorId(id);
   }
 
   @GetMapping("/usuario/{idUsuarioAuth}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES')" +
+  "or @validadorDeAutorizacion.puedeObtenerDonanteConUsuario(#idUsuarioAuth, authentication)")
   public DonanteResponse obtenerDonantePorUsuarioAuth(@PathVariable Long idUsuarioAuth) {
     return this.donanteService.buscarPorIdUsuarioAuth(idUsuarioAuth);
   }
 
   @PostMapping
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('REGISTRAR_DONANTE')")
   public DonanteResponse agregarDonante(@RequestBody DonanteCreateRequest donanteCreateRequest){
     return this.donanteService.agregarDonante(donanteCreateRequest);
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ELIMINAR_DONANTES')")
   public void eliminarDonante(@PathVariable Long id){
     this.donanteService.eliminarDonante(id);
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_DONANTES')" +
+      "or @validadorDeAutorizacion.puedeEditarDonante(#id,#donante, authentication)")
   public DonanteResponse actualizarDonante(@PathVariable Long id ,@RequestBody DonanteUpdateRequest donante){
     //TODO
     return null;
