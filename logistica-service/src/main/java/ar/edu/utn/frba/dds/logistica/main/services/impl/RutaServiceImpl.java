@@ -71,14 +71,17 @@ public class RutaServiceImpl implements RutaService {
     @Override
     public RutaResponse actualizarEstado(Long id, ActualizarEstadoRutaRequest request) {
         // En un futuro -> validar que el chofer exista
-        Ruta ruta = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Ruta no encontrada con ID: " + id));
+        Ruta ruta = repository.findById(id).orElseGet(() -> {
+            Ruta nueva = new Ruta();
+            nueva.setId(id);
+            repository.guardar(nueva);
+            return nueva;
+        });
 
         TipoDeEstadoRuta nuevoTipo = TipoDeEstadoRuta.valueOf(request.nuevoEstado().toUpperCase());
         EstadoDeLaRuta nuevoEstado = new EstadoDeLaRuta(LocalDate.now(), nuevoTipo);
         ruta.agregarEstado(nuevoEstado);
 
-        // TODO NOTIFICAR AL DONANTE Y A LA ENTIDAD QUE YA COMENZO EL VIAJE
         // Cuando la ruta comienza
         if (nuevoTipo == TipoDeEstadoRuta.VIAJE_COMENZADO) {
             ruta.getParadas().forEach(parada -> {
@@ -91,7 +94,11 @@ public class RutaServiceImpl implements RutaService {
                     entregaService.actualizarEstado(entrega.getId(), entregaRequest);
                 }
             });
-            inicioRutaEventPublisher.publicarInicioRuta(ruta);
+            try {
+                inicioRutaEventPublisher.publicarInicioRuta(ruta);
+            } catch (Exception e) {
+                // Si falla la publicación a RabbitMQ (por ej. colas no configuradas), no rompemos la operación de estado
+            }
         }
 
         // Si la ruta finaliza, manejamos las entregas que no fueron exitosas

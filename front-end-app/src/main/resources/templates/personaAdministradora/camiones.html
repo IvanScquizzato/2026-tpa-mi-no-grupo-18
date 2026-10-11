@@ -20,7 +20,7 @@
       <i class="fas fa-magnifying-glass iconoBusqueda" aria-hidden="true"></i>
       <label class="visualmenteOculto" for="campoBuscarCamion">Buscar camión</label>
       <input type="search" id="campoBuscarCamion" name="buscarCamion" class="campoBusquedaCamion"
-             placeholder="Buscar por marca, patente o conductor..." autocomplete="off">
+             placeholder="Buscar por patente o conductor..." autocomplete="off">
     </div>
 
     <button type="button" class="botonPrimario botonAgregarCamion">
@@ -29,163 +29,78 @@
   </div>
 
   <p class="resumenListado">
-    <span class="contadorCamiones"><i class="fas fa-truck" aria-hidden="true"></i> 4 camiones</span>
-    <span>2 disponibles, 1 en viaje y 1 en mantenimiento.</span>
+    <span class="contadorCamiones">
+      <i class="fas fa-truck" aria-hidden="true"></i>
+      <span th:text="${totalCamiones} + ' camión' + (${totalCamiones} != 1 ? 'es' : '')">0 camiones</span>
+    </span>
   </p>
 
   <!-- ============ LISTADO DE CAMIONES ============ -->
-  <ul class="listaCamiones">
 
-    <!-- Camión 1 -->
-    <li>
+  <!-- Estado vacío: se muestra cuando no hay camiones -->
+  <div class="estadoVacio" th:if="${camiones == null or camiones.isEmpty()}">
+    <i class="fas fa-truck-fast" aria-hidden="true"></i>
+    <p>No hay camiones registrados en el sistema.</p>
+  </div>
+
+  <ul class="listaCamiones" th:if="${camiones != null and !camiones.isEmpty()}">
+
+    <li th:each="camion : ${camiones}">
       <article class="tarjetaCamion">
         <div class="contenedorImagenCamion">
-          <img src="/img/images (1).jpg" alt="Camión Scania patente HHZ-123" class="imagenCamion">
+          <img src="/img/images (1).jpg" alt="Camión" class="imagenCamion">
         </div>
 
         <div class="contenidoCamion">
           <div class="encabezadoCamion">
             <div class="identificacionCamion">
-              <h2 class="marcaCamion">Scania</h2>
+              <h2 class="marcaCamion" th:text="${camion.patente}">Patente</h2>
               <div class="filaIdentificacion">
-                <span class="patenteCamion">HHZ-123</span>
-                <span class="estadoCamion estadoDisponible">Disponible</span>
+                <span class="patenteCamion" th:text="${camion.patente}">XXX-000</span>
+                <span th:if="${camion.estaEnDeposito != null and camion.estaEnDeposito}"
+                      class="estadoCamion estadoDisponible">En depósito</span>
+                <span th:if="${camion.estaEnDeposito == null or !camion.estaEnDeposito}"
+                      class="estadoCamion estadoEnViaje">En viaje</span>
               </div>
             </div>
 
             <div class="accionesCamion">
-              <button type="button" class="botonOpcion" aria-label="Editar camión Scania HHZ-123">
-                <i class="fas fa-pen" aria-hidden="true"></i> Editar
+              <form th:if="${camion.estaEnDeposito != null and camion.estaEnDeposito}"
+                    th:action="@{/personaAdministradora/camiones/{id}/iniciarViaje(id=${camion.id})}"
+                    method="post" style="display: inline;">
+                <button type="submit" class="botonOpcion"
+                        th:aria-label="'Iniciar viaje camión ' + ${camion.patente}">
+                  <i class="fas fa-play" aria-hidden="true"></i> Iniciar viaje
+                </button>
+              </form>
+              <button th:unless="${camion.estaEnDeposito != null and camion.estaEnDeposito}"
+                      type="button" class="botonOpcion" disabled style="opacity: 0.6; cursor: not-allowed;"
+                      th:aria-label="'Camión ' + ${camion.patente} + ' en viaje'">
+                <i class="fas fa-truck-fast" aria-hidden="true"></i> En viaje
               </button>
-              <button type="button" class="botonOpcionCancelar" aria-label="Eliminar camión Scania HHZ-123">
+              <button type="button" class="botonOpcionCancelar"
+                      th:aria-label="'Eliminar camión ' + ${camion.patente}">
                 <i class="fas fa-trash-can" aria-hidden="true"></i> Eliminar
               </button>
             </div>
           </div>
 
           <ul class="detallesCamion">
-            <li class="detalleCamion">
-              <i class="fas fa-user" aria-hidden="true"></i> Conducción: <strong>Juan Pérez</strong>
+            <li class="detalleCamion" th:if="${camion.nombreChofer != null}">
+              <i class="fas fa-user" aria-hidden="true"></i> Conducción:
+              <strong th:text="${camion.nombreChofer}">—</strong>
             </li>
-            <li class="detalleCamion">
-              <i class="fas fa-weight-hanging" aria-hidden="true"></i> Capacidad: <strong>5 toneladas</strong>
+            <li class="detalleCamion" th:if="${camion.nombreChofer == null}">
+              <i class="fas fa-user" aria-hidden="true"></i> Conducción:
+              <strong>Sin asignar</strong>
             </li>
-          </ul>
-        </div>
-      </article>
-    </li>
-
-    <!-- Camión 2 -->
-    <li>
-      <article class="tarjetaCamion">
-        <div class="contenedorImagenCamion">
-          <img src="/img/voluntarios.jpg" alt="Camión Scania patente BBZ-123" class="imagenCamion">
-        </div>
-
-        <div class="contenidoCamion">
-          <div class="encabezadoCamion">
-            <div class="identificacionCamion">
-              <h2 class="marcaCamion">Scania</h2>
-              <div class="filaIdentificacion">
-                <span class="patenteCamion">BBZ-123</span>
-                <span class="estadoCamion estadoDisponible">Disponible</span>
-              </div>
-            </div>
-
-            <div class="accionesCamion">
-              <button type="button" class="botonOpcion" aria-label="Editar camión Scania BBZ-123">
-                <i class="fas fa-pen" aria-hidden="true"></i> Editar
-              </button>
-              <button type="button" class="botonOpcionCancelar" aria-label="Eliminar camión Scania BBZ-123">
-                <i class="fas fa-trash-can" aria-hidden="true"></i> Eliminar
-              </button>
-            </div>
-          </div>
-
-          <ul class="detallesCamion">
-            <li class="detalleCamion">
-              <i class="fas fa-user" aria-hidden="true"></i> Conducción: <strong>Carlos Sánchez</strong>
+            <li class="detalleCamion" th:if="${camion.capacidadEnKg != null}">
+              <i class="fas fa-weight-hanging" aria-hidden="true"></i> Capacidad:
+              <strong th:text="${camion.capacidadEnKg} + ' kg'">—</strong>
             </li>
-            <li class="detalleCamion">
-              <i class="fas fa-weight-hanging" aria-hidden="true"></i> Capacidad: <strong>10 toneladas</strong>
-            </li>
-          </ul>
-        </div>
-      </article>
-    </li>
-
-    <!-- Camión 3 -->
-    <li>
-      <article class="tarjetaCamion">
-        <div class="contenedorImagenCamion">
-          <img src="/img/images (1).jpg" alt="Camión Iveco patente KLM-480" class="imagenCamion">
-        </div>
-
-        <div class="contenidoCamion">
-          <div class="encabezadoCamion">
-            <div class="identificacionCamion">
-              <h2 class="marcaCamion">Iveco</h2>
-              <div class="filaIdentificacion">
-                <span class="patenteCamion">KLM-480</span>
-                <span class="estadoCamion estadoEnViaje">En viaje</span>
-              </div>
-            </div>
-
-            <div class="accionesCamion">
-              <button type="button" class="botonOpcion" aria-label="Editar camión Iveco KLM-480">
-                <i class="fas fa-pen" aria-hidden="true"></i> Editar
-              </button>
-              <button type="button" class="botonOpcionCancelar" aria-label="Eliminar camión Iveco KLM-480">
-                <i class="fas fa-trash-can" aria-hidden="true"></i> Eliminar
-              </button>
-            </div>
-          </div>
-
-          <ul class="detallesCamion">
-            <li class="detalleCamion">
-              <i class="fas fa-user" aria-hidden="true"></i> Conducción: <strong>Sabrina Torres</strong>
-            </li>
-            <li class="detalleCamion">
-              <i class="fas fa-weight-hanging" aria-hidden="true"></i> Capacidad: <strong>8 toneladas</strong>
-            </li>
-          </ul>
-        </div>
-      </article>
-    </li>
-
-    <!-- Camión 4 -->
-    <li>
-      <article class="tarjetaCamion">
-        <div class="contenedorImagenCamion">
-          <img src="/img/voluntarios.jpg" alt="Camión Mercedes-Benz patente PQR-902" class="imagenCamion">
-        </div>
-
-        <div class="contenidoCamion">
-          <div class="encabezadoCamion">
-            <div class="identificacionCamion">
-              <h2 class="marcaCamion">Mercedes-Benz</h2>
-              <div class="filaIdentificacion">
-                <span class="patenteCamion">PQR-902</span>
-                <span class="estadoCamion estadoMantenimiento">En mantenimiento</span>
-              </div>
-            </div>
-
-            <div class="accionesCamion">
-              <button type="button" class="botonOpcion" aria-label="Editar camión Mercedes-Benz PQR-902">
-                <i class="fas fa-pen" aria-hidden="true"></i> Editar
-              </button>
-              <button type="button" class="botonOpcionCancelar" aria-label="Eliminar camión Mercedes-Benz PQR-902">
-                <i class="fas fa-trash-can" aria-hidden="true"></i> Eliminar
-              </button>
-            </div>
-          </div>
-
-          <ul class="detallesCamion">
-            <li class="detalleCamion">
-              <i class="fas fa-user" aria-hidden="true"></i> Conducción: <strong>Miguel Sánchez</strong>
-            </li>
-            <li class="detalleCamion">
-              <i class="fas fa-weight-hanging" aria-hidden="true"></i> Capacidad: <strong>12 toneladas</strong>
+            <li class="detalleCamion" th:if="${camion.direccion != null}">
+              <i class="fas fa-location-dot" aria-hidden="true"></i> Dirección:
+              <strong th:text="${camion.direccion}">—</strong>
             </li>
           </ul>
         </div>
@@ -193,12 +108,6 @@
     </li>
 
   </ul>
-
-  <!-- Estado vacío: se muestra cuando la búsqueda no arroja resultados -->
-  <div class="estadoVacio">
-    <i class="fas fa-truck-fast" aria-hidden="true"></i>
-    <p>No encontramos camiones que coincidan con la búsqueda.</p>
-  </div>
 
 
 </main>

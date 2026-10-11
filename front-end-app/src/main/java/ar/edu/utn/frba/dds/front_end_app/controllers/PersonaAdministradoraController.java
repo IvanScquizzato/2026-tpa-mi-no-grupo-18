@@ -8,7 +8,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
 import java.util.List;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -17,9 +19,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class PersonaAdministradoraController {
 
   private final DonanteApiService donanteApiService;
+  private final LogisticaApiService logisticaApiService;
 
-  public PersonaAdministradoraController(DonanteApiService donanteApiService) {
+  public PersonaAdministradoraController(DonanteApiService donanteApiService,
+                                          LogisticaApiService logisticaApiService) {
     this.donanteApiService = donanteApiService;
+    this.logisticaApiService = logisticaApiService;
   }
 
   @GetMapping("/")
@@ -60,9 +65,18 @@ public class PersonaAdministradoraController {
 
   @GetMapping("/camiones")
   public String camiones(Model model) {
+    List<CamionResponse> camiones = logisticaApiService.obtenerTodosLosCamiones();
+    model.addAttribute("camiones", camiones);
+    model.addAttribute("totalCamiones", camiones.size());
     model.addAttribute("titulo", "Camiones");
     model.addAttribute("vistaActual", "camiones");
     return "personaAdministradora/camiones";
+  }
+
+  @PostMapping("/camiones/{id}/iniciarViaje")
+  public String iniciarViajeCamion(@PathVariable("id") Long id) {
+      logisticaApiService.iniciarViaje(id);
+      return "redirect:/personaAdministradora/camiones";
   }
 
   @GetMapping("/ranking")
@@ -98,4 +112,3 @@ public class PersonaAdministradoraController {
       return "redirect:/personaAdministradora/gestionDeDonantes";
   }
 }
-

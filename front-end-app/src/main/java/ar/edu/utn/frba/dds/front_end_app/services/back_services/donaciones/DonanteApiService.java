@@ -6,7 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
@@ -15,15 +14,13 @@ public class DonanteApiService {
 
     private static final Logger log = LoggerFactory.getLogger(DonanteApiService.class);
     private final String donacionesServiceUrl;
-    private final WebClient webClient;
-    // private final WebApiCallerService webApiCaller;
+    private final WebApiCallerService webApiCaller;
 
     public DonanteApiService(
             @Value("${donaciones.service.url:http://localhost:8080/donaciones-service}") String donacionesServiceUrl,
             WebApiCallerService webApiCaller) {
         this.donacionesServiceUrl = donacionesServiceUrl;
-        this.webClient = WebClient.builder().build();
-        // this.webApiCaller = webApiCaller;
+        this.webApiCaller = webApiCaller;
     }
 
     public List<DonanteDto> getAll() {
@@ -40,13 +37,7 @@ public class DonanteApiService {
                     .build()
                     .toUri();
 
-            List<DonanteDto> response = webClient
-                    .get()
-                    .uri(targetUrl)
-                    .retrieve()
-                    .bodyToFlux(DonanteDto.class)
-                    .collectList()
-                    .block();
+            List<DonanteDto> response = webApiCaller.getList(targetUrl.toString(), DonanteDto.class);
 
             return response != null ? response : List.of();
         } catch (Exception e) {
@@ -59,14 +50,7 @@ public class DonanteApiService {
         String url = donacionesServiceUrl + "/donantes";
         log.info("Creando donante en donaciones-service: {}", url);
 
-        return webClient
-                .post()
-                .uri(url)
-                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                .bodyValue(request)
-                .retrieve()
-                .bodyToMono(DonanteDto.class)
-                .block();
+        return webApiCaller.post(url, request, DonanteDto.class);
     }
 
     public DonanteDto obtenerPorIdUsuarioAuth(Long idUsuarioAuth) {
@@ -77,12 +61,7 @@ public class DonanteApiService {
             String url = donacionesServiceUrl + "/donantes/usuario/" + idUsuarioAuth;
             log.info("Obteniendo donante por idUsuarioAuth en: {}", url);
 
-            return webClient
-                    .get()
-                    .uri(url)
-                    .retrieve()
-                    .bodyToMono(DonanteDto.class)
-                    .block();
+            return webApiCaller.get(url, DonanteDto.class);
         } catch (Exception e) {
             log.error("Error al obtener donante por idUsuarioAuth {}: {}", idUsuarioAuth, e.getMessage());
             return null;
@@ -92,16 +71,12 @@ public class DonanteApiService {
     public void darDeBajaDonante(Long id) {
         String url = donacionesServiceUrl + "/donantes/" + id + "/baja";
         log.info("Dando de baja donante en donaciones-service: {}", url);
-        webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
+        webApiCaller.patch(url, Void.class);
     }
 
     public void darDeAltaDonante(Long id) {
         String url = donacionesServiceUrl + "/donantes/" + id + "/alta";
         log.info("Dando de alta donante en donaciones-service: {}", url);
-        webClient.patch().uri(url).retrieve().bodyToMono(Void.class).block();
+        webApiCaller.patch(url, Void.class);
     }
 }
-
-
-
-

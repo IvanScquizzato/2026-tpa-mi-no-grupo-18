@@ -56,6 +56,15 @@ public class CamionServiceImpl implements CamionService {
     }
 
     @Override
+    public CamionResponse modificarEstado(Long id, Boolean estaEnDeposito) {
+        Camion camion = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Camión no encontrado con ID: " + id));
+        camion.setEstaEnDeposito(estaEnDeposito);
+        repository.guardar(camion);
+        return mapToResponse(camion);
+    }
+
+    @Override
     public void eliminarCamion(Long id) {
         buscarPorId(id); // Para validar que exista
         repository.eliminar(id);

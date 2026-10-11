@@ -9,5 +9,6 @@ public interface CamionService {
     CamionResponse buscarPorId(Long id);
     CamionResponse agregarCamion(CamionRequest request);
     CamionResponse modificarChofer(Long id, String nuevoChofer);
+    CamionResponse modificarEstado(Long id, Boolean estaEnDeposito);
     void eliminarCamion(Long id);
 }
