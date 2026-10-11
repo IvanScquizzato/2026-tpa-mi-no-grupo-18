@@ -148,18 +148,18 @@ public class DataInitializer {
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
 
                 // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Sillas (Extraordinaria)
-                eb1 = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>()));
+                eb1 = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>(), null));
                 entidadService.agregarNecesidad(eb1.id(), new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
                 entidadService.agregarNecesidad(eb1.id(), new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
 
                 // Fundación Vida - Necesita Camperas (Extraordinaria)
-                eb2 = entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>(), new ArrayList<>()));
+                eb2 = entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>(), new ArrayList<>(), null));
                 entidadService.agregarNecesidad(eb2.id(), new NecesidadRequest(subCamperas != null ? subCamperas.getId() : null, 100.0, "Abrigos para el invierno.", "EXTRAORDINARIA", null, null));
 
                 List<RepresentanteDTO> representantesTest = new ArrayList<>();
                 representantesTest.add(new RepresentanteDTO("Representante Test", new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202")));
                 
-                eb3 = entidadService.crear(new EntidadBeneficiariaRequest("Entidad de Prueba Postman", "ONG", "Calle de Prueba", 1, contactosEntidadTest, representantesTest));
+                eb3 = entidadService.crear(new EntidadBeneficiariaRequest("Entidad de Prueba Postman", "ONG", "Calle de Prueba", 1, contactosEntidadTest, representantesTest, null));
                 entidadService.agregarNecesidad(eb3.id(), new NecesidadRequest(subArrozBlanco != null ? subArrozBlanco.getId() : null, 10.0, "Necesitamos arroz para pruebas.", "EXTRAORDINARIA", null, null));
             } else {
                 List<EntidadBeneficiariaResponse> entidades = entidadService.obtenerTodas();
