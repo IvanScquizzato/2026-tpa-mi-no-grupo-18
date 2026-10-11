@@ -5,16 +5,15 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -39,7 +38,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Un refresh token no debe poder usarse como access token
         if (JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
-          response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token inválido (se esperaba access token)");
+          response.sendError(
+              HttpServletResponse.SC_UNAUTHORIZED, "Token inválido (se esperaba access token)");
           return;
         }
 
@@ -50,7 +50,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         SecurityContextHolder.getContext().setAuthentication(auth);
 
       } catch (Exception e) {
-        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token inválido o expirado");
+        response.sendError(
+            HttpServletResponse.SC_UNAUTHORIZED, "Token inválido o expirado");
         return;
       }
     }
