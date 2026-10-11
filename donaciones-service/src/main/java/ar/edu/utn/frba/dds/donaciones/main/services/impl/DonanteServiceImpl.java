@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
@@ -9,9 +12,11 @@ import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.*;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,17 +44,34 @@ public class DonanteServiceImpl implements DonanteService {
         this.incentivosClient = incentivosClient;
     }
 
-    //----------------------------------------------Get de todos los donantes-------------------------------------------
+    //------------------ VALIDACIONES DE AUTORIZACIÓN (Incoming) ------------------
+    @Override
+    public Boolean validarUsuarioDeDonante(Long idDonante, Long idUsuarioAuth) {
+        Donante donante = donanteRepository.findById(idDonante)
+                .orElseThrow(() -> new ResourceNotFoundException("No existe donante con ese id"));
+        return Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
+    }
+
+    @Override
+    public Boolean validarDonacionRequestDeDonante(CrearDonacionRequest donacionRequest, Long idUsuarioAuth) {
+        Donante donante = donanteRepository.findById(donacionRequest.idDonante())
+                .orElseThrow(() -> new ResourceNotFoundException("El donante no existe"));
+        return Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
+    }
+    //------------------------------------------------------------------------------
+
+    //----------------------- GET Y FILTROS (Entrega 5) ----------------------------
     @Override
     public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth) {
         Donante donante = donanteRepository.findByIdUsuarioAuthActivo(idUsuarioAuth)
-                .orElseThrow(() -> new RuntimeException("No se encontrÃ³ donante activo con idUsuarioAuth " + idUsuarioAuth));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante activo con idUsuarioAuth " + idUsuarioAuth));
         return this.mapear(donante);
     }
 
     public List<DonanteResponse> obtenerTodos() {
         return donanteRepository.findAllActivos().stream().map(this::mapear).collect(Collectors.toList());
     }
+
     public List<DonanteResponse> obtenerTodosIncluyendoInactivos(String buscar, String tipo, String estado) {
         return donanteRepository.findAll().stream()
                 .filter(donante -> {
@@ -74,8 +96,6 @@ public class DonanteServiceImpl implements DonanteService {
                 .collect(Collectors.toList());
     }
 
-
-
     private DonanteResponse mapear(Donante donante) {
         String nombre;
         String tipo;
@@ -99,21 +119,6 @@ public class DonanteServiceImpl implements DonanteService {
         );
     }
 
-    private List<MedioDeContactoDTO> mapearMedioDeContacto(List<MedioDeContacto> mediosDeContacto) {
-        if (mediosDeContacto.isEmpty()) {
-            return null;
-        }
-        List<MedioDeContactoDTO> mediosDeContactoDto = new ArrayList<>();
-        for (MedioDeContacto m : mediosDeContacto) {
-            MedioDeContactoDTO medio = new MedioDeContactoDTO(m.getTipoDeContacto(), m.getValorDelContacto());
-            mediosDeContactoDto.add(medio);
-        }
-        return mediosDeContactoDto;
-    }
-    //----------------------------------------------Get de todos los donantes-------------------------------------------
-
-    //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
-    // El mapeo del donante a response se debe hacer en el controller, no el service
     @Override
     public DonanteResponse buscarPorId(Long id) {
         Donante donante = this.obtenerDonanteActivo(id);
@@ -122,26 +127,27 @@ public class DonanteServiceImpl implements DonanteService {
 
     public Donante obtenerDonanteActivo(Long id) {
         return donanteRepository.findByIdActivo(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ donante activo con id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante activo con id " + id));
     }
 
     public Donante obtenerDonante(Long id) {
         return donanteRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ donante con id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
     }
-    //----------------------------------------------------------------------------Get de un donante especifico---------------------------------------
+    //------------------------------------------------------------------------------
 
-    //---------------------------------------Post del nuevo donante-------------------------------------------------------
+    //------------ CREACIÓN (Arquitectura Entrega 5 + Detalles Incoming) -----------
     @Override
     @Transactional
     public DonanteResponse agregarDonante(DonanteCreateRequest request) {
-
         Donante donante;
         if (request instanceof HumanoCreateRequest humanoReq) {
             donante = this.crearHumano(humanoReq);
+            donante.setIdUsuarioAuth(humanoReq.idUsuarioAuth()); // Restaurado de incoming
             this.agregarContactos(donante, humanoReq.contactos());
         } else if (request instanceof JuridicoCreateRequest juridicoReq) {
             donante = this.crearJuridica(juridicoReq);
+            // Si JuridicoCreateRequest llegara a tener idUsuarioAuth, deberías setearlo aquí también
             this.agregarContactos(donante, juridicoReq.contactos());
         } else {
             throw new IllegalArgumentException("Tipo de donante desconocido: " + request.getClass());
@@ -174,13 +180,23 @@ public class DonanteServiceImpl implements DonanteService {
         if (humanoRequest.fechaDeNacimiento() != null) {
             humana.setFechaDeNacimiento(humanoRequest.fechaDeNacimiento());
         }
+        
+        // Direccion restaurada de la rama incoming
+        if (humanoRequest.calle() != null || humanoRequest.altura() != null) {
+            Direccion direccion = new Direccion();
+            direccion.setCalle(humanoRequest.calle());
+            direccion.setAltura(humanoRequest.altura());
+            humana.setDireccion(direccion);
+        }
         return humana;
     }
 
     private void agregarContactos(Donante donante, List<MedioDeContactoDTO> contactosDTO) {
         if (contactosDTO != null) {
             contactosDTO.forEach(dto -> {
-                MedioDeContacto medio = new MedioDeContacto(dto.tipo(), dto.valor(), true);
+                // Validación esPreferido restaurada de la rama incoming
+                boolean preferido = Boolean.TRUE.equals(dto.esPreferido());
+                MedioDeContacto medio = new MedioDeContacto(dto.tipo(), dto.valor(), preferido);
                 donante.agregarContacto(medio);
             });
         }
@@ -198,19 +214,17 @@ public class DonanteServiceImpl implements DonanteService {
             });
         }
     }
-    //---------------------------------------Post del nuevo donante-------------------------------------------------------
+    //------------------------------------------------------------------------------
 
-    //-----------------------------------------Delete de un donante--------------------------------------------------------
+    //------------- ELIMINACIÓN Y ACTIVIDAD LOGICA (Entrega 5) ---------------------
     @Override
     @Transactional
     public void eliminarDonante(Long id) {
         this.donanteRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ donante con id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
         this.donanteRepository.deleteById(id);
     }
-    //-----------------------------------------Delete de un donante--------------------------------------------------------
 
-    //-----------------------------------------Baja/Alta logica de un donante----------------------------------------------
     @Override
     @Transactional
     public void darDeBajaDonante(Long id) {
@@ -226,9 +240,7 @@ public class DonanteServiceImpl implements DonanteService {
         donante.setEstaActivo(true);
         this.donanteRepository.save(donante);
     }
-    //-----------------------------------------Baja/Alta logica de un donante----------------------------------------------
 
-    //-----------------------------------------Inactividad de donantes-----------------------------------------------------
     @Override
     public void verificarInactividadDonantes() {
         List<Donante> donantes = donanteRepository.findAllActivos();
@@ -239,7 +251,6 @@ public class DonanteServiceImpl implements DonanteService {
             Optional<Donacion> ultimaDonacion = donacionesDelDonante.stream()
                     .max(Comparator.comparing(Donacion::getFechaDeCreacion));
 
-            //TODO BROKER DONANTE INACTIVO
             if (ultimaDonacion.isPresent()) {
                 long diasInactividad = ChronoUnit.DAYS.between(ultimaDonacion.get().getFechaDeCreacion(), LocalDate.now());
                 if (diasInactividad > 20) {
@@ -273,7 +284,3 @@ public class DonanteServiceImpl implements DonanteService {
         return "Donante";
     }
 }
-
-
-
-

@@ -66,7 +66,7 @@ public class EntidadBeneficiariaController {
   }
 
   @GetMapping("/nuevaNecesidad")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('CREAR_NECESIDAD')")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('CREAR_NECESIDAD_MIA')")
   public String nuevaNecesidad(Model model, HttpSession session) {
     long id = Long.parseLong(session.getAttribute("idEntidad").toString());
     List<CategoriaResponseSinSubcategoria> categorias = entidadBeneficiariaService.getCategorias();
@@ -77,7 +77,7 @@ public class EntidadBeneficiariaController {
     return "entidadBeneficiaria/nuevaNecesidad";
   }
   @PostMapping("/crearNecesidad")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('CREAR_NECESIDAD')")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('CREAR_NECESIDAD_MIA')")
   public String crearNecesidad(HttpSession session, @ModelAttribute("necesidad") NecesidadRequest necesidad,
                                BindingResult bindingResult, Model model, @RequestParam(value = "categoriaId", required = false) Long categoriaId,
                                @RequestParam(value = "dias", required = false) Integer diasSeleccionados,
@@ -94,7 +94,6 @@ public class EntidadBeneficiariaController {
     catch (ValidationException e){
       convertirValidationExceptionABindingResult(e,bindingResult);
       List<CategoriaResponseSinSubcategoria> categorias = entidadBeneficiariaService.getCategorias();
-      e.getFieldErrors().forEach((field, error) -> System.out.println(field + error));
       List<SubcategoriaResponse> subcategorias = entidadBeneficiariaService.getSubcategorias(categoriaId);
       model.addAttribute("categorias", categorias);
       model.addAttribute("categoriaSeleccionadaId", categoriaId);
@@ -117,7 +116,7 @@ public class EntidadBeneficiariaController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('VER_DONACIONES_ASIGNADAS')")
   public String donacionesEnMovimiento(Model model, HttpSession session) {
     long id = Long.parseLong(session.getAttribute("idEntidad").toString());
-    List<DonacionResponse> donacionesEnTraslado = entidadBeneficiariaService.getDonacionesByIdEntidad(id).stream().filter(d -> d.estado().toString().equals("EN_TRASLADO")).toList();
+    List<DonacionResponse> donacionesEnTraslado = entidadBeneficiariaService.getDonacionesEnTraslado(id);
     model.addAttribute("titulo", "Donaciones en movimiento");
     model.addAttribute("vistaActual", "donacionesEnMovimiento");
     model.addAttribute("donaciones", donacionesEnTraslado);
@@ -127,20 +126,17 @@ public class EntidadBeneficiariaController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA')")
   public String confirmarRecepcion(Model model, HttpSession session, @PathVariable Long idDonacion, HttpServletRequest request){
     long idEntidad = Long.parseLong(session.getAttribute("idEntidad").toString());
-    EntidadBeneficiariaDTO entidad = entidadBeneficiariaService.getEntidadById(idEntidad);
-    if(entidad.donacionesAsignadas().stream().anyMatch(d-> Objects.equals(d.id(), idDonacion) && d.estado().toString().equals("EN_TRASLADO"))){
-      donacionService.confirmarDonacion(idDonacion, "La entidad confirmó la recepción.", "La entidad " + entidad.razonSocial() + ", con id " + entidad.id());
-    }
+    entidadBeneficiariaService.confirmarDonacionAsignadaAEntidad(idDonacion, idEntidad);
     return "redirect:" + request.getHeader("Referer");
   }
   @GetMapping("/detalleNecesidad/{id}")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('VER_MIS_NECESIDADES')")
   public String detalleNecesidad(Model model, HttpSession session, @PathVariable Long id) {
     Long idEntidad =  Long.parseLong(session.getAttribute("idEntidad").toString());
-
     NecesidadDTO necesidad = entidadBeneficiariaService.getNecesidadById(idEntidad ,id);
-    System.out.println(necesidad);
     List<DonacionResponse> donaciones = donacionService.getDonacionesByNecesidad(id);
+    System.out.println("Llegaron las donaciones: "+ donaciones);
+
     model.addAttribute("titulo", "Detalle necesidad");
     model.addAttribute("vistaActual", "detalleNecesidad");
     model.addAttribute("necesidad", necesidad);

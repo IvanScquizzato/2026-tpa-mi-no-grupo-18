@@ -46,3 +46,6 @@ donatrack:
       inicio-ruta: donaciones.inicio-ruta.queue
       entrega-exito: donaciones.entrega-exito.queue
       entrega-no-satisfactoria: donaciones.entrega-no-satisfactoria.queue
+
+jwt:
+  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
