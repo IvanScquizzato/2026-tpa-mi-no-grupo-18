@@ -1,0 +1,41 @@
+package ar.edu.utn.frba.dds.incentivos.main.controllers;
+
+import ar.edu.utn.frba.dds.incentivos.main.dtos.RankingResponse;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.RankingDonantes;
+import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
+import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@Slf4j
+@RestController
+@RequestMapping({"/ranking", "/incentivos/ranking"})
+public class RankingController {
+
+    private final RankingService rankingService;
+
+    public RankingController(RankingService rankingService) {
+        this.rankingService = rankingService;
+    }
+
+    @GetMapping
+    public RankingResponse obtenerRanking(
+            @RequestParam(name = "mes", required = false) Integer mes,
+            @RequestParam(name = "anio", required = false) Integer anio) {
+        log.info("[Incentivos-Controller] GET /ranking recibido: mes={}, anio={}", mes, anio);
+        RankingDonantes ranking = rankingService.obtenerRankingPorPeriodo(mes, anio);
+        RankingResponse response;
+        if (ranking == null) {
+            log.info("[Incentivos-Controller] No se encontro ranking para periodo: mes={}, anio={}", mes, anio);
+            response = new RankingResponse(null, mes, anio, null, List.of(), 0);
+        } else {
+            response = RankingResponse.from(ranking);
+        }
+        log.info("[Incentivos-Controller] GET /ranking procesado: {} donantes encontrados para periodo={}-{}",
+                response.totalDonantes(), response.anio(), response.mes());
+        return response;
+    }
+}

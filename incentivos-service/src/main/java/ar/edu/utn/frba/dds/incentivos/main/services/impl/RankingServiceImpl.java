@@ -6,14 +6,9 @@ import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
 import java.time.LocalDate;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-
-import java.time.YearMonth;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RankingServiceImpl implements RankingService {
@@ -26,28 +21,44 @@ public class RankingServiceImpl implements RankingService {
     }
 
     @Override
+    @Transactional
     public RankingDonantes generarRanking() {
-        YearMonth periodo = YearMonth.now();
         List<Donante> donantes = donanteService.findAll();
-
         RankingDonantes ranking = new RankingDonantes(LocalDate.now(), donantes);
         rankingRepository.save(ranking);
         return ranking;
     }
 
     @Override
+    @Transactional
     public Number buscarPosicionDonanteEnRanking(Long id) {
-        // Regeneramos el ranking para que siempre muestre la posición en tiempo real
         RankingDonantes ranking = this.generarRanking();
         return ranking.obtenerPosicion(id);
     }
 
-    /**
-     * TODO: implementar
-     */
     @Override
+    @Transactional(readOnly = true)
     public RankingDonantes obtenerUltimoRanking(Integer top) {
-        return null; // Retorno temporal para que compile
+        return rankingRepository.findFirstByOrderByFechaRankingDesc()
+                .orElse(null);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public RankingDonantes obtenerRankingPorPeriodo(Integer mes, Integer anio) {
+        if (mes == null && anio == null) {
+            return rankingRepository.findFirstByOrderByFechaRankingDesc().orElse(null);
+        }
+
+        LocalDate hoy = LocalDate.now();
+        int mesFinal = (mes != null && mes >= 1 && mes <= 12) ? mes : hoy.getMonthValue();
+        int anioFinal = (anio != null && anio >= 2000) ? anio : hoy.getYear();
+
+        List<RankingDonantes> rankings = rankingRepository.findByAnioAndMes(anioFinal, mesFinal);
+        if (!rankings.isEmpty()) {
+            return rankings.get(0);
+        }
+
+        return null;
+    }
 }

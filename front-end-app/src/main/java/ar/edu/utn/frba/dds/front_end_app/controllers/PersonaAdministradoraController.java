@@ -6,15 +6,23 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.ranking.DonanteRankingItemDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.ranking.RankingResponseDto;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
+import java.time.LocalDate;
+import java.time.Month;
+import java.time.format.TextStyle;
+import java.util.ArrayList;
 import java.util.List;
-import org.springframework.web.bind.annotation.RequestParam;
+import java.util.Locale;
 
 @RequestMapping("/personaAdministradora")
 @Controller
@@ -22,11 +30,14 @@ public class PersonaAdministradoraController {
 
   private final DonanteApiService donanteApiService;
   private final LogisticaApiService logisticaApiService;
+  private final IncentivosApiService incentivosApiService;
 
   public PersonaAdministradoraController(DonanteApiService donanteApiService,
-                                          LogisticaApiService logisticaApiService) {
+                                          LogisticaApiService logisticaApiService,
+                                          IncentivosApiService incentivosApiService) {
     this.donanteApiService = donanteApiService;
     this.logisticaApiService = logisticaApiService;
+    this.incentivosApiService = incentivosApiService;
   }
 
   @GetMapping("/")
@@ -36,9 +47,9 @@ public class PersonaAdministradoraController {
 
   @GetMapping("/gestionDeDonantes")
   public String gestionDeDonantes(
-        @org.springframework.web.bind.annotation.RequestParam(required = false) String buscar,
-        @org.springframework.web.bind.annotation.RequestParam(required = false, defaultValue = "todos") String tipo,
-        @org.springframework.web.bind.annotation.RequestParam(required = false, defaultValue = "todos") String estado,
+        @RequestParam(required = false) String buscar,
+        @RequestParam(required = false, defaultValue = "todos") String tipo,
+        @RequestParam(required = false, defaultValue = "todos") String estado,
         Model model) {
     List<DonanteDto> donantes = donanteApiService.getAll(buscar, tipo, estado);
     model.addAttribute("donantes", donantes);
@@ -104,11 +115,62 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/ranking")
-  public String ranking(Model model) {
+  public String ranking(
+      @RequestParam(required = false) String periodo,
+      @RequestParam(required = false) Integer mes,
+      @RequestParam(required = false) Integer anio,
+      Model model) {
+    LocalDate hoy = LocalDate.now();
+    int mesConsulta = hoy.getMonthValue();
+    int anioConsulta = hoy.getYear();
+
+    if (periodo != null && periodo.matches("^\\d{4}-\\d{1,2}$")) {
+      String[] partes = periodo.split("-");
+      anioConsulta = Integer.parseInt(partes[0]);
+      mesConsulta = Integer.parseInt(partes[1]);
+    } else {
+      if (mes != null && mes >= 1 && mes <= 12) {
+        mesConsulta = mes;
+      }
+      if (anio != null && anio >= 2000) {
+        anioConsulta = anio;
+      }
+    }
+
+    RankingResponseDto rankingResponse = incentivosApiService.obtenerRanking(mesConsulta, anioConsulta);
+    List<DonanteRankingItemDto> ranking = rankingResponse != null ? rankingResponse.getDonantesOEmpty() : List.of();
+    int totalDonantes = rankingResponse != null ? rankingResponse.getTotal() : ranking.size();
+
+    String periodoSeleccionado = String.format("%04d-%02d", anioConsulta, mesConsulta);
+    String nombreMes = Month.of(mesConsulta).getDisplayName(TextStyle.FULL, new Locale("es", "ES"));
+    nombreMes = Character.toUpperCase(nombreMes.charAt(0)) + nombreMes.substring(1);
+    String periodoTexto = nombreMes + " " + anioConsulta;
+
+    // Generar opciones de período para los últimos 8 meses
+    List<PeriodoOpcion> opcionesPeriodo = new ArrayList<>();
+    LocalDate cursor = LocalDate.of(hoy.getYear(), hoy.getMonthValue(), 1);
+    for (int i = 0; i < 8; i++) {
+        String val = String.format("%04d-%02d", cursor.getYear(), cursor.getMonthValue());
+        String mesNombre = cursor.getMonth().getDisplayName(TextStyle.FULL, new Locale("es", "ES"));
+        mesNombre = Character.toUpperCase(mesNombre.charAt(0)) + mesNombre.substring(1);
+        String label = mesNombre + " " + cursor.getYear();
+        opcionesPeriodo.add(new PeriodoOpcion(val, label));
+        cursor = cursor.minusMonths(1);
+    }
+
+    model.addAttribute("ranking", ranking);
+    model.addAttribute("totalDonantes", totalDonantes);
+    model.addAttribute("periodoSeleccionado", periodoSeleccionado);
+    model.addAttribute("periodoTexto", periodoTexto);
+    model.addAttribute("opcionesPeriodo", opcionesPeriodo);
+    model.addAttribute("mesSeleccionado", mesConsulta);
+    model.addAttribute("anioSeleccionado", anioConsulta);
     model.addAttribute("titulo", "Ranking");
     model.addAttribute("vistaActual", "ranking");
     return "personaAdministradora/ranking";
   }
+
+  public record PeriodoOpcion(String valor, String etiqueta) {}
 
   @GetMapping("/registrarDonante")
   public String registrarDonante(Model model) {

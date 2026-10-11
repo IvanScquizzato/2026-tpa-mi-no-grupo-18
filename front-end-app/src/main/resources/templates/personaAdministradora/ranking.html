@@ -15,21 +15,19 @@
   </div>
 
   <!-- ============ FILTROS ============ -->
-  <form class="barraFiltros" id="formularioFiltrosRanking" aria-label="Filtros del ranking">
+  <form class="barraFiltros" id="formularioFiltrosRanking" method="get" th:action="@{/personaAdministradora/ranking}" aria-label="Filtros del ranking">
     <div class="grupoFiltro">
       <label class="etiquetaFiltro" for="filtroPeriodo">
         <i class="fas fa-calendar-days" aria-hidden="true"></i> Mes y año
       </label>
       <div class="cajaSelector">
-        <select id="filtroPeriodo" name="periodo" class="selectorFiltro">
-          <option value="2026-04" selected>Abril 2026</option>
-          <option value="2026-03">Marzo 2026</option>
-          <option value="2026-02">Febrero 2026</option>
-          <option value="2026-01">Enero 2026</option>
-          <option value="2025-12">Diciembre 2025</option>
-          <option value="2025-11">Noviembre 2025</option>
-          <option value="2025-10">Octubre 2025</option>
-          <option value="2025-09">Septiembre 2025</option>
+        <select id="filtroPeriodo" name="periodo" class="selectorFiltro" onchange="this.form.submit()">
+          <option th:each="opcion : ${opcionesPeriodo}"
+                  th:value="${opcion.valor}"
+                  th:text="${opcion.etiqueta}"
+                  th:selected="${opcion.valor == periodoSeleccionado}">
+            Abril 2026
+          </option>
         </select>
         <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
       </div>
@@ -43,16 +41,17 @@
   </form>
 
   <p class="resumenFiltro">
-    <span class="etiquetaPeriodo"><i class="fas fa-calendar-check" aria-hidden="true"></i> Abril 2026</span>
-    <span>24 donantes registraron al menos una donación este mes.</span>
+    <span class="etiquetaPeriodo"><i class="fas fa-calendar-check" aria-hidden="true"></i> <span th:text="${periodoTexto}">Abril 2026</span></span>
+    <span th:if="${ranking != null and !ranking.isEmpty()}"><strong th:text="${totalDonantes}">0</strong> donante(s) registrado(s) en este período.</span>
+    <span th:if="${ranking == null or ranking.isEmpty()}">Sin donantes en este período.</span>
   </p>
 
   <!-- ============ TABLA DEL RANKING ============ -->
   <section class="tarjetaRanking" aria-label="Tabla de posiciones de donantes">
 
-    <div class="contenedorTabla">
+    <div class="contenedorTabla" th:if="${ranking != null and !ranking.isEmpty()}">
       <table class="tablaRanking">
-        <caption>Ranking de donantes de abril 2026, ordenado de mayor a menor cantidad de donaciones.</caption>
+        <caption th:text="'Ranking de donantes de ' + ${periodoTexto} + ', ordenado de mayor a menor cantidad de donaciones.'">Ranking de donantes de abril 2026, ordenado de mayor a menor cantidad de donaciones.</caption>
         <thead>
           <tr>
             <th scope="col" class="columnaPosicion">Posición</th>
@@ -61,193 +60,44 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td><span class="medallaPosicion oro">1</span></td>
+          <tr th:each="donante : ${ranking}">
+            <td>
+              <span class="medallaPosicion"
+                    th:classappend="${donante.claseMedalla}"
+                    th:text="${donante.puesto}">1</span>
+            </td>
             <td>
               <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">JP</span>
+                <span class="avatarDonante" aria-hidden="true" th:text="${donante.iniciales}">JP</span>
                 <span class="datosDonante">
-                  <span class="nombreDonante">Juan Pérez</span>
-                  <span class="metaDonante">DNI 30.145.876</span>
+                  <span class="nombreDonante" th:text="${donante.nombreVisual}">Juan Pérez</span>
+                  <span class="metaDonante" th:text="${donante.metaInfo}">ID Donante #1</span>
                 </span>
               </div>
             </td>
             <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 12</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion plata">2</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">ML</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">María López</span>
-                  <span class="metaDonante">DNI 28.900.431</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 9</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion bronce">3</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">CG</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">Carlos García</span>
-                  <span class="metaDonante">DNI 33.512.007</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 7</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion">4</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">ST</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">Sabrina Torres</span>
-                  <span class="metaDonante">DNI 29.774.560</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 6</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion">5</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">MS</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">Miguel Sánchez</span>
-                  <span class="metaDonante">DNI 31.008.245</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 4</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion">6</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">SF</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">Supermercado La Familia</span>
-                  <span class="metaDonante">CUIT 30-71054321-9</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 4</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion">7</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">LG</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">Lucas Gómez</span>
-                  <span class="metaDonante">DNI 35.221.108</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 3</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion">8</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">AR</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">Ana Rodríguez</span>
-                  <span class="metaDonante">DNI 27.663.902</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 3</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion">9</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">PF</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">Panadería El Trigal</span>
-                  <span class="metaDonante">CUIT 30-70998112-4</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 2</span>
-            </td>
-          </tr>
-          <tr>
-            <td><span class="medallaPosicion">10</span></td>
-            <td>
-              <div class="celdaDonante">
-                <span class="avatarDonante" aria-hidden="true">VM</span>
-                <span class="datosDonante">
-                  <span class="nombreDonante">Valeria Medina</span>
-                  <span class="metaDonante">DNI 34.117.639</span>
-                </span>
-              </div>
-            </td>
-            <td class="celdaDonaciones">
-              <span class="cantidadDonaciones"><i class="fas fa-box-open" aria-hidden="true"></i> 2</span>
+              <span class="cantidadDonaciones">
+                <i class="fas fa-box-open" aria-hidden="true"></i>
+                <span th:text="${donante.cantidadDonaciones}">0</span>
+              </span>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Estado vacío: se muestra cuando el mes elegido no tiene donaciones -->
-    <div class="estadoVacio">
+    <!-- Estado vacío: se muestra cuando el mes elegido no tiene donaciones o ranking -->
+    <div class="estadoVacio" th:if="${ranking == null or ranking.isEmpty()}">
       <i class="fas fa-inbox" aria-hidden="true"></i>
-      <p>No hay donaciones registradas en el período seleccionado.</p>
+      <p>No hay ranking disponible para mostrar en el período seleccionado.</p>
     </div>
 
-    <!-- ============ PAGINACIÓN (10 donantes por página) ============ -->
-    <div class="barraPaginacion">
-      <p class="textoPaginacion">Mostrando <strong>1-10</strong> de <strong>24</strong> donantes</p>
-
-      <nav aria-label="Paginación del ranking">
-        <ul class="listaPaginacion">
-          <li>
-            <span class="enlacePagina enlacePaginaDeshabilitada" aria-disabled="true">
-              <i class="fas fa-chevron-left" aria-hidden="true"></i>
-              <span class="etiquetaPagina">Anterior</span>
-            </span>
-          </li>
-          <li><a href="#" class="enlacePagina enlacePaginaActiva" aria-current="page" aria-label="Página 1">1</a></li>
-          <li><a href="#" class="enlacePagina" aria-label="Página 2">2</a></li>
-          <li><a href="#" class="enlacePagina" aria-label="Página 3">3</a></li>
-          <li>
-            <a href="#" class="enlacePagina" aria-label="Página siguiente">
-              <span class="etiquetaPagina">Siguiente</span>
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-            </a>
-          </li>
-        </ul>
-      </nav>
+    <!-- ============ PAGINACIÓN (10 donantes por página o total) ============ -->
+    <div class="barraPaginacion" th:if="${ranking != null and !ranking.isEmpty()}">
+      <p class="textoPaginacion">Mostrando <strong th:text="'1-' + ${totalDonantes}">1-10</strong> de <strong th:text="${totalDonantes}">24</strong> donantes</p>
     </div>
 
   </section>
-
 
 </main>
 <th:block th:fragment="estilosExtra">
