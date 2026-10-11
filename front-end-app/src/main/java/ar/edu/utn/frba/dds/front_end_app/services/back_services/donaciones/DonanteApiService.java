@@ -37,7 +37,7 @@ public class DonanteApiService {
                     .build()
                     .toUri();
 
-            List<DonanteDto> response = webApiCaller.getList(donacionesServiceUrl, DonanteDto.class);
+            List<DonanteDto> response = webApiCaller.getList(targetUrl.toString(), DonanteDto.class);
 
             return response != null ? response : List.of();
         } catch (Exception e) {
@@ -71,16 +71,12 @@ public class DonanteApiService {
     public void darDeBajaDonante(Long id) {
         String url = donacionesServiceUrl + "/donantes/" + id + "/baja";
         log.info("Dando de baja donante en donaciones-service: {}", url);
-        webApiCaller.put(url,Void.class,Void.class);
+        webApiCaller.patch(url, Void.class);
     }
 
     public void darDeAltaDonante(Long id) {
         String url = donacionesServiceUrl + "/donantes/" + id + "/alta";
         log.info("Dando de alta donante en donaciones-service: {}", url);
-        webApiCaller.put(url,Void.class,Void.class);
+        webApiCaller.patch(url, Void.class);
     }
 }
-
-
-
-

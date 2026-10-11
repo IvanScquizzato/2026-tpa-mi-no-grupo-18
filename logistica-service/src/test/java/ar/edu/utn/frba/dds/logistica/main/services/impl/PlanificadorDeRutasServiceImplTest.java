@@ -14,6 +14,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Ciudad;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.*;
+import org.bson.types.ObjectId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +31,6 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -77,7 +77,7 @@ class PlanificadorDeRutasServiceImplTest {
     void procesarRutas_ProcesaCorrectamenteLasRutasAsignadas() {
         // Arrange
         String requestId = "req-123";
-        String expectedDeliveryCode = "199"; // Entidad 1 + Donación 99
+        String expectedDeliveryCode = "199";
 
         Delivery delivery = new Delivery(expectedDeliveryCode, -34.0, -58.0, "Calle Test 123", 10.0, 2.0);
         Donacion mockDonacion = new Donacion();
@@ -88,24 +88,25 @@ class PlanificadorDeRutasServiceImplTest {
         PlanificadorRutaRequest request = new PlanificadorRutaRequest(requestId, List.of(dvd), Collections.emptyList());
         when(planificadorRutasRepository.findById(requestId)).thenReturn(Optional.of(request));
 
+        ObjectId camionId = new ObjectId("507f191e810c19729de860ea");
         StopPlan stopPlan = new StopPlan(1, expectedDeliveryCode, LocalDateTime.now().plusHours(1));
         RoutePlan routePlan = new RoutePlan(
-                "10", "route-1", LocalDateTime.now(), LocalDateTime.now().plusHours(2),
+                camionId.toHexString(), "route-1", LocalDateTime.now(), LocalDateTime.now().plusHours(2),
                 15.0, 60, List.of(stopPlan)
         );
         RoutingData routingData = new RoutingData(List.of(routePlan), Collections.emptyList());
         RoutingResult result = new RoutingResult(null, "routing-completed", requestId, LocalDateTime.now(), routingData);
 
         Camion camion = new Camion();
-        camion.setId(10L);
-        when(camionRepository.findById(10L)).thenReturn(Optional.of(camion));
+        camion.setId(camionId);
+        when(camionRepository.findById(camionId.toHexString())).thenReturn(Optional.of(camion));
 
         // Act
         service.procesarRutas(result);
 
         // Assert
         verify(donacionRepository, times(1)).guardar(mockDonacion);
-        assertEquals(TipoDeEstadoDonacion.ASIGNADA_A_RUTA, mockDonacion.getEstado(), "La donación asignada a ruta debe tener estado ASIGNADA_A_RUTA");
+        assertEquals(TipoDeEstadoDonacion.ASIGNADA_A_RUTA, mockDonacion.getEstado(), "La donacion asignada a ruta debe tener estado ASIGNADA_A_RUTA");
 
         ArgumentCaptor<Entrega> entregaCaptor = ArgumentCaptor.forClass(Entrega.class);
         verify(entregaRepository, times(1)).guardar(entregaCaptor.capture());
@@ -169,19 +170,22 @@ class PlanificadorDeRutasServiceImplTest {
         PlanificadorRutaRequest request = new PlanificadorRutaRequest(requestId, List.of(dvd1, dvd2), Collections.emptyList());
         when(planificadorRutasRepository.findById(requestId)).thenReturn(Optional.of(request));
 
+        ObjectId id1 = new ObjectId("507f191e810c19729de860e1");
+        ObjectId id2 = new ObjectId("507f191e810c19729de860e2");
+
         StopPlan stop1 = new StopPlan(1, "101", LocalDateTime.now().plusHours(1));
-        RoutePlan route1 = new RoutePlan("1", "r-1", LocalDateTime.now(), LocalDateTime.now().plusHours(2), 10.0, 60, List.of(stop1));
+        RoutePlan route1 = new RoutePlan(id1.toHexString(), "r-1", LocalDateTime.now(), LocalDateTime.now().plusHours(2), 10.0, 60, List.of(stop1));
 
         StopPlan stop2 = new StopPlan(1, "202", LocalDateTime.now().plusHours(1));
-        RoutePlan route2 = new RoutePlan("2", "r-2", LocalDateTime.now(), LocalDateTime.now().plusHours(3), 20.0, 120, List.of(stop2));
+        RoutePlan route2 = new RoutePlan(id2.toHexString(), "r-2", LocalDateTime.now(), LocalDateTime.now().plusHours(3), 20.0, 120, List.of(stop2));
 
         RoutingData routingData = new RoutingData(List.of(route1, route2), Collections.emptyList());
         RoutingResult result = new RoutingResult(null, "routing-completed", requestId, LocalDateTime.now(), routingData);
 
-        Camion c1 = new Camion(); c1.setId(1L);
-        Camion c2 = new Camion(); c2.setId(2L);
-        when(camionRepository.findById(1L)).thenReturn(Optional.of(c1));
-        when(camionRepository.findById(2L)).thenReturn(Optional.of(c2));
+        Camion c1 = new Camion(); c1.setId(id1);
+        Camion c2 = new Camion(); c2.setId(id2);
+        when(camionRepository.findById(id1.toHexString())).thenReturn(Optional.of(c1));
+        when(camionRepository.findById(id2.toHexString())).thenReturn(Optional.of(c2));
 
         // Act
         service.procesarRutas(result);
@@ -231,7 +235,7 @@ class PlanificadorDeRutasServiceImplTest {
         service.tratarPedidosNoRecibidos();
 
         // Assert
-        assertEquals(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR, donacion.getEstado(), "Se debe volver a marcar la donación al fallar la planificación");
+        assertEquals(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR, donacion.getEstado(), "Se debe volver a marcar la donacion al fallar la planificacion");
         verify(donacionRepository, times(1)).guardar(donacion);
         verify(planificadorRutasRepository, times(1)).eliminar(requestId);
     }
@@ -270,7 +274,7 @@ class PlanificadorDeRutasServiceImplTest {
     void generarRutas_EnviaPeticionYGestionaLasEntidades() {
         // Arrange
         Camion camion = new Camion();
-        camion.setId(1L); camion.setCapacidadEnKg(1000.0); camion.setVolumen(50.0);
+        camion.setId(new ObjectId()); camion.setCapacidadEnKg(1000.0); camion.setVolumen(50.0);
         when(camionRepository.findAll()).thenReturn(List.of(camion));
 
         EntidadBeneficiaria entidad = new EntidadBeneficiaria();
@@ -300,7 +304,6 @@ class PlanificadorDeRutasServiceImplTest {
         assertEquals(1, guardado.getDeliveriesYDonaciones().size());
         assertEquals(1, guardado.getTrucks().size());
 
-        // Verifica que se llamó al adapter mockeado
         verify(optimizadorRutasAdapter, times(1)).solicitarPlanificacion(any(RequestApiRutas.class));
     }
 
@@ -308,7 +311,7 @@ class PlanificadorDeRutasServiceImplTest {
     void generarRutas_SoloIncluyeDonacionesValidas() {
         // Arrange
         Camion camion = new Camion();
-        camion.setId(1L); camion.setCapacidadEnKg(1000.0); camion.setVolumen(50.0);
+        camion.setId(new ObjectId()); camion.setCapacidadEnKg(1000.0); camion.setVolumen(50.0);
         when(camionRepository.findAll()).thenReturn(List.of(camion));
 
         EntidadBeneficiaria entidad = new EntidadBeneficiaria();
@@ -343,10 +346,10 @@ class PlanificadorDeRutasServiceImplTest {
     @Test
     void generarRutas_SeparaEnMultiplesRequestsCuandoLosDeliveriesExcedenElMaximoPorLote() {
         // Arrange
-        service.setMaximoPorLote(2); // Forzamos corte cada 2 deliveries enviados a la API
+        service.setMaximoPorLote(2);
 
         Camion camionGrande = new Camion();
-        camionGrande.setId(1L); camionGrande.setCapacidadEnKg(9000.0); camionGrande.setVolumen(9000.0);
+        camionGrande.setId(new ObjectId()); camionGrande.setCapacidadEnKg(9000.0); camionGrande.setVolumen(9000.0);
         when(camionRepository.findAll()).thenReturn(List.of(camionGrande));
 
         List<EntidadBeneficiaria> entidades = new ArrayList<>();
@@ -404,18 +407,20 @@ class PlanificadorDeRutasServiceImplTest {
         PlanificadorRutaRequest requestOriginal = new PlanificadorRutaRequest(requestId, dvds, Collections.emptyList());
         when(planificadorRutasRepository.findById(requestId)).thenReturn(Optional.of(requestOriginal));
 
-        Camion camionCabaSur = new Camion(); camionCabaSur.setId(1L); camionCabaSur.setPatente("SUR-123");
-        Camion camionNorte = new Camion(); camionNorte.setId(2L); camionNorte.setPatente("NOR-456");
-        when(camionRepository.findById(1L)).thenReturn(Optional.of(camionCabaSur));
-        when(camionRepository.findById(2L)).thenReturn(Optional.of(camionNorte));
+        ObjectId idCaba = new ObjectId("507f191e810c19729de860e3");
+        ObjectId idNorte = new ObjectId("507f191e810c19729de860e4");
+        Camion camionCabaSur = new Camion(); camionCabaSur.setId(idCaba); camionCabaSur.setPatente("SUR-123");
+        Camion camionNorte = new Camion(); camionNorte.setId(idNorte); camionNorte.setPatente("NOR-456");
+        when(camionRepository.findById(idCaba.toHexString())).thenReturn(Optional.of(camionCabaSur));
+        when(camionRepository.findById(idNorte.toHexString())).thenReturn(Optional.of(camionNorte));
 
         StopPlan stopCaba = new StopPlan(1, "1011", LocalDateTime.parse("2026-06-20T10:00:00"));
         StopPlan stopBanfield = new StopPlan(2, "1022", LocalDateTime.parse("2026-06-20T11:30:00"));
-        RoutePlan routeSur = new RoutePlan("1", "ROUTE-SUR", LocalDateTime.parse("2026-06-20T09:00:00"),
+        RoutePlan routeSur = new RoutePlan(idCaba.toHexString(), "ROUTE-SUR", LocalDateTime.parse("2026-06-20T09:00:00"),
                 LocalDateTime.parse("2026-06-20T13:00:00"), 86.5, 240, List.of(stopCaba, stopBanfield));
 
         StopPlan stopPilar = new StopPlan(1, "1033", LocalDateTime.parse("2026-06-20T09:45:00"));
-        RoutePlan routeNorte = new RoutePlan("2", "ROUTE-NOR", LocalDateTime.parse("2026-06-20T09:00:00"),
+        RoutePlan routeNorte = new RoutePlan(idNorte.toHexString(), "ROUTE-NOR", LocalDateTime.parse("2026-06-20T09:00:00"),
                 LocalDateTime.parse("2026-06-20T10:30:00"), 92.0, 90, List.of(stopPilar));
 
         UnassignedDelivery unassigned = new UnassignedDelivery("1044", "Excede capacidad máxima de la flota");
@@ -451,7 +456,7 @@ class PlanificadorDeRutasServiceImplTest {
     void generarRutas_FraccionaDeliveriesCuandoLasDonacionesExcedenLaCapacidadMaxDeLosCamiones() {
         // Arrange
         Camion camionLimitado = new Camion();
-        camionLimitado.setId(1L);
+        camionLimitado.setId(new ObjectId());
         camionLimitado.setCapacidadEnKg(50.0);
         camionLimitado.setVolumen(50.0);
         when(camionRepository.findAll()).thenReturn(List.of(camionLimitado));

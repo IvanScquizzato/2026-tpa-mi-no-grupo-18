@@ -5,126 +5,222 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBenefici
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.MedioDeContacto;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.TipoDeContacto;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.EstadoDeLaRuta;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Ciudad;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Pais;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Provincia;
+import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
 
         private final CamionService camionService;
+        private final CamionRepository camionRepository;
         private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
         private final DonacionRepository donacionRepository;
+        private final EntregaRepository entregaRepository;
+        private final RutaRepository rutaRepository;
 
-        public DataInitializer(CamionService camionService, EntidadBeneficiariaRepository entidadBeneficiariaRepository,
-                        DonacionRepository donacionRepository) {
+        public DataInitializer(CamionService camionService,
+                               CamionRepository camionRepository,
+                               EntidadBeneficiariaRepository entidadBeneficiariaRepository,
+                               DonacionRepository donacionRepository,
+                               EntregaRepository entregaRepository,
+                               RutaRepository rutaRepository) {
                 this.camionService = camionService;
+                this.camionRepository = camionRepository;
                 this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
                 this.donacionRepository = donacionRepository;
+                this.entregaRepository = entregaRepository;
+                this.rutaRepository = rutaRepository;
         }
 
         @Override
         public void run(String... args) throws Exception {
-                if (!camionService.listarTodos().isEmpty()) {
-                        System.out.println("Ya existen datos, retornando...");
-                        return;
+                System.out.println("Iniciando DataInitializer de Logística...");
+
+                // 1. CAMIONES
+                List<Camion> camionesExistentes = camionRepository.findAll();
+                boolean existeAbc = camionesExistentes.stream().anyMatch(c -> "ABC-123".equalsIgnoreCase(c.getPatente()));
+                if (!existeAbc) {
+                        System.out.println("Cargando camión ABC-123...");
+                        camionService.agregarCamion(new CamionRequest(
+                                        "ABC-123",
+                                        5000.0,
+                                        20.0,
+                                        3.5,
+                                        "Juan Pérez",
+                                        "Av. Medrano 951, CABA",
+                                        -34.5985,
+                                        -58.4201));
                 }
-                System.out.println("Cargando datos iniciales de Logística...");
 
-                // Camión 1: Pesado
-                camionService.agregarCamion(new CamionRequest(
-                                "ABC-123",
-                                5000.0,
-                                20.0,
-                                3.5,
-                                "Juan Pérez",
-                                "Av. Medrano 951, CABA",
-                                -34.5985,
-                                -58.4201));
+                boolean existeDef = camionesExistentes.stream().anyMatch(c -> "DEF-456".equalsIgnoreCase(c.getPatente()));
+                if (!existeDef) {
+                        System.out.println("Cargando camión DEF-456...");
+                        camionService.agregarCamion(new CamionRequest(
+                                        "DEF-456",
+                                        1500.0,
+                                        8.0,
+                                        2.2,
+                                        "Ana García",
+                                        "Campus UTN, Mozart 2300, CABA",
+                                        -34.6593,
+                                        -58.4682));
+                }
 
-                // Camión 2: Ligero
-                camionService.agregarCamion(new CamionRequest(
-                                "DEF-456",
-                                1500.0,
-                                8.0,
-                                2.2,
-                                "Ana García",
-                                "Campus UTN, Mozart 2300, CABA",
-                                -34.6593,
-                                -58.4682));
+                // 2. ENTIDADES BENEFICIARIAS
+                if (entidadBeneficiariaRepository.findAll().isEmpty()) {
+                        System.out.println("Cargando entidades beneficiarias iniciales...");
+                        Pais argentina = new Pais("Argentina", "AR");
+                        Provincia caba = new Provincia("Ciudad Autónoma de Buenos Aires", argentina);
+                        Provincia pba = new Provincia("Buenos Aires", argentina);
 
-                System.out.println("Logística: 2 Camiones cargados correctamente.");
+                        Ciudad ciudadCaba = new Ciudad("CABA", caba);
+                        Ciudad banfield = new Ciudad("Banfield", pba);
 
-                // --- UBICACIONES COMPARTIDAS ---
-                Pais argentina = new Pais("Argentina", "AR");
-                Provincia caba = new Provincia("Ciudad Autónoma de Buenos Aires", argentina);
-                Provincia pba = new Provincia("Buenos Aires", argentina);
+                        EntidadBeneficiaria comedorLosPibes = new EntidadBeneficiaria();
+                        comedorLosPibes.setId(1L);
+                        comedorLosPibes.setRazonSocial("Comedor Los Pibes");
+                        Direccion direccionLosPibes = new Direccion("Av. Medrano", 951, ciudadCaba, -34.598414, -58.420215);
+                        comedorLosPibes.setDireccion(direccionLosPibes);
+                        comedorLosPibes.agregarContacto(new MedioDeContacto("lospibes@gmail.com", TipoDeContacto.EMAIL));
+                        comedorLosPibes.agregarContacto(new MedioDeContacto("+5491123456789", TipoDeContacto.WHATSAPP));
 
-                Ciudad ciudadCaba = new Ciudad("CABA", caba);
-                Ciudad banfield = new Ciudad("Banfield", pba);
+                        EntidadBeneficiaria merenderoSolNaciente = new EntidadBeneficiaria();
+                        merenderoSolNaciente.setId(2L);
+                        merenderoSolNaciente.setRazonSocial("Merendero Sol Naciente");
+                        Direccion direccionSolNaciente = new Direccion("Maipú", 250, banfield, -34.744410, -58.396112);
+                        merenderoSolNaciente.setDireccion(direccionSolNaciente);
+                        merenderoSolNaciente.agregarContacto(new MedioDeContacto("1144445555", TipoDeContacto.SMS));
 
-                // --- ENTIDAD 1: Comedor "Los Pibes" ---
-                EntidadBeneficiaria comedorLosPibes = new EntidadBeneficiaria();
-                comedorLosPibes.setId(1L);
-                comedorLosPibes.setRazonSocial("Comedor Los Pibes");
+                        entidadBeneficiariaRepository.guardar(comedorLosPibes);
+                        entidadBeneficiariaRepository.guardar(merenderoSolNaciente);
+                        System.out.println("2 Entidades beneficiarias creadas.");
+                } else {
+                        System.out.println("Entidades beneficiarias ya existentes.");
+                }
 
-                // Creamos la dirección (Usando coordenadas cercanas a UTN Medrano)
-                Direccion direccionLosPibes = new Direccion("Av. Medrano", 951, ciudadCaba, -34.598414, -58.420215);
-                comedorLosPibes.setDireccion(direccionLosPibes);
+                // 3. DONACIONES
+                if (donacionRepository.findAll().isEmpty()) {
+                        System.out.println("Cargando donaciones iniciales...");
+                        Donacion donacionLeche = new Donacion(
+                                        101L, 50L, "Leche Larga Vida", 20.0,
+                                        LocalDate.now().plusMonths(3), 20.5, 0.05, 1L,
+                                        TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
 
-                comedorLosPibes.agregarContacto(new MedioDeContacto("lospibes@gmail.com", TipoDeContacto.EMAIL));
-                comedorLosPibes.agregarContacto(new MedioDeContacto("+5491123456789", TipoDeContacto.WHATSAPP));
+                        Donacion donacionFideos = new Donacion(
+                                        102L, 51L, "Fideos secos", 50.0,
+                                        LocalDate.now().plusDays(5), 25.0, 0.1, 1L, TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
 
-                Donacion donacionLeche = new Donacion(
-                                101L, 50L, "Leche Larga Vida", 20.0,
-                                LocalDate.now().plusMonths(3), 20.5, 0.05, 1L,
-                                TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
+                        Donacion donacionCarne = new Donacion(
+                                        103L, 52L, "Carne Congelada", 10.0,
+                                        LocalDate.now().minusDays(2), 10.0, 0.08, 2L, TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
 
-                Donacion donacionFideos = new Donacion(
-                                102L, 51L, "Fideos secos", 50.0,
-                                LocalDate.now().plusDays(5), 25.0, 0.1, 1L, TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
+                        Donacion donacionArroz = new Donacion(
+                                        104L, 53L, "Arroz Blanco", 100.0,
+                                        null, 100.0, 0.5, 2L, TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
 
-                comedorLosPibes.agregarDonacionAsignada(donacionLeche);
-                comedorLosPibes.agregarDonacionAsignada(donacionFideos);
+                        donacionRepository.guardar(donacionLeche);
+                        donacionRepository.guardar(donacionFideos);
+                        donacionRepository.guardar(donacionCarne);
+                        donacionRepository.guardar(donacionArroz);
+                        System.out.println("4 Donaciones creadas.");
+                } else {
+                        System.out.println("Donaciones ya existentes.");
+                }
 
-                // --- ENTIDAD 2: Merendero "Sol Naciente" ---
-                EntidadBeneficiaria merenderoSolNaciente = new EntidadBeneficiaria();
-                merenderoSolNaciente.setId(2L);
-                merenderoSolNaciente.setRazonSocial("Merendero Sol Naciente");
+                // 4. ENTREGAS Y RUTAS ASOCIADAS A LOS CAMIONES
+                if (rutaRepository.findAll().isEmpty()) {
+                        System.out.println("Cargando rutas y entregas iniciales...");
 
-                // Creamos la dirección en Banfield
-                Direccion direccionSolNaciente = new Direccion("Maipú", 250, banfield, -34.744410, -58.396112);
-                merenderoSolNaciente.setDireccion(direccionSolNaciente);
+                        // Entrega 1 -> Para Comedor Los Pibes
+                        Entrega entrega1 = new Entrega();
+                        entrega1.setId(1L);
+                        entrega1.setDireccionEntidad("Av. Medrano 951, CABA");
+                        entrega1.setRazonSocialEntidadBeneficiaria("Comedor Los Pibes");
+                        entrega1.setLatitud(-34.598414);
+                        entrega1.setLongitud(-58.420215);
+                        entrega1.setFueRecibidoPorLaEntidad(false);
+                        entrega1.agregarDonacion(new DonacionEnEntrega(101L, "Leche Larga Vida", 20.0, 20.5, 1L));
+                        entrega1.agregarDonacion(new DonacionEnEntrega(102L, "Fideos secos", 50.0, 25.0, 1L));
+                        entrega1.agregarEstado(new EstadoEntrega("Asignada a ruta", LocalDate.now(), TipoDeEstadoEntrega.PENDIENTE));
+                        entregaRepository.guardar(entrega1);
 
-                merenderoSolNaciente.agregarContacto(new MedioDeContacto("1144445555", TipoDeContacto.SMS));
+                        Parada parada1 = new Parada(1L, 1, LocalDateTime.now().plusHours(2), entrega1);
 
-                Donacion donacionCarne = new Donacion(
-                                103L, 52L, "Carne Congelada", 10.0,
-                                LocalDate.now().minusDays(2), 10.0, 0.08, 2L, TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
+                        Ruta ruta1 = new Ruta(
+                                        1L,
+                                        12.5,
+                                        LocalDateTime.now().plusHours(1),
+                                        null,
+                                        List.of(parada1),
+                                        List.of(new EstadoDeLaRuta(LocalDate.now(), TipoDeEstadoRuta.RUTA_ASIGNADA))
+                        );
+                        rutaRepository.guardar(ruta1);
 
-                Donacion donacionArroz = new Donacion(
-                                104L, 53L, "Arroz Blanco", 100.0,
-                                null, 100.0, 0.5, 2L, TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
+                        // Entrega 2 -> Para Merendero Sol Naciente
+                        Entrega entrega2 = new Entrega();
+                        entrega2.setId(2L);
+                        entrega2.setDireccionEntidad("Maipú 250, Banfield");
+                        entrega2.setRazonSocialEntidadBeneficiaria("Merendero Sol Naciente");
+                        entrega2.setLatitud(-34.744410);
+                        entrega2.setLongitud(-58.396112);
+                        entrega2.setFueRecibidoPorLaEntidad(false);
+                        entrega2.agregarDonacion(new DonacionEnEntrega(103L, "Carne Congelada", 10.0, 10.0, 2L));
+                        entrega2.agregarEstado(new EstadoEntrega("Asignada a ruta", LocalDate.now(), TipoDeEstadoEntrega.PENDIENTE));
+                        entregaRepository.guardar(entrega2);
 
-                merenderoSolNaciente.agregarDonacionAsignada(donacionCarne);
-                merenderoSolNaciente.agregarDonacionAsignada(donacionArroz);
+                        Parada parada2 = new Parada(2L, 1, LocalDateTime.now().plusHours(3), entrega2);
 
-                entidadBeneficiariaRepository.guardar(comedorLosPibes);
-                entidadBeneficiariaRepository.guardar(merenderoSolNaciente);
-                donacionRepository.guardar(donacionArroz);
-                donacionRepository.guardar(donacionCarne);
-                donacionRepository.guardar(donacionFideos);
-                donacionRepository.guardar(donacionLeche);
-                System.out.println("Entidades beneficiarias generadas");
+                        Ruta ruta2 = new Ruta(
+                                        2L,
+                                        22.0,
+                                        LocalDateTime.now().plusHours(1),
+                                        null,
+                                        List.of(parada2),
+                                        List.of(new EstadoDeLaRuta(LocalDate.now(), TipoDeEstadoRuta.RUTA_ASIGNADA))
+                        );
+                        rutaRepository.guardar(ruta2);
 
+                        // Asignar rutas a los camiones si existen
+                        List<Camion> camiones = camionRepository.findAll();
+                        for (Camion c : camiones) {
+                                boolean sinRutas = c.getRutas() == null || c.getRutas().isEmpty();
+                                if ("ABC-123".equalsIgnoreCase(c.getPatente()) && sinRutas) {
+                                        c.agregarRuta(ruta1);
+                                        camionRepository.guardar(c);
+                                } else if ("DEF-456".equalsIgnoreCase(c.getPatente()) && sinRutas) {
+                                        c.agregarRuta(ruta2);
+                                        camionRepository.guardar(c);
+                                }
+                        }
+                        System.out.println("Rutas y entregas vinculadas a los camiones.");
+                } else {
+                        System.out.println("Rutas ya existentes.");
+                }
+
+                System.out.println("DataInitializer completado.");
         }
 }

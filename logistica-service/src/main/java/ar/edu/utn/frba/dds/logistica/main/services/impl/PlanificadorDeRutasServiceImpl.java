@@ -112,7 +112,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             Ruta ruta = planificadorDominio.crearRuta(route, paradas);
             rutaRepository.guardar(ruta);
 
-            camionRepository.findById(Long.parseLong(route.truckId())).ifPresent(c -> {
+            camionRepository.findById(route.truckId()).ifPresent(c -> {
                 c.agregarRuta(ruta);
                 camionRepository.guardar(c);
             });

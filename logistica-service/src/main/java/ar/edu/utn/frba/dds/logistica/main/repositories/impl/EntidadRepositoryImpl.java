@@ -28,9 +28,11 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
 
     @Override
     public Optional<EntidadBeneficiaria> findByIdEntidadDonacionesService(Long idEntidadDonacionesService) {
-        return datastore.find(EntidadBeneficiaria.class).iterator().toList().stream()
-                .filter(e -> e.getIdEntidadDonacionesService() != null && e.getIdEntidadDonacionesService().equals(idEntidadDonacionesService))
-                .findFirst();
+        return Optional.ofNullable(
+                datastore.find(EntidadBeneficiaria.class)
+                        .filter(Filters.eq("idEntidadDonacionesService", idEntidadDonacionesService))
+                        .first()
+        );
     }
 
     @Override

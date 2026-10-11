@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.Data;
@@ -53,10 +54,18 @@ public class RankingDonantes {
     }
     public void generarRanking(List<Donante> donantes){
         AtomicInteger index = new AtomicInteger(1);
-        this.ranking = donantes.stream()
+        List<DonanteEnRanking> items = donantes.stream()
             .sorted(Comparator.comparingLong(
-                (Donante d) -> d.getMisionesCompletadasEnPeriodo(this.getPeriodo())
+                (Donante d) -> {
+                    int dons = d.getDonacionesEnPeriodo(this.getPeriodo());
+                    if (dons > 0) return dons;
+                    long misiones = d.getMisionesCompletadasEnPeriodo(this.getPeriodo());
+                    if (misiones > 0) return misiones;
+                    return d.getCantidadDonaciones() != null ? d.getCantidadDonaciones() : 0L;
+                }
             ).reversed())
-            .map(donante -> new DonanteEnRanking(donante, index.getAndIncrement())).toList();
+            .map(donante -> new DonanteEnRanking(donante, index.getAndIncrement()))
+            .toList();
+        this.ranking = new ArrayList<>(items);
     }
 }

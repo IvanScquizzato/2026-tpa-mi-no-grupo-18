@@ -17,8 +17,8 @@ public class DonacionApiService {
     private final WebApiCallerService webApiCaller;
 
     public DonacionApiService(
-        @Value("${donaciones.service.url:http://localhost:8080/donaciones-service}") String donacionesServiceUrl,
-        WebApiCallerService webApiCaller) {
+            @Value("${donaciones.service.url:http://localhost:8080/donaciones-service}") String donacionesServiceUrl,
+            WebApiCallerService webApiCaller) {
         this.donacionesServiceUrl = donacionesServiceUrl;
         this.webApiCaller = webApiCaller;
     }
@@ -40,10 +40,9 @@ public class DonacionApiService {
             String url = donacionesServiceUrl + "/donaciones/" + donacionId.toString() + "/estado";
             log.info("Llamando a donaciones-service en: {}", url);
 
-            webApiCaller.put(url, request, Void.class);
-
+            webApiCaller.patch(url, request, Void.class);
         } catch (Exception e) {
-            log.info("Error al confirmar donacion: " + e.getMessage());
+            log.error("Error al confirmar donacion: {}", e.getMessage());
         }
     }
 }

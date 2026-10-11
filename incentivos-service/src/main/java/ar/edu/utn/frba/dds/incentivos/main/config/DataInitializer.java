@@ -41,7 +41,8 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         if (donanteRepository.count() > 0 || categoriaDonanteRepository.count() > 0) {
-            System.out.println("Incentivos: Los datos iniciales ya existen. Omitiendo seed.");
+            System.out.println("Incentivos: Los datos iniciales ya existen.");
+            asegurarRankingInicial();
             return;
         }
         System.out.println("Cargando datos iniciales de Incentivos...");
@@ -78,28 +79,28 @@ public class DataInitializer implements CommandLineRunner {
         // 4. Crear Donantes
         Donante donante1 = new Donante();
         donante1.setIdDonanteDonacionesService(1L);
-        donante1.setNombreUsuario("dante");
+        donante1.setNombreUsuario("Juan Pérez");
         donante1.setCategoria(catActivo);
         donante1.setMisionActual(mision1);
         donante1.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
         donante1.setMedioContacto(new ArrayList<>(List.of(
-            new MedioDeContacto(TipoDeContacto.EMAIL, "dante@test.com"),
+            new MedioDeContacto(TipoDeContacto.EMAIL, "juan.perez@test.com"),
             new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491122334455")
         )));
 
         Donante donante2 = new Donante();
         donante2.setIdDonanteDonacionesService(2L);
-        donante2.setNombreUsuario("facundo");
+        donante2.setNombreUsuario("María López");
         donante2.setCategoria(catInicial);
         donante2.setMisionActual(mision1);
         donante2.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
         donante2.setMedioContacto(new ArrayList<>(List.of(
-            new MedioDeContacto(TipoDeContacto.EMAIL, "facundo@test.com")
+            new MedioDeContacto(TipoDeContacto.EMAIL, "maria.lopez@test.com")
         )));
  
         Donante donante3 = new Donante();
         donante3.setIdDonanteDonacionesService(3L);
-        donante3.setNombreUsuario("donante3");
+        donante3.setNombreUsuario("Carlos García");
         donante3.setCategoria(catLeyenda);
         donante3.setMisionActual(mision1);
         donante3.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
@@ -145,10 +146,51 @@ public class DataInitializer implements CommandLineRunner {
 
         // 5. Crear y guardar Ranking
         RankingDonantes ranking = new RankingDonantes();
-        ranking.setRanking(List.of(new DonanteEnRanking(donante3, 1), new DonanteEnRanking(donante2, 2), new DonanteEnRanking(donante1, 3))); // 3 es 1ero, 2 es 2do, 1 es 3ero
+        ranking.setRanking(new ArrayList<>(List.of(
+            new DonanteEnRanking(donante3, 1),
+            new DonanteEnRanking(donante2, 2),
+            new DonanteEnRanking(donante1, 3)
+        )));
         ranking.setFechaRanking(LocalDate.now());
         rankingRepository.save(ranking);
 
         System.out.println("Incentivos: Datos iniciales cargados correctamente (3 Donantes, 4 Donaciones, 1 Ranking y Misiones).");
+    }
+
+    private void asegurarRankingInicial() {
+        if (rankingRepository.count() == 0) {
+            System.out.println("Incentivos: No se encontro ranking persistido. Asegurando ranking inicial...");
+            List<Donante> donantes = donanteRepository.findAll();
+            if (donantes.isEmpty()) {
+                // Si no hay ningun donante, creamos 3 donantes dummy con IDs reservados (9991L, 9992L, 9993L)
+                Donante d1 = new Donante();
+                d1.setIdDonanteDonacionesService(9991L);
+                d1.setNombreUsuario("Juan Pérez");
+                d1 = donanteRepository.save(d1);
+
+                Donante d2 = new Donante();
+                d2.setIdDonanteDonacionesService(9992L);
+                d2.setNombreUsuario("María López");
+                d2 = donanteRepository.save(d2);
+
+                Donante d3 = new Donante();
+                d3.setIdDonanteDonacionesService(9993L);
+                d3.setNombreUsuario("Carlos García");
+                d3 = donanteRepository.save(d3);
+
+                donantes = List.of(d1, d2, d3);
+            }
+
+            RankingDonantes ranking = new RankingDonantes();
+            List<DonanteEnRanking> items = new ArrayList<>();
+            int puesto = 1;
+            for (Donante d : donantes) {
+                items.add(new DonanteEnRanking(d, puesto++));
+            }
+            ranking.setRanking(items);
+            ranking.setFechaRanking(LocalDate.now());
+            rankingRepository.save(ranking);
+            System.out.println("Incentivos: Ranking inicial creado con " + items.size() + " donantes.");
+        }
     }
 }
