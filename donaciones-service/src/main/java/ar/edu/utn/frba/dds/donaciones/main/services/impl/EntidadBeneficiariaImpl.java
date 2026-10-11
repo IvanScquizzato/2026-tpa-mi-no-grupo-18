@@ -2,10 +2,12 @@ package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
+import ar.edu.utn.frba.dds.donaciones.main.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
@@ -30,7 +32,12 @@ import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.Map;
+import java.util.Objects;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,13 +85,32 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
   }
 
   @Override
+  public Boolean validarNecesidadDeUsuario(Long idNecesidad, Long idUsuarioAuth) {
+    EntidadBeneficiaria entidad = entidadBeneficiariaRepository.findByIdUsuarioAuth(idUsuarioAuth).orElseThrow(()-> new ResourceNotFoundException("No hay entidad beneficiaria para este usuario"));
+    System.out.println("Las necesidades de la entidad son "+ entidad.getNecesidades().stream().map(Necesidad::getId));
+    return entidad.getNecesidades().stream().anyMatch(n -> Objects.equals(n.getId(), idNecesidad));
+  }
+
+  @Override
+  public Boolean validarConfirmacionDeDonacion(CambiarEstadoRequest estadoRequest, Long idDonacion, Long idUsuarioAuth) {
+    EntidadBeneficiaria entidad = entidadBeneficiariaRepository.findByIdUsuarioAuth(idUsuarioAuth).orElseThrow(()-> new ResourceNotFoundException("No hay entidad beneficiaria para este usuario"));
+    return entidad.getDonacionesAsignadas().stream().anyMatch(d -> Objects.equals(d.getId(), idDonacion)) && estadoRequest.nuevoEstado().equals(TipoDeEstado.ENTREGADA.name());
+  }
+
+  @Override
+  public Boolean validarEntidadDeUsuario(Long idEntidad, Long idUsuarioAuth) {
+    EntidadBeneficiaria entidad = entidadBeneficiariaRepository.findByIdUsuarioAuth(idUsuarioAuth).orElseThrow(()-> new ResourceNotFoundException("No hay entidad beneficiaria para este usuario"));
+    return Objects.equals(entidad.getIdUsuarioAuth(), idUsuarioAuth);
+  }
+
+  @Override
   public List<NecesidadDto> findNecesidadesByIdEntidad(Long idEntidad){
     return this.obtenerEntidad(idEntidad).getNecesidades().stream().map(this::mapearNecesidad).toList();
   }
 
   @Override
   public List<DonacionResponse> findDonacionesByIdEntidad(Long idEntidad) {
-    return this.obtenerEntidad(idEntidad).getDonacionesRecibidas().stream().map(this::mapearDonacionResponse).toList();
+    return this.obtenerEntidad(idEntidad).getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList();
   }
 
   @Override
@@ -173,6 +199,10 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   private void actualizarDatosDesdeRequest(EntidadBeneficiaria entidadBeneficiaria, EntidadBeneficiariaRequest request) {
     entidadBeneficiaria.setRazonSocial(request.razonSocial());
+
+    if (request.idUsuarioAuth() != null) {
+      entidadBeneficiaria.setIdUsuarioAuth(request.idUsuarioAuth());
+    }
     
     if (request.tipoEntidad() != null) {
       TipoEntidad tipoEntidad = new TipoEntidad();
@@ -229,13 +259,11 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       contactoDTOS,
       representanteDTOS,
       necesidadesDtos,
-        entidad.getDonacionesRecibidas().stream().map(this::mapearDonacionResponse).toList()
+        entidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList()
     );
   }
 
   private NecesidadDto mapearNecesidad(Necesidad necesidad) {
-    Periodo ultimoPeriodo = necesidad.getUltimoPeriodo();
-    LocalDate fechaFin = ultimoPeriodo != null ? ultimoPeriodo.getFechaFin() : null;
     return new NecesidadDto(
         necesidad.getId(),
         necesidad.getSubcategoria() != null ? this.mapearSubcategoria( necesidad.getSubcategoria()) : null,
@@ -244,13 +272,26 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         necesidad.getCantidadDonada(),
         necesidad.getPeriodoCorrespondiente(),
         necesidad.getInicioRecurrencia(),
-        fechaFin,
-        this.calcularTiempoRestante(fechaFin),
-        necesidad.getDonacion() != null ? List.of(this.mapearDonacionResponse(necesidad.getDonacion())) : List.of(),
+        necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null),
+        this.calcularTiempoRestante(necesidad),
+        necesidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList(),
         this.mapearPeriodos(necesidad.getHistorialPeriodos())
     );
   }
-  public String calcularTiempoRestante(LocalDate fechaFutura) {
+  public static String calcularTiempoRestante(Necesidad necesidad) {
+    Periodo periodo = necesidad.getUltimoPeriodo().orElse(null);
+    if(periodo == null){
+      return null;
+    }
+    String mensaje = "Reinicia";
+    LocalDate fechaFutura = periodo.getFechaFin();
+
+    if(periodo.getFechaInicio().equals(necesidad.getInicioRecurrencia())
+    && !periodo.getFechaInicio().equals(LocalDate.now())){
+      fechaFutura = periodo.getFechaInicio();
+      mensaje = "Empieza";
+    }
+
     if(fechaFutura == null){
       return null;
     }
@@ -264,7 +305,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
     // Validamos que la fecha no haya pasado ya
     if (duracion.isNegative() || duracion.isZero()) {
-      return "Reinicia en 0 segundos";
+      return mensaje + " en 0 segundos";
     }
 
     long dias = duracion.toDays();
@@ -272,11 +313,11 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     long segundos = duracion.getSeconds();
 
     if (dias >= 1) {
-      return "Reinicia en " + dias + (dias == 1 ? " día" : " días");
+      return mensaje+" en " + (dias + (horas > 0 ? 1 :0)) + (dias == 1 ? " día" : " días");
     } else if (horas >= 1) {
-      return "Reinicia en " + horas + (horas == 1 ? " hora" : " horas");
+      return mensaje + " en " + horas + (horas == 1 ? " hora" : " horas");
     } else {
-      return "Reinicia en " + segundos + " segundos";
+      return mensaje + " en " + segundos + " segundos";
     }
   }
   private SubcategoriaResponse mapearSubcategoria(Subcategoria subcategoria){

@@ -126,7 +126,6 @@ public class DonacionServiceImpl implements DonacionService {
         return donacionRepository.findByIdDonante(id).stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
     }
 
-
     @Override
     @Transactional
     public List<DonacionResponse> crearDonacion(CrearDonacionRequest request) {
@@ -262,23 +261,25 @@ public class DonacionServiceImpl implements DonacionService {
         );
     }
 
+    // ----------------- MAPEO NECESIDADES (Rama feature) -----------------
     private List<NecesidadDto> mapeoNecesidades(List<Necesidad> necesidadesSugeridas) {
         return necesidadesSugeridas.stream().map(necesidad -> {
             return new NecesidadDto(
                     necesidad.getId(),
-                    this.mapearSubcategoria(necesidad.getSubcategoria()),
+                    necesidad.getSubcategoria() != null ? this.mapearSubcategoria( necesidad.getSubcategoria()) : null,
                     necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().obtenerNombre() : null,
                     necesidad.getCantidad(),
                     necesidad.getCantidadDonada(),
                     necesidad.getPeriodoCorrespondiente(),
                     necesidad.getInicioRecurrencia(),
-                    necesidad.getUltimoPeriodo() != null ? necesidad.getUltimoPeriodo().getFechaFin() : null,
-                    null,
-                    List.of(),
+                    necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null),
+                    EntidadBeneficiariaImpl.calcularTiempoRestante(necesidad),
+                    necesidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList(),
                     this.mapearPeriodos(necesidad.getHistorialPeriodos())
             );
         }).collect(Collectors.toList());
     }
+    // ---------------------------------------------------------------------
 
     private List<PeriodoDto> mapearPeriodos(List<Periodo> periodos) {
         return periodos.stream().map(periodo ->

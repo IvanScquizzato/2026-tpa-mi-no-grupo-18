@@ -181,10 +181,11 @@ public class WebApiCallerService {
    */
   private AuthResponseDTO refreshToken(String refreshToken) {
     try {
+      System.out.println("Pido con refresh token " + refreshToken);
       RefreshTokenDTO refreshRequest = RefreshTokenDTO.builder()
           .refreshToken(refreshToken)
           .build();
-
+      System.out.println(refreshRequest.getRefreshToken());
       AuthResponseDTO response = webClient
           .post()
           .uri(authServiceUrl + "/auth/refresh")

@@ -1,20 +1,16 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
+import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.RegistroEntidadBeneficiariaForm;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.ranking.DonanteRankingItemDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.ranking.RankingResponseDto;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.auth.AuthApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
 import java.time.LocalDate;
@@ -23,21 +19,40 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @RequestMapping("/personaAdministradora")
 @Controller
 public class PersonaAdministradoraController {
+  private static final Logger log = LoggerFactory.getLogger(PersonaAdministradoraController.class);
 
   private final DonanteApiService donanteApiService;
   private final LogisticaApiService logisticaApiService;
   private final IncentivosApiService incentivosApiService;
+  private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
+  private final AuthApiService authApiService;
 
-  public PersonaAdministradoraController(DonanteApiService donanteApiService,
-                                          LogisticaApiService logisticaApiService,
-                                          IncentivosApiService incentivosApiService) {
+  public PersonaAdministradoraController(
+      DonanteApiService donanteApiService,
+      LogisticaApiService logisticaApiService,
+      IncentivosApiService incentivosApiService,
+      EntidadBeneficiariaApiService entidadBeneficiariaApiService,
+      AuthApiService authApiService) {
     this.donanteApiService = donanteApiService;
     this.logisticaApiService = logisticaApiService;
     this.incentivosApiService = incentivosApiService;
+    this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
+    this.authApiService = authApiService;
   }
 
   @GetMapping("/")
@@ -184,6 +199,37 @@ public class PersonaAdministradoraController {
     model.addAttribute("titulo", "Registrar representante");
     model.addAttribute("vistaActual", "registrarRepresentante");
     return "personaAdministradora/registrarRepresentante";
+  }
+
+  @GetMapping("/registrarEntidadBeneficiaria")
+  public String registrarEntidadBeneficiaria(Model model) {
+    model.addAttribute("titulo", "Registrar entidad beneficiaria");
+    model.addAttribute("vistaActual", "registrarEntidadBeneficiaria");
+    return "personaAdministradora/registrarEntidadBeneficiaria";
+  }
+
+  @PostMapping("/registrarEntidadBeneficiaria")
+  public String procesarRegistroEntidadBeneficiaria(
+      @ModelAttribute RegistroEntidadBeneficiariaForm form,
+      Model model,
+      RedirectAttributes redirectAttributes) {
+    try {
+      UsuarioResponseDTO usuarioCreado = authApiService.registrar(
+          form.username(), form.password(), form.confirmPassword(),
+          form.razonSocial(), "ENTIDAD_BENEFICIARIA");
+      EntidadBeneficiariaDTO entidad = entidadBeneficiariaApiService.crear(
+          form.toRequest(usuarioCreado != null ? usuarioCreado.id() : null));
+      redirectAttributes.addFlashAttribute("exito",
+          "La entidad \"" + entidad.razonSocial() + "\" se registró correctamente.");
+      return "redirect:/personaAdministradora/registrarEntidadBeneficiaria";
+    } catch (Exception e) {
+      log.error("Error al registrar entidad beneficiaria: {}", e.getMessage());
+      model.addAttribute("titulo", "Registrar entidad beneficiaria");
+      model.addAttribute("vistaActual", "registrarEntidadBeneficiaria");
+      model.addAttribute("error", "No se pudo registrar la entidad. Intentá nuevamente.");
+      model.addAttribute("form", form);
+      return "personaAdministradora/registrarEntidadBeneficiaria";
+    }
   }
 
   @PostMapping("/donantes/{id}/baja")

@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
@@ -25,6 +26,13 @@ public class EntidadBeneficiariaApiService {
         WebApiCallerService webApiCallerService) {
         this.donacionesServiceUrl = donacionesServiceUrl;
         this.webApiCallerService = webApiCallerService;
+    }
+
+    // con WebApiCallerService para que viaje el token del admin
+    public EntidadBeneficiariaDTO crear(EntidadBeneficiariaRequest request) {
+        String url = donacionesServiceUrl + "/entidades-beneficiarias";
+        log.info("Llamando a donaciones-service en: {}", url);
+        return webApiCallerService.post(url, request, EntidadBeneficiariaDTO.class);
     }
 
     public EntidadBeneficiariaDTO getById(Long id) {

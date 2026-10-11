@@ -60,9 +60,9 @@ class NecesidadTest {
     }
 
     @Test
-    @DisplayName("El último periodo de una necesidad extraordinaria debe ser null")
+    @DisplayName("El último periodo de una necesidad extraordinaria debe ser empty")
     void getUltimoPeriodoEsNull() {
-      assertNull(necesidad.getUltimoPeriodo());
+      assertTrue(necesidad.getUltimoPeriodo().isEmpty());
     }
 
     @Test
@@ -117,10 +117,10 @@ class NecesidadTest {
       LocalDate inicio = LocalDate.now();
       necesidad.setInicioRecurrencia(inicio);
 
-      Periodo ultimoPeriodo = necesidad.getUltimoPeriodo();
+      Optional<Periodo> ultimoPeriodoOpt = necesidad.getUltimoPeriodo();
 
-      assertNotNull(ultimoPeriodo);
-      Periodo ultimoPeriodGet = ultimoPeriodo;
+      assertTrue(ultimoPeriodoOpt.isPresent());
+      Periodo ultimoPeriodGet = ultimoPeriodoOpt.get();
       assertNull(ultimoPeriodGet.getId(), "El ID debería ser null antes de persistir");
       assertEquals(inicio, ultimoPeriodGet.getFechaInicio());
       assertEquals(inicio.plusDays(10), ultimoPeriodGet.getFechaFin());
@@ -133,10 +133,11 @@ class NecesidadTest {
       LocalDate inicioHistorico = LocalDate.now().minusDays(25);
       necesidad.setInicioRecurrencia(inicioHistorico);
 
-      Periodo ultimoPeriodo = necesidad.getUltimoPeriodo();
+      Optional<Periodo> ultimoPeriodo = necesidad.getUltimoPeriodo();
 
       assertEquals(3, necesidad.getHistorialPeriodos().size(), "Debería haber generado 3 periodos históricos");
-      assertEquals(LocalDate.now().plusDays(5), ultimoPeriodo.getFechaFin());
+      assertTrue(ultimoPeriodo.isPresent());
+      assertEquals(LocalDate.now().plusDays(5), ultimoPeriodo.get().getFechaFin());
     }
 
     @Test
@@ -148,7 +149,8 @@ class NecesidadTest {
       necesidad.agregarDonacion(donacionMock);
 
       verify(entidadBeneficiariaMock, times(1)).agregarDonacion(donacionMock);
-      assertEquals(75.0, necesidad.getUltimoPeriodo().getCantidadDonada());
+      assertTrue(necesidad.getUltimoPeriodo().isPresent());
+      assertEquals(75.0, necesidad.getUltimoPeriodo().get().getCantidadDonada());
     }
 
     @Test
@@ -157,7 +159,8 @@ class NecesidadTest {
       necesidad.setInicioRecurrencia(LocalDate.now());
 
       // 1. Forzamos la creación del periodo actual llamando a getUltimoPeriodo
-      Periodo periodoActual = necesidad.getUltimoPeriodo();
+      assertTrue(necesidad.getUltimoPeriodo().isPresent());
+      Periodo periodoActual = necesidad.getUltimoPeriodo().get();
       periodoActual.setCantidadDonada(200.0); // Simulamos que ese periodo ya tiene 200 donados
 
       // 2. Configuramos el mock de la donación para que pertenezca a ese periodo

@@ -4,16 +4,15 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 @Component
-public class JwtUtil {
+public final class JwtUtil {
 
   public static final String CLAIM_ROL = "rol";
   public static final String CLAIM_PERMISOS = "permisos";
@@ -33,7 +32,8 @@ public class JwtUtil {
   /**
    * Genera el access token incluyendo el id, rol y los permisos del usuario como claims.
    */
-  public String generarAccessToken(Long usuarioId, String username, String rol, List<String> permisos) {
+  public String generarAccessToken(
+      Long usuarioId, String username, String rol, List<String> permisos) {
     var builder = Jwts.builder()
         .setSubject(username)
         .setIssuer("autenticacion-service")

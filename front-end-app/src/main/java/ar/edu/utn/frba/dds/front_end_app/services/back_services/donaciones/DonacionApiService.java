@@ -25,12 +25,12 @@ public class DonacionApiService {
 
     public List<DonacionResponse> getDonacionesByNecesidad(Long idNecesidad) {
         try {
-            String url = donacionesServiceUrl + "/donaciones" + "?idNecesidad=" + idNecesidad;
+            String url = donacionesServiceUrl + "/donaciones?idNecesidad=" + idNecesidad;
             log.info("Llamando a donaciones-service en: {}", url);
 
             return webApiCaller.getList(url, DonacionResponse.class);
         } catch (Exception e) {
-            log.error("Error al obtener donaciones de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("Error al obtener donaciones de necesidad de {}: {}", donacionesServiceUrl, e.getMessage());
             return null;
         }
     }
