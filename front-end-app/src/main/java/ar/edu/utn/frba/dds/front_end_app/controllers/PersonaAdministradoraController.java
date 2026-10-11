@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.RegistroEntidadBeneficiariaForm;
-import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.auth.AuthApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
@@ -29,9 +29,10 @@ public class PersonaAdministradoraController {
   private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
   private final AuthApiService authApiService;
 
-  public PersonaAdministradoraController(DonanteApiService donanteApiService,
-                                          EntidadBeneficiariaApiService entidadBeneficiariaApiService,
-                                          AuthApiService authApiService) {
+  public PersonaAdministradoraController(
+      DonanteApiService donanteApiService,
+      EntidadBeneficiariaApiService entidadBeneficiariaApiService,
+      AuthApiService authApiService) {
     this.donanteApiService = donanteApiService;
     this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
     this.authApiService = authApiService;
@@ -108,19 +109,17 @@ public class PersonaAdministradoraController {
     return "personaAdministradora/registrarEntidadBeneficiaria";
   }
 
-  // TODO: crear también el usuario en autenticacion-service para que la entidad pueda iniciar sesión.
-  // Hoy solo se da de alta en donaciones-service.
   @PostMapping("/registrarEntidadBeneficiaria")
-  public String procesarRegistroEntidadBeneficiaria(@ModelAttribute RegistroEntidadBeneficiariaForm form,
-                                                    Model model,
-                                                    RedirectAttributes redirectAttributes) {
+  public String procesarRegistroEntidadBeneficiaria(
+      @ModelAttribute RegistroEntidadBeneficiariaForm form,
+      Model model,
+      RedirectAttributes redirectAttributes) {
     try {
-      UsuarioResponseDto usuarioCreado = authApiService.registrar(
-        form.username(), form.password(), form.confirmPassword(), form.razonSocial(), "ENTIDAD_BENEFICIARIA"
-      );
+      UsuarioResponseDTO usuarioCreado = authApiService.registrar(
+          form.username(), form.password(), form.confirmPassword(),
+          form.razonSocial(), "ENTIDAD_BENEFICIARIA");
       EntidadBeneficiariaDTO entidad = entidadBeneficiariaApiService.crear(
-        form.toRequest(usuarioCreado != null ? usuarioCreado.id() : null)
-      );
+          form.toRequest(usuarioCreado != null ? usuarioCreado.id() : null));
       redirectAttributes.addFlashAttribute("exito",
           "La entidad \"" + entidad.razonSocial() + "\" se registró correctamente.");
       return "redirect:/personaAdministradora/registrarEntidadBeneficiaria";
