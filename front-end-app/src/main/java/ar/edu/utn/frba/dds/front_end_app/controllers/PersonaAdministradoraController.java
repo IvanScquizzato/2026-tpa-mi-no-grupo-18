@@ -6,8 +6,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
@@ -73,8 +75,30 @@ public class PersonaAdministradoraController {
     return "personaAdministradora/camiones";
   }
 
+  @PostMapping("/camiones")
+  public String agregarCamion(CamionRequest request, RedirectAttributes redirectAttributes) {
+      try {
+          logisticaApiService.agregarCamion(request);
+          redirectAttributes.addFlashAttribute("mensajeExito", "Camión registrado con éxito.");
+      } catch (Exception e) {
+          redirectAttributes.addFlashAttribute("mensajeError", "Error al agregar camión: " + e.getMessage());
+      }
+      return "redirect:/personaAdministradora/camiones";
+  }
+
+  @PostMapping("/camiones/{id}/eliminar")
+  public String eliminarCamion(@PathVariable("id") String id, RedirectAttributes redirectAttributes) {
+      try {
+          logisticaApiService.eliminarCamion(id);
+          redirectAttributes.addFlashAttribute("mensajeExito", "Camión eliminado correctamente.");
+      } catch (Exception e) {
+          redirectAttributes.addFlashAttribute("mensajeError", "No se pudo eliminar el camión: " + e.getMessage());
+      }
+      return "redirect:/personaAdministradora/camiones";
+  }
+
   @PostMapping("/camiones/{id}/iniciarViaje")
-  public String iniciarViajeCamion(@PathVariable("id") Long id) {
+  public String iniciarViajeCamion(@PathVariable("id") String id) {
       logisticaApiService.iniciarViaje(id);
       return "redirect:/personaAdministradora/camiones";
   }

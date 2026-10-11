@@ -165,7 +165,7 @@ public class PlanificadorDeRutasDeEntrega {
 
     private Truck toDtoTruck(Camion camion) {
         return new Truck(
-                camion.getId().toString(),
+                camion.getId() != null ? camion.getId().toHexString() : "",
                 camion.getCapacidadEnKg(),
                 camion.getVolumen());
     }

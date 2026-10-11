@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
-import ar.edu.utn.frba.dds.common.utils.GeneradorIdSecuencial;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,16 +12,19 @@ import java.util.Optional;
 @Repository
 public class RutaRepositoryImpl implements RutaRepository {
     private final Datastore datastore;
-    private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
     public RutaRepositoryImpl(Datastore datastore) {
         this.datastore = datastore;
     }
 
     @Override
-    public Long guardar(Ruta ruta) {
+    public synchronized Long guardar(Ruta ruta) {
         if (ruta.getId() == null) {
-            ruta.setId(generadorId.siguiente());
+            long maxId = findAll().stream()
+                    .mapToLong(r -> r.getId() != null ? r.getId() : 0L)
+                    .max()
+                    .orElse(0L);
+            ruta.setId(maxId + 1);
         }
         datastore.save(ruta);
         return ruta.getId();

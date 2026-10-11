@@ -61,8 +61,10 @@ public class DataInitializer implements CommandLineRunner {
                 System.out.println("Iniciando DataInitializer de Logística...");
 
                 // 1. CAMIONES
-                if (camionRepository.findAll().isEmpty()) {
-                        System.out.println("Cargando camiones iniciales...");
+                List<Camion> camionesExistentes = camionRepository.findAll();
+                boolean existeAbc = camionesExistentes.stream().anyMatch(c -> "ABC-123".equalsIgnoreCase(c.getPatente()));
+                if (!existeAbc) {
+                        System.out.println("Cargando camión ABC-123...");
                         camionService.agregarCamion(new CamionRequest(
                                         "ABC-123",
                                         5000.0,
@@ -72,7 +74,11 @@ public class DataInitializer implements CommandLineRunner {
                                         "Av. Medrano 951, CABA",
                                         -34.5985,
                                         -58.4201));
+                }
 
+                boolean existeDef = camionesExistentes.stream().anyMatch(c -> "DEF-456".equalsIgnoreCase(c.getPatente()));
+                if (!existeDef) {
+                        System.out.println("Cargando camión DEF-456...");
                         camionService.agregarCamion(new CamionRequest(
                                         "DEF-456",
                                         1500.0,
@@ -82,9 +88,6 @@ public class DataInitializer implements CommandLineRunner {
                                         "Campus UTN, Mozart 2300, CABA",
                                         -34.6593,
                                         -58.4682));
-                        System.out.println("2 Camiones creados.");
-                } else {
-                        System.out.println("Camiones ya existentes.");
                 }
 
                 // 2. ENTIDADES BENEFICIARIAS
@@ -201,23 +204,18 @@ public class DataInitializer implements CommandLineRunner {
                         );
                         rutaRepository.guardar(ruta2);
 
-                        // Asignar rutas a los camiones
+                        // Asignar rutas a los camiones si existen
                         List<Camion> camiones = camionRepository.findAll();
-                        if (!camiones.isEmpty()) {
-                                Camion camion1 = camiones.get(0);
-                                if (camion1.getRutas().isEmpty()) {
-                                        camion1.agregarRuta(ruta1);
-                                        camionRepository.guardar(camion1);
+                        for (Camion c : camiones) {
+                                if ("ABC-123".equalsIgnoreCase(c.getPatente()) && c.getRutas().isEmpty()) {
+                                        c.agregarRuta(ruta1);
+                                        camionRepository.guardar(c);
+                                } else if ("DEF-456".equalsIgnoreCase(c.getPatente()) && c.getRutas().isEmpty()) {
+                                        c.agregarRuta(ruta2);
+                                        camionRepository.guardar(c);
                                 }
                         }
-                        if (camiones.size() > 1) {
-                                Camion camion2 = camiones.get(1);
-                                if (camion2.getRutas().isEmpty()) {
-                                        camion2.agregarRuta(ruta2);
-                                        camionRepository.guardar(camion2);
-                                }
-                        }
-                        System.out.println("2 Rutas y entregas creadas y vinculadas a los camiones.");
+                        System.out.println("Rutas y entregas vinculadas a los camiones.");
                 } else {
                         System.out.println("Rutas ya existentes.");
                 }

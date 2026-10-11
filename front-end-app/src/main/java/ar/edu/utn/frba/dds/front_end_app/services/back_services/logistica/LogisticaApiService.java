@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
@@ -37,23 +38,47 @@ public class LogisticaApiService {
         }
     }
 
-    public void iniciarViaje(Long camionId) {
-        // 1. Pegarle al endpoint de RutaController "iniciarRuta"
-        try {
-            String urlRuta = logisticaServiceUrl + "/rutas/" + camionId + "/iniciar-ruta";
-            log.info("Llamando a RutaController iniciarRuta en: {}", urlRuta);
-            webApiCallerService.patch(urlRuta, "Administrador", Object.class);
-        } catch (Exception e) {
-            log.error("Error al iniciar ruta para el camión {}: {}", camionId, e.getMessage());
-        }
+    public void agregarCamion(CamionRequest request) {
+        String url = logisticaServiceUrl + "/camiones";
+        log.info("Creando camión en logistica-service: {}", url);
+        webApiCallerService.post(url, request, CamionResponse.class);
+    }
 
-        // 2. Actualizar el estado del camión en CamionController de 'en deposito' a 'en camino' (estaEnDeposito = false)
+    public void eliminarCamion(String id) {
+        String url = logisticaServiceUrl + "/camiones/" + id;
+        log.info("Eliminando camión en logistica-service: {}", url);
+        webApiCallerService.delete(url);
+    }
+
+    public void eliminarCamion(Long id) {
+        if (id != null) {
+            eliminarCamion(id.toString());
+        }
+    }
+
+    public void iniciarViaje(String camionId) {
+        // 1. Pegarle al endpoint de CamionController iniciarViaje
         try {
-            String urlCamion = logisticaServiceUrl + "/camiones/" + camionId + "/estado?estaEnDeposito=false";
-            log.info("Llamando a CamionController modificarEstado en: {}", urlCamion);
+            String urlCamion = logisticaServiceUrl + "/camiones/" + camionId + "/iniciar-viaje";
+            log.info("Llamando a CamionController iniciarViaje en: {}", urlCamion);
             webApiCallerService.patch(urlCamion, CamionResponse.class);
         } catch (Exception e) {
-            log.error("Error al actualizar estado del camión {}: {}", camionId, e.getMessage());
+            log.error("Error al iniciar viaje para el camión {}: {}", camionId, e.getMessage());
+        }
+
+        // 2. Asegurar actualización de estado si hiciera falta
+        try {
+            String urlEstado = logisticaServiceUrl + "/camiones/" + camionId + "/estado?estaEnDeposito=false";
+            log.info("Llamando a CamionController modificarEstado en: {}", urlEstado);
+            webApiCallerService.patch(urlEstado, CamionResponse.class);
+        } catch (Exception e) {
+            log.debug("Aviso al actualizar estado del camión {}: {}", camionId, e.getMessage());
+        }
+    }
+
+    public void iniciarViaje(Long camionId) {
+        if (camionId != null) {
+            iniciarViaje(camionId.toString());
         }
     }
 }

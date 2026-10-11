@@ -10,7 +10,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CamionResponse {
-    private Long id;
+    private String id;
     private String patente;
     private Double capacidadEnKg;
     private Double volumen;

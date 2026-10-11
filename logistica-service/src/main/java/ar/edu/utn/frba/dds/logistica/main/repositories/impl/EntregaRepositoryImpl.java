@@ -5,7 +5,6 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEnt
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
-import ar.edu.utn.frba.dds.common.utils.GeneradorIdSecuencial;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +13,6 @@ import java.util.stream.Collectors;
 @Repository
 public class EntregaRepositoryImpl implements EntregaRepository {
     private final Datastore datastore;
-    private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();
 
     public EntregaRepositoryImpl(Datastore datastore) {
         this.datastore = datastore;
@@ -28,7 +26,6 @@ public class EntregaRepositoryImpl implements EntregaRepository {
     @Override
     public Optional<Entrega> findById(Long id) {
         return Optional.ofNullable(datastore.find(Entrega.class).filter(Filters.eq("id", id)).first());
-
     }
 
     @Override
@@ -37,7 +34,6 @@ public class EntregaRepositoryImpl implements EntregaRepository {
             return Optional.empty();
         }
         try {
-            // "ENT-001" -> ["ENT", "001"] -> Long.valueOf("001") -> 1L
             String idString = codigo.split("-")[1];
             Long id = Long.valueOf(idString);
             return this.findById(id);
@@ -47,9 +43,13 @@ public class EntregaRepositoryImpl implements EntregaRepository {
     }
 
     @Override
-    public Long guardar(Entrega entrega) {
+    public synchronized Long guardar(Entrega entrega) {
         if (entrega.getId() == null) {
-            entrega.setId(generadorId.siguiente());
+            long maxId = findAll().stream()
+                    .mapToLong(e -> e.getId() != null ? e.getId() : 0L)
+                    .max()
+                    .orElse(0L);
+            entrega.setId(maxId + 1);
         }
         datastore.save(entrega);
         return entrega.getId();
@@ -61,6 +61,5 @@ public class EntregaRepositoryImpl implements EntregaRepository {
                 .filter(e -> !e.getEstadosEntrega().isEmpty() &&
                         e.getEstadosEntrega().getLast().getTipoEstadoEntrega() == TipoDeEstadoEntrega.PENDIENTE)
                 .collect(Collectors.toList());
-
     }
 }

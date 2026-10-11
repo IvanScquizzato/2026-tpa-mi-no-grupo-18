@@ -21,7 +21,7 @@ public class CamionController {
     }
 
     @GetMapping({"/{id}", "/{id}/"})
-    public CamionResponse buscarPorId(@PathVariable Long id) {
+    public CamionResponse buscarPorId(@PathVariable String id) {
         return camionService.buscarPorId(id);
     }
 
@@ -31,22 +31,22 @@ public class CamionController {
     }
 
     @PatchMapping({"/{id}/chofer", "/{id}/chofer/"})
-    public CamionResponse modificarChofer(@PathVariable Long id, @RequestBody String nuevoChofer) {
+    public CamionResponse modificarChofer(@PathVariable String id, @RequestBody String nuevoChofer) {
         return camionService.modificarChofer(id, nuevoChofer);
     }
 
     @PatchMapping({"/{id}/estado", "/{id}/estado/"})
-    public CamionResponse modificarEstado(@PathVariable Long id, @RequestParam(required = false, defaultValue = "false") Boolean estaEnDeposito) {
+    public CamionResponse modificarEstado(@PathVariable String id, @RequestParam(required = false, defaultValue = "false") Boolean estaEnDeposito) {
         return camionService.modificarEstado(id, estaEnDeposito);
     }
 
     @PatchMapping({"/{id}/iniciar-viaje", "/{id}/iniciar-viaje/"})
-    public CamionResponse iniciarViaje(@PathVariable Long id) {
-        return camionService.modificarEstado(id, false);
+    public CamionResponse iniciarViaje(@PathVariable String id) {
+        return camionService.iniciarViaje(id);
     }
 
     @DeleteMapping({"/{id}", "/{id}/"})
-    public void eliminarCamion(@PathVariable Long id) {
+    public void eliminarCamion(@PathVariable String id) {
         camionService.eliminarCamion(id);
     }
 }

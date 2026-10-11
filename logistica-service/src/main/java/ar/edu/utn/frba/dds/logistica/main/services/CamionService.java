@@ -6,9 +6,10 @@ import java.util.List;
 
 public interface CamionService {
     List<CamionResponse> listarTodos();
-    CamionResponse buscarPorId(Long id);
+    CamionResponse buscarPorId(String id);
     CamionResponse agregarCamion(CamionRequest request);
-    CamionResponse modificarChofer(Long id, String nuevoChofer);
-    CamionResponse modificarEstado(Long id, Boolean estaEnDeposito);
-    void eliminarCamion(Long id);
+    CamionResponse modificarChofer(String id, String nuevoChofer);
+    CamionResponse modificarEstado(String id, Boolean estaEnDeposito);
+    CamionResponse iniciarViaje(String id);
+    void eliminarCamion(String id);
 }

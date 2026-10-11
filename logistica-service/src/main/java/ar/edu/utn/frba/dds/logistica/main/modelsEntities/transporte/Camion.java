@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte;
 
-import lombok.*;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
+import lombok.*;
+import org.bson.types.ObjectId;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -17,7 +17,7 @@ import dev.morphia.annotations.Reference;
 @Entity("camiones")
 public class Camion {
     @Id
-    private Long id;
+    private ObjectId id;
     private String patente;
     private Double capacidadEnKg;
     private Double volumen;
