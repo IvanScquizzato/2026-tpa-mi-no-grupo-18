@@ -32,7 +32,17 @@ public class Camion {
     @Reference(lazy = true)
     private List<Ruta> rutas = new ArrayList<>();
 
+    public List<Ruta> getRutas() {
+        if (this.rutas == null) {
+            this.rutas = new ArrayList<>();
+        }
+        return this.rutas;
+    }
+
     public void agregarRuta(Ruta ruta) {
+        if (this.rutas == null) {
+            this.rutas = new ArrayList<>();
+        }
         this.rutas.add(ruta);
     }
 }

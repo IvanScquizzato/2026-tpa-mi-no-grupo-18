@@ -207,10 +207,11 @@ public class DataInitializer implements CommandLineRunner {
                         // Asignar rutas a los camiones si existen
                         List<Camion> camiones = camionRepository.findAll();
                         for (Camion c : camiones) {
-                                if ("ABC-123".equalsIgnoreCase(c.getPatente()) && c.getRutas().isEmpty()) {
+                                boolean sinRutas = c.getRutas() == null || c.getRutas().isEmpty();
+                                if ("ABC-123".equalsIgnoreCase(c.getPatente()) && sinRutas) {
                                         c.agregarRuta(ruta1);
                                         camionRepository.guardar(c);
-                                } else if ("DEF-456".equalsIgnoreCase(c.getPatente()) && c.getRutas().isEmpty()) {
+                                } else if ("DEF-456".equalsIgnoreCase(c.getPatente()) && sinRutas) {
                                         c.agregarRuta(ruta2);
                                         camionRepository.guardar(c);
                                 }
