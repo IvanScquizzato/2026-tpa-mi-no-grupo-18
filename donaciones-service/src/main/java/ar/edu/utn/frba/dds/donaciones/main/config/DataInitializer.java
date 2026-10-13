@@ -76,27 +76,35 @@ public class DataInitializer {
                 catAlimentos.setNombre("Alimentos");
                 categoriaRepository.save(catAlimentos);
 
-                Subcategoria subArroz = new Subcategoria("Arroz", catAlimentos, "KG");
+                Subcategoria subArroz = new Subcategoria("ARROZ", catAlimentos, "KG");
                 subcategoriaRepository.save(subArroz);
                 catAlimentos.agregarSubcategoria(subArroz);
 
-                Subcategoria subArrozBlanco = new Subcategoria("Arroz Blanco", catAlimentos, "KG");
+                Subcategoria subArrozBlanco = new Subcategoria("ARROZ BLANCO", catAlimentos, "KG");
                 subcategoriaRepository.save(subArrozBlanco);
                 catAlimentos.agregarSubcategoria(subArrozBlanco);
 
-                Subcategoria subLeche = new Subcategoria("Leche Larga Vida", catAlimentos, "L");
+                Subcategoria subLeche = new Subcategoria("LECHE LARGA VIDA", catAlimentos, "L");
                 subcategoriaRepository.save(subLeche);
                 catAlimentos.agregarSubcategoria(subLeche);
+
+                Subcategoria subFideos = new Subcategoria("FIDEOS SECOS", catAlimentos, "PAQUETES");
+                subcategoriaRepository.save(subFideos);
+                catAlimentos.agregarSubcategoria(subFideos);
+
+                Subcategoria subLatas = new Subcategoria("LATAS DE CONSERVA", catAlimentos, "UNIDADES");
+                subcategoriaRepository.save(subLatas);
+                catAlimentos.agregarSubcategoria(subLatas);
 
                 Categoria catVestimenta = new Categoria();
                 catVestimenta.setNombre("Vestimenta");
                 categoriaRepository.save(catVestimenta);
 
-                Subcategoria subCamperas = new Subcategoria("Camperas", catVestimenta, "UNIDADES");
+                Subcategoria subCamperas = new Subcategoria("CAMPERAS", catVestimenta, "UNIDADES");
                 subcategoriaRepository.save(subCamperas);
                 catVestimenta.agregarSubcategoria(subCamperas);
 
-                Subcategoria subRopa = new Subcategoria("Ropa", catVestimenta, "UNIDADES");
+                Subcategoria subRopa = new Subcategoria("ROPA", catVestimenta, "UNIDADES");
                 subcategoriaRepository.save(subRopa);
                 catVestimenta.agregarSubcategoria(subRopa);
 
@@ -104,9 +112,13 @@ public class DataInitializer {
                 catMobiliario.setNombre("Mobiliario");
                 categoriaRepository.save(catMobiliario);
 
-                Subcategoria subSillas = new Subcategoria("Sillas", catMobiliario, "UNIDADES");
+                Subcategoria subSillas = new Subcategoria("SILLAS", catMobiliario, "UNIDADES");
                 subcategoriaRepository.save(subSillas);
                 catMobiliario.agregarSubcategoria(subSillas);
+
+                Subcategoria subMesas = new Subcategoria("MESAS", catMobiliario, "UNIDADES");
+                subcategoriaRepository.save(subMesas);
+                catMobiliario.agregarSubcategoria(subMesas);
             }
 
             // 1. Cargar Donantes iniciales
@@ -139,10 +151,10 @@ public class DataInitializer {
             EntidadBeneficiariaResponse eb2 = null;
             EntidadBeneficiariaResponse eb3 = null;
             if (entidadService.obtenerTodas().isEmpty()) {
-                Subcategoria subArroz = subcategoriaRepository.findByNombre("Arroz").orElse(null);
-                Subcategoria subSillas = subcategoriaRepository.findByNombre("Sillas").orElse(null);
-                Subcategoria subCamperas = subcategoriaRepository.findByNombre("Camperas").orElse(null);
-                Subcategoria subArrozBlanco = subcategoriaRepository.findByNombre("Arroz Blanco").orElse(null);
+                Subcategoria subArroz = subcategoriaRepository.findByNombre("ARROZ").orElse(null);
+                Subcategoria subSillas = subcategoriaRepository.findByNombre("SILLAS").orElse(null);
+                Subcategoria subCamperas = subcategoriaRepository.findByNombre("CAMPERAS").orElse(null);
+                Subcategoria subArrozBlanco = subcategoriaRepository.findByNombre("ARROZ BLANCO").orElse(null);
 
                 List<MedioDeContactoDTO> contactosEntidadTest = new ArrayList<>();
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
@@ -170,9 +182,9 @@ public class DataInitializer {
 
             // 3. Cargar Donaciones en Depósito
             if (donacionService.obtenerTodas().isEmpty()) {
-                Subcategoria subArrozBlanco = subcategoriaRepository.findByNombre("Arroz Blanco").orElse(null);
-                Subcategoria subCamperas = subcategoriaRepository.findByNombre("Camperas").orElse(null);
-                Subcategoria subLeche = subcategoriaRepository.findByNombre("Leche Larga Vida").orElse(null);
+                Subcategoria subArrozBlanco = subcategoriaRepository.findByNombre("ARROZ BLANCO").orElse(null);
+                Subcategoria subCamperas = subcategoriaRepository.findByNombre("CAMPERAS").orElse(null);
+                Subcategoria subLeche = subcategoriaRepository.findByNombre("LECHE LARGA VIDA").orElse(null);
 
                 // Donación 1: Arroz Blanco (Donante ID Facundo para matchear con Entidad eb3)
                 Long idDonanteFacundo = dFacundo != null ? dFacundo.id() : 3L;

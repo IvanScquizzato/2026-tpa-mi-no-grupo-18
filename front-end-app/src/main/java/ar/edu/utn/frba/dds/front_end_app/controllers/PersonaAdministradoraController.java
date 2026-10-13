@@ -1,6 +1,12 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.RegistroEntidadBeneficiariaForm;
@@ -12,6 +18,10 @@ import ar.edu.utn.frba.dds.front_end_app.services.back_services.auth.AuthApiServ
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.RegistroDonanteAdminForm;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.SugerenciaMatchResponse;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
 import java.time.LocalDate;
 import java.time.Month;
@@ -29,6 +39,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @RequestMapping("/personaAdministradora")
@@ -41,18 +52,21 @@ public class PersonaAdministradoraController {
   private final IncentivosApiService incentivosApiService;
   private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
   private final AuthApiService authApiService;
+  private final DonacionApiService donacionApiService;
 
   public PersonaAdministradoraController(
       DonanteApiService donanteApiService,
       LogisticaApiService logisticaApiService,
       IncentivosApiService incentivosApiService,
       EntidadBeneficiariaApiService entidadBeneficiariaApiService,
-      AuthApiService authApiService) {
+      AuthApiService authApiService,
+      DonacionApiService donacionApiService) {
     this.donanteApiService = donanteApiService;
     this.logisticaApiService = logisticaApiService;
     this.incentivosApiService = incentivosApiService;
     this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
     this.authApiService = authApiService;
+    this.donacionApiService = donacionApiService;
   }
 
   @GetMapping("/")
@@ -79,16 +93,109 @@ public class PersonaAdministradoraController {
 
   @GetMapping("/registroDeDonaciones")
   public String registroDeDonaciones(Model model) {
+    List<DonanteDto> donantes = donanteApiService.getAll();
+    List<SubcategoriaResponse> subcategorias = donacionApiService.obtenerSubcategorias();
+    List<CategoriaResponseSinSubcategoria> categorias = donacionApiService.obtenerCategorias();
+    model.addAttribute("donantes", donantes);
+    model.addAttribute("subcategorias", subcategorias);
+    model.addAttribute("categorias", categorias);
     model.addAttribute("titulo", "Registro de donaciones");
     model.addAttribute("vistaActual", "registroDeDonaciones");
     return "personaAdministradora/registroDeDonaciones";
   }
 
+  @PostMapping("/subcategorias")
+  @ResponseBody
+  public ResponseEntity<?> crearSubcategoria(@RequestBody SubcategoriaRequest request) {
+    try {
+      SubcategoriaResponse sub = donacionApiService.crearSubcategoria(request);
+      return ResponseEntity.ok(sub);
+    } catch (Exception e) {
+      log.error("Error al crear subcategoría: {}", e.getMessage());
+      return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage() != null ? e.getMessage() : "Error al crear subcategoría"));
+    }
+  }
+
+  @PostMapping("/registroDeDonaciones")
+  public String registrarDonacionEnDeposito(
+      @RequestParam Long idDonante,
+      @RequestParam(required = false) String descripcionDonacion,
+      @RequestParam(required = false) String bienesJson,
+      @RequestParam(required = false) String nombreItem,
+      @RequestParam(required = false) Double cantidadItem,
+      @RequestParam(required = false) String estadoItem,
+      RedirectAttributes redirectAttributes) {
+    try {
+      if (bienesJson != null && !bienesJson.isBlank()) {
+        donacionApiService.registrarDonacionEnDeposito(idDonante, descripcionDonacion, bienesJson);
+      } else {
+        donacionApiService.registrarDonacionEnDeposito(idDonante, descripcionDonacion, nombreItem, cantidadItem, estadoItem);
+      }
+      redirectAttributes.addFlashAttribute("exito", "Donación registrada en depósito con éxito.");
+      return "redirect:/personaAdministradora/asignacionDeDonaciones";
+    } catch (Exception e) {
+      log.error("Error al registrar donación en depósito: {}", e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo registrar la donación: " + e.getMessage());
+      return "redirect:/personaAdministradora/registroDeDonaciones";
+    }
+  }
+
   @GetMapping("/asignacionDeDonaciones")
-  public String asignacionDeDonaciones(Model model) {
+  public String asignacionDeDonaciones(
+      @RequestParam(required = false) String estado,
+      @RequestParam(required = false) String buscar,
+      Model model) {
+    List<DonacionResponse> donaciones = donacionApiService.obtenerTodasLasDonaciones();
+    List<SugerenciaMatchResponse> matcheos = donacionApiService.obtenerSugerenciasDeMatcheo();
+
+    if (estado != null && !estado.isBlank() && !estado.equalsIgnoreCase("todos")) {
+      donaciones = donaciones.stream()
+          .filter(d -> d.estado() != null && d.estado().name().equalsIgnoreCase(estado))
+          .toList();
+    }
+    if (buscar != null && !buscar.isBlank()) {
+      String b = buscar.trim().toLowerCase();
+      donaciones = donaciones.stream()
+          .filter(d -> (d.id() != null && d.id().toString().contains(b)) ||
+                       (d.descripcionGeneral() != null && d.descripcionGeneral().toLowerCase().contains(b)))
+          .toList();
+    }
+
+    model.addAttribute("donaciones", donaciones);
+    model.addAttribute("matcheos", matcheos);
+    model.addAttribute("paramEstado", estado);
+    model.addAttribute("paramBuscar", buscar);
+    model.addAttribute("totalDonaciones", donaciones.size());
     model.addAttribute("titulo", "Asignación de donaciones");
     model.addAttribute("vistaActual", "asignacionDeDonaciones");
     return "personaAdministradora/asignacionDeDonaciones";
+  }
+
+  @PostMapping("/donaciones/{id}/vencer")
+  public String vencerDonacion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+    try {
+      donacionApiService.marcarComoVencida(id);
+      redirectAttributes.addFlashAttribute("exito", "Donación #" + id + " marcada como vencida.");
+    } catch (Exception e) {
+      log.error("Error al marcar donación como vencida: {}", e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo marcar la donación como vencida: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/asignacionDeDonaciones";
+  }
+
+  @PostMapping("/matcheos/{idMatcheo}/asignar/{idNecesidad}")
+  public String asignarMatcheo(
+      @PathVariable("idMatcheo") Long idMatcheo,
+      @PathVariable("idNecesidad") Long idNecesidad,
+      RedirectAttributes redirectAttributes) {
+    try {
+      donacionApiService.seleccionarMatcheo(idMatcheo, idNecesidad);
+      redirectAttributes.addFlashAttribute("exito", "Donación asignada correctamente a la entidad beneficiaria.");
+    } catch (Exception e) {
+      log.error("Error al asignar matcheo: {}", e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo asignar la donación: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/asignacionDeDonaciones";
   }
 
   @GetMapping("/camiones")
@@ -192,6 +299,56 @@ public class PersonaAdministradoraController {
     model.addAttribute("titulo", "Registrar donante");
     model.addAttribute("vistaActual", "registrarDonante");
     return "personaAdministradora/registrarDonante";
+  }
+
+  @PostMapping("/registrarDonante")
+  public String procesarRegistroDonante(
+      @ModelAttribute RegistroDonanteAdminForm form,
+      RedirectAttributes redirectAttributes) {
+    try {
+      UsuarioResponseDTO usuarioCreado = null;
+      if (form.username() != null && !form.username().isBlank()) {
+        usuarioCreado = authApiService.registrar(
+            form.username(), form.password(), form.confirmPassword(),
+            form.nombreRazonSocial(), "DONANTE");
+      }
+      donanteApiService.registrarDesdeFormulario(form, usuarioCreado != null ? usuarioCreado.id() : null);
+      if (usuarioCreado != null) {
+        redirectAttributes.addFlashAttribute("exito",
+            "El donante \"" + form.nombreRazonSocial() + "\" se registró correctamente con el usuario " + form.username() + ".");
+      } else {
+        redirectAttributes.addFlashAttribute("exito",
+            "El donante \"" + form.nombreRazonSocial() + "\" se registró correctamente.");
+      }
+    } catch (Exception e) {
+      log.error("Error al registrar donante: {}", e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo registrar el donante: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/registrarDonante";
+  }
+
+  @PostMapping("/importarDonantesCsv")
+  public String importarDonantesCsv(
+      @RequestParam("archivoCsv") MultipartFile archivoCsv,
+      RedirectAttributes redirectAttributes) {
+    try {
+      if (archivoCsv == null || archivoCsv.isEmpty()) {
+        redirectAttributes.addFlashAttribute("error", "Por favor seleccione un archivo CSV válido.");
+        return "redirect:/personaAdministradora/registrarDonante";
+      }
+
+      List<DonanteDto> importados = donanteApiService.importarDonantesCsv(archivoCsv);
+      if (importados != null && !importados.isEmpty()) {
+        redirectAttributes.addFlashAttribute("exito",
+            "Se importaron exitosamente " + importados.size() + " donantes mediante OpenCSV en el backend y se generaron sus credenciales de acceso.");
+      } else {
+        redirectAttributes.addFlashAttribute("error", "No se pudo importar ningún donante del archivo.");
+      }
+    } catch (Exception e) {
+      log.error("Error al importar donantes desde CSV: {}", e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "Error al procesar el archivo CSV: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/registrarDonante";
   }
 
   @GetMapping("/registrarRepresentante")

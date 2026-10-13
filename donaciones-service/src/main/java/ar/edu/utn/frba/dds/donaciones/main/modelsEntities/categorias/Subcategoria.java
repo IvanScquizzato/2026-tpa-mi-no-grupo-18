@@ -47,10 +47,26 @@ public class Subcategoria {
     @Column(name = "unidad", length = 30)
     private String unidadDeMedida;
 
+    public static String normalizarNombre(String texto) {
+        if (texto == null) {
+            return null;
+        }
+        String descompuesto = java.text.Normalizer.normalize(texto.trim(), java.text.Normalizer.Form.NFD);
+        return descompuesto.replaceAll("\\p{InCombiningDiacriticalMarks}+", "").toUpperCase();
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = normalizarNombre(nombre);
+    }
+
+    public void setUnidadDeMedida(String unidadDeMedida) {
+        this.unidadDeMedida = unidadDeMedida != null ? unidadDeMedida.trim().toUpperCase() : null;
+    }
+
     public Subcategoria(String nombre, Categoria categoria, String unidadDeMedida) {
-        this.nombre = nombre;
+        this.nombre = normalizarNombre(nombre);
         this.categoria = categoria;
-        this.unidadDeMedida = unidadDeMedida;
+        this.unidadDeMedida = unidadDeMedida != null ? unidadDeMedida.trim().toUpperCase() : null;
     }
 
     public Boolean esIgual(Subcategoria subcategoria){

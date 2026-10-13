@@ -25,6 +25,29 @@
 .encabezadoVista { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .subtituloVista { font-size: 1rem; color: var(--colorTextoMedio); max-width: 600px; }
 
+.alertaFormulario {
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.alertaExito {
+    background-color: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.alertaError {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
 /* ================= CAMPOS GENÉRICOS DE FORMULARIO ================= */
 .grupoCampo { display: flex; flex-direction: column; gap: 8px; }
 .etiquetaCampo { font-size: 0.9rem; font-weight: 600; color: var(--colorTextoMedio); }
@@ -339,6 +362,24 @@ input[type="number"] { -moz-appearance: textfield; }
 .accionesImportacion .botonPrimario:hover { background-color: #1e293b; box-shadow: 0 6px 14px rgba(15, 23, 42, 0.3); }
 .accionesImportacion .botonOpcion { background-color: var(--colorSuperficie); border-color: #cbd5e1; color: var(--colorTextoOscuro); }
 .accionesImportacion .botonOpcion:hover { background-color: var(--colorFondo); border-color: #94a3b8; }
+
+.divisorFormulario {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 8px 0;
+}
+
+.bloqueCredenciales {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.subtituloBloque {
+    font-size: 0.95rem;
+    color: var(--colorTextoMedio);
+    margin: -8px 0 8px 0;
+}
 
 /* ==========================================================================
    ========================= RESPONSIVE =====================================
