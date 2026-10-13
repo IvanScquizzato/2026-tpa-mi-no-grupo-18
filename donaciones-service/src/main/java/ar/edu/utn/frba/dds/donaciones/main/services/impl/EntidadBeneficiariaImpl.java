@@ -198,10 +198,24 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     return new EntidadBeneficiariaResponse(
       entidad.getId(),
       entidad.getRazonSocial(),
-      entidad.getTipo() != null ? entidad.getTipo().toString() : null,
+      entidad.getTipo() != null ? entidad.getTipo().getTipoEntidad() : null,
       contactoDTOS,
       representanteDTOS,
-      necesidadesDtos
+      necesidadesDtos,
+      mapearDireccion(entidad.getDireccion())
+    );
+  }
+
+  private DireccionDto mapearDireccion(Direccion direccion) {
+    if (direccion == null) {
+      return null;
+    }
+    return new DireccionDto(
+      direccion.getCalle(),
+      direccion.getAltura(),
+      direccion.getCiudad() != null ? direccion.getCiudad().getNombre() : null,
+      direccion.getLatitud(),
+      direccion.getLongitud()
     );
   }
 
