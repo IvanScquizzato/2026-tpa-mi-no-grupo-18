@@ -11,7 +11,8 @@ public record EntidadBeneficiariaResponse(
     String tipo,
     List<MedioDeContactoDTO> contactos,
     List<RepresentanteDTO> representantes,
-    List<NecesidadDto> necesidades
+    List<NecesidadDto> necesidades,
+    DireccionDto direccion
 ) {
 }
 

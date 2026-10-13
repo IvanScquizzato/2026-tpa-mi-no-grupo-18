@@ -7,13 +7,12 @@ import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsumoNecesidadDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.MetricaVistaDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResumenDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PinMapaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PuntoCercanoDto;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.services.IdentidadService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper.IncentivosMapper;
@@ -37,14 +36,17 @@ public class PersonaDonanteController {
   private final IdentidadService identidadService;
   private final DonacionApiService donacionApiService;
   private final IncentivosApiService incentivosApiService;
+  private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
 
   public PersonaDonanteController(
       IdentidadService identidadService,
       DonacionApiService donacionApiService,
-      IncentivosApiService incentivosApiService) {
+      IncentivosApiService incentivosApiService,
+      EntidadBeneficiariaApiService entidadBeneficiariaApiService) {
     this.identidadService = identidadService;
     this.donacionApiService = donacionApiService;
     this.incentivosApiService = incentivosApiService;
+    this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
   }
 
   @ModelAttribute("esInvitado")
@@ -99,76 +101,17 @@ public class PersonaDonanteController {
     model.addAttribute("tiposEntidad", List.of("Todas", "Educación", "Comedores", "Salud", "Refugios"));
     model.addAttribute("tipoEntidadActivo", "Todas");
 
-    model.addAttribute("entidades", List.of(
-        new EntidadVistaDto(
-            1L, "Comedor Los Bajitos", "COMEDOR",
-            "Av. Siempreviva 742, Villa-emergente",
-            "Comedor de barrio que sirve comidas a 120 familias por semana.",
-            null,
-            List.of(
-                new MetricaVistaDto("Arroz", 200, 150, 75, false),
-                new MetricaVistaDto("Aceite", 60, 12, 20, true),
-                new MetricaVistaDto("Latas de tomate", 300, 240, 80, false)),
-            60,
-            "alerta",
-            18,
-            "fa-users",
-            List.of(
-                new NecesidadResumenDto("Aceite", 60, 12, 20, true, "alerta"),
-                new NecesidadResumenDto("Arroz", 200, 150, 75, false, ""))),
+    List<EntidadVistaDto> entidades;
+    boolean errorCargaEntidades = false;
+    try {
+      entidades = entidadBeneficiariaApiService.obtenerTodas();
+    } catch (BackendNoDisponibleException e) {
+      entidades = List.of();
+      errorCargaEntidades = true;
+    }
 
-        new EntidadVistaDto(
-            2L, "Escuela Primaria 12", "EDUCACION",
-            "Calle 45 Nº 1200, Palermo",
-            "Escuela primaria con 320 alumnos que necesitan materiales de estudio.",
-            "/img/mapa.jpg",
-            List.of(
-                new MetricaVistaDto("Cuadernos", 400, 400, 100, false),
-                new MetricaVistaDto("Mochilas", 150, 45, 30, true)),
-            65,
-            "",
-            11,
-            "fa-graduation-cap",
-            List.of(
-                new NecesidadResumenDto("Mochilas", 150, 45, 30, true, "alerta"),
-                new NecesidadResumenDto("Cuadernos", 400, 400, 100, false, ""))),
-
-        new EntidadVistaDto(
-            3L, "Puesto de Salud Sanatorial", "SALUD",
-            "Av. Brasil 800, Caballito",
-            "Centro de salud que atiende a personas en situación de calle.",
-            null,
-            List.of(new MetricaVistaDto("Frazadas", 90, 63, 70, false)),
-            70,
-            "",
-            7,
-            "fa-heart-pulse",
-            List.of(new NecesidadResumenDto("Frazadas", 90, 63, 70, false, ""))),
-
-        new EntidadVistaDto(
-            4L, "Fundación Vida", "ONG",
-            "Pueyrredón 1230, Almagro",
-            "ONG que acompaña a familias en situación de emergencia habitacional.",
-            null,
-            List.of(new MetricaVistaDto("Camas nuevas", 50, 25, 50, false)),
-            50,
-            "alerta",
-            4,
-            "fa-hand-holding-heart",
-            List.of()),
-
-        new EntidadVistaDto(
-            5L, "Refugio Night", "REFUGIO",
-            "Av. Warnes 1500, Berazategui",
-            "Refugio deInclusion para personas en situacion de calle.",
-            "/img/mapa.jpg",
-            List.of(new MetricaVistaDto("Sacos de dormir", 45, 9, 20, true)),
-            20,
-            "alerta",
-            3,
-            "fa-bed",
-            List.of(
-                new NecesidadResumenDto("Sacos de dormir", 45, 9, 20, true, "alerta")))));
+    model.addAttribute("entidades", entidades);
+    model.addAttribute("errorCarga", errorCargaEntidades);
 
     return "personaDonante/entidadesBeneficiarias";
   }

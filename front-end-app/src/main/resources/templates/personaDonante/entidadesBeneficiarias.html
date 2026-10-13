@@ -9,10 +9,14 @@
             <i aria-hidden="true" class="fas fa-hand-holding-heart iconoImpacto"></i>
             <div>
                 <span class="numeroImpacto">33</span>
-                <span class="etiquetaImpacto">personas ayudadas este mes</span>
+                <span class="etiquetaImpacto">Entidades distintas ayudadas este mes</span>
             </div>
         </div>
     </div>
+
+    <p style="color:#b00020;" th:if="${errorCarga}">
+        No se pudieron cargar las entidades. Intenta recargar la página en unos minutos.
+    </p>
 
     <section class="seccionFiltros">
         <div class="contenedorFiltros">
@@ -32,12 +36,6 @@
                     </option>
                 </select>
                 <i aria-hidden="true" class="fas fa-chevron-down iconoChevronFiltro"></i>
-            </div>
-
-            <div class="etiquetasFiltroRapido">
-                <span class="etiquetaFiltro" th:classappend="${tipo == tipoEntidadActivo} ? 'activa' : ''"
-                      th:each="tipo : ${tiposEntidad}"
-                      th:text="${tipo}">Todas</span>
             </div>
         </div>
     </section>
@@ -61,7 +59,7 @@
             <div class="cuerpoTarjetaEntidad">
                 <div class="encabezadoTarjeta">
                     <h2 class="nombreEntidad" th:text="${entidad.razonSocial}">Comedor Los Bajitos</h2>
-                    <p class="ubicacionEntidad">
+                    <p class="ubicacionEntidad" th:if="${entidad.ubicacion != null}">
                         <i aria-hidden="true" class="fas fa-location-dot"></i>
                         <span th:text="${entidad.ubicacion}">Av. Siempreviva 742</span>
                     </p>
@@ -83,17 +81,15 @@
             </div>
 
             <div class="pieTarjetaEntidad">
-                <span class="etiquetaImpacto">
-                    <i aria-hidden="true" class="fas" th:classappend="${entidad.iconoImpacto}"></i>
-                    <span class="numeroImpacto" th:text="${entidad.impacto}">18</span>
-                    personas ayudadas
-                </span>
                 <a class="botonVerNecesidades"
                    th:href="@{/personaDonante/verNecesidadEntidad/{id}(id=${entidad.id})}">Ver necesidades</a>
             </div>
 
             <div class="bloqueDonacionDirecta">
-                <a class="botonDonarAhora" th:href="'#modalDonar' + ${entidad.id}">
+                <a class="botonDonarAhora" th:href="@{/login}" th:if="${esInvitado}">
+                    <i aria-hidden="true" class="fas fa-heart"></i> Donar ahora
+                </a>
+                <a class="botonDonarAhora" th:href="'#modalDonar' + ${entidad.id}" th:unless="${esInvitado}">
                     <i aria-hidden="true" class="fas fa-heart"></i> Donar ahora
                 </a>
             </div>
@@ -101,13 +97,14 @@
         </article>
     </div>
 
-    <th:block th:each="entidad : ${entidades}">
+    <th:block th:each="entidad : ${entidades}" th:if="${!esInvitado}">
         <div class="modalContenedor" th:id="'modalDonar' + ${entidad.id}">
             <div class="modalContenido">
                 <div class="modalCabecera">
                     <div>
                         <h2 class="modalTitulo" th:text="${entidad.razonSocial}">Comedor Los Bajitos</h2>
-                        <p class="modalSubtitulo" th:text="${entidad.ubicacion}">Av. Siempreviva 742</p>
+                        <p class="modalSubtitulo" th:if="${entidad.ubicacion != null}" th:text="${entidad.ubicacion}">
+                            Av. Siempreviva 742</p>
                     </div>
                     <a aria-label="Cerrar" class="botonCerrarModal" href="#cerrar">
                         <i aria-hidden="true" class="fas fa-times"></i>
@@ -141,6 +138,6 @@
     <link href="/css/personaDonante/entidadesBeneficiarias.css" rel="stylesheet">
 </th:block>
 <th:block th:fragment="scriptsExtra">
-    <script src="/js/personaDonante/entidadesBeneficiarias.js" defer></script>
+    <script defer src="/js/personaDonante/entidadesBeneficiarias.js"></script>
 </th:block>
 </html>
