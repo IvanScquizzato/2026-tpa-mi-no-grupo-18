@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.notificaciones;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.notificaciones.NotificacionDto;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,5 +20,15 @@ public class NotificacionesApiService {
             WebApiCallerService webApiCaller) {
         this.notificacionesServiceUrl = notificacionesServiceUrl;
         this.webApiCaller = webApiCaller;
+    }
+
+    public List<NotificacionDto> obtenerMisNotificaciones(Long idUsuarioAuth) {
+        if (idUsuarioAuth == null) {
+            return List.of(); // Lista vacia.
+        }
+        return webApiCaller.getList(
+                notificacionesServiceUrl + "/notificaciones/mis-notificaciones/" + idUsuarioAuth,
+                NotificacionDto.class
+        );
     }
 }
