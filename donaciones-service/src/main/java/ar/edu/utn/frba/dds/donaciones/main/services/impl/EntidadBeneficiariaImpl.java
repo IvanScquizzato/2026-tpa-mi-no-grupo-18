@@ -16,6 +16,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesi
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadEnum;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
+import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
@@ -25,7 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -52,6 +55,70 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     return entidadBeneficiariaRepository.findAll().stream()
         .map(this::mapearEntidadResponse)
         .collect(Collectors.toList());
+  }
+
+  /**
+   * Listado con filtros opcionales resueltos en la DB. Si viene `busqueda`
+   * (no blank) se ignoran `nombre`/`ubicacion` para evitar AND
+   * contradictorios; un param ausente o en blanco (o "Todas" para tipo) no
+   * filtra. Sin params equivale a obtenerTodas().
+   */
+  @Override
+  public List<EntidadBeneficiariaResponse> buscarConFiltros(String busqueda, String nombre, String ubicacion, String tipo) {
+    String tipoCanonico = normalizarTipo(tipo);
+    String b = nuloSiBlanco(busqueda);
+    String n = (b != null) ? null : nuloSiBlanco(nombre);
+    String u = (b != null) ? null : nuloSiBlanco(ubicacion);
+    return entidadBeneficiariaRepository
+        .buscarConFiltros(escaparLike(b), escaparLike(n), escaparLike(u), tipoCanonico)
+        .stream()
+        .map(this::mapearEntidadResponse)
+        .collect(Collectors.toList());
+  }
+
+  private static boolean esBlanco(String s) {
+    return s == null || s.isBlank();
+  }
+
+  private static String nuloSiBlanco(String s) {
+    return esBlanco(s) ? null : s.trim();
+  }
+
+  /**
+   * Escapa los comodines de LIKE para que el texto del usuario se busque
+   * literal (igual que el contains anterior). La query declara ESCAPE '\'.
+   */
+  private static String escaparLike(String s) {
+    if (s == null) return null;
+    return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+  }
+
+  /** Mayusculas sin acentos para comparar sin importar case/acentos. */
+  private static String normalizar(String s) {
+    String sinAcentos = Normalizer.normalize(s.trim(), Normalizer.Form.NFD)
+        .replaceAll("\\p{M}", "");
+    return sinAcentos.toUpperCase(Locale.ROOT);
+  }
+
+  /**
+   * Mapea el vocabulario del front (Todas, Educacion, Comedores, Salud,
+   * Refugios, ONG...) al codigo canonico guardado en TipoEntidad.
+   * Devuelve null cuando no hay que filtrar; lanza BusinessException (400)
+   * ante un valor desconocido.
+   */
+  private static String normalizarTipo(String tipo) {
+    if (esBlanco(tipo) || normalizar(tipo).equals("TODAS") || normalizar(tipo).equals("TODOS")) {
+      return null;
+    }
+    return switch (normalizar(tipo)) {
+      case "COMEDOR", "COMEDORES" -> "COMEDOR";
+      case "EDUCACION" -> "EDUCACION";
+      case "SALUD" -> "SALUD";
+      case "REFUGIO", "REFUGIOS" -> "REFUGIO";
+      case "ONG" -> "ONG";
+      default -> throw new BusinessException(
+          "Tipo de entidad desconocido: '" + tipo.trim() + "'. Valores válidos: Todas, Educación, Comedores, Salud, Refugios, ONG");
+    };
   }
 
   @Override

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
@@ -30,6 +31,11 @@ public class DonacionController {
   @GetMapping("/donante/{idDonante}")
   public List<DonacionResponse> obtenerDonacionesDeUnDonante(@PathVariable Long idDonante) {
     return donacionService.obtenerDonaciones(idDonante);
+  }
+
+  @GetMapping("/donante/{idDonante}/entidades-ayudadas-este-mes")
+  public EntidadesAyudadasResponse contarEntidadesAyudadasEsteMes(@PathVariable Long idDonante) {
+    return donacionService.contarEntidadesAyudadasEsteMes(idDonante);
   }
 
   @PostMapping

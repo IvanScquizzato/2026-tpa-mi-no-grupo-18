@@ -37,6 +37,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -54,8 +56,9 @@ public class DonacionServiceImpl implements DonacionService {
     private final NotificacionClient notificacionClient;
     private final LogisticaClient logisticaClient;
     private final NotificarUsuarioEventPublisher notificarUsuarioEventPublisher;
+    private final Clock clock;
 
-    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher) {
+    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher, Clock clock) {
         this.donacionRepository = donacionRepository;
         this.donanteService = donanteService;
         this.entidadBeneficiariaService = entidadBeneficiariaService;
@@ -65,6 +68,7 @@ public class DonacionServiceImpl implements DonacionService {
         this.notificacionClient = notificacionClient;
         this.logisticaClient = logisticaClient;
         this.notificarUsuarioEventPublisher = notificarUsuarioEventPublisher;
+        this.clock = clock;
     }
 
     @Override
@@ -100,6 +104,17 @@ public class DonacionServiceImpl implements DonacionService {
         //Validamos que el donante exista antes de buscar sus donaciones
         this.donanteService.obtenerDonante(id);
         return donacionRepository.findByIdDonante(id).stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
+    }
+
+    @Override
+    public EntidadesAyudadasResponse contarEntidadesAyudadasEsteMes(Long idDonante) {
+        //404 si el donante no existe, igual que obtenerDonaciones
+        this.donanteService.obtenerDonante(idDonante);
+        YearMonth mesActual = YearMonth.now(clock);
+        LocalDate inicio = mesActual.atDay(1);
+        LocalDate fin = mesActual.atEndOfMonth();
+        long cantidad = donacionRepository.contarEntidadesDistintasAyudadas(idDonante, inicio, fin);
+        return new EntidadesAyudadasResponse(idDonante, mesActual.getYear(), mesActual.getMonthValue(), cantidad);
     }
 
 

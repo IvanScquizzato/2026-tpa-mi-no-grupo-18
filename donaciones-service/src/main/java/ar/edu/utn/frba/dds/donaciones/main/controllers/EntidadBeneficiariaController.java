@@ -12,45 +12,49 @@ import java.util.List;
 @RequestMapping("donaciones-service/entidades-beneficiarias")
 public class EntidadBeneficiariaController {
 
-  private final EntidadBeneficiariaService entidadBeneficiariaService;
+    private final EntidadBeneficiariaService entidadBeneficiariaService;
 
-  public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService) {
-    this.entidadBeneficiariaService = entidadBeneficiariaService;
-  }
+    public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService) {
+        this.entidadBeneficiariaService = entidadBeneficiariaService;
+    }
 
-  @GetMapping
-  public List<EntidadBeneficiariaResponse> obtenerTodasLasEntidadesBeneficiarias(){
-    return this.entidadBeneficiariaService.obtenerTodas();
-  }
+    @GetMapping
+    public List<EntidadBeneficiariaResponse> obtenerTodasLasEntidadesBeneficiarias(
+            @RequestParam(required = false) String busqueda,
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String ubicacion,
+            @RequestParam(required = false) String tipo) {
+        return this.entidadBeneficiariaService.buscarConFiltros(busqueda, nombre, ubicacion, tipo);
+    }
 
-  @GetMapping("/{id}")
-  public EntidadBeneficiariaResponse obtenerEntidadPorId(@PathVariable Long id){
-    return this.entidadBeneficiariaService.findById(id);
-  }
+    @GetMapping("/{id}")
+    public EntidadBeneficiariaResponse obtenerEntidadPorId(@PathVariable Long id) {
+        return this.entidadBeneficiariaService.findById(id);
+    }
 
-  @PutMapping("/{id}")
-  public EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(@PathVariable Long id, @RequestBody EntidadBeneficiariaRequest request){
-    return this.entidadBeneficiariaService.actualizar(id, request);
-  }
+    @PutMapping("/{id}")
+    public EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(@PathVariable Long id, @RequestBody EntidadBeneficiariaRequest request) {
+        return this.entidadBeneficiariaService.actualizar(id, request);
+    }
 
-  @DeleteMapping("/{id}")
-  public void eliminarEntidadBeneficiaria(@PathVariable Long id){
-    this.entidadBeneficiariaService.eliminar(id);
-  }
+    @DeleteMapping("/{id}")
+    public void eliminarEntidadBeneficiaria(@PathVariable Long id) {
+        this.entidadBeneficiariaService.eliminar(id);
+    }
 
-  @PostMapping
-  public EntidadBeneficiariaResponse crearNuevaEntidadBeneficiaria(@RequestBody EntidadBeneficiariaRequest request){
-    return this.entidadBeneficiariaService.crear(request);
-  }
+    @PostMapping
+    public EntidadBeneficiariaResponse crearNuevaEntidadBeneficiaria(@RequestBody EntidadBeneficiariaRequest request) {
+        return this.entidadBeneficiariaService.crear(request);
+    }
 
-  @PostMapping("/{id}/necesidades")
-  public void agregarNecesidad(@PathVariable Long id, @RequestBody NecesidadRequest request){
-    this.entidadBeneficiariaService.agregarNecesidad(id, request);
-  }
+    @PostMapping("/{id}/necesidades")
+    public void agregarNecesidad(@PathVariable Long id, @RequestBody NecesidadRequest request) {
+        this.entidadBeneficiariaService.agregarNecesidad(id, request);
+    }
 
-  @DeleteMapping("/{id}/necesidades/{idNecesidad}")
-  public void eliminarNecesidad(@PathVariable Long id, @PathVariable Long idNecesidad){
-    this.entidadBeneficiariaService.eliminarNecesidad(id, idNecesidad);
-  }
+    @DeleteMapping("/{id}/necesidades/{idNecesidad}")
+    public void eliminarNecesidad(@PathVariable Long id, @PathVariable Long idNecesidad) {
+        this.entidadBeneficiariaService.eliminarNecesidad(id, idNecesidad);
+    }
 
 }
