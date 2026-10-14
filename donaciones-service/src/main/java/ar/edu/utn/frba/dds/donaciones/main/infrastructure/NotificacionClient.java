@@ -6,6 +6,6 @@ import java.util.List;
 public interface NotificacionClient {
     void notificarInactividad(String nombre, List<MedioDeContactoDto> contactos);
     void notificarAsignacionEntidad(String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion);
-    void notificarAsignacionDonante(String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad);
-    void enviarNotificacionGeneral(String nombre, List<MedioDeContactoDto> contactos, String mensaje);
+    void notificarAsignacionDonante(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad);
+    void enviarNotificacionGeneral(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String mensaje);
 }

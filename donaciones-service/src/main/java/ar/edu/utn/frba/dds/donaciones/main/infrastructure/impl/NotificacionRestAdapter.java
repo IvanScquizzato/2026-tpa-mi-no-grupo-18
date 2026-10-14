@@ -40,9 +40,11 @@ public class NotificacionRestAdapter implements NotificacionClient {
     }
 
     @Override
-    public void notificarAsignacionDonante(String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad) {
+    public void notificarAsignacionDonante(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad) {
         String uri = notificacionServiceUri + "/notificaciones/asignacion-donante";
         NotificacionRequestDto body = new NotificacionRequestDto();
+        body.setIdDestinatarioOrigen(idUsuarioAuth);
+        body.setTipoDestinatario(tipoDestinatario);
         body.setNombre(nombre);
         body.setContactos(contactos);
         body.setDetalleDonacion(detalleDonacion);
@@ -51,9 +53,11 @@ public class NotificacionRestAdapter implements NotificacionClient {
     }
 
     @Override
-    public void enviarNotificacionGeneral(String nombre, List<MedioDeContactoDto> contactos, String mensaje) {
+    public void enviarNotificacionGeneral(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String mensaje) {
         String uri = notificacionServiceUri + "/notificaciones/enviar";
         NotificacionRequestDto body = new NotificacionRequestDto();
+        body.setIdDestinatarioOrigen(idUsuarioAuth);
+        body.setTipoDestinatario(tipoDestinatario);
         body.setNombre(nombre);
         body.setContactos(contactos);
         body.setMensaje(mensaje);

@@ -12,6 +12,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NotificacionRequestDto {
+    private Long idDestinatarioOrigen;
+    private String tipoDestinatario;
     private String nombre;
     private String mensaje;
     private List<MedioDeContactoDto> contactos;
