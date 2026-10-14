@@ -161,6 +161,12 @@ function inicializarFiltroPersonalizado(contenedor) {
         textoBoton.textContent = seleccionInicial.textContent;
     }
 
+    //El filtro vive en un form GET: al cambiar el tipo se envia solo.
+    select.addEventListener('change', () => {
+        const formulario = select.closest('form');
+        if (formulario) formulario.requestSubmit();
+    });
+
     select.hidden = true;
     select.setAttribute('aria-hidden', 'true');
     select.tabIndex = -1;

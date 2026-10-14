@@ -5,25 +5,28 @@
         <h1 class="tituloVista">Entidades beneficiarias</h1>
         <p class="subtituloVista">Descubrí las organizaciones que reciben donaciones y elegí dónde ayudar.</p>
 
-        <div class="tarjetaImpactoRapido">
+        <div class="tarjetaImpactoRapido" th:if="${mostrarConteo}">
             <i aria-hidden="true" class="fas fa-hand-holding-heart iconoImpacto"></i>
             <div>
-                <span class="numeroImpacto">33</span>
+                <span class="numeroImpacto" th:text="${cantidadEntidadesAyudadas}">33</span>
                 <span class="etiquetaImpacto">Entidades distintas ayudadas este mes</span>
             </div>
         </div>
+        <p style="color:#b00020;" th:if="${errorConteo}">
+            No se pudo cargar tu impacto de este mes. Intenta recargar la página en unos minutos.
+        </p>
     </div>
 
     <p style="color:#b00020;" th:if="${errorCarga}">
         No se pudieron cargar las entidades. Intenta recargar la página en unos minutos.
     </p>
 
-    <section class="seccionFiltros">
+    <form class="seccionFiltros" method="get" th:action="@{/personaDonante/entidadesBeneficiarias}">
         <div class="contenedorFiltros">
             <div class="cajaBusqueda">
                 <i aria-hidden="true" class="fas fa-magnifying-glass iconoBusqueda"></i>
                 <input aria-label="Buscar por nombre o ubicación" class="campoEntrada" name="busqueda"
-                       placeholder="Buscar por nombre o ubicación" type="search">
+                        placeholder="Buscar por nombre o ubicación" th:value="${busquedaActiva}" type="search">
             </div>
 
             <div class="cajaFiltroSelect">
@@ -38,7 +41,7 @@
                 <i aria-hidden="true" class="fas fa-chevron-down iconoChevronFiltro"></i>
             </div>
         </div>
-    </section>
+    </form>
 
     <div class="cuadriculaEntidades">
         <article class="tarjetaEntidad" th:each="entidad : ${entidades}">

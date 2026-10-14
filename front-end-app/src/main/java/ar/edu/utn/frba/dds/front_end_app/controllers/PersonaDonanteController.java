@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.front_end_app.controllers;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CifraImpactoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 import java.util.Objects;
@@ -94,17 +96,23 @@ public class PersonaDonanteController {
         .collect(Collectors.toList());
   }
   @GetMapping("/entidadesBeneficiarias")
-  public String entidadesBeneficiarias(Model model) {
+  public String entidadesBeneficiarias(
+      Model model,
+      HttpSession session,
+      @RequestParam(required = false) String busqueda,
+      @RequestParam(required = false) String tipo) {
     model.addAttribute("titulo", "Entidades beneficiarias");
     model.addAttribute("vistaActual", "entidadesBeneficiarias");
 
     model.addAttribute("tiposEntidad", List.of("Todas", "Educación", "Comedores", "Salud", "Refugios"));
-    model.addAttribute("tipoEntidadActivo", "Todas");
+    String tipoActivo = (tipo == null || tipo.isBlank()) ? "Todas" : tipo;
+    model.addAttribute("tipoEntidadActivo", tipoActivo);
+    model.addAttribute("busquedaActiva", busqueda != null ? busqueda : "");
 
     List<EntidadVistaDto> entidades;
     boolean errorCargaEntidades = false;
     try {
-      entidades = entidadBeneficiariaApiService.obtenerTodas();
+      entidades = entidadBeneficiariaApiService.obtenerConFiltros(vacioANull(busqueda), vacioANull(tipo));
     } catch (BackendNoDisponibleException e) {
       entidades = List.of();
       errorCargaEntidades = true;
@@ -113,7 +121,28 @@ public class PersonaDonanteController {
     model.addAttribute("entidades", entidades);
     model.addAttribute("errorCarga", errorCargaEntidades);
 
+    Long donanteId = identidadService.donanteIdActual(session);
+    boolean mostrarConteo = donanteId != null;
+    Long cantidadEntidadesAyudadas = null;
+    boolean errorConteo = false;
+    if (mostrarConteo) {
+      try {
+        EntidadesAyudadasResponse conteo = donacionApiService.contarEntidadesAyudadas(donanteId);
+        cantidadEntidadesAyudadas = conteo.cantidad();
+      } catch (BackendNoDisponibleException e) {
+        errorConteo = true;
+      }
+    }
+
+    model.addAttribute("mostrarConteo", mostrarConteo && !errorConteo);
+    model.addAttribute("cantidadEntidadesAyudadas", cantidadEntidadesAyudadas);
+    model.addAttribute("errorConteo", errorConteo);
+
     return "personaDonante/entidadesBeneficiarias";
+  }
+
+  private static String vacioANull(String valor) {
+    return (valor == null || valor.isBlank()) ? null : valor;
   }
   @GetMapping("/incentivos")
   public String incentivos(Model model, HttpSession session) {

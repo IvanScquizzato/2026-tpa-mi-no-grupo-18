@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.Duration;
 import java.util.List;
@@ -27,8 +28,15 @@ public class EntidadBeneficiariaApiService {
     }
 
     public List<EntidadVistaDto> obtenerTodas() {
+        return obtenerConFiltros(null, null);
+    }
+
+    /**
+     * Lista con filtros opcionales. Valores blank se omiten (no filtran).
+     */
+    public List<EntidadVistaDto> obtenerConFiltros(String busqueda, String tipo) {
         try {
-            String url = donacionesServiceUrl + "/entidades-beneficiarias";
+            String url = construirUrl(donacionesServiceUrl, busqueda, tipo);
             log.info("Llamando a donaciones-service en: {}", url);
 
             //llamada directa con WebClient (swap a WebApiCallerService.getList cuando exista token en sesion)
@@ -49,5 +57,18 @@ public class EntidadBeneficiariaApiService {
             log.error("Error al obtener entidades beneficiarias de {}: {}", donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
+    }
+
+    /** Construye la URL con query params; blank = ausente (no filtra). */
+    static String construirUrl(String base, String busqueda, String tipo) {
+        UriComponentsBuilder builder =
+                UriComponentsBuilder.fromUriString(base + "/entidades-beneficiarias");
+        if (busqueda != null && !busqueda.isBlank()) {
+            builder.queryParam("busqueda", busqueda);
+        }
+        if (tipo != null && !tipo.isBlank()) {
+            builder.queryParam("tipo", tipo);
+        }
+        return builder.build().encode().toUriString();
     }
 }

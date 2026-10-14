@@ -8,7 +8,8 @@ spring:
     cache: false
 
 app:
-  donante-demo-id: ${DONANTE_DEMO_ID:}
+  #  donante-demo-id: ${DONANTE_DEMO_ID:}
+  donante-demo-id: ${DONANTE_DEMO_ID:1}
 
 auth:
   service:
