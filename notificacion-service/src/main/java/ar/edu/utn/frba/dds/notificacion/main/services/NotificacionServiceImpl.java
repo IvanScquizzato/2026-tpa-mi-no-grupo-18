@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.notificacion.main.services;
 
+import ar.edu.utn.frba.dds.notificacion.main.controllers.dtos.NotificacionResponseDto;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.Notificador;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.Destinatario;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
@@ -187,6 +188,25 @@ public class NotificacionServiceImpl implements NotificacionService {
             tipoMapeado = TipoDeContacto.SMS;
         }
         return new MedioDeContacto(dto.getValor(), tipoMapeado, true);
+    }
+
+    @Override
+    public List<NotificacionResponseDto> obtenerNotificacionesDeDestinatario(Long idDestinatarioOrigen) {
+        return repository.finByDestinatario_IdDestinatarioOrigenOrderByIdDesc(idDestinatarioOrigen)
+                .stream()
+                .map(notificacion -> new NotificacionResponseDto(
+                        notificacion.getId(),
+                        notificacion.getMensaje(),
+                        notificacion.getFechaCreacion()
+                ))
+                .toList();
+    }
+
+    private LocalDateTime obtenerFechaDeCreacion(Notificacion notificacion){
+        if(notificacion.getEstadoNotificaciones() == null || notificacion.getEstadoNotificaciones().isEmpty()){
+            return LocalDateTime.now();
+        }
+        return notificacion.getEstadoNotificaciones().get(0).getFecha();
     }
 }
 

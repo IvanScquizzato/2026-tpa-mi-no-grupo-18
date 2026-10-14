@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.notificacion.main.controllers;
 
+import ar.edu.utn.frba.dds.notificacion.main.controllers.dtos.NotificacionResponseDto;
 import ar.edu.utn.frba.dds.notificacion.main.controllers.dtos.NotificacionRequestDto;
 import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,6 +59,11 @@ public class NotificacionController {
                 request.getNombreEntidad()
         );
         return "Notificación de asignación enviada al donante " + request.getNombre();
+    }
+
+    @GetMapping("/destinatario/{idDestinatarioOrigen}")
+    public List<NotificacionResponseDto> obtenerNotificacionesDeDestinatario(@PathVariable Long idDestinatarioOrigen) {
+        return notificacionService.obtenerNotificacionesDeDestinatario(idDestinatarioOrigen);
     }
 }
 

@@ -16,5 +16,7 @@ public interface NotificacionService {
 
     void enviarNotificacionGeneral(String nombreDestinatario, List<MedioDeContactoDto> contactos, String mensaje);
     void enviarNotificacionGeneral(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombreDestinatario, List<MedioDeContactoDto> contactos, String mensaje);
+
+    List<NotificacionResponseDto> obtenerNotificacionesDeDestinatario(Long idDestinatarioOrigen);
 }
 
