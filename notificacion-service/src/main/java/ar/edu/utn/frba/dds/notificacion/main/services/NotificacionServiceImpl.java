@@ -89,6 +89,7 @@ public class NotificacionServiceImpl implements NotificacionService {
         try {
             TipoDestinatario tipo = tipoDestinatario != null ? tipoDestinatario : TipoDestinatario.PERSONA_FISICA;
             Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, tipo, nombreDonante, contactosDonante);
+            notificacion.setMensaje("Tu donación fue asignada a " + nombreEntidad + ": " + detalleDonacion);
 
             PlantillaCanal plantilla = notificacion.getPlantillaCanal();
             Map<String, String> variables = plantilla.getVariables();
