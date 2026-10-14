@@ -10,7 +10,6 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
-import ar.edu.utn.frba.dds.donaciones.main.events.NotificarUsuarioEventPublisher;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDtoSalida;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
@@ -56,10 +55,9 @@ public class DonacionServiceImpl implements DonacionService {
     private final IncentivosClient incentivosClient;
     private final NotificacionClient notificacionClient;
     private final LogisticaClient logisticaClient;
-    private final NotificarUsuarioEventPublisher notificarUsuarioEventPublisher;
     private final Clock clock;
 
-    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, NotificarUsuarioEventPublisher notificarUsuarioEventPublisher, Clock clock) {
+    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, Clock clock) {
         this.donacionRepository = donacionRepository;
         this.donanteService = donanteService;
         this.entidadBeneficiariaService = entidadBeneficiariaService;
@@ -68,7 +66,6 @@ public class DonacionServiceImpl implements DonacionService {
         this.incentivosClient = incentivosClient;
         this.notificacionClient = notificacionClient;
         this.logisticaClient = logisticaClient;
-        this.notificarUsuarioEventPublisher = notificarUsuarioEventPublisher;
         this.clock = clock;
     }
 
@@ -345,7 +342,6 @@ public class DonacionServiceImpl implements DonacionService {
 
         // Notificaciones de asignación (Casos 2 y 3)
         try {
-            //TODO IMPLEMENTAR CON BROKER
             // Mapear contactos de la entidad
             List<MedioDeContactoDto> contactosEntidad = new ArrayList<>();
             if (necesidad.getEntidadBeneficiaria().getContactos() != null) {
@@ -359,7 +355,6 @@ public class DonacionServiceImpl implements DonacionService {
                 notificacionClient.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
             }
 
-            //TODO IMPPLEMENTAR CON BROKER
             // Notificar al donante
             Donante donante = donanteService.obtenerDonante(donacion.getIdDonante());
             if (donante != null) {
@@ -382,7 +377,11 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
         for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
-            notificarUsuarioEventPublisher.publicarNotificacion(dto.medioDeContacto(), dto.mensaje());
+            MedioDeContacto medio = dto.medioDeContacto();
+            notificacionClient.enviarNotificacionGeneral(
+                    "",
+                    List.of(new MedioDeContactoDto(medio.getValorDelContacto(), medio.getTipoDeContacto().name())),
+                    dto.mensaje());
         }
     }
 

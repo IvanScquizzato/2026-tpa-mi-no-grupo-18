@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionService;
 import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.support.AmqpHeaders;
 import org.springframework.messaging.handler.annotation.Header;
@@ -26,15 +27,18 @@ public class NotificacionEventListener {
 
     @RabbitListener(queues = {"${donatrack.events.queues.notificacion.critica}", "${donatrack.events.queues.notificacion.general}", "${donatrack.events.queues.notificacion.bulk}"})
     public void handleNotificacionEvent(NotificationDto notificationDto, @Header(AmqpHeaders.CONSUMER_QUEUE) String severity) {
-        // Acá se puede loguear algo que dé info como la severity
         log.info("Enviando la notificación de la queue {}", severity);
+        if (notificationDto.eventsTypeEnum() == null) {
+            log.error("Evento sin tipo, id: {} en la cola {}", notificationDto.eventId(), severity);
+            throw new AmqpRejectAndDontRequeueException("Se recibió un evento sin tipo");
+        }
         try {
-            if (notificationDto.eventsTypeEnum() != null) dispatchNotificacion(notificationDto);
-            throw new Exception("Se envió un evento nulo");
+            dispatchNotificacion(notificationDto);
         } catch (Exception e) {
             // se puede mover el transactional outbox aquí
-            log.error("Error enviando la notificación con id: {} de tipo {} en la cola {}", notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity);
-            throw new RuntimeException(e);
+            log.error("Error enviando la notificación con id: {} de tipo {} en la cola {}", notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e);
+            // sin DLQ configurada, reencolar generaría un loop de reentregas
+            throw new AmqpRejectAndDontRequeueException("Falló el envío de la notificación " + notificationDto.eventId(), e);
         }
     }
 

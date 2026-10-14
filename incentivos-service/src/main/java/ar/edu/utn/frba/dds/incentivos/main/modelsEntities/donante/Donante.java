@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.Categ
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.DonanteEventoObserver;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.DonanteObserverFactory;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.DonanteObserverListener;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.CategoriaCompletadaEvento;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
@@ -14,6 +15,7 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -39,6 +41,7 @@ import java.util.HashSet;
 import java.util.List;
 
 @Entity @Table(name = "donante")
+@EntityListeners(DonanteObserverListener.class)
 @NoArgsConstructor
 @Data
 public class Donante {
