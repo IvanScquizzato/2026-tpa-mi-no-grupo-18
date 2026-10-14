@@ -199,7 +199,7 @@ public class DonacionServiceImpl implements DonacionService {
         if (nuevoTipo == TipoDeEstado.ENTREGADA){
             try {
                 Donante donante = donanteService.obtenerDonante(donacion.getIdDonante());
-                if (donante != null && donante.getContactos != null) {
+                if (donante != null && donante.getContactos() != null) {
                     List<MedioDeContactoDto> contactosDonante = donante.getContactos().stream()
                             .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
                             .collect(Collectors.toList());

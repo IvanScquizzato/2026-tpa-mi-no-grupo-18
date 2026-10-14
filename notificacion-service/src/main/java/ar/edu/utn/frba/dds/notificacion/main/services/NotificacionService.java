@@ -1,8 +1,11 @@
 package ar.edu.utn.frba.dds.notificacion.main.services;
 
+import ar.edu.utn.frba.dds.notificacion.main.controllers.dtos.NotificacionResponseDto;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
 import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
 import java.util.List;
+
+
 
 public interface NotificacionService {
     void notificarInactividad(String nombreDestinatario, List<MedioDeContactoDto> contactos);

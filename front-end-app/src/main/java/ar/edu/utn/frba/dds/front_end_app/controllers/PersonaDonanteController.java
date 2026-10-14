@@ -5,12 +5,14 @@ import ar.edu.utn.frba.dds.front_end_app.dto.notificaciones.NotificacionDto;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.notificaciones.NotificacionesApiService;
 import jakarta.servlet.http.HttpSession;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
 
 
 @RequestMapping("/personaDonante")
@@ -22,6 +24,7 @@ public class PersonaDonanteController {
 
   public PersonaDonanteController(DonanteApiService donanteApiService) {
     this.donanteApiService = donanteApiService;
+    this.notificacionesApiService = new NotificacionesApiService;
   }
 
   @GetMapping("/")
@@ -71,7 +74,7 @@ public class PersonaDonanteController {
   }
   @GetMapping("/notificaciones")
   public String notificaciones(HttpSession session, Model model) {
-    model. addAtribute("titulo", "Mis notificaciones");
+    model.addAttribute("titulo", "Mis notificaciones");
     model.addAttribute("vistaActual", "notificaciones");
 
     Long idUsuarioAuth = (Long) session.getAttribute("idUsuarioAuth");
