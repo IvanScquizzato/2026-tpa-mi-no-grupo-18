@@ -121,24 +121,107 @@ public class DataInitializer {
                 catMobiliario.agregarSubcategoria(subMesas);
             }
 
-            // 1. Cargar Donantes iniciales
+            // 1. Cargar Donantes iniciales (60 donantes en total: 52 humanas, 8 jurídicas; 4 humanas y 2 jurídicas inactivas)
             DonanteResponse dJuan = null;
             DonanteResponse dUtn = null;
             DonanteResponse dFacundo = null;
-            if (donanteService.obtenerTodos().isEmpty()) {
-                List<MedioDeContactoDTO> contactosJuan = new ArrayList<>();
-                contactosJuan.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "juan.perez@example.com"));
-                dJuan = donanteService.agregarDonante(new HumanoCreateRequest("Juan", "Perez", LocalDate.of(1990, 5, 15), "Masculino", "12345678", contactosJuan));
 
-                List<MedioDeContactoDTO> contactosUtn = new ArrayList<>();
-                contactosUtn.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "1144556677"));
-                dUtn = donanteService.agregarDonante(new JuridicoCreateRequest("UTN FRBA", "INSTITUCION", "Educación", contactosUtn, new ArrayList<>()));
+            if (donanteRepository.count() == 0) {
+                // --- A. 52 Donantes Humanos (48 activos, 4 dados de baja) ---
+                String[] nombres = {
+                    "Juan", "Facundo", "Martín", "Lucía", "Santiago", "Camila", "Agustín", "Valentina", "Joaquín", "Florencia",
+                    "Ignacio", "Sofía", "Mateo", "Julieta", "Tomás", "Micaela", "Nicolás", "Paula", "Federico", "Delfina",
+                    "Gonzalo", "Martina", "Rodrigo", "Rocío", "Emiliano", "Catalina", "Lucas", "Victoria", "Franco", "Carolina",
+                    "Lautaro", "Agustina", "Esteban", "Malena", "Nahuel", "Bárbara", "Mariano", "Solana", "Gastón", "Luciana",
+                    "Guillermo", "Cecilia", "Hernán", "Daniela", "Bruno", "Milagros", "Diego", "Abril", "Javier", "Candela",
+                    "Pablo", "Clara"
+                };
+                String[] apellidos = {
+                    "Perez", "Test", "González", "Rodríguez", "López", "Fernández", "García", "Martínez", "Romero", "Díaz",
+                    "Álvarez", "Torres", "Ruiz", "Ramírez", "Flores", "Acosta", "Benítez", "Medina", "Herrera", "Suárez",
+                    "Castro", "Giménez", "Gutiérrez", "Pereyra", "Ríos", "Vázquez", "Morales", "Sánchez", "Rojas", "Ortiz",
+                    "Silva", "Nuñez", "Luna", "Juárez", "Cabrera", "Castillo", "Vega", "Paz", "Navarro", "Soto",
+                    "Domínguez", "Reyes", "Molina", "Ponce", "Peralta", "Quiroga", "Alonso", "Pacheco", "Guzmán", "Muñoz",
+                    "Blanco", "Rossi"
+                };
+                String[] calles = {
+                    "Av. Corrientes", "Av. Rivadavia", "Av. Santa Fe", "Av. San Martín", "Av. Belgrano",
+                    "Av. Cabildo", "Calle Florida", "Av. Córdoba", "Calle Lavalle", "Av. de Mayo"
+                };
 
-                // Nuevo Donante para pruebas de Postman
-                List<MedioDeContactoDTO> contactosTest = new ArrayList<>();
-                contactosTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
-                contactosTest.add(new MedioDeContactoDTO(TipoDeContacto.WHATSAPP, "5491139393202"));
-                dFacundo = donanteService.agregarDonante(new HumanoCreateRequest("Facundo", "Test", LocalDate.of(1995, 10, 10), "Masculino", "99887766", contactosTest));
+                for (int i = 0; i < 52; i++) {
+                    String nombre = nombres[i];
+                    String apellido = apellidos[i];
+                    String genero = (i % 2 == 0) ? "Masculino" : "Femenino";
+                    LocalDate fechaNac = LocalDate.of(1975 + (i % 25), (i % 12) + 1, (i % 27) + 1);
+                    String dni = String.valueOf(25000000 + (i * 14753) % 20000000);
+                    String calle = calles[i % calles.length];
+                    int altura = 100 + (i * 73) % 4000;
+
+                    String emailUser = (nombre + "." + apellido).toLowerCase()
+                            .replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u") + "@example.com";
+                    String telefono = "+54911" + (41000000 + i * 11571);
+
+                    List<MedioDeContactoDTO> contactos = new ArrayList<>();
+                    contactos.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, emailUser));
+                    contactos.add(new MedioDeContactoDTO(TipoDeContacto.SMS, telefono));
+                    if (i % 3 == 0) {
+                        contactos.add(new MedioDeContactoDTO(TipoDeContacto.WHATSAPP, telefono));
+                    }
+
+                    HumanoCreateRequest request = new HumanoCreateRequest(
+                            nombre, apellido, fechaNac, genero, dni, calle, altura, null, contactos
+                    );
+                    DonanteResponse resp = donanteService.agregarDonante(request);
+
+                    // Los últimos 4 humanos (índices 48, 49, 50, 51) se dan de baja
+                    if (i >= 48) {
+                        donanteService.darDeBajaDonante(resp.id());
+                    }
+
+                    if (i == 0) dJuan = resp;
+                    if (i == 1) dFacundo = resp;
+                }
+
+                // --- B. 8 Donantes Jurídicos (6 activos, 2 dados de baja) ---
+                String[][] datosJuridicas = {
+                    {"UTN FRBA", "INSTITUCION", "Educación", "contacto@frba.utn.edu.ar", "1144556677", "Ing. Roberto Rossi", "rrossi@frba.utn.edu.ar"},
+                    {"Distribuidora Mayorista Los Andes S.A.", "EMPRESA", "Alimentos y Bebidas", "ventas@losandesmayorista.com", "1133221100", "Mariana Gómez", "mgomez@losandes.com"},
+                    {"Supermercados El Progreso S.R.L.", "EMPRESA", "Consumo Masivo", "donaciones@elprogreso.com.ar", "1165432198", "Carlos Méndez", "cmendez@elprogreso.com"},
+                    {"Tech Solutions Argentina S.A.", "EMPRESA", "Tecnología y Software", "info@techsolutions.com", "1198765432", "Laura Benítez", "lbenitez@techsolutions.com"},
+                    {"Fundación Manos Solidarias", "ONG", "Asistencia Social", "contacto@manossolidarias.org", "1155443322", "Esteban Morales", "emorales@manossolidarias.org"},
+                    {"Cooperativa Obrera Textil Ltda.", "COOPERATIVA", "Indumentaria y Calzado", "info@cooptextil.org.ar", "1177889900", "Silvia Castro", "scastro@cooptextil.org"},
+                    // Las últimas 2 dadas de baja:
+                    {"Logística Express del Plata S.A.", "EMPRESA", "Transporte y Logística", "contacto@logisticadelplata.com", "1122334455", "Jorge Valenzuela", "jvalenzuela@delplata.com"},
+                    {"Asociación Civil Sembrando Futuro", "ONG", "Desarrollo Comunitario", "admin@sembrandofuturo.org", "1188776655", "Valeria Ramos", "vramos@sembrando.org"}
+                };
+
+                for (int j = 0; j < datosJuridicas.length; j++) {
+                    String razonSocial = datosJuridicas[j][0];
+                    String tipoJuridica = datosJuridicas[j][1];
+                    String rubro = datosJuridicas[j][2];
+                    String email = datosJuridicas[j][3];
+                    String telefono = datosJuridicas[j][4];
+                    String nombreRep = datosJuridicas[j][5];
+                    String emailRep = datosJuridicas[j][6];
+
+                    List<MedioDeContactoDTO> contactosJur = new ArrayList<>();
+                    contactosJur.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, email));
+                    contactosJur.add(new MedioDeContactoDTO(TipoDeContacto.SMS, telefono));
+
+                    List<RepresentanteDTO> reps = new ArrayList<>();
+                    reps.add(new RepresentanteDTO(nombreRep, new MedioDeContactoDTO(TipoDeContacto.EMAIL, emailRep)));
+
+                    JuridicoCreateRequest jurReq = new JuridicoCreateRequest(razonSocial, tipoJuridica, rubro, contactosJur, reps);
+                    DonanteResponse resp = donanteService.agregarDonante(jurReq);
+
+                    // Las últimas 2 jurídicas (índices 6 y 7) se dan de baja
+                    if (j >= 6) {
+                        donanteService.darDeBajaDonante(resp.id());
+                    }
+
+                    if (j == 0) dUtn = resp;
+                }
             } else {
                 List<DonanteResponse> donantes = donanteService.obtenerTodos();
                 if (donantes.size() > 0) dJuan = donantes.get(0);
@@ -199,16 +282,9 @@ public class DataInitializer {
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteUtn, "Ropa de invierno", bienesRopa));
 
                 // Donación 3: Leche Larga Vida (asignada a Entidad eb1, estado LISTA_PARA_ENTREGAR).
-                // Los ids los asigna la base (IDENTITY). Fijarlos a mano hace que Spring Data
-                // considere la entidad detached y haga merge sobre una fila que no existe.
-                Humana donanteLeche = new Humana();
-                donanteLeche.setNombre("Juan");
-                donanteLeche.setApellido("Leche");
-                donanteLeche.agregarContacto(new MedioDeContacto(TipoDeContacto.EMAIL, "donante.leche@example.com", true));
-                donanteRepository.save(donanteLeche);
-
+                // Usa el donante Juan ya creado en el lote inicial para mantener exactamente 60 donantes totales
                 Donacion donacionLeche = new Donacion();
-                donacionLeche.setIdDonante(donanteLeche.getId());
+                donacionLeche.setIdDonante(dJuan != null ? dJuan.id() : 1L);
                 donacionLeche.setFechaDeCreacion(LocalDate.now());
                 donacionLeche.setDescripcionGeneral("Donación de Leche Larga Vida");
                 donacionLeche.setSubcategoria(subLeche);

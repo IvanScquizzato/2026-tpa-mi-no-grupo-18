@@ -79,13 +79,40 @@ public class PersonaAdministradoraController {
         @RequestParam(required = false) String buscar,
         @RequestParam(required = false, defaultValue = "todos") String tipo,
         @RequestParam(required = false, defaultValue = "todos") String estado,
+        @RequestParam(required = false, defaultValue = "1") int pagina,
         Model model) {
-    List<DonanteDto> donantes = donanteApiService.getAll(buscar, tipo, estado);
-    model.addAttribute("donantes", donantes);
+    List<DonanteDto> todosDonantes = donanteApiService.getAll(buscar, tipo, estado);
+    int totalDonantes = todosDonantes.size();
+    int tamanoPagina = 20;
+
+    int totalPaginas = (int) Math.ceil((double) totalDonantes / tamanoPagina);
+    if (totalPaginas == 0) {
+      totalPaginas = 1;
+    }
+
+    int paginaActual = Math.max(1, Math.min(pagina, totalPaginas));
+    int indiceInicio = (paginaActual - 1) * tamanoPagina;
+    int indiceFin = Math.min(indiceInicio + tamanoPagina, totalDonantes);
+
+    List<DonanteDto> donantesPaginados;
+    if (totalDonantes > 0 && indiceInicio < totalDonantes) {
+      donantesPaginados = todosDonantes.subList(indiceInicio, indiceFin);
+    } else {
+      donantesPaginados = List.of();
+    }
+
+    int registroDesde = totalDonantes > 0 ? (indiceInicio + 1) : 0;
+    int registroHasta = indiceFin;
+
+    model.addAttribute("donantes", donantesPaginados);
     model.addAttribute("paramBuscar", buscar);
     model.addAttribute("paramTipo", tipo);
     model.addAttribute("paramEstado", estado);
-    model.addAttribute("totalDonantes", donantes.size());
+    model.addAttribute("paginaActual", paginaActual);
+    model.addAttribute("totalPaginas", totalPaginas);
+    model.addAttribute("totalDonantes", totalDonantes);
+    model.addAttribute("registroDesde", registroDesde);
+    model.addAttribute("registroHasta", registroHasta);
     model.addAttribute("titulo", "Gestión de donantes");
     model.addAttribute("vistaActual", "gestionDeDonantes");
     return "personaAdministradora/gestionDeDonantes";
