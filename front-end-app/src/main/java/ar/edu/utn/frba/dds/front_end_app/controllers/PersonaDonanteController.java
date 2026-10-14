@@ -21,10 +21,11 @@ public class PersonaDonanteController {
 
   private static final Logger log = LoggerFactory.getLogger(PersonaDonanteController.class);
   private final DonanteApiService donanteApiService;
+  private final NotificacionesApiService notificacionesApiService;
 
-  public PersonaDonanteController(DonanteApiService donanteApiService) {
+  public PersonaDonanteController(DonanteApiService donanteApiService, NotificacionesApiService notificacionesApiService) {
     this.donanteApiService = donanteApiService;
-    this.notificacionesApiService = NotificacionesApiService;
+    this.notificacionesApiService = notificacionesApiService;
   }
 
   @GetMapping("/")

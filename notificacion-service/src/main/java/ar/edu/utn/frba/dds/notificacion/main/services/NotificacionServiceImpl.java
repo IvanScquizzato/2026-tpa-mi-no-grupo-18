@@ -197,7 +197,7 @@ public class NotificacionServiceImpl implements NotificacionService {
                 .map(notificacion -> new NotificacionResponseDto(
                         notificacion.getId(),
                         notificacion.getMensaje(),
-                        obtenerFechaDeCreacion(notificacion),
+                        obtenerFechaDeCreacion(notificacion)
                 ))
                 .toList();
     }
