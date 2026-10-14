@@ -196,6 +196,29 @@ public class DonacionServiceImpl implements DonacionService {
             }
         }
 
+        if (nuevoTipo == TipoDeEstado.ENTREGADA){
+            try {
+                Donante donante = donanteService.obtenerDonante(donacion.getIdDonante());
+                if (donante != null && donante.getContactos != null) {
+                    List<MedioDeContactoDto> contactosDonante = donante.getContactos().stream()
+                            .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
+                            .collect(Collectors.toList());
+                            if (!contactosDonante.isEmpty()) {
+                                String nombreEntidad = donacion.getNecesidad() != null
+                                ? donacion.getNecesidad().getEntidadBeneficiaria().getRazonSocial()
+                                : "la entidad beneficiaria";
+                                notificacionClient.enviarNotificacionGeneral(
+                                    donante.getIdUsuarioAuth(),
+                                    obtenerTipoDestinatario(donante),
+                                    obtenerNombreDonante(donante),
+                                    contactosDonante,
+                                    "¡Felicidades! Tu donación ha sido entregada exitosamente a " + nombreEntidad + ".");
+            }
+        }
+    } catch (Exception e) {
+        Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al notificar entrega al donante: " + e.getMessage());
+    }
+        }
         this.donacionRepository.save(donacion);
         return this.mapearDonacionResponse(donacion);
     }
@@ -378,7 +401,14 @@ public class DonacionServiceImpl implements DonacionService {
                             .collect(Collectors.toList());
 
                     if (!contactosDonante.isEmpty()) {
-                        notificacionClient.notificarAsignacionDonante(nombreDonante, contactosDonante, donacion.getDescripcionGeneral(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+                        notificacionClient.notificarAsignacionDonante(
+                            donante.getIdUsuarioAuth(),
+                            obtenerTipoDestinatario(donante),
+                            nombreDonante,
+                            contactosDonante,
+                            donacion.getDescripcionGeneral(),
+                            necesidad.getEntidadBeneficiaria().getRazonSocial()
+                        );
                     }
                 }
             }
@@ -401,6 +431,10 @@ public class DonacionServiceImpl implements DonacionService {
             return j.getRazonSocial();
         }
         return "Donante";
+    }
+
+    private String obtenerTipoDestinatario(Donante donante) {
+        return donante instanceof Juridica ? "PERSONA_JURIDICA" : "PERSONA_HUMANA";
     }
 
     @Override
