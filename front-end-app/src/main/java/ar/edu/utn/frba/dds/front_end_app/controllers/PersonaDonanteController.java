@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.CifraImpactoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.InsumoNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PinMapaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PuntoCercanoDto;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
 import ar.edu.utn.frba.dds.front_end_app.services.IdentidadService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
@@ -104,7 +104,7 @@ public class PersonaDonanteController {
     model.addAttribute("titulo", "Entidades beneficiarias");
     model.addAttribute("vistaActual", "entidadesBeneficiarias");
 
-    model.addAttribute("tiposEntidad", List.of("Todas", "Educación", "Comedores", "Salud", "Refugios"));
+    model.addAttribute("tiposEntidad", List.of("Todas", "Educación", "Comedores", "Salud", "Refugios", "ONG"));
     String tipoActivo = (tipo == null || tipo.isBlank()) ? "Todas" : tipo;
     model.addAttribute("tipoEntidadActivo", tipoActivo);
     model.addAttribute("busquedaActiva", busqueda != null ? busqueda : "");
@@ -214,45 +214,24 @@ public class PersonaDonanteController {
     model.addAttribute("vistaActual", "verNecesidadEntidad");
     model.addAttribute("entidadId", id);
 
-    model.addAttribute("entidad", new EntidadDetalleDto(
-        id,
-        "Comedor Los Bajitos",
-        "COMEDOR",
-        "Av. Siempreviva 742, Villa-emergente",
-        "Comedor de barrio que sirve comidas a 120 familias por semana.",
-        "/img/mapa.jpg",
-        true,
-        List.of(
-            new CifraImpactoDto("fa-users", "120", "familias por semana"),
-            new CifraImpactoDto("fa-box-open", "2.400", "platos servidos"),
-            new CifraImpactoDto("fa-calendar-check", "36", "meses funcionando"))));
+    EntidadDetalleDto entidad = null;
+    List<CategoriaNecesidadDto> categorias = List.of();
+    boolean errorCarga = false;
+    boolean noEncontrada = false;
+    try {
+      EntidadDetalleVistaDto vista = entidadBeneficiariaApiService.obtenerPorId(id);
+      entidad = vista.entidad();
+      categorias = vista.categorias();
+    } catch (NotFoundException e) {
+      noEncontrada = true;
+    } catch (BackendNoDisponibleException e) {
+      errorCarga = true;
+    }
 
-    model.addAttribute("categorias", List.of(
-        new CategoriaNecesidadDto(
-            "Alimentos no perecederos",
-            "Productos de almacén que se conservan sin frío y hay que reponer todo el año.",
-            "fa-basket-shopping", "teal", "Mensual",
-            List.of(
-                new InsumoNecesidadDto("Arroz", 200, 150, 75, false, false, "teal"),
-                new InsumoNecesidadDto("Aceite", 60, 12, 20, true, false, "red"),
-                new InsumoNecesidadDto("Latas de tomate", 300, 240, 80, false, false, "teal"),
-                new InsumoNecesidadDto("Fideos", 150, 150, 100, false, true, "green"))),
-
-        new CategoriaNecesidadDto(
-            "Frescos",
-            "Frutas y verduras para las comidas de la semana.",
-            "fa-leaf", "orange", null,
-            List.of(
-                new InsumoNecesidadDto("Papa", 100, 40, 40, false, false, "orange"),
-                new InsumoNecesidadDto("Cebolla", 80, 64, 80, false, false, "teal"))),
-
-        new CategoriaNecesidadDto(
-            "Articulos para la fiesta de la primavera",
-            "Solo se pide una vez al ano, para el evento del barrio.",
-            "fa-cake-candles", "teal", "Anual",
-            List.of(
-                new InsumoNecesidadDto("Papel picote", 40, 4, 10, true, false, "red"),
-                new InsumoNecesidadDto("Helado", 30, 30, 100, false, true, "green")))));
+    model.addAttribute("entidad", entidad);
+    model.addAttribute("categorias", categorias);
+    model.addAttribute("errorCarga", errorCarga);
+    model.addAttribute("noEncontrada", noEncontrada);
 
     return "personaDonante/verNecesidadEntidad";
   }

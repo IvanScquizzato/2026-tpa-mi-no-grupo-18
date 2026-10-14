@@ -18,13 +18,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EntidadVistaMapperTest {
 
   private static NecesidadResponse necesidad(String subcategoria, Double requerida, Double donada, String tipo) {
-    return new NecesidadResponse(1L, subcategoria, tipo, requerida, donada);
+    return necesidad(subcategoria, requerida, donada, tipo, null);
+  }
+
+  private static NecesidadResponse necesidad(String subcategoria, Double requerida, Double donada, String tipo,
+      String periodo) {
+    return new NecesidadResponse(1L, subcategoria, tipo, requerida, donada, periodo);
   }
 
   @Test
   void porcentajeCeroEsCriticoPorBajaCobertura() {
     EntidadBeneficiariaResponse response = new EntidadBeneficiariaResponse(
-        1L, "Comedor", "COMEDOR", List.of(necesidad("Arroz", 200.0, 0.0, "RECURRENTE")));
+        1L, "Comedor", "COMEDOR", List.of(necesidad("Arroz", 200.0, 0.0, "RECURRENTE", "P1M")));
 
     EntidadVistaDto vista = EntidadVistaMapper.aVista(response);
 
@@ -36,7 +41,7 @@ class EntidadVistaMapperTest {
   @Test
   void porcentajeCienSinCritica() {
     EntidadBeneficiariaResponse response = new EntidadBeneficiariaResponse(
-        1L, "Escuela", "EDUCACION", List.of(necesidad("Cuadernos", 400.0, 400.0, "RECURRENTE")));
+        1L, "Escuela", "EDUCACION", List.of(necesidad("Cuadernos", 400.0, 400.0, "RECURRENTE", "P1M")));
 
     EntidadVistaDto vista = EntidadVistaMapper.aVista(response);
 
@@ -48,7 +53,7 @@ class EntidadVistaMapperTest {
   @Test
   void criticaPorBajaCobertura() {
     EntidadBeneficiariaResponse response = new EntidadBeneficiariaResponse(
-        1L, "Comedor", "COMEDOR", List.of(necesidad("Aceite", 60.0, 12.0, "RECURRENTE")));
+        1L, "Comedor", "COMEDOR", List.of(necesidad("Aceite", 60.0, 12.0, "RECURRENTE", "P1M")));
 
     EntidadVistaDto vista = EntidadVistaMapper.aVista(response);
 
@@ -72,7 +77,7 @@ class EntidadVistaMapperTest {
   @Test
   void cantidadCeroNoRompeElCalculo() {
     EntidadBeneficiariaResponse response = new EntidadBeneficiariaResponse(
-        1L, "Comedor", "COMEDOR", List.of(necesidad("Arroz", 0.0, 0.0, "RECURRENTE")));
+        1L, "Comedor", "COMEDOR", List.of(necesidad("Arroz", 0.0, 0.0, "RECURRENTE", "P1M")));
 
     EntidadVistaDto vista = EntidadVistaMapper.aVista(response);
 
@@ -110,8 +115,8 @@ class EntidadVistaMapperTest {
   void criticasVanPrimeroEnElResumen() {
     EntidadBeneficiariaResponse response = new EntidadBeneficiariaResponse(
         1L, "Comedor", "COMEDOR", List.of(
-            necesidad("Arroz", 200.0, 150.0, "RECURRENTE"),
-            necesidad("Aceite", 60.0, 12.0, "RECURRENTE")));
+            necesidad("Arroz", 200.0, 150.0, "RECURRENTE", "P1M"),
+            necesidad("Aceite", 60.0, 12.0, "RECURRENTE", "P1M")));
 
     EntidadVistaDto vista = EntidadVistaMapper.aVista(response);
 
@@ -163,6 +168,35 @@ class EntidadVistaMapperTest {
     EntidadVistaDto vista = EntidadVistaMapper.aVista(response);
 
     assertEquals("Calle sin numero", vista.ubicacion());
+  }
+
+  @Test
+  void extraordinariaInferidaPorPeriodoNuloAunqueEsteCompleta() {
+    // El back serializa tipoNecesidad como Clase@hash; la inferencia usa el periodo (ver plan.md V1).
+    EntidadBeneficiariaResponse response = new EntidadBeneficiariaResponse(
+        1L, "Refugio", "REFUGIO", List.of(necesidad(
+            "Sillas", 30.0, 30.0,
+            "ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadExtraordinaria@4f3b56af",
+            null)));
+
+    EntidadVistaDto vista = EntidadVistaMapper.aVista(response);
+
+    assertTrue(vista.metricas().get(0).critica());
+    assertEquals("alerta", vista.claseColorProgreso());
+  }
+
+  @Test
+  void recurrenteCompletaConPeriodoNoEsCritica() {
+    EntidadBeneficiariaResponse response = new EntidadBeneficiariaResponse(
+        1L, "Comedor", "COMEDOR", List.of(necesidad(
+            "Arroz", 200.0, 200.0,
+            "ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadRecurrente@1f94888d",
+            "P1M")));
+
+    EntidadVistaDto vista = EntidadVistaMapper.aVista(response);
+
+    assertFalse(vista.metricas().get(0).critica());
+    assertEquals("", vista.claseColorProgreso());
   }
 
   @Test

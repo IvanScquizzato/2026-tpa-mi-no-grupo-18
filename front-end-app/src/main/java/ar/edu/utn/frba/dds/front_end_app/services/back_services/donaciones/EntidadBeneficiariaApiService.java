@@ -1,14 +1,18 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadDetalleMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadVistaMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.Duration;
@@ -70,5 +74,37 @@ public class EntidadBeneficiariaApiService {
             builder.queryParam("tipo", tipo);
         }
         return builder.build().encode().toUriString();
+    }
+
+    public EntidadDetalleVistaDto obtenerPorId(Long id) {
+        try {
+            String url = donacionesServiceUrl + "/entidades-beneficiarias/" + id;
+            log.info("Llamando a donaciones-service en: {}", url);
+
+            //llamada directa con WebClient (swap a WebApiCallerService.get cuando exista token en sesion)
+            EntidadBeneficiariaResponse response = webClient
+                    .get()
+                    .uri(url)
+                    .retrieve()
+                    .onStatus(s -> s.value() == 404,
+                        r -> Mono.error(new NotFoundException("entidad beneficiaria", String.valueOf(id))))
+                    .bodyToMono(EntidadBeneficiariaResponse.class)
+                    .timeout(Duration.ofSeconds(5))
+                    .block();
+
+            //con WebApiCallerService (necesito token en sesion):
+            // EntidadBeneficiariaResponse response = webApiCaller.get(url, EntidadBeneficiariaResponse.class);
+
+            if (response == null) {
+                throw new BackendNoDisponibleException("donaciones-service",
+                    new IllegalStateException("respuesta vacia de " + url));
+            }
+            return EntidadDetalleMapper.aVista(response);
+        } catch (NotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Error al obtener entidad beneficiaria {} de {}: {}", id, donacionesServiceUrl, e.getMessage());
+            throw new BackendNoDisponibleException("donaciones-service", e);
+        }
     }
 }

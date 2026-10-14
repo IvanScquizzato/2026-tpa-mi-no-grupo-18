@@ -1,6 +1,10 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.DireccionDto;
+import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.DESCRIPCION_PENDIENTE;
+import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.aInt;
+import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.componerUbicacion;
+import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.esCritica;
+import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.porcentaje;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.MetricaVistaDto;
@@ -20,11 +24,11 @@ import java.util.stream.Collectors;
  * Fallbacks: ubicacion {@code null} cuando el backend no trae direccion
  * (el template omite la linea), descripcion "Descripcion pendiente",
  * imagen {@code null}, impacto 0 con icono por tipo.
+ * Las reglas de criticidad y ubicacion viven en {@link EntidadMapperSupport},
+ * compartidas con el mapper del detalle.
  */
 public final class EntidadVistaMapper {
 
-  private static final double UMBRAL_CRITICO = 30.0;
-  private static final String DESCRIPCION_PENDIENTE = "Descripcion pendiente";
   private static final String ICONO_DEFAULT = "fa-hand-holding-heart";
 
   private static final Map<String, String> ICONOS_POR_TIPO = Map.of(
@@ -61,7 +65,7 @@ public final class EntidadVistaMapper {
         response.id(),
         response.razonSocial(),
         response.tipo(),
-        formatearUbicacion(response.direccion()),
+        componerUbicacion(response.direccion()),
         DESCRIPCION_PENDIENTE,
         null,
         metricas,
@@ -79,22 +83,8 @@ public final class EntidadVistaMapper {
         necesidad.subcategoria() != null ? necesidad.subcategoria() : "Sin nombre",
         requerida,
         donada,
-        porcentaje(donada, requerida),
-        esCritica(donada, requerida, necesidad.tipoNecesidad()));
-  }
-
-  private static int porcentaje(int donada, int requerida) {
-    if (requerida <= 0) {
-      return 0;
-    }
-    return (int) Math.round(donada * 100.0 / requerida);
-  }
-
-  private static boolean esCritica(int donada, int requerida, String tipoNecesidad) {
-    if ("EXTRAORDINARIA".equalsIgnoreCase(tipoNecesidad)) {
-      return true;
-    }
-    return requerida > 0 && donada * 100.0 / requerida < UMBRAL_CRITICO;
+        porcentaje(requerida, donada),
+        esCritica(requerida, donada, necesidad.tipoNecesidad(), necesidad.periodoRecurrencia()));
   }
 
   private static int progresoPonderado(List<NecesidadResponse> necesidades) {
@@ -113,30 +103,4 @@ public final class EntidadVistaMapper {
     return ICONOS_POR_TIPO.getOrDefault(tipo.toUpperCase(), ICONO_DEFAULT);
   }
 
-  private static int aInt(Double valor) {
-    return valor == null ? 0 : (int) Math.round(valor);
-  }
-
-  static String formatearUbicacion(DireccionDto direccion) {
-    if (direccion == null) {
-      return null;
-    }
-    StringBuilder sb = new StringBuilder();
-    if (direccion.calle() != null && !direccion.calle().isBlank()) {
-      sb.append(direccion.calle().trim());
-    }
-    if (direccion.altura() != null) {
-      if (!sb.isEmpty()) {
-        sb.append(' ');
-      }
-      sb.append(direccion.altura());
-    }
-    if (direccion.ciudad() != null && !direccion.ciudad().isBlank()) {
-      if (!sb.isEmpty()) {
-        sb.append(", ");
-      }
-      sb.append(direccion.ciudad().trim());
-    }
-    return sb.isEmpty() ? null : sb.toString();
-  }
 }

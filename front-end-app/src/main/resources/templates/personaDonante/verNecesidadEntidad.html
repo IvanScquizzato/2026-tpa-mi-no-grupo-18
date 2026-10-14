@@ -7,6 +7,17 @@
         </a>
     </div>
 
+    <p th:if="${errorCarga}" style="color:#b00020;">
+        No se pudieron cargar las necesidades de la entidad. Intentá recargar la página en unos minutos.
+    </p>
+
+    <div th:if="${noEncontrada}">
+        <p>La entidad que buscás no existe.</p>
+        <a class="botonVolverEntidades" th:href="@{/personaDonante/entidadesBeneficiarias}">
+            Volver a entidades
+        </a>
+    </div>
+
     <section class="tarjetaEntidadDetalle" th:if="${entidad != null}">
         <div class="contenedorImagenDetalle" th:if="${entidad.imagenUrl != null}">
             <img class="imagenDetalle" th:src="${entidad.imagenUrl}" th:alt="${entidad.razonSocial}">
@@ -19,7 +30,7 @@
         <div class="infoEntidadDetalle">
             <span class="tipoEntidadBadging" th:text="${entidad.tipo}">COMEDOR</span>
             <h1 class="tituloEntidadDetalle" th:text="${entidad.razonSocial}">Comedor Los Bajitos</h1>
-            <p class="ubicacionEntidadDetalle">
+            <p class="ubicacionEntidadDetalle" th:if="${entidad.ubicacion != null}">
                 <i class="fas fa-location-dot" aria-hidden="true"></i>
                 <span th:text="${entidad.ubicacion}">Av. Siempreviva 742</span>
             </p>
@@ -81,7 +92,10 @@
             </div>
 
             <div class="pieCategoriaNecesidad">
-                <a class="botonDonarCategoria" th:href="'#modalFormulario' + ${iter.index}">
+                <a class="botonDonarCategoria" th:href="@{/login}" th:if="${esInvitado}">
+                    <i class="fas fa-heart" aria-hidden="true"></i> Donar a esta categoría
+                </a>
+                <a class="botonDonarCategoria" th:href="'#modalFormulario' + ${iter.index}" th:unless="${esInvitado}">
                     <i class="fas fa-heart" aria-hidden="true"></i> Donar a esta categoría
                 </a>
             </div>
@@ -89,7 +103,7 @@
         </section>
     </div>
 
-    <th:block th:each="categoria, iter : ${categorias}">
+    <th:block th:each="categoria, iter : ${categorias}" th:if="${!esInvitado}">
         <div class="modalContenedor" th:id="'modalFormulario' + ${iter.index}">
             <div class="modalContenido">
                 <div class="modalCabecera">
@@ -135,5 +149,7 @@
 </main>
 <th:block th:fragment="estilosExtra">
     <link rel="stylesheet" href="/css/personaDonante/verNecesidadEntidad.css">
+</th:block>
+<th:block th:fragment="scriptsExtra">
 </th:block>
 </html>

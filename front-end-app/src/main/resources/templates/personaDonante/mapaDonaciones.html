@@ -10,6 +10,7 @@
     <div class="encabezadoSeccion">
         <h1 class="tituloVista">Mapa de donaciones</h1>
         <p class="subtituloVista">Seguí tus donaciones en tránsito y encontrá los puntos de acopio más cercanos.</p>
+        <p class="notaMapaIlustrativo">Mapa ilustrativo: las rutas y tiempos estimados son de ejemplo.</p>
     </div>
 
     <section class="tarjetaDonacionEnRuta" th:if="${donacionEnRuta != null}">
@@ -100,5 +101,7 @@
 </main>
 <th:block th:fragment="estilosExtra">
     <link rel="stylesheet" href="/css/personaDonante/mapaDonaciones.css">
+</th:block>
+<th:block th:fragment="scriptsExtra">
 </th:block>
 </html>

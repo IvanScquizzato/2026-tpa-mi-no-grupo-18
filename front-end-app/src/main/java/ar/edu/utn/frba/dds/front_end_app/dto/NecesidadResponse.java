@@ -12,6 +12,11 @@ public record NecesidadResponse(
         String subcategoria,
         String tipoNecesidad,
         Double cantidad,
-        Double cantidadDonada
+        Double cantidadDonada,
+        String periodoRecurrencia
 ) {
+  public NecesidadResponse(Long id, String subcategoria, String tipoNecesidad,
+      Double cantidad, Double cantidadDonada) {
+    this(id, subcategoria, tipoNecesidad, cantidad, cantidadDonada, null);
+  }
 }

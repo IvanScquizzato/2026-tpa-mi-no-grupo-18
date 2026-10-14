@@ -56,6 +56,7 @@
                       th:text="${entidad.tipo}">EDUCACION</span>
                 <span class="insigniaTipo insigniaSalud" th:case="'SALUD'" th:text="${entidad.tipo}">SALUD</span>
                 <span class="insigniaTipo insigniaRefugio" th:case="'REFUGIO'" th:text="${entidad.tipo}">REFUGIO</span>
+                <span class="insigniaTipo insigniaOng" th:case="'ONG'" th:text="${entidad.tipo}">ONG</span>
                 <span class="insigniaTipo" th:case="*" th:text="${entidad.tipo}">ONG</span>
             </th:block>
 

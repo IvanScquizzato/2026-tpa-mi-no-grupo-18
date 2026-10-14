@@ -373,6 +373,11 @@
     color: white;
 }
 
+.insigniaOng {
+    background-color: rgba(219, 39, 119, 0.9);
+    color: white;
+}
+
 .cuerpoTarjetaEntidad {
     padding: 24px;
     display: flex;
