@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaSimpleResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
@@ -36,9 +37,9 @@ import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -255,9 +256,13 @@ public class DonacionServiceImpl implements DonacionService {
 
     private List<NecesidadDto> mapeoNecesidades(List<Necesidad> necesidadesSugeridas) {
         return necesidadesSugeridas.stream().map(necesidad -> {
+            Subcategoria sub = necesidad.getSubcategoria();
+            SubcategoriaSimpleResponse subDto =
+                    sub == null ? null : new SubcategoriaSimpleResponse(
+                            sub.getId(), sub.getNombre(), sub.getUnidadDeMedida());
             return new NecesidadDto(
                     necesidad.getId(),
-                    necesidad.getSubcategoria() != null ? necesidad.getSubcategoria().getNombre() : "Sin subcategoría",
+                    subDto,
                     necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().toString() : null,
                     necesidad.getCantidad(),
                     necesidad.getCantidadDonada(),
