@@ -97,7 +97,7 @@ public class SubcategoriaServiceImpl implements SubcategoriaService {
 
     @Override
     public Subcategoria buscarEntidadPorNombre(String nombre) {
-        return subcategoriaRepository.findByNombre(nombre)
+        return subcategoriaRepository.findByNombre(Subcategoria.normalizarNombre(nombre))
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la subcategoría con nombre: " + nombre));
     }
 

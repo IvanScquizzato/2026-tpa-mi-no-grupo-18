@@ -58,7 +58,7 @@ public class DonacionController {
   @PatchMapping("/{id}/estado")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('CAMBIAR_ESTADO_DONACION')" +
       "or @validadorDeAutorizacion.puedeActualizarDonacion(#request, #idDonacion, authentication)")
-  public DonacionResponse actualizarEstadoDonacion(@PathVariable Long idDonacion, @RequestBody CambiarEstadoRequest request) {
+  public DonacionResponse actualizarEstadoDonacion(@PathVariable("id") Long idDonacion, @RequestBody CambiarEstadoRequest request) {
     return this.donacionService.actualizarEstado(idDonacion, request);
   }
 
