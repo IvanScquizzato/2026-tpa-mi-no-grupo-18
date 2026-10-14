@@ -27,7 +27,7 @@ public class NotificacionesApiService {
             return List.of(); // Lista vacia.
         }
         return webApiCaller.getList(
-                notificacionesServiceUrl + "/notificaciones/mis-notificaciones/" + idUsuarioAuth,
+                notificacionesServiceUrl + "/notificaciones/destinatario/" + idUsuarioAuth,
                 NotificacionDto.class
         );
     }
