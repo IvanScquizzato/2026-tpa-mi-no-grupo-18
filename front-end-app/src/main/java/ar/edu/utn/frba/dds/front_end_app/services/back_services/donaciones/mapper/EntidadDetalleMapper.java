@@ -77,14 +77,22 @@ public final class EntidadDetalleMapper {
     boolean urgente = esCritica(aInt(necesidad.cantidad()), aInt(necesidad.cantidadDonada()),
         necesidad.tipoNecesidad(), necesidad.periodoRecurrencia());
     boolean completado = donada >= requerida;
+    String nombre = necesidad.subcategoria() != null && necesidad.subcategoria().nombre() != null
+        ? necesidad.subcategoria().nombre() : "Sin nombre";
+    Long subId = necesidad.subcategoria() != null ? necesidad.subcategoria().id() : null;
+    String unidad = necesidad.subcategoria() != null ? necesidad.subcategoria().unidadDeMedida() : null;
+    int faltante = Math.max(0, (int) Math.round(requerida - donada));
     return new InsumoNecesidadDto(
-        necesidad.subcategoria() != null ? necesidad.subcategoria() : "Sin nombre",
+        nombre,
         requerida,
         donada,
         porcentaje(aInt(necesidad.cantidad()), aInt(necesidad.cantidadDonada())),
         urgente,
         completado,
-        completado ? "green" : (urgente ? "red" : "teal"));
+        completado ? "green" : (urgente ? "red" : "teal"),
+        subId,
+        unidad,
+        faltante);
   }
 
   /**

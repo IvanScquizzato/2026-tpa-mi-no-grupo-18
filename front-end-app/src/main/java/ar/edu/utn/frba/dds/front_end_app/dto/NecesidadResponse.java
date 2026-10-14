@@ -9,13 +9,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record NecesidadResponse(
         Long id,
-        String subcategoria,
+        SubcategoriaDto subcategoria,
         String tipoNecesidad,
         Double cantidad,
         Double cantidadDonada,
         String periodoRecurrencia
 ) {
-  public NecesidadResponse(Long id, String subcategoria, String tipoNecesidad,
+  public NecesidadResponse(Long id, SubcategoriaDto subcategoria, String tipoNecesidad,
       Double cantidad, Double cantidadDonada) {
     this(id, subcategoria, tipoNecesidad, cantidad, cantidadDonada, null);
   }

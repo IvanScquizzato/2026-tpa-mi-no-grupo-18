@@ -7,6 +7,9 @@ public record InsumoNecesidadDto(
         int porcentaje,
         boolean urgente,
         boolean completado,
-        String claseColorBarra
+        String claseColorBarra,
+        Long subcategoriaId,
+        String unidadSugerida,
+        int faltante
 ) {
 }

@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsumoNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaDto;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,7 +20,7 @@ class EntidadDetalleMapperTest {
 
   private static NecesidadResponse necesidad(String subcategoria, Double requerida, Double donada,
       String tipo, String periodo) {
-    return new NecesidadResponse(1L, subcategoria, tipo, requerida, donada, periodo);
+    return new NecesidadResponse(1L, new SubcategoriaDto(7L, subcategoria, "unid"), tipo, requerida, donada, periodo);
   }
 
   @Test

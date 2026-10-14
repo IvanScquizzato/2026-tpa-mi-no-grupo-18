@@ -6,6 +6,9 @@ public record NecesidadResumenDto(
         int cantidadDonada,
         int porcentaje,
         boolean urgente,
-        String claseColorProgreso
+        String claseColorProgreso,
+        Long subcategoriaId,
+        String unidadSugerida,
+        int faltante
 ) {
 }

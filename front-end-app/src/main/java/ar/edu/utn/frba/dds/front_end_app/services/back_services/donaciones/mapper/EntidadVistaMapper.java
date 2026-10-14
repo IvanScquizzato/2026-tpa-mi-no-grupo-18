@@ -58,7 +58,8 @@ public final class EntidadVistaMapper {
         .sorted(Comparator.comparing(MetricaVistaDto::critica).reversed())
         .map(m -> new NecesidadResumenDto(
             m.nombre(), m.cantidadRequerida(), m.cantidadDonada(), m.porcentaje(),
-            m.critica(), m.critica() ? "alerta" : ""))
+            m.critica(), m.critica() ? "alerta" : "",
+            m.subcategoriaId(), m.unidadSugerida(), m.faltante()))
         .collect(Collectors.toList());
 
     return new EntidadVistaDto(
@@ -79,12 +80,19 @@ public final class EntidadVistaMapper {
   private static MetricaVistaDto aMetrica(NecesidadResponse necesidad) {
     int requerida = aInt(necesidad.cantidad());
     int donada = aInt(necesidad.cantidadDonada());
+    String nombre = necesidad.subcategoria() != null && necesidad.subcategoria().nombre() != null
+        ? necesidad.subcategoria().nombre() : "Sin nombre";
+    Long subId = necesidad.subcategoria() != null ? necesidad.subcategoria().id() : null;
+    String unidad = necesidad.subcategoria() != null ? necesidad.subcategoria().unidadDeMedida() : null;
     return new MetricaVistaDto(
-        necesidad.subcategoria() != null ? necesidad.subcategoria() : "Sin nombre",
+        nombre,
         requerida,
         donada,
         porcentaje(requerida, donada),
-        esCritica(requerida, donada, necesidad.tipoNecesidad(), necesidad.periodoRecurrencia()));
+        esCritica(requerida, donada, necesidad.tipoNecesidad(), necesidad.periodoRecurrencia()),
+        subId,
+        unidad,
+        Math.max(0, requerida - donada));
   }
 
   private static int progresoPonderado(List<NecesidadResponse> necesidades) {

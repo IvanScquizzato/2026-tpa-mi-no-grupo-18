@@ -5,6 +5,9 @@ public record MetricaVistaDto(
         int cantidadRequerida,
         int cantidadDonada,
         int porcentaje,
-        boolean critica
+        boolean critica,
+        Long subcategoriaId,
+        String unidadSugerida,
+        int faltante
 ) {
 }

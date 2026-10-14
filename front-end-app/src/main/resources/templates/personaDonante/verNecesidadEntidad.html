@@ -104,40 +104,13 @@
     </div>
 
     <th:block th:each="categoria, iter : ${categorias}" th:if="${!esInvitado}">
-        <div class="modalContenedor" th:id="'modalFormulario' + ${iter.index}">
-            <div class="modalContenido">
-                <div class="modalCabecera">
-                    <div>
-                        <h2 class="modalTitulo">Donar a</h2>
-                        <p class="modalSubtitulo" th:text="${categoria.titulo}">Alimentos no perecederos</p>
-                    </div>
-                    <a class="botonCerrarModal" href="#cerrar" aria-label="Cerrar">
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </a>
-                </div>
-
-                <div class="modalCuerpo">
-                    <form class="formularioDonacion">
-                        <div class="grupoCampo">
-                            <label class="etiquetaCampo" for="cantidad">Cantidad</label>
-                            <input class="campoEntrada" id="cantidad" name="cantidad"
-                                   type="number" min="1" placeholder="Ej: 5">
-                        </div>
-                        <div class="grupoCampo">
-                            <label class="etiquetaCampo" for="mensaje">Mensaje para la entidad</label>
-                            <input class="campoEntrada" id="mensaje" name="mensaje"
-                                   type="text" placeholder="Opcional">
-                        </div>
-                        <div class="grupoCampo">
-                            <label class="etiquetaCampo" for="contacto">Medio de contacto</label>
-                            <input class="campoEntrada" id="contacto" name="contacto"
-                                   type="text" placeholder="Teléfono o email">
-                        </div>
-                        <button class="botonConfirmarModal" type="button">Confirmar donación</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+        <div th:replace="~{fragments/modalDonacion :: modalDonacion(
+            'modalFormulario' + ${iter.index},
+            'Donar a',
+            ${categoria.titulo},
+            ${entidadId},
+            ${categoria.insumos},
+            ${unidadesMedida})}"></div>
     </th:block>
 
     <div class="barraFlotanteMovil">
@@ -149,7 +122,9 @@
 </main>
 <th:block th:fragment="estilosExtra">
     <link rel="stylesheet" href="/css/personaDonante/verNecesidadEntidad.css">
+    <link rel="stylesheet" href="/css/personaDonante/modalDonacion.css">
 </th:block>
 <th:block th:fragment="scriptsExtra">
+    <script defer src="/js/personaDonante/modalDonacion.js"></script>
 </th:block>
 </html>

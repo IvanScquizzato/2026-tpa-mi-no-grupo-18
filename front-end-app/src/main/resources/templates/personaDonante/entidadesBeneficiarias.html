@@ -102,46 +102,22 @@
     </div>
 
     <th:block th:each="entidad : ${entidades}" th:if="${!esInvitado}">
-        <div class="modalContenedor" th:id="'modalDonar' + ${entidad.id}">
-            <div class="modalContenido">
-                <div class="modalCabecera">
-                    <div>
-                        <h2 class="modalTitulo" th:text="${entidad.razonSocial}">Comedor Los Bajitos</h2>
-                        <p class="modalSubtitulo" th:if="${entidad.ubicacion != null}" th:text="${entidad.ubicacion}">
-                            Av. Siempreviva 742</p>
-                    </div>
-                    <a aria-label="Cerrar" class="botonCerrarModal" href="#cerrar">
-                        <i aria-hidden="true" class="fas fa-times"></i>
-                    </a>
-                </div>
-
-                <div class="modalCuerpo">
-                    <p class="modalDescripcion" th:text="${entidad.descripcion}">Comedor de barrio.</p>
-
-                    <div class="listaNecesidades">
-                        <div class="itemNecesidad" th:classappend="${necesidad.urgente} ? 'urgente' : ''"
-                             th:each="necesidad : ${entidad.necesidades}">
-                            <div class="infoNecesidad">
-                                <span class="nombreNecesidad" th:text="${necesidad.nombre}">Aceite</span>
-                                <span class="progresoNecesidad"
-                                      th:text="'(' + ${necesidad.cantidadDonada} + '/' + ${necesidad.cantidadRequerida} + ')'">(12/60)</span>
-                            </div>
-                            <div class="barraProgreso">
-                                <div class="progresoRelleno" th:classappend="${necesidad.claseColorProgreso}"
-                                     th:style="'width:' + ${necesidad.porcentaje} + '%'"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div th:replace="~{fragments/modalDonacion :: modalDonacion(
+            'modalDonar' + ${entidad.id},
+            ${entidad.razonSocial},
+            ${entidad.ubicacion},
+            ${entidad.id},
+            ${entidad.necesidades},
+            ${unidadesMedida})}"></div>
     </th:block>
 
 </main>
 <th:block th:fragment="estilosExtra">
     <link href="/css/personaDonante/entidadesBeneficiarias.css" rel="stylesheet">
+    <link href="/css/personaDonante/modalDonacion.css" rel="stylesheet">
 </th:block>
 <th:block th:fragment="scriptsExtra">
     <script defer src="/js/personaDonante/entidadesBeneficiarias.js"></script>
+    <script defer src="/js/personaDonante/modalDonacion.js"></script>
 </th:block>
 </html>
