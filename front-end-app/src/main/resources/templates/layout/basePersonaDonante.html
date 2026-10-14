@@ -5,6 +5,7 @@
         <li><a th:href="@{/personaDonante/entidadesBeneficiarias}" class="enlaceNavegacion" th:classappend="${vistaActual == 'entidadesBeneficiarias'} ? 'enlaceNavegacionActivo'">Entidades beneficiarias</a></li>
         <li><a th:href="@{/personaDonante/incentivos}" class="enlaceNavegacion" th:classappend="${vistaActual == 'incentivos'} ? 'enlaceNavegacionActivo'">Incentivos</a></li>
         <li><a th:href="@{/personaDonante/mapaDonaciones}" class="enlaceNavegacion" th:classappend="${vistaActual == 'mapaDonaciones'} ? 'enlaceNavegacionActivo'">Mapa de donaciones</a></li>
+        <li><a th:href="@{/personaDonante/notificaciones}" class="enlaceNavegacion" th:classappend="${vistaActual == 'notificaciones'} ? 'enlaceNavegacionActivo'">Notificaciones</a></li>
     </ul>
 </nav>
 
@@ -24,6 +25,9 @@
     <a th:href="@{/personaDonante/mapaDonaciones}" class="enlaceDesplegable">
         <i class="fas fa-map-location-dot"></i> Mapa de donaciones
     </a>
+    <a th:href="@{/personaDonante/notificaciones}" class="enlaceDesplegable">
+        <i class="fas fa-bell"></i> Notificaciones
+    </a>
     <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 6px 0;">
     <form th:action="@{/logout}" method="post" style="margin: 0;">
         <button type="submit" class="enlaceDesplegable">
@@ -37,6 +41,7 @@
     <li><a th:href="@{/personaDonante/entidadesBeneficiarias}" class="enlaceMovil"><i class="fas fa-building-ngo"></i> Entidades</a></li>
     <li><a th:href="@{/personaDonante/incentivos}" class="enlaceMovil"><i class="fas fa-gift"></i> Incentivos</a></li>
     <li><a th:href="@{/personaDonante/mapaDonaciones}" class="enlaceMovil"><i class="fas fa-map-location-dot"></i> Mapa de donaciones</a></li>
+    <li><a th:href="@{/personaDonante/notificaciones}" class="enlaceMovil" th:classappend="${vistaActual == 'notificaciones'} ? 'enlaceMovilActivo'">Notificaciones</a></li>
     <li><hr class="divisorMenuMovil"></li>
     <li>
         <form th:action="@{/logout}" method="post" style="margin: 0;">

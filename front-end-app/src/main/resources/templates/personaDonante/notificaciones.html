@@ -1,0 +1,31 @@
+<html th:replace="~{layout/basePersonaDonante :: html}">
+<main th:fragment="contenido" class="seccionPrincipal">
+
+  <div class="encabezadoVista">
+    <h1>Mis notificaciones</h1>
+    <p class="subtituloVista">Lo que te avisamos sobre tus donaciones.</p>
+  </div>
+
+  <ul class="listaDonaciones">
+    <li th:each="n : ${notificaciones}">
+      <article class="tarjetaDonacion">
+        <div class="contenedorImagenDonacion" aria-hidden="true">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div class="cuerpoTarjeta">
+          <p th:text="${n.mensaje()}">Mensaje de la notificación</p>
+          <div class="detalleItemTarjeta">
+            <span th:text="${n.fecha()}">Fecha</span>
+          </div>
+        </div>
+      </article>
+    </li>
+  </ul>
+
+  <div th:if="${#lists.isEmpty(notificaciones)}" class="estadoVacio">
+    <i class="fas fa-bell-slash" aria-hidden="true"></i>
+    <p>Todavía no tenés notificaciones.</p>
+  </div>
+
+</main>
+</html>
