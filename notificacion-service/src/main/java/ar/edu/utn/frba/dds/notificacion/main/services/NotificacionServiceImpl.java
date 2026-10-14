@@ -192,12 +192,12 @@ public class NotificacionServiceImpl implements NotificacionService {
 
     @Override
     public List<NotificacionResponseDto> obtenerNotificacionesDeDestinatario(Long idDestinatarioOrigen) {
-        return repository.finByDestinatario_IdDestinatarioOrigenOrderByIdDesc(idDestinatarioOrigen)
+        return repository.findByDestinatario_IdDestinatarioOrigenOrderByIdDesc(idDestinatarioOrigen)
                 .stream()
                 .map(notificacion -> new NotificacionResponseDto(
                         notificacion.getId(),
                         notificacion.getMensaje(),
-                        notificacion.getFechaCreacion()
+                        obtenerFechaDeCreacion(notificacion),
                 ))
                 .toList();
     }
@@ -206,7 +206,7 @@ public class NotificacionServiceImpl implements NotificacionService {
         if(notificacion.getEstadoNotificaciones() == null || notificacion.getEstadoNotificaciones().isEmpty()){
             return LocalDateTime.now();
         }
-        return notificacion.getEstadoNotificaciones().get(0).getFecha();
+        return notificacion.getEstadoNotificaciones().get(0).getFechaHora();
     }
 }
 

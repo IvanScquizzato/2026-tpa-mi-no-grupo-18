@@ -24,7 +24,7 @@ public class PersonaDonanteController {
 
   public PersonaDonanteController(DonanteApiService donanteApiService) {
     this.donanteApiService = donanteApiService;
-    this.notificacionesApiService = new NotificacionesApiService;
+    this.notificacionesApiService = NotificacionesApiService;
   }
 
   @GetMapping("/")
