@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.notificacion.main.services;
 
+import ar.edu.utn.frba.dds.common.messaging.EventsTypeEnum;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.Notificador;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.Destinatario;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
@@ -17,9 +18,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -113,6 +112,26 @@ public class NotificacionServiceImpl implements NotificacionService {
             Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, tipoDestinatario, nombreDestinatario, contactos);
             notificacion.setMensaje(mensaje);
             enviar(notificacion);
+        } catch (Exception e) {
+            System.err.println("Error en enviarNotificacionGeneral: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void notifyTruckRoute(String name, List<MedioDeContactoDto> contacts, EventsTypeEnum routeStatus) {
+        try {
+            Notificacion notification = crearNotificacionBase(name, contacts);
+            String message = switch (routeStatus) {
+                case EventsTypeEnum.ENTREGA_EXITO ->
+                        "Hola, " + name + ". Queríamos avisarte que el tu donación fue entregada con éxito!";
+                case EventsTypeEnum.ENTREGA_FALLIDA ->
+                        "Hola, " + name + ". Tuvimos un inconveniente para entregar tu pedido! Podes ver la razón vía web";
+                case EventsTypeEnum.INICIO_RUTA ->
+                        "Hola, " + name + ". Queríamos avisarte que tu donación salió en camino!";
+                default -> throw new IllegalStateException("Unexpected value: " + routeStatus);
+            };
+            notification.setMensaje(message);
+            enviar(notification);
         } catch (Exception e) {
             System.err.println("Error en enviarNotificacionGeneral: " + e.getMessage());
         }

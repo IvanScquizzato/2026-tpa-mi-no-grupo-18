@@ -8,19 +8,24 @@ import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.ranking.DonanteRankingItemDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.ranking.RankingResponseDto;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.auth.AuthApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
+import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -56,16 +61,22 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/")
+  @PreAuthorize("hasRole('ADMINISTRADOR')")
   public String home(Model model) {
     return "redirect:/personaAdministradora/gestionDeDonantes";
   }
 
   @GetMapping("/gestionDeDonantes")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_DONANTES')")
   public String gestionDeDonantes(
-        @RequestParam(required = false) String buscar,
-        @RequestParam(required = false, defaultValue = "todos") String tipo,
-        @RequestParam(required = false, defaultValue = "todos") String estado,
-        Model model) {
+      @RequestParam(required = false) String buscar,
+      @RequestParam(required = false, defaultValue = "todos") String tipo,
+      @RequestParam(required = false, defaultValue = "todos") String estado,
+      Model model,
+      Authentication authentication) {
+    if(estado.equals("Baja") && authentication.getAuthorities().stream().noneMatch(a-> Objects.equals(a.getAuthority(), "VER_DONANTES_INACTIVOS"))){
+      throw new UnauthorizedException("No está autorizado para ver donantes inactivos.");
+    }
     List<DonanteDto> donantes = donanteApiService.getAll(buscar, tipo, estado);
     model.addAttribute("donantes", donantes);
     model.addAttribute("paramBuscar", buscar);
@@ -78,6 +89,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/registroDeDonaciones")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('REGISTRAR_DONANTE')")
   public String registroDeDonaciones(Model model) {
     model.addAttribute("titulo", "Registro de donaciones");
     model.addAttribute("vistaActual", "registroDeDonaciones");
@@ -85,6 +97,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/asignacionDeDonaciones")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_TODAS_LAS_DONACIONES')")
   public String asignacionDeDonaciones(Model model) {
     model.addAttribute("titulo", "Asignación de donaciones");
     model.addAttribute("vistaActual", "asignacionDeDonaciones");
@@ -92,6 +105,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/camiones")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_CAMIONES')")
   public String camiones(Model model) {
     List<CamionResponse> camiones = logisticaApiService.obtenerTodosLosCamiones();
     model.addAttribute("camiones", camiones);
@@ -102,6 +116,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/camiones")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('AGREGAR_CAMIONES')")
   public String agregarCamion(CamionRequest request, RedirectAttributes redirectAttributes) {
       try {
           logisticaApiService.agregarCamion(request);
@@ -113,6 +128,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/camiones/{id}/eliminar")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('ELIMINAR_CAMIONES')")
   public String eliminarCamion(@PathVariable("id") String id, RedirectAttributes redirectAttributes) {
       try {
           logisticaApiService.eliminarCamion(id);
@@ -124,12 +140,14 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/camiones/{id}/iniciarViaje")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('INICIAR_VIAJE_DE_CAMION')")
   public String iniciarViajeCamion(@PathVariable("id") String id) {
       logisticaApiService.iniciarViaje(id);
       return "redirect:/personaAdministradora/camiones";
   }
 
   @GetMapping("/ranking")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_RANKING')")
   public String ranking(
       @RequestParam(required = false) String periodo,
       @RequestParam(required = false) Integer mes,
@@ -188,6 +206,7 @@ public class PersonaAdministradoraController {
   public record PeriodoOpcion(String valor, String etiqueta) {}
 
   @GetMapping("/registrarDonante")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('REGISTRAR_DONANTE')")
   public String registrarDonante(Model model) {
     model.addAttribute("titulo", "Registrar donante");
     model.addAttribute("vistaActual", "registrarDonante");
@@ -195,6 +214,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/registrarRepresentante")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('REGISTRAR_REPRESENTANTE')")
   public String registrarRepresentante(Model model) {
     model.addAttribute("titulo", "Registrar representante");
     model.addAttribute("vistaActual", "registrarRepresentante");
@@ -202,6 +222,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/registrarEntidadBeneficiaria")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('CREAR_ENTIDAD_BENEFICIARIA')")
   public String registrarEntidadBeneficiaria(Model model) {
     model.addAttribute("titulo", "Registrar entidad beneficiaria");
     model.addAttribute("vistaActual", "registrarEntidadBeneficiaria");
@@ -209,6 +230,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/registrarEntidadBeneficiaria")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('CREAR_ENTIDAD_BENEFICIARIA')")
   public String procesarRegistroEntidadBeneficiaria(
       @ModelAttribute RegistroEntidadBeneficiariaForm form,
       Model model,
@@ -233,12 +255,14 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/donantes/{id}/baja")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('DAR_DE_BAJA_DONATE')")
   public String bajaDonante(@PathVariable("id") Long id) {
       donanteApiService.darDeBajaDonante(id);
       return "redirect:/personaAdministradora/gestionDeDonantes";
   }
 
   @PostMapping("/donantes/{id}/alta")
+  @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('DAR_DE_ALTA_DONATE')")
   public String altaDonante(@PathVariable("id") Long id) {
       donanteApiService.darDeAltaDonante(id);
       return "redirect:/personaAdministradora/gestionDeDonantes";

@@ -132,7 +132,12 @@ public class LoginService {
           "CREAR_NECESIDADES",
           "ELIMINAR_NECESIDADES",
           "DAR_DE_BAJA_DONATE",
-          "DAR_DE_ALTA_DONATE"
+          "DAR_DE_ALTA_DONATE",
+          "VER_CAMIONES",
+          "AGREGAR_CAMIONES",
+          "ELIMINAR_CAMIONES",
+          "REGISTRAR_REPRESENTANTE",
+          "INICIAR_VIAJE_DE_CAMION"
       );
       case DONANTE -> List.of(
           "VER_MIS_DATOS",

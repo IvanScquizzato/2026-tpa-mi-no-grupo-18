@@ -1,24 +1,17 @@
 package ar.edu.utn.frba.dds.incentivos.main.services.impl;
 
-import ar.edu.utn.frba.dds.incentivos.main.dtos.CrearDonanteRequest;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.*;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.MedioDeContacto;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.TipoDeContacto;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.*;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.DonanteObserverFactory;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.MisionService;
 import org.springframework.stereotype.Service;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionDonacionesExitosas;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,7 +24,7 @@ public class DonanteServiceImpl implements DonanteService {
     public DonanteServiceImpl(DonanteRepository donanteRepository, DonanteObserverFactory observerFactory, MisionService misionService) {
         this.donanteRepository = donanteRepository;
         this.observerFactory = observerFactory;
-      this.misionService = misionService;
+        this.misionService = misionService;
     }
 
     @Override
@@ -44,28 +37,28 @@ public class DonanteServiceImpl implements DonanteService {
             }
 
             List<MedioDeContacto> contactos = null;
-            if(donanteRequest.contactos() != null){
+            if (donanteRequest.contactos() != null) {
                 contactos = donanteRequest.contactos().stream()
-                    .map(c -> {
-                        TipoDeContacto tipo = null;
-                        if (c.tipo() != null) {
-                            try {
-                                tipo = TipoDeContacto.valueOf(c.tipo().toUpperCase());
-                            } catch (IllegalArgumentException e) {
-                                System.err.println("Tipo de contacto invalido: " + c.tipo());
+                        .map(c -> {
+                            TipoDeContacto tipo = null;
+                            if (c.tipo() != null) {
+                                try {
+                                    tipo = TipoDeContacto.valueOf(c.tipo().toUpperCase());
+                                } catch (IllegalArgumentException e) {
+                                    System.err.println("Tipo de contacto invalido: " + c.tipo());
+                                }
                             }
-                        }
-                        return new MedioDeContacto(tipo, c.valor());
-                    })
-                    .toList();
+                            return new MedioDeContacto(tipo, c.valor());
+                        })
+                        .toList();
             }
 
             Donante donante = new Donante(
-                observerFactory,
-                donanteRequest.id(),
-                misionService.obtenerPrimeraMision().orElse(null),
-                contactos,
-                donanteRequest.nombreUsuario()
+                    observerFactory,
+                    donanteRequest.id(),
+                    misionService.obtenerPrimeraMision().orElse(null),
+                    contactos,
+                    donanteRequest.nombreUsuario()
             );
 
             this.donanteRepository.save(donante);
@@ -110,31 +103,30 @@ public class DonanteServiceImpl implements DonanteService {
             return null;
         }
         return new DonanteResponse(
-            donante.getId(),
-            donante.getIdDonanteDonacionesService(),
-            donante.getDonaciones() != null ? donante.getDonaciones().stream().map(this::mapDonacion).toList() : List.of(),
-            mapCategoria(donante.getCategoria()),
-            donante.getInsignias(),
-            donante.getMisionesCompletadas() != null ? donante.getMisionesCompletadas().stream().map(m -> new MisionResponse(m.getInsigniaOtorgada(), m.getFechaDeComplecion())).toList() : List.of(),
-            mapMision(donante.getMisionActual()),
-            donante.getCategoriasCompletadas() != null ? donante.getCategoriasCompletadas().stream().map(this::mapCategoriaCompletada).toList() : List.of(),
-            donante.getProgresoMisionActual(),
-            donante.getMedioContacto() != null ? donante.getMedioContacto().stream().map(this::mapMedioContacto).toList() : List.of(),
-            donante.getFechaDelInicioMisionActual(),
-            donante.getTotalEntidadesBeneficiariasQueRecibieron()
+                donante.getId(),
+                donante.getDonaciones() != null ? donante.getDonaciones().stream().map(this::mapDonacion).toList() : List.of(),
+                mapCategoria(donante.getCategoria()),
+                donante.getInsignias().stream().map(this::mapInsignia).toList(),
+                donante.getMisionesCompletadas() != null ? donante.getMisionesCompletadas().stream().map(m -> new MisionResponse(m.getInsigniaOtorgada(), m.getFechaDeComplecion())).toList() : List.of(),
+                mapMision(donante.getMisionActual()),
+                donante.getCategoriasCompletadas() != null ? donante.getCategoriasCompletadas().stream().map(this::mapCategoriaCompletada).toList() : List.of(),
+                mapProgresoMision(donante.getProgresoMisionActual()),
+                donante.getMedioContacto() != null ? donante.getMedioContacto().stream().map(this::mapMedioContacto).toList() : List.of(),
+                donante.getFechaDelInicioMisionActual(),
+                donante.getTotalEntidadesBeneficiariasQueRecibieron()
         );
     }
 
     private DonacionDto mapDonacion(Donacion d) {
         if (d == null) return null;
         return new DonacionDto(
-            d.getId(),
-            d.getFechaDeCreacion(),
-            d.getCantidadDeBien(),
-            d.getCategoria(),
-            d.getFechaDeRecepcion(),
-            d.getFueRecibida(),
-            d.getEntidadBeneficiariaId()
+                d.getId(),
+                d.getFechaDeCreacion(),
+                d.getCantidadDeBien(),
+                d.getCategoria(),
+                d.getFechaDeRecepcion(),
+                d.getFueRecibida(),
+                d.getEntidadBeneficiariaId()
         );
     }
 
@@ -156,6 +148,16 @@ public class DonanteServiceImpl implements DonanteService {
     private MedioDeContactoDto mapMedioContacto(MedioDeContacto mc) {
         if (mc == null) return null;
         return new MedioDeContactoDto(mc.getTipo() != null ? mc.getTipo().name() : null, mc.getValor());
+    }
+
+    private InsigniaResponse mapInsignia(Insignia insignia) {
+        if (insignia == null) return null;
+        return new InsigniaResponse(insignia.getDescripcion());
+    }
+
+    private ProgresoMisionDto mapProgresoMision(ProgresoMision progresoMision) {
+        if (progresoMision == null) return null;
+        return new ProgresoMisionDto(progresoMision.getProgreso(), progresoMision.getCantidadActual(), progresoMision.getCantidadObjetivo());
     }
 
 }

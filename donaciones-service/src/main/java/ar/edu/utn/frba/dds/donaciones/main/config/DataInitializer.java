@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.dds.donaciones.main.config;
 
-import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaRequest;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.HumanoCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.JuridicoCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
@@ -12,31 +11,22 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBenef
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.TipoDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.services.CategoriaService;
-import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
-import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
-import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.TipoPersona;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadRecurrente;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.CategoriaRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.SubcategoriaRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.*;
+import ar.edu.utn.frba.dds.donaciones.main.services.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -52,18 +42,18 @@ import java.util.Optional;
 public class DataInitializer {
 
     @Bean
-    public CommandLineRunner seedData(DonanteService donanteService, 
-                                    DonacionService donacionService, 
-                                    EntidadBeneficiariaService entidadService,
-                                    CategoriaService categoriaService,
-                                    SubcategoriaService subcategoriaService,
-                                    DonanteRepository donanteRepository,
-                                    DonacionRepository donacionRepository,
-                                    EntidadBeneficiariaRepository entidadBeneficiariaRepository,
-                                    CategoriaRepository categoriaRepository,
-                                    SubcategoriaRepository subcategoriaRepository,
-                                    NecesidadRepository necesidadRepository,
-                                    TransactionTemplate transactionTemplate) {
+    public CommandLineRunner seedData(DonanteService donanteService,
+                                      DonacionService donacionService,
+                                      EntidadBeneficiariaService entidadService,
+                                      CategoriaService categoriaService,
+                                      SubcategoriaService subcategoriaService,
+                                      DonanteRepository donanteRepository,
+                                      DonacionRepository donacionRepository,
+                                      EntidadBeneficiariaRepository entidadBeneficiariaRepository,
+                                      CategoriaRepository categoriaRepository,
+                                      SubcategoriaRepository subcategoriaRepository,
+                                      NecesidadRepository necesidadRepository,
+                                      TransactionTemplate transactionTemplate) {
         // Todo el seed corre en UNA transaccion. Dos motivos:
         // 1) mantiene la sesion de Hibernate abierta, asi las entidades que se leen por
         //    repositorio siguen managed y sus colecciones LAZY se pueden inicializar;
@@ -167,6 +157,8 @@ public class DataInitializer {
                 if (entidades.size() > 1) eb2 = entidades.get(1);
                 if (entidades.size() > 2) eb3 = entidades.get(2);
             }
+            Long idEntidadBajitosSeed = buscarIdEntidadPorRazonSocial(entidadService, "Comedor Los Bajitos");
+            Long idEntidadPostmanSeed = buscarIdEntidadPorRazonSocial(entidadService, "Entidad de Prueba Postman");
 
             // 3. Cargar Donaciones en Depósito
             if (donacionService.obtenerTodas().isEmpty()) {
@@ -182,6 +174,7 @@ public class DataInitializer {
 
                 // Donación 2: Camperas (Donante UTN FRBA)
                 Long idDonanteUtn = dUtn != null ? dUtn.id() : 2L;
+                // Donación 2: Camperas (donante UTN FRBA)
                 List<BienRequest> bienesRopa = new ArrayList<>();
                 bienesRopa.add(new BienRequest("Camperas", "Camperas de abrigo", 20.0, "UNIDADES", subCamperas != null ? subCamperas.getId() : null, "USADO", null, null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteUtn, "Ropa de invierno", bienesRopa));
@@ -216,10 +209,11 @@ public class DataInitializer {
 
                 // Asociar con Entidad eb1
                 Long idEntidadAsociar = eb1 != null ? eb1.id() : null;
-                Optional<EntidadBeneficiaria> entidadOpt = idEntidadAsociar != null ? entidadBeneficiariaRepository.findById(idEntidadAsociar) : entidadBeneficiariaRepository.findAll().stream().findFirst();
+                // Asociar con la entidad Comedor Los Bajitos (ID capturado, no hardcodeado)
+                Optional<EntidadBeneficiaria> entidadOpt = entidadBeneficiariaRepository.findById(idEntidadBajitosSeed);
                 if (entidadOpt.isPresent()) {
                     EntidadBeneficiaria entidad = entidadOpt.get();
-                    
+
                     Necesidad necesidadLeche = new Necesidad();
                     necesidadLeche.setCantidad(20.0);
                     necesidadLeche.setCantidadDonadaTotal(20.0);
@@ -256,5 +250,21 @@ public class DataInitializer {
 
             System.out.println("Data Seeding completed: Categories, Subcategories, Donors, Entities, Donations and SugerenciasMatch added.");
         });
+    }
+
+    private Long buscarIdDonantePorNombre(DonanteService donanteService, String nombre) {
+        return donanteService.obtenerTodos().stream()
+                .filter(d -> nombre.equals(d.nombre()))
+                .map(DonanteResponse::id)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Seed: no se encontró donante '" + nombre + "'"));
+    }
+
+    private Long buscarIdEntidadPorRazonSocial(EntidadBeneficiariaService entidadService, String razonSocial) {
+        return entidadService.obtenerTodas().stream()
+                .filter(e -> razonSocial.equals(e.razonSocial()))
+                .map(EntidadBeneficiariaResponse::id)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Seed: no se encontró entidad '" + razonSocial + "'"));
     }
 }
