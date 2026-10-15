@@ -9,13 +9,13 @@
         </ul>
     </nav>
 
-    <a th:fragment="botonUnirse" sec:authorize="isAnonymous()" th:href="@{/registro}" class="botonPrimario" id="botonUnirseCabecera" aria-label="Unirse como voluntario o donante">
-        <i class="fas fa-hand-holding-heart"></i>
-        <span>Unite a nosotros</span>
+    <a th:fragment="botonUnirse" sec:authorize="isAnonymous()" th:href="@{/login}" class="botonPrimario" id="botonUnirseCabecera" aria-label="Iniciar sesión">
+        <i class="fas fa-right-to-bracket"></i>
+        <span>Ingresar</span>
     </a>
-    <a th:fragment="botonUnirseMovil" sec:authorize="isAnonymous()" th:href="@{/registro}" class="botonPrimario botonMenuMovilAlineado">
-        <i class="fas fa-hand-holding-heart"></i>
-        <span>Unite a nosotros</span>
+    <a th:fragment="botonUnirseMovil" sec:authorize="isAnonymous()" th:href="@{/login}" class="botonPrimario botonMenuMovilAlineado">
+        <i class="fas fa-right-to-bracket"></i>
+        <span>Ingresar</span>
     </a>
 
     <div th:fragment="perfilOpciones">
@@ -23,9 +23,6 @@
         <div sec:authorize="isAnonymous()">
             <a th:href="@{/login}" class="enlaceDesplegable">
                 <i class="fas fa-right-to-bracket"></i> Iniciar sesión
-            </a>
-            <a th:href="@{/registro}" class="enlaceDesplegable">
-                <i class="fas fa-user-plus"></i> Registrarse
             </a>
         </div>
 

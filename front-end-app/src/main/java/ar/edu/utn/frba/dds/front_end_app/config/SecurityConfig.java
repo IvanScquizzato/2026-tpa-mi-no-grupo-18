@@ -34,7 +34,6 @@ public class SecurityConfig {
                 "/empresas",
                 "/proyectos",
                 "/login",
-                "/registro",
                 "/css/**",
                 "/js/**",
                 "/images/**",

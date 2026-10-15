@@ -45,7 +45,10 @@ public class PlanificadorDeRutasDeEntrega {
             double peso = 0;
             double volumen = 0;
             List<Donacion> donacionesParaDelivery = new ArrayList<>();
-            for (Donacion donacion : entidad.getDonacionesAsignadas().stream().filter(Donacion::estaListaParaPlanificar)
+            List<Donacion> donaciones = entidad.getDonacionesAsignadas() != null
+                    ? entidad.getDonacionesAsignadas()
+                    : List.of();
+            for (Donacion donacion : donaciones.stream().filter(Donacion::estaListaParaPlanificar)
                     .toList()) {
                 double finalPeso = peso;
                 double finalVolumen = volumen;

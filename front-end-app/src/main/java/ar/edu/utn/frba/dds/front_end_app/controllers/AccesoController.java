@@ -8,8 +8,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.List;
 
@@ -65,36 +63,6 @@ public class AccesoController {
   public String login(Model model) {
     model.addAttribute("titulo", "Login");
     return "acceso/login";
-  }
-
-  @GetMapping("/registro")
-  public String registro(Model model) {
-    model.addAttribute("titulo", "Registro");
-    return "acceso/registro";
-  }
-
-  @PostMapping("/registro")
-  public String procesarRegistro(@ModelAttribute RegistroDonanteForm form, Model model) {
-    model.addAttribute("titulo", "Registro");
-    try {
-      accesoServiceImpl.registrarDonante(form);
-      return "redirect:/login?registroExitoso";
-    } catch (IllegalArgumentException e) {
-      model.addAttribute("error", e.getMessage());
-      return "acceso/registro";
-    } catch (org.springframework.web.reactive.function.client.WebClientResponseException e) {
-      log.error("Error al registrar donante en servicio externo: status={}, body={}", e.getStatusCode(), e.getResponseBodyAsString());
-      if (e.getStatusCode().value() == 409) {
-        model.addAttribute("error", "El nombre de usuario ya se encuentra registrado.");
-      } else {
-        model.addAttribute("error", "Ocurrió un error en el servicio de registro. Intente nuevamente.");
-      }
-      return "acceso/registro";
-    } catch (Exception e) {
-      log.error("Error al registrar donante: {}", e.getMessage());
-      model.addAttribute("error", "Ocurrió un error al procesar el registro: " + e.getMessage());
-      return "acceso/registro";
-    }
   }
 
   @GetMapping("/403")

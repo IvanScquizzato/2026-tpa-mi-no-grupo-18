@@ -30,16 +30,32 @@ public class EntidadBeneficiaria {
     @Reference(lazy = true)
     private List<Donacion> donacionesAsignadas = new ArrayList<>();
 
+    public List<MedioDeContacto> getContactos() {
+        if (this.contactos == null) {
+            this.contactos = new ArrayList<>();
+        }
+        return this.contactos;
+    }
+
+    public List<Donacion> getDonacionesAsignadas() {
+        if (this.donacionesAsignadas == null) {
+            this.donacionesAsignadas = new ArrayList<>();
+        }
+        return this.donacionesAsignadas;
+    }
+
     public void agregarContacto(MedioDeContacto contacto) {
-        this.contactos.add(contacto);
+        this.getContactos().add(contacto);
     }
 
     public void agregarDonacionAsignada(Donacion donacion) {
-        this.donacionesAsignadas.add(donacion);
+        this.getDonacionesAsignadas().add(donacion);
     }
 
     public void removerDonacionAsignada(Long idDonacion) {
-        this.donacionesAsignadas.removeIf(d -> d.getId().equals(idDonacion));
+        if (this.donacionesAsignadas != null) {
+            this.donacionesAsignadas.removeIf(d -> d.getId().equals(idDonacion));
+        }
     }
 
 }
