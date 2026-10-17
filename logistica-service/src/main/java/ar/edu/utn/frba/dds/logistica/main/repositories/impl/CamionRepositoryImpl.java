@@ -71,6 +71,14 @@ public class CamionRepositoryImpl implements CamionRepository {
     }
 
     @Override
+    public Optional<Camion> findByIdUsuario(Long idUsuario) {
+        if (idUsuario == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(datastore.find(Camion.class).filter(Filters.eq("idUsuario", idUsuario)).first());
+    }
+
+    @Override
     public String guardar(Camion camion) {
         datastore.save(camion);
         return camion.getId() != null ? camion.getId().toHexString() : null;

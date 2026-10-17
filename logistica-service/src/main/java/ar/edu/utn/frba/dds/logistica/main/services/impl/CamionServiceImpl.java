@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
-import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ActualizarEstadoRutaRequest;
@@ -9,22 +9,32 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
+
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 public class CamionServiceImpl implements CamionService {
     private final CamionRepository repository;
     private final RutaService rutaService;
+    private final EntregaService entregaService;
 
-    public CamionServiceImpl(CamionRepository repository, @Lazy RutaService rutaService) {
+    public CamionServiceImpl(CamionRepository repository, @Lazy RutaService rutaService, @Lazy EntregaService entregaService) {
         this.repository = repository;
         this.rutaService = rutaService;
+        this.entregaService = entregaService;
     }
 
     @Override
@@ -49,6 +59,7 @@ public class CamionServiceImpl implements CamionService {
         camion.setDireccion(request.getDireccion());
         camion.setLatitud(request.getLatitud());
         camion.setLongitud(request.getLongitud());
+        camion.setIdUsuario(request.getIdUsuario());
         camion.setEstaEnDeposito(true);
 
         repository.guardar(camion);
@@ -68,26 +79,52 @@ public class CamionServiceImpl implements CamionService {
     public CamionResponse modificarEstado(String id, Boolean estaEnDeposito) {
         Camion camion = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Camión no encontrado con ID: " + id));
+
         camion.setEstaEnDeposito(estaEnDeposito);
-        repository.guardar(camion);
-        return mapToResponse(camion);
-    }
 
-    @Override
-    public CamionResponse iniciarViaje(String id) {
-        Camion camion = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Camión no encontrado con ID: " + id));
-
-        camion.setEstaEnDeposito(false);
-
-        // Iniciar rutas asociadas al camión
-        if (camion.getRutas() != null) {
-            for (Ruta ruta : camion.getRutas()) {
-                if (ruta != null && ruta.getId() != null) {
-                    try {
-                        rutaService.actualizarEstado(ruta.getId(), new ActualizarEstadoRutaRequest("VIAJE_COMENZADO", "Administrador"));
-                    } catch (Exception e) {
-                        // Si ya está iniciada o ocurre un error menor, continuar
+        if (Boolean.FALSE.equals(estaEnDeposito)) {
+            // Salida del depósito / Iniciar viaje:
+            if (camion.getRutas() != null) {
+                for (Ruta ruta : camion.getRutas()) {
+                    if (ruta != null && ruta.getId() != null) {
+                        try {
+                            rutaService.actualizarEstado(ruta.getId(), new ActualizarEstadoRutaRequest("VIAJE_COMENZADO", "Chofer"));
+                        } catch (Exception e) {
+                            // Si ya está iniciada o ocurre un error menor, continuar
+                        }
+                    }
+                }
+            }
+        } else if (Boolean.TRUE.equals(estaEnDeposito)) {
+            // Regreso al depósito / Finalizar viaje:
+            if (camion.getRutas() != null) {
+                for (Ruta ruta : camion.getRutas()) {
+                    if (ruta != null && ruta.getId() != null) {
+                        // Cancelar las paradas que hayan quedado pendientes por falta de tiempo
+                        if (ruta.getParadas() != null) {
+                            for (Parada parada : ruta.getParadas()) {
+                                Entrega entrega = parada.getEntrega();
+                                if (entrega != null) {
+                                    TipoDeEstadoEntrega estadoActual = entrega.getEstadosEntrega().isEmpty() ? null
+                                            : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
+                                    if (estadoActual != TipoDeEstadoEntrega.EXITOSA
+                                            && estadoActual != TipoDeEstadoEntrega.NO_RECIBIDA
+                                            && estadoActual != TipoDeEstadoEntrega.CANCELADA) {
+                                        try {
+                                            entregaService.actualizarEstado(entrega.getId(),
+                                                    new ActualizarEstadoEntregaRequest("NO_RECIBIDA", "Falta de tiempo", LocalDate.now()));
+                                        } catch (Exception ex) {
+                                            // continuar
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        try {
+                            rutaService.actualizarEstado(ruta.getId(), new ActualizarEstadoRutaRequest("VIAJE_FINALIZADO", "Chofer"));
+                        } catch (Exception e) {
+                            // continuar
+                        }
                     }
                 }
             }
@@ -95,6 +132,11 @@ public class CamionServiceImpl implements CamionService {
 
         repository.guardar(camion);
         return mapToResponse(camion);
+    }
+
+    @Override
+    public CamionResponse iniciarViaje(String id) {
+        return modificarEstado(id, false);
     }
 
     @Override
@@ -119,7 +161,17 @@ public class CamionServiceImpl implements CamionService {
         repository.eliminar(id);
     }
 
+    @Override
+    public Optional<CamionResponse> buscarPorIdUsuario(Long idUsuario) {
+        return repository.findByIdUsuario(idUsuario).map(this::mapToResponse);
+    }
+
     private CamionResponse mapToResponse(Camion camion) {
+        List<Long> rutasIds = camion.getRutas() != null ? camion.getRutas().stream()
+                .filter(r -> r != null && r.getId() != null)
+                .map(Ruta::getId)
+                .collect(Collectors.toList()) : List.of();
+
         return new CamionResponse(
                 camion.getId() != null ? camion.getId().toHexString() : null,
                 camion.getPatente(),
@@ -130,7 +182,9 @@ public class CamionServiceImpl implements CamionService {
                 camion.getNombreChofer(),
                 camion.getDireccion(),
                 camion.getLatitud(),
-                camion.getLongitud()
+                camion.getLongitud(),
+                camion.getIdUsuario(),
+                rutasIds
         );
     }
 }

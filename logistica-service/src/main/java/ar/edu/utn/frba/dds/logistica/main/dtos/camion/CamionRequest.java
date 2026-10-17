@@ -18,4 +18,9 @@ public class CamionRequest {
     private String direccion;
     private Double latitud;
     private Double longitud;
+    private Long idUsuario;
+
+    public CamionRequest(String patente, Double capacidadEnKg, Double volumen, Double altura, String nombreChofer, String direccion, Double latitud, Double longitud) {
+        this(patente, capacidadEnKg, volumen, altura, nombreChofer, direccion, latitud, longitud, null);
+    }
 }

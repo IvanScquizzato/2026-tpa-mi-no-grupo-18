@@ -61,6 +61,12 @@
                 </a>
             </div>
 
+            <div sec:authorize="hasRole('CAMIONERO')">
+                <a th:href="@{/personaChofer/miRuta}" class="enlaceDesplegable">
+                    <i class="fas fa-truck-fast"></i> Mi Ruta
+                </a>
+            </div>
+
             <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 6px 0;">
 
             <form th:action="@{/logout}" method="post" style="margin: 0;">
