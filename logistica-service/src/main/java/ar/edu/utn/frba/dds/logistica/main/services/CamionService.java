@@ -3,10 +3,12 @@ package ar.edu.utn.frba.dds.logistica.main.services;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionResponse;
 import java.util.List;
+import java.util.Optional;
 
 public interface CamionService {
     List<CamionResponse> listarTodos();
     CamionResponse buscarPorId(String id);
+    Optional<CamionResponse> buscarPorIdUsuario(Long idUsuario);
     CamionResponse agregarCamion(CamionRequest request);
     CamionResponse modificarChofer(String id, String nuevoChofer);
     CamionResponse modificarEstado(String id, Boolean estaEnDeposito);

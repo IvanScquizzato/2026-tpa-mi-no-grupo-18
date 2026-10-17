@@ -1,13 +1,20 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ActualizarEstadoEntregaRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.logistica.EntregaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ParadaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.logistica.RutaResponse;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -57,28 +64,83 @@ public class LogisticaApiService {
     }
 
     public void iniciarViaje(String camionId) {
-        // 1. Pegarle al endpoint de CamionController iniciarViaje
-        try {
-            String urlCamion = logisticaServiceUrl + "/camiones/" + camionId + "/iniciar-viaje";
-            log.info("Llamando a CamionController iniciarViaje en: {}", urlCamion);
-            webApiCallerService.patch(urlCamion, CamionResponse.class);
-        } catch (Exception e) {
-            log.error("Error al iniciar viaje para el camión {}: {}", camionId, e.getMessage());
-        }
-
-        // 2. Asegurar actualización de estado si hiciera falta
-        try {
-            String urlEstado = logisticaServiceUrl + "/camiones/" + camionId + "/estado?estaEnDeposito=false";
-            log.info("Llamando a CamionController modificarEstado en: {}", urlEstado);
-            webApiCallerService.patch(urlEstado, CamionResponse.class);
-        } catch (Exception e) {
-            log.debug("Aviso al actualizar estado del camión {}: {}", camionId, e.getMessage());
-        }
+        String urlEstado = logisticaServiceUrl + "/camiones/" + camionId + "/estado?estaEnDeposito=false";
+        log.info("Iniciando viaje (camión {} sale del depósito): {}", camionId, urlEstado);
+        webApiCallerService.patch(urlEstado, CamionResponse.class);
     }
 
     public void iniciarViaje(Long camionId) {
         if (camionId != null) {
             iniciarViaje(camionId.toString());
         }
+    }
+
+    public void finalizarViaje(String camionId) {
+        String urlEstado = logisticaServiceUrl + "/camiones/" + camionId + "/estado?estaEnDeposito=true";
+        log.info("Finalizando viaje (camión {} vuelve al depósito): {}", camionId, urlEstado);
+        webApiCallerService.patch(urlEstado, CamionResponse.class);
+    }
+
+    public CamionResponse buscarCamionPorId(String id) {
+        try {
+            String url = logisticaServiceUrl + "/camiones/" + id;
+            return webApiCallerService.get(url, CamionResponse.class);
+        } catch (Exception e) {
+            log.error("Error al buscar camión ID {}: {}", id, e.getMessage());
+            return null;
+        }
+    }
+
+    public CamionResponse obtenerCamionPorUsuario(Long idUsuario) {
+        try {
+            String url = logisticaServiceUrl + "/camiones/usuario/" + idUsuario;
+            log.info("Llamando a logistica-service para obtener camión del usuario {}: {}", idUsuario, url);
+            return webApiCallerService.get(url, CamionResponse.class);
+        } catch (Exception e) {
+            log.error("Error al obtener camión para el usuario {}: {}", idUsuario, e.getMessage());
+            return null;
+        }
+    }
+
+    public List<RutaResponse> obtenerRutas() {
+        try {
+            String url = logisticaServiceUrl + "/rutas";
+            List<RutaResponse> rutas = webApiCallerService.getList(url, RutaResponse.class);
+            return rutas != null ? rutas : List.of();
+        } catch (Exception e) {
+            log.error("Error al obtener rutas: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    public List<ParadaResponse> obtenerParadasDelCamion(CamionResponse camion) {
+        if (camion == null) return List.of();
+        try {
+            if (camion.getRutasIds() != null && !camion.getRutasIds().isEmpty()) {
+                List<ParadaResponse> todasLasParadas = new ArrayList<>();
+                for (Long rutaId : camion.getRutasIds()) {
+                    String url = logisticaServiceUrl + "/rutas/" + rutaId;
+                    RutaResponse ruta = webApiCallerService.get(url, RutaResponse.class);
+                    if (ruta != null && ruta.getParadas() != null) {
+                        todasLasParadas.addAll(ruta.getParadas());
+                    }
+                }
+                return todasLasParadas;
+            }
+        } catch (Exception e) {
+            log.error("Error al obtener paradas del camión {}: {}", camion.getId(), e.getMessage());
+        }
+        return List.of();
+    }
+
+    public void cancelarEntrega(Long entregaId, String motivo) {
+        String url = logisticaServiceUrl + "/entregas/" + entregaId + "/estado";
+        log.info("Cancelando entrega {} con motivo: {}", entregaId, motivo);
+        ActualizarEstadoEntregaRequest request = new ActualizarEstadoEntregaRequest(
+                "NO_RECIBIDA",
+                motivo,
+                LocalDate.now()
+        );
+        webApiCallerService.patch(url, request, EntregaResponse.class);
     }
 }

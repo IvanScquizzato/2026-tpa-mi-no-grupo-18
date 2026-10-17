@@ -257,11 +257,7 @@ public class PersonaAdministradoraController {
       return "redirect:/personaAdministradora/camiones";
   }
 
-  @PostMapping("/camiones/{id}/iniciarViaje")
-  public String iniciarViajeCamion(@PathVariable("id") String id) {
-      logisticaApiService.iniciarViaje(id);
-      return "redirect:/personaAdministradora/camiones";
-  }
+
 
   @GetMapping("/ranking")
   public String ranking(

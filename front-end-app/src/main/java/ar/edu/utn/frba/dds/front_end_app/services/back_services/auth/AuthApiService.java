@@ -2,23 +2,24 @@ package ar.edu.utn.frba.dds.front_end_app.services.back_services.auth;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.RegistroAuthRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
+import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
 @Service
 public class AuthApiService {
 
     private static final Logger log = LoggerFactory.getLogger(AuthApiService.class);
     private final String authServiceUrl;
-    private final WebClient webClient;
+    private final WebApiCallerService webApiCaller;
 
-    public AuthApiService(@Value("${auth.service.url:http://localhost:8084/api}") String authServiceUrl) {
+    public AuthApiService(
+            @Value("${auth.service.url:http://localhost:8084/api}") String authServiceUrl,
+            WebApiCallerService webApiCaller) {
         this.authServiceUrl = authServiceUrl;
-        this.webClient = WebClient.builder().build();
+        this.webApiCaller = webApiCaller;
     }
 
     public UsuarioResponseDTO registrar(String username, String password, String confirmPassword, String nombreCompleto, String rol) {
@@ -31,14 +32,7 @@ public class AuthApiService {
         String url = authServiceUrl + "/auth/register";
         log.info("Registrando usuario en auth-service: {}", url);
 
-        return webClient
-                .post()
-                .uri(url)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(request)
-                .retrieve()
-                .bodyToMono(UsuarioResponseDTO.class)
-                .block();
+        return webApiCaller.post(url, request, UsuarioResponseDTO.class);
     }
 
     private void validarCredenciales(String username, String password, String confirmPassword) {
