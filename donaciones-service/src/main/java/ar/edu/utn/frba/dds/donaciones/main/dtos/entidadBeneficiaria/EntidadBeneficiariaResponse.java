@@ -13,8 +13,7 @@ public record EntidadBeneficiariaResponse(
     List<MedioDeContactoDTO> contactos,
     List<RepresentanteDTO> representantes,
     List<NecesidadDto> necesidades,
-    List<DonacionResponse> donacionesAsignadas,
-    DireccionDto direccion
+    List<DonacionResponse> donacionesAsignadas
 ) {
 }
 

@@ -11,7 +11,6 @@ import java.util.List;
 
 public interface EntidadBeneficiariaService {
   public List<EntidadBeneficiariaResponse> obtenerTodas();
-  public List<EntidadBeneficiariaResponse> buscarConFiltros(String busqueda, String nombre, String ubicacion, String tipo);
   public EntidadBeneficiariaResponse findById(Long id);
   public EntidadBeneficiariaResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth);
   public Boolean validarNecesidadDeUsuario(Long idNecesidad, Long idUsuarioAuth);

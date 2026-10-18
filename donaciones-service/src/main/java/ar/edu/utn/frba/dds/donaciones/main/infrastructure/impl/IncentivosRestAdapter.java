@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.ActualizarDonacionIncen
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.CrearDonanteRequest;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.MedioDeContactoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -110,12 +109,12 @@ public class IncentivosRestAdapter implements IncentivosClient {
         int intentosActuales = 0;
         long tiempoDeEspera = 1000;
 
-        List<MedioDeContactoRequest> contactosList = List.of();
+        List<CrearDonanteRequest.MedioDeContactoRequest> contactosList = List.of();
         if (donante.contactos() != null) {
             contactosList = donante.contactos().stream()
-                    .map(c -> new MedioDeContactoRequest(
-                            c.getTipoDeContacto() != null ? c.getTipoDeContacto().name() : null,
-                            c.getValorDelContacto()
+                    .map(c -> new CrearDonanteRequest.MedioDeContactoRequest(
+                            c.tipo() != null ? c.tipo().name() : null,
+                            c.valor()
                     ))
                     .toList();
         }
