@@ -29,8 +29,6 @@ services:
         condition: service_healthy
       incentivos-service:
         condition: service_started
-      notificacion-service:
-        condition: service_started
       logistica-service:
         condition: service_started
       autenticacion-service:
@@ -45,7 +43,6 @@ services:
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: "123456"
       SERVICES_INCENTIVOS_URL: http://incentivos-service:8081
-      SERVICES_NOTIFICACIONES_URL: http://notificacion-service:8082
       SERVICES_LOGISTICA_URL: http://logistica-service:8083
     ports:
       - "8080:8080"

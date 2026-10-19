@@ -1,6 +1,12 @@
 # Default ignored files
 /shelf/
 /workspace.xml
+/checkstyle-idea.xml
+/compiler.xml
+/encodings.xml
+/jarRepositories.xml
+/misc.xml
+/vcs.xml
 # Editor-based HTTP Client requests
 /httpRequests/
 # Ignored default folder with query files

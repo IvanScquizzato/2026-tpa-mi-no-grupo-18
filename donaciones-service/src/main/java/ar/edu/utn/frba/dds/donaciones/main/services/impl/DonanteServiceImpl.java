@@ -8,6 +8,9 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
@@ -19,6 +22,10 @@ import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.*;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -32,17 +39,17 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class DonanteServiceImpl implements DonanteService {
 
-    private final DonanteRepository donanteRepository;
-    private final DonacionRepository donacionRepository;
-    private final NotificacionClient notificacionClient;
-    private final IncentivosClient incentivosClient;
+  private final DonanteRepository donanteRepository;
+  private final DonacionRepository donacionRepository;
+  private final NotificacionClient notificacionClient;
+  private final IncentivosClient incentivosClient;
 
-    public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionClient notificacionClient, IncentivosClient incentivosClient) {
-        this.donanteRepository = donanteRepository;
-        this.donacionRepository = donacionRepository;
-        this.notificacionClient = notificacionClient;
-        this.incentivosClient = incentivosClient;
-    }
+  public DonanteServiceImpl(DonanteRepository donanteRepository, DonacionRepository donacionRepository, NotificacionClient notificacionClient, IncentivosClient incentivosClient) {
+    this.donanteRepository = donanteRepository;
+    this.donacionRepository = donacionRepository;
+    this.notificacionClient = notificacionClient;
+    this.incentivosClient = incentivosClient;
+  }
 
     //------------------ VALIDACIONES DE AUTORIZACIÓN (Incoming) ------------------
     @Override
@@ -158,18 +165,18 @@ public class DonanteServiceImpl implements DonanteService {
         return donanteResponse;
     }
 
-    private Juridica crearJuridica(JuridicoCreateRequest juridicaRequest) {
-        Juridica juridica = new Juridica();
-        juridica.setRazonSocial(juridicaRequest.razonSocial());
-        juridica.setRubro(juridicaRequest.rubro());
-        if (juridicaRequest.tipoJuridica() != null) {
-            TipoPersonaJuridica tipo = new TipoPersonaJuridica();
-            tipo.setTipo(juridicaRequest.tipoJuridica());
-            juridica.setTipoJuridica(tipo);
-        }
-        this.agregarRepresentantes(juridica, juridicaRequest.representantes());
-        return juridica;
+  private Juridica crearJuridica(JuridicoCreateRequest juridicaRequest){
+    Juridica juridica = new Juridica();
+    juridica.setRazonSocial(juridicaRequest.razonSocial());
+    juridica.setRubro(juridicaRequest.rubro());
+    if (juridicaRequest.tipoJuridica() != null) {
+      TipoPersonaJuridica tipo = new TipoPersonaJuridica();
+      tipo.setTipo(juridicaRequest.tipoJuridica());
+      juridica.setTipoJuridica(tipo);
     }
+    this.agregarRepresentantes(juridica, juridicaRequest.representantes());
+    return juridica;
+  }
 
     private Humana crearHumano(HumanoCreateRequest humanoRequest) {
         Humana humana = new Humana();
@@ -180,7 +187,7 @@ public class DonanteServiceImpl implements DonanteService {
         if (humanoRequest.fechaDeNacimiento() != null) {
             humana.setFechaDeNacimiento(humanoRequest.fechaDeNacimiento());
         }
-        
+
         // Direccion restaurada de la rama incoming
         if (humanoRequest.calle() != null || humanoRequest.altura() != null) {
             Direccion direccion = new Direccion();
@@ -202,19 +209,19 @@ public class DonanteServiceImpl implements DonanteService {
         }
     }
 
-    private void agregarRepresentantes(Juridica juridica, List<RepresentanteDTO> representantesDTO) {
-        if (representantesDTO != null) {
-            representantesDTO.forEach(representanteDTO -> {
-                MedioDeContacto medio = null;
-                if (representanteDTO.contacto() != null) {
-                    medio = new MedioDeContacto(representanteDTO.contacto().tipo(), representanteDTO.contacto().valor(), true);
-                }
-                Representante rep = new Representante(representanteDTO.nombre(), medio);
-                juridica.agregarRepresentante(rep);
-            });
+  private void agregarRepresentantes(Juridica juridica, List<RepresentanteDTO> representantesDTO) {
+    if (representantesDTO != null) {
+      representantesDTO.forEach(representanteDTO -> {
+        MedioDeContacto medio = null;
+        if (representanteDTO.contacto() != null) {
+          medio = new MedioDeContacto(representanteDTO.contacto().tipo(), representanteDTO.contacto().valor(), true);
         }
+        Representante rep = new Representante(representanteDTO.nombre(), medio);
+        juridica.agregarRepresentante(rep);
+      });
     }
-    //------------------------------------------------------------------------------
+  }
+  //---------------------------------------Post del nuevo donante-------------------------------------------------------
 
     //------------- ELIMINACIÓN Y ACTIVIDAD LOGICA (Entrega 5) ---------------------
     @Override
@@ -245,25 +252,25 @@ public class DonanteServiceImpl implements DonanteService {
     public void verificarInactividadDonantes() {
         List<Donante> donantes = donanteRepository.findAllActivos();
 
-        for (Donante donante : donantes) {
-            List<Donacion> donacionesDelDonante = donacionRepository.findByIdDonante(donante.getId());
+    for (Donante donante : donantes) {
+      List<Donacion> donacionesDelDonante = donacionRepository.findByIdDonante(donante.getId());
 
-            Optional<Donacion> ultimaDonacion = donacionesDelDonante.stream()
-                    .max(Comparator.comparing(Donacion::getFechaDeCreacion));
+      Optional<Donacion> ultimaDonacion = donacionesDelDonante.stream()
+          .max(Comparator.comparing(Donacion::getFechaDeCreacion));
 
-            if (ultimaDonacion.isPresent()) {
-                long diasInactividad = ChronoUnit.DAYS.between(ultimaDonacion.get().getFechaDeCreacion(), LocalDate.now());
-                if (diasInactividad > 20) {
-                    String nombre = obtenerNombreDonante(donante);
-                    List<MedioDeContactoDto> contactosMapeados = donante.getContactos().stream()
-                            .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
-                            .collect(Collectors.toList());
+      if (ultimaDonacion.isPresent()) {
+        long diasInactividad = ChronoUnit.DAYS.between(ultimaDonacion.get().getFechaDeCreacion(), LocalDate.now());
+        if (diasInactividad > 20) {
+          String nombre = obtenerNombreDonante(donante);
+          List<MedioDeContactoDto> contactosMapeados = donante.getContactos().stream()
+                  .map(contacto -> new MedioDeContactoDto(contacto.getValorDelContacto(), contacto.getTipoDeContacto().name()))
+                  .collect(Collectors.toList());
 
-                    notificacionClient.notificarInactividad(nombre, contactosMapeados);
-                }
-            }
+          notificacionClient.notificarInactividad(nombre, contactosMapeados);
         }
+      }
     }
+  }
 
     @Override
     public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId) {
@@ -284,3 +291,5 @@ public class DonanteServiceImpl implements DonanteService {
         return "Donante";
     }
 }
+
+
