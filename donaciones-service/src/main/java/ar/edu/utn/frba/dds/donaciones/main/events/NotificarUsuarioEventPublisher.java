@@ -17,7 +17,7 @@ public class NotificarUsuarioEventPublisher {
     public NotificarUsuarioEventPublisher(
             RabbitTemplate rabbitTemplate,
             @Value("${donatrack.events.exchange}")String exchange,
-            @Value("${donatrack.events.routing-keys.notificacion.general}") String routingKey
+            @Value("${donatrack.events.routing-keys.notificaciones}") String routingKey
     ) {
         this.rabbitTemplate = rabbitTemplate;
         this.exchange = exchange;

@@ -2,9 +2,6 @@ package ar.edu.utn.frba.dds.front_end_app;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
-import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
-
 // TODO: revisar si este exclude se elimina o si lo vamos a necesitar.
 // Lo comenté porque rompía la compilación: estas clases vienen de las librerías de JPA/JDBC,
 // que el front no tiene en su pom.xml (no usa base de datos). Sin esas librerías Spring
@@ -14,11 +11,12 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 // import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
 // import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 //
-@SpringBootApplication(exclude = {
-		DataSourceAutoConfiguration.class,
-		HibernateJpaAutoConfiguration.class
-})
+// @SpringBootApplication(exclude = {
+// 		DataSourceAutoConfiguration.class,
+// 		HibernateJpaAutoConfiguration.class
+// })
 
+@SpringBootApplication
 public class FrontEndAppApplication {
 
 	public static void main(String[] args) {

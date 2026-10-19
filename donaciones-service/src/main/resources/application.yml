@@ -38,11 +38,7 @@ donatrack:
   events:
     exchange: eventos
     routing-keys:
-      #notificaciones: notificaciones
-      notificacion:
-        critica: notificacion.critica
-        general: notificacion.general
-        bulk: notificacion.bulk
+      notificaciones: notificaciones
       inicio-ruta: inicio.ruta
       entrega-exito: entrega.exito
       entrega-no-satisfactoria: entrega.no.satisfactoria

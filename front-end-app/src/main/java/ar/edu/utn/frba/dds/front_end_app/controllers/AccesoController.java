@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
-import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.*;
 import ar.edu.utn.frba.dds.front_end_app.services.AccesoServiceImpl;
@@ -26,19 +25,11 @@ public class AccesoController {
 
   @GetMapping({"/", "/acceso/main"})
   public String home(Model model) {
-    List<DonanteDto> donantes;
-    boolean errorCarga = false;
-    try {
-      donantes = accesoServiceImpl.getAll();
-    } catch (BackendNoDisponibleException e) {
-      donantes = List.of();
-      errorCarga = true;
-    }
+    List<DonanteDto> donantes = accesoServiceImpl.getAll();
     model.addAttribute("titulo", "Página principal");
     model.addAttribute("vistaActual", "inicio");
-    model.addAttribute("cantidadDonantes", donantes.size());
+    model.addAttribute("cantidadDonantes", donantes != null ? donantes.size() : 0);
     model.addAttribute("donantes", donantes);
-    model.addAttribute("errorCarga", errorCarga);
     return "acceso/main";
   }
 
@@ -76,6 +67,11 @@ public class AccesoController {
     return "acceso/login";
   }
 
+  @GetMapping("/registro")
+  public String registro(Model model) {
+    model.addAttribute("titulo", "Registro");
+    return "acceso/registro";
+  }
 
   @PostMapping("/registro")
   public String procesarRegistro(@ModelAttribute RegistroDonanteForm form, Model model) {

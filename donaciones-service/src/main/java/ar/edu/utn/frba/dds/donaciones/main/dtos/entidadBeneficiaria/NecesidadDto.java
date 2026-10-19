@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria;
 
-import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaSimpleResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import java.time.LocalDate;

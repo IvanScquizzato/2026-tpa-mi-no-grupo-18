@@ -15,13 +15,8 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donantes",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donantes"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donantes"]
             }
           }
         },
@@ -41,13 +36,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donantes",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donantes"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donantes"]
             }
           }
         },
@@ -67,13 +57,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donantes",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donantes"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donantes"]
             }
           }
         },
@@ -83,14 +68,8 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donantes/{{donanteId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donantes",
-                "{{donanteId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donantes", "{{donanteId}}"]
             }
           }
         },
@@ -100,14 +79,8 @@
             "method": "DELETE",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donantes/{{donanteId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donantes",
-                "{{donanteId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donantes", "{{donanteId}}"]
             }
           }
         }
@@ -122,13 +95,8 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donaciones",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donaciones"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donaciones"]
             }
           }
         },
@@ -148,13 +116,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donaciones",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donaciones"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donaciones"]
             }
           }
         },
@@ -171,18 +134,12 @@
             "body": {
               "mode": "raw",
               "raw": "{\n    \"nuevoEstado\": \"ASIGNACION_REALIZADA\",\n    \"motivo\": \"La donación llegó a la entidad.\",\n    \"autorDelCambio\": \"Miguel Fernandez\"\n}"
+
             },
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donaciones/{{donacionId}}/estado",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donaciones",
-                "{{donacionId}}",
-                "estado"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donaciones", "{{donacionId}}", "estado"]
             }
           }
         },
@@ -192,34 +149,8 @@
             "method": "DELETE",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donaciones/{{donacionId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donaciones",
-                "{{donacionId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Contar entidades ayudadas este mes",
-          "request": {
-            "method": "GET",
-            "description": "Cuenta entidades beneficiarias distintas ayudadas por el donante en el mes actual del servidor. Responde {donanteId, anio, mes, cantidad}. 404 si el donante no existe.",
-            "url": {
-              "raw": "{{baseUrl}}/donaciones-service/donaciones/donante/5/entidades-ayudadas-este-mes",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donaciones",
-                "donante",
-                "5",
-                "entidades-ayudadas-este-mes"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donaciones", "{{donacionId}}"]
             }
           }
         }
@@ -234,13 +165,8 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "entidades-beneficiarias"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "entidades-beneficiarias"]
             }
           }
         },
@@ -260,13 +186,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "entidades-beneficiarias"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "entidades-beneficiarias"]
             }
           }
         },
@@ -276,14 +197,8 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "entidades-beneficiarias",
-                "{{entidadId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}"]
             }
           }
         },
@@ -293,77 +208,8 @@
             "method": "DELETE",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "entidades-beneficiarias",
-                "{{entidadId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Filtrar entidades por nombre ubicacion tipo",
-          "request": {
-            "method": "GET",
-            "description": "Filtros opcionales combinados con AND (ausente/vacio/Todas = no filtra). tipo usa equivalencias: Comedores->COMEDOR, Educacion->EDUCACION, Salud->SALUD, Refugios->REFUGIO, ONG. Tipo desconocido = 400.",
-            "url": {
-              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias?nombre=vida&ubicacion=caba&tipo=Salud",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "entidades-beneficiarias"
-              ],
-              "query": [
-                {
-                  "key": "nombre",
-                  "value": "vida",
-                  "description": "contains case-insensitive sobre razonSocial"
-                },
-                {
-                  "key": "ubicacion",
-                  "value": "caba",
-                  "description": "contains case-insensitive sobre calle o ciudad"
-                },
-                {
-                  "key": "tipo",
-                  "value": "Salud",
-                  "description": "equivalencia front->backend; Todas = sin filtro"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Buscar entidades (busqueda OR)",
-          "request": {
-            "method": "GET",
-            "description": "Un solo texto que matchea razonSocial O calle O ciudad (case/acentos-insensitive), en AND con tipo. Si viene busqueda se ignoran nombre/ubicacion.",
-            "url": {
-              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias?busqueda=bajitos&tipo=Comedores",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "entidades-beneficiarias"
-              ],
-              "query": [
-                {
-                  "key": "busqueda",
-                  "value": "bajitos",
-                  "description": "OR sobre nombre/ubicacion"
-                },
-                {
-                  "key": "tipo",
-                  "value": "Comedores",
-                  "description": "equivalencia front->backend; Todas = sin filtro"
-                }
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}"]
             }
           }
         }
@@ -388,15 +234,8 @@
             },
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}/necesidades",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "entidades-beneficiarias",
-                "{{entidadId}}",
-                "necesidades"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}", "necesidades"]
             }
           }
         },
@@ -406,16 +245,8 @@
             "method": "DELETE",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}/necesidades/{{necesidadId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "entidades-beneficiarias",
-                "{{entidadId}}",
-                "necesidades",
-                "{{necesidadId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "entidades-beneficiarias", "{{entidadId}}", "necesidades", "{{necesidadId}}"]
             }
           }
         }
@@ -430,14 +261,8 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donaciones/matcheador",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donaciones",
-                "matcheador"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donaciones", "matcheador"]
             },
             "description": "Consulta todas las sugerencias de matcheo generadas asincrónicamente por el scheduler."
           }
@@ -448,16 +273,8 @@
             "method": "POST",
             "url": {
               "raw": "{{baseUrl}}/donaciones-service/donaciones/matcheador/{{matcheoId}}/{{necesidadId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "donaciones-service",
-                "donaciones",
-                "matcheador",
-                "{{matcheoId}}",
-                "{{necesidadId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["donaciones-service", "donaciones", "matcheador", "{{matcheoId}}", "{{necesidadId}}"]
             },
             "description": "El administrador confirma qué entidad beneficiaria recibirá la donación sugerida."
           }
