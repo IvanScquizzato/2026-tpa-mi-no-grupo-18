@@ -16,6 +16,15 @@
     <p class="subtituloVista">Agrega un nuevo donante al sistema de forma manual o importa múltiples donantes mediante un archivo CSV.</p>
   </div>
 
+  <div th:if="${exito}" class="alertaFormulario alertaExito" role="status">
+    <i class="fas fa-circle-check" aria-hidden="true"></i>
+    <span th:text="${exito}">El donante se registró correctamente.</span>
+  </div>
+  <div th:if="${error}" class="alertaFormulario alertaError" role="alert">
+    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+    <span th:text="${error}">No se pudo registrar el donante.</span>
+  </div>
+
   <!-- Contenedor general que utiliza inputs ocultos para controlar las pestañas -->
   <div class="contenedorRegistro">
     
@@ -35,7 +44,7 @@
 
     <!-- ============ PANEL: REGISTRO INDIVIDUAL ============ -->
     <div class="panelRegistro" id="panelIndividual">
-      <form class="formularioIndividual" action="#" method="POST">
+      <form class="formularioIndividual" th:action="@{/personaAdministradora/registrarDonante}" method="POST">
         
         <h2 class="tituloFormulario">Datos del donante</h2>
         <div class="gridFormularioIndividual">
@@ -92,6 +101,30 @@
 
         </div>
 
+        <hr class="divisorFormulario">
+
+        <div class="bloqueCredenciales">
+          <h2 class="tituloFormulario">Acceso al sistema</h2>
+          <p class="subtituloBloque">Con estas credenciales el donante va a poder iniciar sesión en DonaTrack.</p>
+
+          <div class="gridFormularioIndividual">
+            <div class="grupoCampo">
+              <label class="etiquetaCampo" for="username">Nombre de usuario *</label>
+              <input type="text" id="username" name="username" class="campoTexto" placeholder="Ej: donante.juan" required>
+            </div>
+
+            <div class="grupoCampo">
+              <label class="etiquetaCampo" for="password">Contraseña *</label>
+              <input type="password" id="password" name="password" class="campoTexto" placeholder="••••••••" required>
+            </div>
+
+            <div class="grupoCampo">
+              <label class="etiquetaCampo" for="confirmPassword">Confirmar contraseña *</label>
+              <input type="password" id="confirmPassword" name="confirmPassword" class="campoTexto" placeholder="••••••••" required>
+            </div>
+          </div>
+        </div>
+
         <!-- Acciones del formulario individual -->
         <div class="pieFormulario">
           <span class="textoObligatorio">Los campos marcados con * son obligatorios.</span>
@@ -108,7 +141,7 @@
 
     <!-- ============ PANEL: IMPORTACIÓN MASIVA (CSV) ============ -->
     <div class="panelRegistro" id="panelImportacion">
-      <form class="formularioImportacion" action="#" method="POST" enctype="multipart/form-data">
+      <form class="formularioImportacion" th:action="@{/personaAdministradora/importarDonantesCsv}" method="POST" enctype="multipart/form-data">
         
         <div class="cabeceraImportacion">
           <div class="textosCabecera">
@@ -204,7 +237,7 @@
             <div class="accionesImportacion">
               <a href="/acceso/main" class="botonOpcion">Cancelar</a>
               <button type="submit" class="botonPrimario">
-                Continuar
+                <i class="fas fa-file-import" aria-hidden="true"></i> Iniciar importación
               </button>
             </div>
 
@@ -216,6 +249,21 @@
 
   </div>
 
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const fileInput = document.getElementById('archivoCsv');
+      const labelTexto = document.querySelector('.textoArrastrar');
+      if (fileInput && labelTexto) {
+        fileInput.addEventListener('change', function () {
+          if (this.files && this.files.length > 0) {
+            labelTexto.textContent = 'Archivo seleccionado: ' + this.files[0].name;
+            labelTexto.style.fontWeight = 'bold';
+            labelTexto.style.color = 'var(--colorPrimario)';
+          }
+        });
+      }
+    });
+  </script>
 
 </main>
 <th:block th:fragment="estilosExtra">

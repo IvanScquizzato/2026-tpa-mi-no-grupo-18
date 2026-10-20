@@ -22,11 +22,15 @@
   <!-- ============ FILTROS Y ALTA ============ -->
   <div class="barraHerramientasDonantes">
         <form class="filtrosDonantes" aria-label="Filtros de donantes"
+      th:action="@{/personaAdministradora/gestionDeDonantes}"
+      method="get"
       hx-get="/personaAdministradora/gestionDeDonantes" 
-      hx-trigger="submit, input delay:10ms from:#campoBuscarDonante"
-      hx-target="#cuerpoTablaDonantes"
-      hx-select="#cuerpoTablaDonantes > tr"
-      hx-swap="innerHTML">
+      hx-trigger="submit, input delay:250ms from:#campoBuscarDonante, change from:#filtroTipo, change from:#filtroEstado"
+      hx-target="#seccionDirectorioDonantes"
+      hx-select="#seccionDirectorioDonantes"
+      hx-swap="outerHTML"
+      hx-push-url="true">
+      <input type="hidden" name="pagina" value="1">
       <div class="cajaBusquedaDonante">
         <i class="fas fa-magnifying-glass iconoBusqueda" aria-hidden="true"></i>
         <label class="visualmenteOculto" for="campoBuscarDonante">Buscar donante</label>
@@ -77,8 +81,8 @@
   </div>
 
   <!-- ============ DIRECTORIO ============ -->
-  <section class="tarjetaTabla" aria-label="Directorio de donantes registrados">
-    <div class="contenedorTabla">
+  <section class="tarjetaTabla" id="seccionDirectorioDonantes" aria-label="Directorio de donantes registrados">
+    <div class="contenedorTabla" th:style="${totalDonantes == 0} ? 'display: none;' : ''">
       <table class="tablaDirectorio">
         <caption class="visualmenteOculto">Listado de donantes con su documento, tipo, contacto público, estado y acciones de gestión.</caption>
         <thead>
@@ -217,28 +221,75 @@
     </div>
 
     <!-- Estado vacío: se muestra cuando los filtros no arrojan resultados -->
-    <div class="estadoVacio">
+    <div class="estadoVacio" th:style="${totalDonantes == 0} ? 'display: flex;' : 'display: none;'">
       <i class="fas fa-user-slash" aria-hidden="true"></i>
       <p>No encontramos donantes que coincidan con los filtros aplicados.</p>
     </div>
 
-    <!-- Paginación (10 donantes por página) -->
+    <!-- Paginación (20 donantes por página) -->
     <div class="barraPaginacion">
-      <p class="textoPaginacion">Mostrando <strong>1-5</strong> de <strong>24</strong> donantes</p>
-      <nav aria-label="Paginación del directorio de donantes">
+      <p class="textoPaginacion" th:if="${totalDonantes == 0}">
+        No se encontraron donantes
+      </p>
+      <p class="textoPaginacion" th:unless="${totalDonantes == 0}">
+        Mostrando <strong th:text="${registroDesde}">1</strong>-<strong th:text="${registroHasta}">20</strong> de <strong th:text="${totalDonantes}">60</strong> donantes
+      </p>
+      <nav aria-label="Paginación del directorio de donantes" th:if="${totalDonantes > 0}">
         <ul class="listaPaginacion">
+          <!-- Botón Página Anterior -->
           <li>
-            <span class="enlacePagina enlacePaginaDeshabilitada" aria-disabled="true">
+            <a th:if="${paginaActual > 1}"
+               th:href="@{/personaAdministradora/gestionDeDonantes(pagina=${paginaActual - 1}, buscar=${paramBuscar}, tipo=${paramTipo}, estado=${paramEstado})}"
+               th:hx-get="@{/personaAdministradora/gestionDeDonantes(pagina=${paginaActual - 1}, buscar=${paramBuscar}, tipo=${paramTipo}, estado=${paramEstado})}"
+               hx-target="#seccionDirectorioDonantes"
+               hx-select="#seccionDirectorioDonantes"
+               hx-swap="outerHTML"
+               hx-push-url="true"
+               class="enlacePagina"
+               aria-label="Página anterior">
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </a>
+            <span th:unless="${paginaActual > 1}"
+                  class="enlacePagina enlacePaginaDeshabilitada"
+                  aria-disabled="true"
+                  aria-label="Página anterior deshabilitada">
               <i class="fas fa-chevron-left" aria-hidden="true"></i>
             </span>
           </li>
-          <li><a href="#" class="enlacePagina enlacePaginaActiva" aria-current="page" aria-label="Página 1">1</a></li>
-          <li><a href="#" class="enlacePagina" aria-label="Página 2">2</a></li>
-          <li><a href="#" class="enlacePagina" aria-label="Página 3">3</a></li>
+
+          <!-- Páginas numeradas -->
+          <li th:each="p : ${#numbers.sequence(1, totalPaginas)}">
+            <a th:href="@{/personaAdministradora/gestionDeDonantes(pagina=${p}, buscar=${paramBuscar}, tipo=${paramTipo}, estado=${paramEstado})}"
+               th:hx-get="@{/personaAdministradora/gestionDeDonantes(pagina=${p}, buscar=${paramBuscar}, tipo=${paramTipo}, estado=${paramEstado})}"
+               hx-target="#seccionDirectorioDonantes"
+               hx-select="#seccionDirectorioDonantes"
+               hx-swap="outerHTML"
+               hx-push-url="true"
+               class="enlacePagina"
+               th:classappend="${p == paginaActual} ? 'enlacePaginaActiva' : ''"
+               th:attr="aria-current=${p == paginaActual} ? 'page' : null"
+               th:text="${p}">1</a>
+          </li>
+
+          <!-- Botón Página Siguiente -->
           <li>
-            <a href="#" class="enlacePagina" aria-label="Página siguiente">
+            <a th:if="${paginaActual < totalPaginas}"
+               th:href="@{/personaAdministradora/gestionDeDonantes(pagina=${paginaActual + 1}, buscar=${paramBuscar}, tipo=${paramTipo}, estado=${paramEstado})}"
+               th:hx-get="@{/personaAdministradora/gestionDeDonantes(pagina=${paginaActual + 1}, buscar=${paramBuscar}, tipo=${paramTipo}, estado=${paramEstado})}"
+               hx-target="#seccionDirectorioDonantes"
+               hx-select="#seccionDirectorioDonantes"
+               hx-swap="outerHTML"
+               hx-push-url="true"
+               class="enlacePagina"
+               aria-label="Página siguiente">
               <i class="fas fa-chevron-right" aria-hidden="true"></i>
             </a>
+            <span th:unless="${paginaActual < totalPaginas}"
+                  class="enlacePagina enlacePaginaDeshabilitada"
+                  aria-disabled="true"
+                  aria-label="Página siguiente deshabilitada">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </span>
           </li>
         </ul>
       </nav>

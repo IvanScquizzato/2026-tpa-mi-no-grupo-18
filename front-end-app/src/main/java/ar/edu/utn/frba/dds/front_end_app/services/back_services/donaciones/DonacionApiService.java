@@ -1,20 +1,25 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.DonacionResponseDonante;
-import ar.edu.utn.frba.dds.front_end_app.dto.donante.CambiarEstadoRequest;
-import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.DonacionResponseDonante;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.CambiarEstadoRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class DonacionApiService {
@@ -30,16 +35,147 @@ public class DonacionApiService {
         this.webApiCaller = webApiCaller;
     }
 
+    public List<DonacionResponseEntidad> obtenerTodasLasDonaciones() {
+        try {
+            String url = donacionesServiceUrl + "/donaciones";
+            log.info("Obteniendo todas las donaciones en: {}", url);
+            List<DonacionResponseEntidad> res = webApiCaller.getList(url, DonacionResponseEntidad.class);
+            return res != null ? res : List.of();
+        } catch (Exception e) {
+            log.error("Error al obtener todas las donaciones: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
     public List<DonacionResponseEntidad> getDonacionesByNecesidad(Long idNecesidad) {
         try {
             String url = donacionesServiceUrl + "/donaciones?idNecesidad=" + idNecesidad;
             log.info("Llamando a donaciones-service en: {}", url);
 
-            return webApiCaller.getList(url, DonacionResponseEntidad.class);
+            List<DonacionResponseEntidad> res = webApiCaller.getList(url, DonacionResponseEntidad.class);
+            return res != null ? res : List.of();
         } catch (Exception e) {
             log.error("Error al obtener donaciones de necesidad de {}: {}", donacionesServiceUrl, e.getMessage());
-            return null;
+            return List.of();
         }
+    }
+
+    public void marcarComoVencida(Long donacionId) {
+        if (donacionId == null) {
+            throw new IllegalArgumentException("El id de la donación no puede ser nulo");
+        }
+        CambiarEstadoRequest request = new CambiarEstadoRequest(
+            "Marcada como vencida por el administrador",
+            LocalDate.now(),
+            "VENCIDO",
+            "Administrador"
+        );
+        String url = donacionesServiceUrl + "/donaciones/" + donacionId + "/estado";
+        log.info("Marcando donación {} como vencida en: {}", donacionId, url);
+        webApiCaller.patch(url, request, Void.class);
+    }
+
+    public List<SugerenciaMatchResponse> obtenerSugerenciasDeMatcheo() {
+        try {
+            String url = donacionesServiceUrl + "/donaciones/matcheador";
+            log.info("Obteniendo sugerencias de matcheo en: {}", url);
+            List<SugerenciaMatchResponse> res = webApiCaller.getList(url, SugerenciaMatchResponse.class);
+            return res != null ? res : List.of();
+        } catch (Exception e) {
+            log.error("Error al obtener sugerencias de matcheo: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    public void seleccionarMatcheo(Long idMatcheo, Long idNecesidadRecibidora) {
+        if (idMatcheo == null || idNecesidadRecibidora == null) {
+            throw new IllegalArgumentException("Los IDs de matcheo y necesidad no pueden ser nulos");
+        }
+        String url = donacionesServiceUrl + "/donaciones/matcheador/" + idMatcheo + "/" + idNecesidadRecibidora;
+        log.info("Seleccionando necesidad {} para matcheo {} en: {}", idNecesidadRecibidora, idMatcheo, url);
+        webApiCaller.post(url, Map.of("nombre", "Administrador"), Void.class);
+    }
+
+    public List<SubcategoriaResponse> obtenerSubcategorias() {
+        try {
+            String url = donacionesServiceUrl + "/subcategorias";
+            log.info("Obteniendo todas las subcategorias en: {}", url);
+            List<SubcategoriaResponse> res = webApiCaller.getList(url, SubcategoriaResponse.class);
+            return res != null ? res : List.of();
+        } catch (Exception e) {
+            log.error("Error al obtener subcategorias: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    public List<CategoriaResponseSinSubcategoria> obtenerCategorias() {
+        try {
+            String url = donacionesServiceUrl + "/categorias?incluirSubcategorias=false";
+            log.info("Obteniendo todas las categorias en: {}", url);
+            List<CategoriaResponseSinSubcategoria> res = webApiCaller.getList(url, CategoriaResponseSinSubcategoria.class);
+            return res != null ? res : List.of();
+        } catch (Exception e) {
+            log.error("Error al obtener categorias: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    public SubcategoriaResponse crearSubcategoria(SubcategoriaRequest request) {
+        String url = donacionesServiceUrl + "/subcategorias";
+        log.info("Creando subcategoria {} en: {}", request.nombre(), url);
+        return webApiCaller.post(url, request, SubcategoriaResponse.class);
+    }
+
+    public void registrarDonacionEnDeposito(ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request) {
+        if (request == null || request.idDonante() == null) {
+            throw new IllegalArgumentException("El donante es obligatorio");
+        }
+        String url = donacionesServiceUrl + "/donaciones";
+        log.info("Registrando donacion en deposito para donante {}: {}", request.idDonante(), url);
+        webApiCaller.post(url, request, Object.class);
+    }
+
+    public void registrarDonacionEnDeposito(Long idDonante, String descripcion, String nombreItem, Double cantidad, String estadoItem) {
+        if (idDonante == null) {
+            throw new IllegalArgumentException("Debe seleccionar un donante");
+        }
+        ar.edu.utn.frba.dds.front_end_app.dto.donante.BienRequest bien = new ar.edu.utn.frba.dds.front_end_app.dto.donante.BienRequest(
+            nombreItem != null && !nombreItem.isBlank() ? nombreItem : "Bienes donados",
+            descripcion,
+            cantidad != null && cantidad > 0 ? cantidad : 1.0,
+            "Unidad",
+            null,
+            estadoItem != null && !estadoItem.isBlank() ? estadoItem : "USADO",
+            null,
+            null
+        );
+        ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request = new ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest(
+            idDonante,
+            descripcion,
+            List.of(bien)
+        );
+        registrarDonacionEnDeposito(request);
+    }
+
+    public void registrarDonacionEnDeposito(Long idDonante, String descripcion, String bienesJson) {
+        if (idDonante == null) {
+            throw new IllegalArgumentException("Debe seleccionar un donante");
+        }
+        List<ar.edu.utn.frba.dds.front_end_app.dto.donante.BienRequest> bienes = new java.util.ArrayList<>();
+        if (bienesJson != null && !bienesJson.isBlank()) {
+            try {
+                tools.jackson.databind.ObjectMapper mapper = new tools.jackson.databind.ObjectMapper();
+                bienes = mapper.readValue(bienesJson, new tools.jackson.core.type.TypeReference<List<ar.edu.utn.frba.dds.front_end_app.dto.donante.BienRequest>>() {});
+            } catch (Exception e) {
+                log.error("Error al deserializar lista de bienes: {}", e.getMessage());
+                throw new IllegalArgumentException("Formato de bienes inválido: " + e.getMessage());
+            }
+        }
+        if (bienes.isEmpty()) {
+            throw new IllegalArgumentException("Debe ingresar al menos un bien a donar");
+        }
+        ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request = new ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest(idDonante, descripcion, bienes);
+        registrarDonacionEnDeposito(request);
     }
 
     public void confirmarDonacion(Long donacionId, CambiarEstadoRequest request) {

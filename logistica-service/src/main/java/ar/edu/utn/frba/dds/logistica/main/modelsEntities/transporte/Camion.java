@@ -27,6 +27,7 @@ public class Camion {
     private String direccion;
     private Double latitud;
     private Double longitud;
+    private Long idUsuario;
 
     @Setter(AccessLevel.NONE)
     @Reference(lazy = true)

@@ -24,6 +24,7 @@ public class SecurityConfig {
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
+        .csrf(csrf -> csrf.ignoringRequestMatchers("/personaAdministradora/subcategorias"))
         .authorizeHttpRequests(auth -> auth
             // Recursos estáticos y páginas públicas
             .requestMatchers(
@@ -33,7 +34,8 @@ public class SecurityConfig {
                 "/empresas",
                 "/proyectos",
                 "/login",
-                "/registro",
+                "/403",
+                "/error",
                 "/css/**",
                 "/js/**",
                 "/images/**",
@@ -43,6 +45,7 @@ public class SecurityConfig {
             .requestMatchers("/personaAdministradora/**").hasRole("ADMINISTRADOR")
             .requestMatchers("/personaDonante/**").hasRole("DONANTE")
             .requestMatchers("/entidadBeneficiaria/**").hasRole("ENTIDAD_BENEFICIARIA")
+            .requestMatchers("/personaChofer/**").hasRole("CAMIONERO")
             // Cualquier otra ruta requiere autenticación
             .anyRequest().authenticated()
         )
@@ -61,6 +64,8 @@ public class SecurityConfig {
                 response.sendRedirect("/personaDonante/misDonaciones");
               } else if (roles.contains("ROLE_ENTIDAD_BENEFICIARIA")) {
                 response.sendRedirect("/entidadBeneficiaria/misNecesidades");
+              } else if (roles.contains("ROLE_CAMIONERO")) {
+                response.sendRedirect("/personaChofer/miRuta");
               } else {
                 response.sendRedirect("/");
               }

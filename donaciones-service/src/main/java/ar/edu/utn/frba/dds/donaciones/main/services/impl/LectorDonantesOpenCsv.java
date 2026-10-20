@@ -32,6 +32,7 @@ public class LectorDonantesOpenCsv implements LectorDonantes {
       CsvToBean<RegistroDonanteDto> csvToBean = new CsvToBeanBuilder<RegistroDonanteDto>(reader)
           .withType(RegistroDonanteDto.class) // Clase a la que mapea
           .withIgnoreLeadingWhiteSpace(true) // Ignora espacios en blanco al inicio de los campos
+          .withIgnoreEmptyLine(true)
           .build();
 
       // Retorna la lista de objetos mapeados desde el CSV

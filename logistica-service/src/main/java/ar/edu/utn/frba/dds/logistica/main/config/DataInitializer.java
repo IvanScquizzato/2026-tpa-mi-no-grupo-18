@@ -62,8 +62,8 @@ public class DataInitializer implements CommandLineRunner {
 
                 // 1. CAMIONES
                 List<Camion> camionesExistentes = camionRepository.findAll();
-                boolean existeAbc = camionesExistentes.stream().anyMatch(c -> "ABC-123".equalsIgnoreCase(c.getPatente()));
-                if (!existeAbc) {
+                Camion camionAbc = camionesExistentes.stream().filter(c -> "ABC-123".equalsIgnoreCase(c.getPatente())).findFirst().orElse(null);
+                if (camionAbc == null) {
                         System.out.println("Cargando camión ABC-123...");
                         camionService.agregarCamion(new CamionRequest(
                                         "ABC-123",
@@ -73,7 +73,12 @@ public class DataInitializer implements CommandLineRunner {
                                         "Juan Pérez",
                                         "Av. Medrano 951, CABA",
                                         -34.5985,
-                                        -58.4201));
+                                        -58.4201,
+                                        4L));
+                } else if (camionAbc.getIdUsuario() == null) {
+                        System.out.println("Asignando idUsuario 4 al camión ABC-123...");
+                        camionAbc.setIdUsuario(4L);
+                        camionRepository.guardar(camionAbc);
                 }
 
                 boolean existeDef = camionesExistentes.stream().anyMatch(c -> "DEF-456".equalsIgnoreCase(c.getPatente()));
@@ -219,6 +224,35 @@ public class DataInitializer implements CommandLineRunner {
                         System.out.println("Rutas y entregas vinculadas a los camiones.");
                 } else {
                         System.out.println("Rutas ya existentes.");
+                }
+
+                // 5. DONACIÓN LISTA PARA GENERAR RUTA CON LA API DE LA FACULTAD
+                Long idDonacionPrueba = 200L;
+                Donacion donacionPrueba = donacionRepository.findById(idDonacionPrueba).orElse(null);
+                if (donacionPrueba == null) {
+                        System.out.println("Cargando donación de prueba lista para planificar...");
+                        donacionPrueba = new Donacion(
+                                        idDonacionPrueba,
+                                        50L,
+                                        "Alimentos no perecederos",
+                                        30.0,
+                                        LocalDate.now().plusMonths(6),
+                                        25.0,
+                                        0.15,
+                                        1L,
+                                        TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
+                        donacionRepository.guardar(donacionPrueba);
+                }
+
+                EntidadBeneficiaria entidad = entidadBeneficiariaRepository.findById(1L).orElse(null);
+                if (entidad != null) {
+                        boolean yaAsignada = entidad.getDonacionesAsignadas().stream()
+                                        .anyMatch(d -> d.getId().equals(idDonacionPrueba));
+                        if (!yaAsignada) {
+                                entidad.agregarDonacionAsignada(donacionPrueba);
+                                entidadBeneficiariaRepository.guardar(entidad);
+                                System.out.println("Donación 200 asignada a " + entidad.getRazonSocial() + " lista para ser planificada.");
+                        }
                 }
 
                 System.out.println("DataInitializer completado.");

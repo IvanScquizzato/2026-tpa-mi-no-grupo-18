@@ -93,25 +93,38 @@ public class DataInitializer implements CommandLineRunner {
         "CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA"
     ));
 
-    // 4. Usuario Administrador (user: "admin", pass: "admin123")
+    // 4. Rol CAMIONERO y permisos
+    Rol rolCamionero = getOrCreateRol(TipoRol.CAMIONERO, List.of(
+        "INICIAR_VIAJE",
+        "VER_MI_RUTA"
+    ));
+
+    // 5. Usuario Administrador (user: "admin", pass: "admin1234")
     if (usuariosRepository.findByNombreDeUsuario("admin").isEmpty()) {
       Usuario admin = new Usuario(null, rolAdmin, "Administrador General", "admin", passwordEncoder.encode("admin1234"));
       usuariosRepository.save(admin);
       log.info("Usuario inicial 'admin' creado en MySQL con ID: {}", admin.getId());
     }
 
-    // 5. Usuario Donante (user: "donante_juan", pass: "1234")
+    // 6. Usuario Donante (user: "donante_juan", pass: "1234")
     if (usuariosRepository.findByNombreDeUsuario("donante_juan").isEmpty()) {
       Usuario donante = new Usuario(null, rolDonante, "Juan Perez", "donante_juan", passwordEncoder.encode("1234"));
       usuariosRepository.save(donante);
       log.info("Usuario inicial 'donante_juan' creado en MySQL con ID: {}", donante.getId());
     }
 
-    // 6. Usuario Entidad Beneficiaria (user: "comedor_sol", pass: "1234")
+    // 7. Usuario Entidad Beneficiaria (user: "comedor_sol", pass: "1234")
     if (usuariosRepository.findByNombreDeUsuario("comedor_sol").isEmpty()) {
       Usuario beneficiaria = new Usuario(null, rolBeneficiaria, "Comedor El Sol", "comedor_sol", passwordEncoder.encode("1234"));
       usuariosRepository.save(beneficiaria);
       log.info("Usuario inicial 'comedor_sol' creado en MySQL con ID: {}", beneficiaria.getId());
+    }
+
+    // 8. Usuario Chofer (user: "chofer_juan", pass: "1234")
+    if (usuariosRepository.findByNombreDeUsuario("chofer_juan").isEmpty()) {
+      Usuario chofer = new Usuario(null, rolCamionero, "Juan Chofer", "chofer_juan", passwordEncoder.encode("1234"));
+      usuariosRepository.save(chofer);
+      log.info("Usuario inicial 'chofer_juan' creado en MySQL con ID: {}", chofer.getId());
     }
   }
 

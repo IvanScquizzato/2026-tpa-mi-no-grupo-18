@@ -1,8 +1,13 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.HumanoCreateRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.JuridicoCreateRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.MedioDeContactoCreateDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.RegistroDonanteAdminForm;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,11 +54,63 @@ public class DonanteApiService {
         }
     }
 
-    public DonanteDto crearDonante(ar.edu.utn.frba.dds.front_end_app.dto.HumanoCreateRequest request) {
+    public DonanteDto crearDonante(Object request) {
         String url = donacionesServiceUrl + "/donantes";
         log.info("Creando donante en donaciones-service: {}", url);
 
         return webApiCaller.post(url, request, DonanteDto.class);
+    }
+
+    public DonanteDto registrarDesdeFormulario(RegistroDonanteAdminForm form) {
+        return registrarDesdeFormulario(form, null);
+    }
+
+    public DonanteDto registrarDesdeFormulario(RegistroDonanteAdminForm form, Long idUsuarioAuth) {
+        if (form == null) {
+            throw new IllegalArgumentException("El formulario no puede ser nulo");
+        }
+        if (form.nombreRazonSocial() == null || form.nombreRazonSocial().isBlank()) {
+            throw new IllegalArgumentException("El nombre o razón social es obligatorio");
+        }
+        if (form.numeroDocumento() == null || form.numeroDocumento().isBlank()) {
+            throw new IllegalArgumentException("El número de documento es obligatorio");
+        }
+
+        List<MedioDeContactoCreateDto> contactos = new ArrayList<>();
+        if (form.emailDonante() != null && !form.emailDonante().isBlank()) {
+            contactos.add(new MedioDeContactoCreateDto("EMAIL", form.emailDonante().trim(), true));
+        }
+        if (form.telefonoDonante() != null && !form.telefonoDonante().isBlank()) {
+            contactos.add(new MedioDeContactoCreateDto("TELEFONO", form.telefonoDonante().trim(), false));
+        }
+
+        if ("juridica".equalsIgnoreCase(form.tipoPersona())) {
+            JuridicoCreateRequest request = new JuridicoCreateRequest(
+                form.nombreRazonSocial().trim(),
+                "EMPRESA",
+                "General",
+                contactos,
+                List.of()
+            );
+            return crearDonante(request);
+        } else {
+            String[] partes = form.nombreRazonSocial().trim().split("\\s+", 2);
+            String nombre = partes[0];
+            String apellido = partes.length > 1 ? partes[1] : "";
+
+            HumanoCreateRequest request = new HumanoCreateRequest(
+                nombre,
+                apellido,
+                null,
+                null,
+                form.numeroDocumento().trim(),
+                null,
+                null,
+                idUsuarioAuth,
+                contactos
+            );
+            return crearDonante(request);
+        }
     }
 
     public DonanteDto obtenerPorIdUsuarioAuth(Long idUsuarioAuth) {
@@ -81,5 +138,11 @@ public class DonanteApiService {
         String url = donacionesServiceUrl + "/donantes/" + id + "/alta";
         log.info("Dando de alta donante en donaciones-service: {}", url);
         webApiCaller.patch(url, Void.class);
+    }
+
+    public List<DonanteDto> importarDonantesCsv(org.springframework.web.multipart.MultipartFile file) {
+        String url = donacionesServiceUrl + "/donantes/importar";
+        log.info("Importando donantes vía OpenCSV en donaciones-service: {}", url);
+        return webApiCaller.postMultipartList(url, "file", file.getResource(), DonanteDto.class);
     }
 }

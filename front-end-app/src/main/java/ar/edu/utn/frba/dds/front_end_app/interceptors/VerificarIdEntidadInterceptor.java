@@ -20,8 +20,16 @@ public class VerificarIdEntidadInterceptor implements HandlerInterceptor {
     HttpSession session = request.getSession();
 
     Object entidadId = session.getAttribute("idEntidad");
-    if (entidadId == null){
-      session.setAttribute("idEntidad",entidadBeneficiariaService.getEntidadIdByUsuarioId(Long.parseLong( session.getAttribute("idUsuarioAuth").toString())));
+    if (entidadId == null && session.getAttribute("idUsuarioAuth") != null) {
+      try {
+        Long usuarioId = Long.parseLong(session.getAttribute("idUsuarioAuth").toString());
+        Long entId = entidadBeneficiariaService.getEntidadIdByUsuarioId(usuarioId);
+        if (entId != null) {
+          session.setAttribute("idEntidad", entId);
+        }
+      } catch (Exception e) {
+        // En caso de que no tenga entidad asociada aún
+      }
     }
     return true;
   }

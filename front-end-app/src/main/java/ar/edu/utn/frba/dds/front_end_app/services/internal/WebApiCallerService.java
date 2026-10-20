@@ -113,6 +113,27 @@ public class WebApiCallerService {
   }
 
   /**
+   * Ejecuta una llamada HTTP POST multipart enviando un archivo
+   */
+  public <T> java.util.List<T> postMultipartList(String url, String paramName, org.springframework.core.io.Resource resource, Class<T> responseType) {
+    org.springframework.util.MultiValueMap<String, Object> body = new org.springframework.util.LinkedMultiValueMap<>();
+    body.add(paramName, resource);
+
+    return executeWithTokenRetry(accessToken ->
+        webClient
+            .post()
+            .uri(url)
+            .header("Authorization", "Bearer " + accessToken)
+            .contentType(org.springframework.http.MediaType.MULTIPART_FORM_DATA)
+            .body(org.springframework.web.reactive.function.BodyInserters.fromMultipartData(body))
+            .retrieve()
+            .bodyToFlux(responseType)
+            .collectList()
+            .block()
+    );
+  }
+
+  /**
    * Ejecuta una llamada HTTP PUT
    */
   public <T> T put(String url, Object body, Class<T> responseType) {

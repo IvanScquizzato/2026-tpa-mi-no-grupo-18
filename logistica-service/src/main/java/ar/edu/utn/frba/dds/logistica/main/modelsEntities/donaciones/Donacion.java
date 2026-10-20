@@ -28,7 +28,8 @@ public class Donacion {
     public Boolean puedeCambiarDeEstado(TipoDeEstadoDonacion nuevoEstado) {
         return switch (this.estado) {
             case PENDIENTE_DE_PESAJE -> nuevoEstado == TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR;
-            case LISTA_PARA_PLANIFICAR -> nuevoEstado == TipoDeEstadoDonacion.EN_PLANIFICACION;
+            case LISTA_PARA_PLANIFICAR -> nuevoEstado == TipoDeEstadoDonacion.EN_PLANIFICACION
+                    || nuevoEstado == TipoDeEstadoDonacion.ASIGNADA_A_RUTA;
             case EN_PLANIFICACION -> nuevoEstado == TipoDeEstadoDonacion.ASIGNADA_A_RUTA
                     || nuevoEstado == TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR;
             case ASIGNADA_A_RUTA -> nuevoEstado == TipoDeEstadoDonacion.ENTREGADA

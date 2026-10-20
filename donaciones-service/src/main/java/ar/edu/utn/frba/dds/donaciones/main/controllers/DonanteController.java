@@ -18,10 +18,15 @@ public class DonanteController {
 
   private final DonanteService donanteService;
   private final IncentivosClient incentivosClient;
+  private final ar.edu.utn.frba.dds.donaciones.main.services.impl.ImportadorDonantesService importadorDonantesService;
 
-  public DonanteController(DonanteService donanteService, IncentivosClient incentivosClient) {
+  public DonanteController(
+      DonanteService donanteService,
+      IncentivosClient incentivosClient,
+      ar.edu.utn.frba.dds.donaciones.main.services.impl.ImportadorDonantesService importadorDonantesService) {
     this.incentivosClient = incentivosClient;
     this.donanteService = donanteService;
+    this.importadorDonantesService = importadorDonantesService;
   }
 
   @GetMapping
@@ -83,6 +88,12 @@ public class DonanteController {
   public DonanteResponse actualizarDonante(@PathVariable Long id ,@RequestBody DonanteUpdateRequest donante){
     //TODO
     return null;
+  }
+
+  @PostMapping("/importar")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('REGISTRAR_DONANTE')")
+  public List<DonanteResponse> importarDonantesCsv(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+    return this.importadorDonantesService.importarYPersistir(file);
   }
 
 }

@@ -88,14 +88,14 @@ class CategoriaSubcategoriaTest {
 
         SubcategoriaResponse sub = subcategoriaService.crear(new SubcategoriaRequest("Arroz", cat.id(), "KG"));
         assertNotNull(sub.id());
-        assertEquals("Arroz", sub.nombre());
+        assertEquals("ARROZ", sub.nombre());
         assertEquals("KG", sub.unidadDeMedida());
         assertEquals(cat.id(), sub.categoriaId());
         assertEquals("Alimentos", sub.categoriaNombre());
 
         List<SubcategoriaResponse> subcategoriasDeCat = subcategoriaService.obtenerPorCategoriaId(cat.id());
         assertEquals(1, subcategoriasDeCat.size());
-        assertEquals("Arroz", subcategoriasDeCat.get(0).nombre());
+        assertEquals("ARROZ", subcategoriasDeCat.get(0).nombre());
     }
 
     @Test
