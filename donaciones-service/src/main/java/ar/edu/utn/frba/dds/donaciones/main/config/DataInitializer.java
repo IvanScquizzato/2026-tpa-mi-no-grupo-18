@@ -6,7 +6,6 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.HumanoCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.JuridicoCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadRequest;
@@ -108,7 +107,7 @@ public class DataInitializer {
             if (donanteService.obtenerTodos().isEmpty()) {
                 List<MedioDeContactoDTO> contactosJuan = new ArrayList<>();
                 contactosJuan.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "juan.perez@example.com"));
-                idDonanteJuan = donanteService.agregarDonante(new HumanoCreateRequest("Juan", "Perez", LocalDate.of(1990, 5, 15), "Masculino", "12345678", contactosJuan)).id();
+                idDonanteJuan = donanteService.agregarDonante(new HumanoCreateRequest("Juan", "Perez", LocalDate.of(1990, 5, 15), "Masculino", "12345678", null, null, 2L, contactosJuan)).id();
 
                 List<MedioDeContactoDTO> contactosUtn = new ArrayList<>();
                 contactosUtn.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "1144556677"));

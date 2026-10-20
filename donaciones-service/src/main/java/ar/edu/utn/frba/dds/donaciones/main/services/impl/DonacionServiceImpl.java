@@ -5,7 +5,6 @@ import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaSimpleResponse;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
@@ -31,10 +30,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.matcheadorDonaciones.M
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Foto;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;

@@ -52,22 +52,22 @@ public class NotificacionEventListener {
             case EventsTypeEnum.CATEGORIA_COMPLETADA:
             case EventsTypeEnum.MISION_COMPLETADA:
                 String message = (request.eventsTypeEnum() == EventsTypeEnum.MISION_COMPLETADA) ? "misión" : "categoría";
-                notificacionService.enviarNotificacionGeneral(null,null,request.name(), mapContactsMethod(request.contacts()), "Felicitaciones, " + request.name() + ", por haber completado la " + message);
+                notificacionService.enviarNotificacionGeneral(request.name(), mapContactsMethod(request.contacts()), "Felicitaciones, " + request.name() + ", por haber completado la " + message);
                 break;
             case EventsTypeEnum.INACTIVIDAD:
-                notificacionService.notificarInactividad(null,null,request.name(), mapContactsMethod(request.contacts()));
+                notificacionService.notificarInactividad(request.name(), mapContactsMethod(request.contacts()));
                 break;
             case EventsTypeEnum.ASIGNACION_ENTIDAD:
                 notificacionService.notificarAsignacionEntidad(
-                    null,request.name(), mapContactsMethod(request.contacts()), request.donationDetail());
+                    request.name(), mapContactsMethod(request.contacts()), request.donationDetail());
                 break;
             case EventsTypeEnum.ASIGNACION_DONANTE:
                 notificacionService.notificarAsignacionDonante(
-                    null,null,request.name(), mapContactsMethod(request.contacts()), request.donationDetail(), request.entityName());
+                    request.name(), mapContactsMethod(request.contacts()), request.donationDetail(), request.entityName());
                 break;
             case EventsTypeEnum.GENERAL:
                 notificacionService.enviarNotificacionGeneral(
-                    null,null,request.name(), mapContactsMethod(request.contacts()), request.message());
+                    request.name(), mapContactsMethod(request.contacts()), request.message());
                 break;
             default:
                 log.warn("Tipo de evento desconocido: {}", request.eventsTypeEnum());

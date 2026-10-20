@@ -3,14 +3,11 @@ package ar.edu.utn.frba.dds.notificacion.main.services;
 import ar.edu.utn.frba.dds.common.messaging.EventsTypeEnum;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.Notificador;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.Destinatario;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.estadosNotificacion.TipoDeEstado;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.gestorNotificacion.GestorNotificaciones;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.MedioDeContacto;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.TipoDeContacto;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Notificacion;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.PlantillaCanal;
-import ar.edu.utn.frba.dds.notificacion.main.repositories.DestinatarioRepository;
 import ar.edu.utn.frba.dds.notificacion.main.repositories.NotificacionRepository;
 import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,17 +31,12 @@ public class NotificacionServiceImpl implements NotificacionService {
     private NotificacionRepository repository;
 
     @Autowired
-    private DestinatarioRepository destinatarioRepository;
-
-    @Autowired
     private Environment env;
 
-
     @Override
-    public void notificarInactividad(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombreDestinatario, List<MedioDeContactoDto> contactos) {
+    public void notificarInactividad(String nombreDestinatario, List<MedioDeContactoDto> contactos) {
         try {
-            TipoDestinatario tipo = tipoDestinatario != null ? tipoDestinatario : TipoDestinatario.PERSONA_FISICA;
-            Notificacion notificacion = crearNotificacionBase( nombreDestinatario, contactos);
+            Notificacion notificacion = crearNotificacionBase(nombreDestinatario, contactos);
             notificacion.setMensaje("Hola " + nombreDestinatario + ", hace tiempo que no sabemos de vos. ¡Incentivate a realizar una nueva donación!");
             enviar(notificacion);
         } catch (Exception e) {
@@ -52,9 +44,8 @@ public class NotificacionServiceImpl implements NotificacionService {
         }
     }
 
-
     @Override
-    public void notificarAsignacionEntidad(Long idDestinatarioOrigen, String nombreEntidad, List<MedioDeContactoDto> contactos, String detalleDonacion) {
+    public void notificarAsignacionEntidad(String nombreEntidad, List<MedioDeContactoDto> contactos, String detalleDonacion) {
         try {
             Notificacion notificacion = crearNotificacionBase(nombreEntidad, contactos);
 
@@ -70,11 +61,9 @@ public class NotificacionServiceImpl implements NotificacionService {
         }
     }
 
-
     @Override
-    public void notificarAsignacionDonante(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombreDonante, List<MedioDeContactoDto> contactosDonante, String detalleDonacion, String nombreEntidad) {
+    public void notificarAsignacionDonante(String nombreDonante, List<MedioDeContactoDto> contactosDonante, String detalleDonacion, String nombreEntidad) {
         try {
-            TipoDestinatario tipo = tipoDestinatario != null ? tipoDestinatario : TipoDestinatario.PERSONA_FISICA;
             Notificacion notificacion = crearNotificacionBase(nombreDonante, contactosDonante);
 
             PlantillaCanal plantilla = notificacion.getPlantillaCanal();
@@ -90,18 +79,15 @@ public class NotificacionServiceImpl implements NotificacionService {
     }
 
     @Override
-    public void enviarNotificacionGeneral(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombreDestinatario, List<MedioDeContactoDto> contactos, String mensaje) {
+    public void enviarNotificacionGeneral(String nombreDestinatario, List<MedioDeContactoDto> contactos, String mensaje) {
         try {
-            //Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, tipoDestinatario, nombreDestinatario, contactos);
             Notificacion notificacion = crearNotificacionBase(nombreDestinatario, contactos);
-
             notificacion.setMensaje(mensaje);
             enviar(notificacion);
         } catch (Exception e) {
             System.err.println("Error en enviarNotificacionGeneral: " + e.getMessage());
         }
     }
-
 
     @Override
     public void notifyTruckRoute(String name, List<MedioDeContactoDto> contacts, EventsTypeEnum routeStatus) {

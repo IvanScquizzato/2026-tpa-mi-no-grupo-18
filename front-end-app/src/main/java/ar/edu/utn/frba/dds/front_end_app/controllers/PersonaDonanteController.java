@@ -19,12 +19,12 @@ import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.Entid
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper.IncentivosMapper;
-import jakarta.servlet.http.HttpSession;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,6 +45,8 @@ import java.util.stream.Collectors;
 @Controller
 public class PersonaDonanteController {
 
+  private static final Logger log = LoggerFactory.getLogger(PersonaDonanteController.class);
+
   public static final List<String> UNIDADES_MEDIDA =
       List.of("unid", "kg", "g", "L", "mL", "cajas", "bultos", "m", "m2");
 
@@ -52,16 +54,47 @@ public class PersonaDonanteController {
   private final DonacionApiService donacionApiService;
   private final IncentivosApiService incentivosApiService;
   private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
+  private final DonanteApiService donanteApiService;
+
+  @Autowired
+  public PersonaDonanteController(
+      IdentidadService identidadService,
+      DonacionApiService donacionApiService,
+      IncentivosApiService incentivosApiService,
+      EntidadBeneficiariaApiService entidadBeneficiariaApiService,
+      DonanteApiService donanteApiService) {
+    this.identidadService = identidadService;
+    this.donacionApiService = donacionApiService;
+    this.incentivosApiService = incentivosApiService;
+    this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
+    this.donanteApiService = donanteApiService;
+  }
 
   public PersonaDonanteController(
       IdentidadService identidadService,
       DonacionApiService donacionApiService,
       IncentivosApiService incentivosApiService,
       EntidadBeneficiariaApiService entidadBeneficiariaApiService) {
-    this.identidadService = identidadService;
-    this.donacionApiService = donacionApiService;
-    this.incentivosApiService = incentivosApiService;
-    this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
+    this(identidadService, donacionApiService, incentivosApiService, entidadBeneficiariaApiService, null);
+  }
+
+  private Long resolverDonanteId(HttpSession session) {
+    if (session != null && session.getAttribute("donanteId") == null && donanteApiService != null) {
+      Object rawIdUsuarioAuth = session.getAttribute("idUsuarioAuth");
+      if (rawIdUsuarioAuth != null) {
+        Long idUsuarioAuth = Long.valueOf(rawIdUsuarioAuth.toString());
+        try {
+          DonanteDto donante = donanteApiService.obtenerPorIdUsuarioAuth(idUsuarioAuth);
+          if (donante != null && donante.id() != null) {
+            session.setAttribute("donanteId", donante.id());
+            return donante.id();
+          }
+        } catch (Exception e) {
+          log.error("Error al obtener donante por idUsuarioAuth {}: {}", idUsuarioAuth, e.getMessage());
+        }
+      }
+    }
+    return identidadService.donanteIdActual(session);
   }
 
   @ModelAttribute("esInvitado")
@@ -76,7 +109,7 @@ public class PersonaDonanteController {
 
   @GetMapping("/misDonaciones")
   public String misDonaciones(Model model, HttpSession session) {
-    Long donanteId = identidadService.donanteIdActual(session);
+    Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
       return "redirect:/login";
     }
@@ -135,7 +168,7 @@ public class PersonaDonanteController {
     model.addAttribute("errorCarga", errorCargaEntidades);
     model.addAttribute("unidadesMedida", UNIDADES_MEDIDA);
 
-    Long donanteId = identidadService.donanteIdActual(session);
+    Long donanteId = resolverDonanteId(session);
     boolean mostrarConteo = donanteId != null;
     Long cantidadEntidadesAyudadas = null;
     boolean errorConteo = false;
@@ -160,7 +193,7 @@ public class PersonaDonanteController {
   }
   @GetMapping("/incentivos")
   public String incentivos(Model model, HttpSession session) {
-    Long donanteId = identidadService.donanteIdActual(session);
+    Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
       return "redirect:/login";
     }
@@ -261,7 +294,7 @@ public class PersonaDonanteController {
       @RequestParam(required = false, name = "bienesUnidad") List<String> bienesUnidad,
       @RequestParam(required = false, name = "bienesSubcategoriaId") List<Long> bienesSubcategoriaId,
       RedirectAttributes redirect) {
-    Long donanteId = identidadService.donanteIdActual(session);
+    Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
       return "redirect:/login";
     }

@@ -23,7 +23,7 @@ public class EntidadBeneficiariaController {
     }
 
   @GetMapping
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_ENTIDADES_BENEFICIARIAS')")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_ENTIDADES_BENEFICIARIAS') or hasAnyRole('DONANTE')")
   public List<EntidadBeneficiariaResponse> obtenerTodasLasEntidadesBeneficiarias(
       @RequestParam(required = false) String busqueda,
       @RequestParam(required = false) String nombre,

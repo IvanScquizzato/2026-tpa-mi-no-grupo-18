@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import io.jsonwebtoken.Claims;
 import org.springframework.stereotype.Component;
 
-@Component
+@Component("donacionesJwtUtil")
 public class JwtUtil {
   public static final String CLAIM_ROL = "rol";
   public static final String CLAIM_PERMISOS = "permisos";

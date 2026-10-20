@@ -50,6 +50,8 @@ public class DonacionController {
   }
 
   @GetMapping("/donante/{idDonante}/entidades-ayudadas-este-mes")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_DONACIONES')" +
+      "or @validadorDeAutorizacion.puedeVerDonacionesDeDonante(#idDonante, authentication)")
   public EntidadesAyudadasResponse contarEntidadesAyudadasEsteMes(@PathVariable Long idDonante) {
     return donacionService.contarEntidadesAyudadasEsteMes(idDonante);
   }
@@ -64,7 +66,7 @@ public class DonacionController {
   @PatchMapping("/{id}/estado")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('CAMBIAR_ESTADO_DONACION')" +
       "or @validadorDeAutorizacion.puedeActualizarDonacion(#request, #idDonacion, authentication)")
-  public DonacionResponse actualizarEstadoDonacion(@PathVariable Long idDonacion, @RequestBody CambiarEstadoRequest request) {
+  public DonacionResponse actualizarEstadoDonacion(@PathVariable("id") Long idDonacion, @RequestBody CambiarEstadoRequest request) {
     return this.donacionService.actualizarEstado(idDonacion, request);
   }
 
