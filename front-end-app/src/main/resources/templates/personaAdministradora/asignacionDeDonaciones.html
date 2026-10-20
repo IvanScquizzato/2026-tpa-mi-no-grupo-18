@@ -1,12 +1,11 @@
 <html th:replace="~{layout/basePersonaAdministradora :: html}">
 <main th:fragment="contenido" class="seccionPrincipal">
 
-
   <!-- Migas de pan -->
   <nav class="migasPan" aria-label="Ruta de navegación">
     <a href="/acceso/main">Inicio</a>
     <i class="fas fa-chevron-right" aria-hidden="true"></i>
-    <a href="asignacionDeDonaciones.html">Donaciones</a>
+    <a href="/personaAdministradora/asignacionDeDonaciones">Donaciones</a>
     <i class="fas fa-chevron-right" aria-hidden="true"></i>
     <span class="migaActual" aria-current="page">Asignación de donaciones</span>
   </nav>
@@ -16,29 +15,29 @@
     <p class="subtituloVista">Gestioná el inventario actual, marcá ítems vencidos y asigná donaciones pendientes a entidades beneficiarias.</p>
   </div>
 
-  <!-- ============ BARRA DE FILTROS ============ -->
-  <form class="barraFiltrosDonaciones" aria-label="Filtros de donaciones">
-    <div class="grupoFiltro">
-      <label class="visualmenteOculto" for="filtroCategoria">Categoría</label>
-      <div class="cajaSelector">
-        <select id="filtroCategoria" name="categoria" class="selectorFiltro">
-          <option value="" selected>Categoría</option>
-          <option value="alimentos">Alimentos</option>
-          <option value="ropa">Ropa</option>
-          <option value="mobiliario">Mobiliario</option>
-        </select>
-        <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
-      </div>
-    </div>
+  <!-- Alertas de estado -->
+  <div th:if="${exito}" class="alertaFormulario alertaExito" role="status">
+    <i class="fas fa-circle-check" aria-hidden="true"></i>
+    <span th:text="${exito}">Operación realizada con éxito.</span>
+  </div>
+  <div th:if="${error}" class="alertaFormulario alertaError" role="alert">
+    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+    <span th:text="${error}">Ocurrió un error.</span>
+  </div>
 
+  <!-- ============ BARRA DE FILTROS ============ -->
+  <form class="barraFiltrosDonaciones" th:action="@{/personaAdministradora/asignacionDeDonaciones}" method="GET" aria-label="Filtros de donaciones">
     <div class="grupoFiltro">
       <label class="visualmenteOculto" for="filtroEstado">Estado</label>
       <div class="cajaSelector">
-        <select id="filtroEstado" name="estado" class="selectorFiltro">
-          <option value="" selected>Estado</option>
-          <option value="pendiente">Pendiente de Asignación</option>
-          <option value="vencido">Vencido</option>
-          <option value="entregada">Entregada</option>
+        <select id="filtroEstado" name="estado" class="selectorFiltro" onchange="this.form.submit()">
+          <option value="todos" th:selected="${paramEstado == null or paramEstado == 'todos'}">Todos los estados</option>
+          <option value="DEPOSITO" th:selected="${paramEstado == 'DEPOSITO'}">En Depósito</option>
+          <option value="ASIGNACION_REALIZADA" th:selected="${paramEstado == 'ASIGNACION_REALIZADA'}">Asignación Realizada</option>
+          <option value="LISTA_PARA_ENTREGAR" th:selected="${paramEstado == 'LISTA_PARA_ENTREGAR'}">Lista para entregar</option>
+          <option value="EN_TRASLADO" th:selected="${paramEstado == 'EN_TRASLADO'}">En Traslado</option>
+          <option value="ENTREGADA" th:selected="${paramEstado == 'ENTREGADA'}">Entregada</option>
+          <option value="VENCIDO" th:selected="${paramEstado == 'VENCIDO'}">Vencido</option>
         </select>
         <i class="fas fa-chevron-down iconoSelector" aria-hidden="true"></i>
       </div>
@@ -47,215 +46,140 @@
     <div class="cajaBusquedaDonacion">
       <i class="fas fa-magnifying-glass iconoBusqueda" aria-hidden="true"></i>
       <label class="visualmenteOculto" for="campoBuscarDonacion">Buscar donación</label>
-      <input type="search" id="campoBuscarDonacion" name="buscar" class="campoBusqueda" placeholder="Buscar por donante o ID..." autocomplete="off">
+      <input type="search" id="campoBuscarDonacion" name="buscar" th:value="${paramBuscar}" class="campoBusqueda" placeholder="Buscar por ID o descripción..." autocomplete="off">
     </div>
   </form>
 
   <!-- ============ LISTADO DE DONACIONES ============ -->
   <section class="contenedorListaDonaciones" aria-label="Lista de donaciones en depósito">
-    <ul class="listaDonaciones">
-
-      <!-- Tarjeta 1: Vencida -->
-      <li>
-        <article class="tarjetaDonacion">
-          <div class="contenedorImagenDonacion" aria-hidden="true">
-            <i class="fas fa-image"></i>
-          </div>
-          
-          <div class="cuerpoTarjeta">
-            <div class="encabezadoTarjeta">
-              <h2 class="tituloDonacion">Donación #112</h2>
-              <span class="estadoDonacion estadoVencido">Vencido</span>
-            </div>
-            
-            <p class="datosDonanteTarjeta"><i class="fas fa-user" aria-hidden="true"></i> Juan Perez</p>
-            
-            <div class="detalleItemTarjeta">
-              <span><strong>Ítem:</strong> 10 mermeladas</span>
-              <span class="separadorDetalle">•</span>
-              <span><strong>Fecha:</strong> 10/10/2025</span>
-            </div>
-          </div>
-
-          <div class="accionesTarjeta">
-            <button type="button" class="botonSecundarioAccion" aria-label="Editar Donación #112">Editar</button>
-            <button type="button" class="botonPeligroAccion" aria-label="Eliminar Donación #112">Eliminar</button>
-          </div>
-        </article>
-      </li>
-
-      <!-- Tarjeta 2: Pendiente de Asignación -->
-      <li>
-        <article class="tarjetaDonacion">
-          <div class="contenedorImagenDonacion" aria-hidden="true">
-            <i class="fas fa-image"></i>
-          </div>
-          
-          <div class="cuerpoTarjeta">
-            <div class="encabezadoTarjeta">
-              <h2 class="tituloDonacion">Donación #110</h2>
-              <span class="estadoDonacion estadoPendiente">Pendiente de Asignación</span>
-            </div>
-            
-            <p class="datosDonanteTarjeta"><i class="fas fa-user" aria-hidden="true"></i> Carlos Perez</p>
-            
-            <div class="detalleItemTarjeta">
-              <span><strong>Bienes:</strong> 5 sillas</span>
-              <span class="separadorDetalle">•</span>
-              <span><strong>Fecha:</strong> 05/04/2023</span>
-            </div>
-          </div>
-
-          <div class="accionesTarjeta">
-            <!-- Dispara el modal por CSS puro -->
-            <a href="#modalAsignarDonacion" class="botonPrimario" aria-haspopup="dialog">Seleccionar Beneficiario</a>
-          </div>
-        </article>
-      </li>
-
-      <!-- Tarjeta 3: Entregada -->
-      <li>
-        <article class="tarjetaDonacion">
-          <div class="contenedorImagenDonacion" aria-hidden="true">
-            <i class="fas fa-image"></i>
-          </div>
-          
-          <div class="cuerpoTarjeta">
-            <div class="encabezadoTarjeta">
-              <h2 class="tituloDonacion">Donación #115</h2>
-              <span class="estadoDonacion estadoEntregada">Entregada</span>
-            </div>
-            
-            <p class="datosDonanteTarjeta"><i class="fas fa-user" aria-hidden="true"></i> Carlos Perez</p>
-            
-            <div class="detalleItemTarjeta">
-              <span><strong>Ítem:</strong> 1 mesa</span>
-              <span class="separadorDetalle">•</span>
-              <span><strong>Fecha:</strong> 05/04/2023</span>
-            </div>
-          </div>
-
-          <div class="accionesTarjeta">
-            <!-- Sin acciones para Entregada en el wireframe -->
-          </div>
-        </article>
-      </li>
-
-    </ul>
-
-    <!-- ============ PAGINACIÓN ============ -->
-    <div class="barraPaginacion">
-      <nav aria-label="Paginación de donaciones">
-        <ul class="listaPaginacion">
-          <li>
-            <a href="#" class="enlacePagina" aria-label="Página anterior">
-              <i class="fas fa-chevron-left" aria-hidden="true"></i>
-              <span class="etiquetaPagina">Anterior</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" class="enlacePagina" aria-label="Página siguiente">
-              <span class="etiquetaPagina">Siguiente</span>
-              <i class="fas fa-chevron-right" aria-hidden="true"></i>
-            </a>
-          </li>
-        </ul>
-      </nav>
+    <div th:if="${donaciones == null or #lists.isEmpty(donaciones)}" style="text-align: center; padding: 48px; color: var(--colorTextoMedio);">
+      <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 16px; opacity: 0.5;"></i>
+      <p>No se encontraron donaciones con los filtros seleccionados.</p>
     </div>
+
+    <ul class="listaDonaciones" th:if="${donaciones != null and !#lists.isEmpty(donaciones)}">
+      <li th:each="donacion : ${donaciones}">
+        <article class="tarjetaDonacion">
+          <div class="contenedorImagenDonacion" aria-hidden="true">
+            <i class="fas fa-box"></i>
+          </div>
+          
+          <div class="cuerpoTarjeta">
+            <div class="encabezadoTarjeta">
+              <h2 class="tituloDonacion" th:text="'Donación #' + ${donacion.id}">Donación #110</h2>
+              <span th:if="${#strings.toString(donacion.estado) == 'VENCIDO'}" class="estadoDonacion estadoVencido">Vencido</span>
+              <span th:if="${#strings.toString(donacion.estado) == 'ENTREGADA'}" class="estadoDonacion estadoEntregada">Entregada</span>
+              <span th:if="${#strings.toString(donacion.estado) == 'DEPOSITO'}" class="estadoDonacion estadoPendiente">En Depósito</span>
+              <span th:if="${#strings.toString(donacion.estado) != 'VENCIDO' and #strings.toString(donacion.estado) != 'ENTREGADA' and #strings.toString(donacion.estado) != 'DEPOSITO'}" class="estadoDonacion estadoPendiente" th:text="${donacion.estado}">Pendiente</span>
+            </div>
+            
+            <p class="datosDonanteTarjeta">
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              <span th:text="${donacion.subcategoria != null ? donacion.subcategoria.nombre : (donacion.descripcionGeneral != null ? donacion.descripcionGeneral : 'Donación general')}">General</span>
+            </p>
+            
+            <div class="detalleItemTarjeta">
+              <span th:if="${donacion.bienes != null and !donacion.bienes.isEmpty()}">
+                <strong>Bienes:</strong>
+                <span th:each="bien, iterStat : ${donacion.bienes}" th:text="(${iterStat.first ? '' : ', '} + (${bien.cantidad != null ? bien.cantidad + ' ' : ''}) + ${bien.nombre})">5 sillas</span>
+              </span>
+              <span th:if="${donacion.bienes == null or donacion.bienes.isEmpty()}">
+                <strong>Cantidad:</strong> <span th:text="${donacion.cantidadDonada != null ? donacion.cantidadDonada : 1}">1</span>
+              </span>
+              <span class="separadorDetalle">•</span>
+              <span><strong>Fecha:</strong> <span th:text="${donacion.ultimaActualizacion != null ? donacion.ultimaActualizacion : 'Hoy'}">05/04/2026</span></span>
+            </div>
+          </div>
+
+          <div class="accionesTarjeta">
+            <!-- Botón vencer si está en depósito -->
+            <form th:if="${#strings.toString(donacion.estado) == 'DEPOSITO'}" th:action="@{/personaAdministradora/donaciones/{id}/vencer(id=${donacion.id})}" method="POST" style="display:inline;">
+              <button type="submit" class="botonPeligroAccion" onclick="return confirm('¿Confirmás marcar la donación como vencida?');">Marcar Vencida</button>
+            </form>
+
+            <!-- Botón seleccionar beneficiario si está en depósito -->
+            <a th:if="${#strings.toString(donacion.estado) == 'DEPOSITO'}" th:href="'#modalMatch-' + ${donacion.id}" class="botonPrimario" aria-haspopup="dialog">Seleccionar Beneficiario</a>
+          </div>
+        </article>
+      </li>
+    </ul>
   </section>
 
-  <!-- ====================== MODAL: ASIGNAR DONACIÓN ====================== -->
-  <div class="capaModal" id="modalAsignarDonacion" role="dialog" aria-modal="true" aria-labelledby="tituloModalAsignar">
+  <!-- ====================== MODALES: ASIGNAR DONACIÓN ====================== -->
+  <div th:each="donacion : ${donaciones}" th:if="${donaciones != null and #strings.toString(donacion.estado) == 'DEPOSITO'}" class="capaModal" th:id="'modalMatch-' + ${donacion.id}" role="dialog" aria-modal="true">
     <a href="#" class="fondoModal" aria-label="Cerrar el modal" tabindex="-1"></a>
 
     <div class="contenidoModal">
       <header class="cabeceraModal">
-        <h2 class="tituloModal" id="tituloModalAsignar">Seleccionar Beneficiario</h2>
+        <h2 class="tituloModal">Seleccionar Beneficiario</h2>
         <a href="#" class="botonCerrarModal" aria-label="Cerrar modal">
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </a>
       </header>
 
-      <form class="formularioAsignacion" action="#" method="POST">
-        <div class="cuerpoModal">
-          
-          <!-- Resumen de la donación seleccionada -->
+      <th:block th:with="matcheoEncontrado=${matcheos != null ? matcheos.?[idDonacion == #root.donacion.id] : null}">
+        <div th:if="${matcheoEncontrado == null or #lists.isEmpty(matcheoEncontrado)}" class="cuerpoModal">
           <div class="resumenDonacionModal">
             <div class="filaResumen">
               <span class="etiquetaResumen">Donación:</span>
-              <span class="valorResumen">#110</span>
-              <span class="separadorResumen">|</span>
-              <span class="valorResumen">Carlos Perez</span>
-            </div>
-            <div class="filaResumen">
-              <span class="etiquetaResumen">Bienes:</span>
-              <span class="valorResumen">5 sillas</span>
+              <span class="valorResumen" th:text="'#' + ${donacion.id}">#110</span>
             </div>
           </div>
-
-          <h3 class="subtituloModal">Selección basada en el algoritmo</h3>
-
-          <!-- Opciones de entidades -->
-          <fieldset class="grupoOpcionesBeneficiario">
-            <legend class="visualmenteOculto">Entidades sugeridas por el algoritmo</legend>
-            
-            <!-- Opción 1 -->
-            <label class="opcionBeneficiario" for="entidad1">
-              <div class="contenedorRadio">
-                <input type="radio" name="beneficiario" id="entidad1" class="radioBeneficiario" value="carita_feliz" checked>
-              </div>
-              <div class="infoPrincipalBeneficiario">
-                <span class="nombreBeneficiario">Fundacion Carita Feliz</span>
-                <span class="descripcionBeneficiario">Refugio para gente sin hogar</span>
-              </div>
-              <div class="infoUbicacionBeneficiario">
-                <span class="distanciaBeneficiario">5 km</span>
-                <span class="localidadBeneficiario">Vicente Lopez</span>
-              </div>
-            </label>
-
-            <!-- Opción 2 -->
-            <label class="opcionBeneficiario" for="entidad2">
-              <div class="contenedorRadio">
-                <input type="radio" name="beneficiario" id="entidad2" class="radioBeneficiario" value="mano_amiga">
-              </div>
-              <div class="infoPrincipalBeneficiario">
-                <span class="nombreBeneficiario">Mano Amiga</span>
-                <span class="descripcionBeneficiario">Comedor para gente de tercera edad</span>
-              </div>
-              <div class="infoUbicacionBeneficiario">
-                <span class="distanciaBeneficiario">2 km</span>
-                <span class="localidadBeneficiario">Belgrano</span>
-              </div>
-            </label>
-
-            <!-- Opción 3 -->
-            <label class="opcionBeneficiario" for="entidad3">
-              <div class="contenedorRadio">
-                <input type="radio" name="beneficiario" id="entidad3" class="radioBeneficiario" value="hogar_san_jose">
-              </div>
-              <div class="infoPrincipalBeneficiario">
-                <span class="nombreBeneficiario">Hogar San Jose</span>
-                <span class="descripcionBeneficiario">Hogar para niños</span>
-              </div>
-              <div class="infoUbicacionBeneficiario">
-                <span class="distanciaBeneficiario">10 km</span>
-                <span class="localidadBeneficiario">Medrano</span>
-              </div>
-            </label>
-
-          </fieldset>
-
+          <p style="text-align: center; color: var(--colorTextoMedio); padding: 24px;">No hay sugerencias de matcheo automáticas para esta donación en este momento.</p>
+          <div class="pieModal">
+            <a href="#" class="botonOpcion">Cerrar</a>
+          </div>
         </div>
 
-        <div class="pieModal">
-          <a href="#" class="botonOpcion">Cancelar</a>
-          <button type="submit" class="botonPrimarioNegro">Asignar Donacion</button>
-        </div>
-      </form>
+        <form th:if="${matcheoEncontrado != null and !#lists.isEmpty(matcheoEncontrado)}"
+              th:with="match=${matcheoEncontrado[0]}"
+              class="formularioAsignacion"
+              th:action="@{/personaAdministradora/matcheos/{idMatcheo}/asignar/{idNecesidad}(idMatcheo=${match.id})}"
+              onsubmit="const sel = this.querySelector('input[name=idNecesidad]:checked')?.value; if(!sel) return false; this.action = this.action.replace('{idNecesidad}', sel); return true;"
+              method="POST">
+          <div class="cuerpoModal">
+            <div class="resumenDonacionModal">
+              <div class="filaResumen">
+                <span class="etiquetaResumen">Donación:</span>
+                <span class="valorResumen" th:text="'#' + ${donacion.id}">#110</span>
+                <span class="separadorResumen">|</span>
+                <span class="valorResumen" th:text="${donacion.subcategoria != null ? donacion.subcategoria.nombre : 'General'}">Bienes</span>
+              </div>
+            </div>
+
+            <h3 class="subtituloModal">Selección basada en el algoritmo</h3>
+
+            <fieldset class="grupoOpcionesBeneficiario">
+              <legend class="visualmenteOculto">Entidades sugeridas por el algoritmo</legend>
+              
+              <label th:each="nec, iter : ${match.necesidadesSugeridas}" class="opcionBeneficiario" th:for="'nec_' + ${match.id} + '_' + ${nec.id}">
+                <div class="contenedorRadio">
+                  <input type="radio" name="idNecesidad" th:id="'nec_' + ${match.id} + '_' + ${nec.id}" th:value="${nec.id}" class="radioBeneficiario" th:checked="${iter.first}" required>
+                </div>
+                <div class="infoPrincipalBeneficiario">
+                  <span class="nombreBeneficiario" th:text="${nec.subcategoria != null ? nec.subcategoria.nombre : 'Necesidad #' + nec.id}">Necesidad</span>
+                  <span class="descripcionBeneficiario" th:text="'Cantidad requerida: ' + ${nec.cantidad} + (nec.subcategoria != null and nec.subcategoria.unidadDeMedida != null ? ' ' + nec.subcategoria.unidadDeMedida : '')">Refugio</span>
+                </div>
+                <div class="infoUbicacionBeneficiario">
+                  <span class="distanciaBeneficiario" th:text="'ID #' + ${nec.id}">ID</span>
+                  <span class="localidadBeneficiario" th:text="${nec.tipoNecesidad != null ? nec.tipoNecesidad : 'Prioritaria'}">Normal</span>
+                </div>
+              </label>
+
+              <div th:if="${#lists.isEmpty(match.necesidadesSugeridas)}" style="padding: 16px; color: var(--colorTextoMedio); text-align: center;">
+                No hay necesidades compatibles sugeridas en este momento.
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="pieModal">
+            <a href="#" class="botonOpcion">Cancelar</a>
+            <button th:if="${!#lists.isEmpty(match.necesidadesSugeridas)}" type="submit" class="botonPrimarioNegro">Asignar Donación</button>
+          </div>
+        </form>
+      </th:block>
     </div>
   </div>
-
 
 </main>
 <th:block th:fragment="estilosExtra">

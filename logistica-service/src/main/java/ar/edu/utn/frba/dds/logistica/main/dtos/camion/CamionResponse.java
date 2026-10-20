@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,4 +22,6 @@ public class CamionResponse {
     private String direccion;
     private Double latitud;
     private Double longitud;
+    private Long idUsuario;
+    private List<Long> rutasIds;
 }

@@ -100,8 +100,10 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                     // Marcamos las donaciones de la entrega como asignadas a ruta
                     if (deliveryActual.getDonaciones() != null) {
                         deliveryActual.getDonaciones().forEach(d -> {
+                            Donacion donacionDb = donacionRepository.findById(d.getId()).orElse(d);
+                            donacionDb.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
+                            donacionRepository.guardar(donacionDb);
                             d.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
-                            donacionRepository.guardar(d);
                         });
                     }
 
@@ -192,14 +194,13 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                     warehouseLongitude,
                     warehouseAddress);
 
-            planificadorRutasRepository.guardar(planificadorRutaRequest);
-
-            // Las donaciones pasan a estado EN_PLANIFICACION para evitar concurrencia sin
-            // locks
+            // Las donaciones pasan a estado EN_PLANIFICACION para evitar concurrencia sin locks
             planificadorRutaRequest.getDeliveriesYDonaciones().forEach(d -> d.getDonaciones().forEach(donacion -> {
                 donacion.cambiarEstado(TipoDeEstadoDonacion.EN_PLANIFICACION);
                 donacionRepository.guardar(donacion);
             }));
+
+            planificadorRutasRepository.guardar(planificadorRutaRequest);
         });
 
         System.out.println("Rutas pedidas");

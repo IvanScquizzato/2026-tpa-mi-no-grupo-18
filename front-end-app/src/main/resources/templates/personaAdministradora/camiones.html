@@ -75,19 +75,6 @@
             </div>
 
             <div class="accionesCamion">
-              <form th:if="${camion.estaEnDeposito != null and camion.estaEnDeposito}"
-                    th:action="@{/personaAdministradora/camiones/{id}/iniciarViaje(id=${camion.id})}"
-                    method="post" style="display: inline;">
-                <button type="submit" class="botonOpcion"
-                        th:aria-label="'Iniciar viaje camión ' + ${camion.patente}">
-                  <i class="fas fa-play" aria-hidden="true"></i> Iniciar viaje
-                </button>
-              </form>
-              <button th:unless="${camion.estaEnDeposito != null and camion.estaEnDeposito}"
-                      type="button" class="botonOpcion" disabled style="opacity: 0.6; cursor: not-allowed;"
-                      th:aria-label="'Camión ' + ${camion.patente} + ' en viaje'">
-                <i class="fas fa-truck-fast" aria-hidden="true"></i> En viaje
-              </button>
               <a th:href="'#modalEliminarCamion-' + ${camion.id}"
                  class="botonOpcionCancelar"
                  style="text-decoration: none;"

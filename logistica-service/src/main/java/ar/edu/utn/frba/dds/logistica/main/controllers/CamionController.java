@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.controllers;
 
+import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionResponse;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
@@ -23,6 +24,12 @@ public class CamionController {
     @GetMapping({"/{id}", "/{id}/"})
     public CamionResponse buscarPorId(@PathVariable String id) {
         return camionService.buscarPorId(id);
+    }
+
+    @GetMapping({"/usuario/{idUsuario}", "/usuario/{idUsuario}/"})
+    public CamionResponse buscarPorIdUsuario(@PathVariable Long idUsuario) {
+        return camionService.buscarPorIdUsuario(idUsuario)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró camión asignado al usuario ID: " + idUsuario));
     }
 
     @PostMapping({"", "/"})
