@@ -1,5 +1,25 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.BienRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.PinMapaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.PuntoCercanoDto;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
+import ar.edu.utn.frba.dds.front_end_app.services.IdentidadService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper.IncentivosMapper;
+import jakarta.servlet.http.HttpSession;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonanteApiService;
 import jakarta.servlet.http.HttpSession;
@@ -8,17 +28,45 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @RequestMapping("/personaDonante")
 @Controller
 public class PersonaDonanteController {
 
-  private static final Logger log = LoggerFactory.getLogger(PersonaDonanteController.class);
-  private final DonanteApiService donanteApiService;
+  public static final List<String> UNIDADES_MEDIDA =
+      List.of("unid", "kg", "g", "L", "mL", "cajas", "bultos", "m", "m2");
 
-  public PersonaDonanteController(DonanteApiService donanteApiService) {
-    this.donanteApiService = donanteApiService;
+  private final IdentidadService identidadService;
+  private final DonacionApiService donacionApiService;
+  private final IncentivosApiService incentivosApiService;
+  private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
+
+  public PersonaDonanteController(
+      IdentidadService identidadService,
+      DonacionApiService donacionApiService,
+      IncentivosApiService incentivosApiService,
+      EntidadBeneficiariaApiService entidadBeneficiariaApiService) {
+    this.identidadService = identidadService;
+    this.donacionApiService = donacionApiService;
+    this.incentivosApiService = incentivosApiService;
+    this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
+  }
+
+  @ModelAttribute("esInvitado")
+  public boolean esInvitado(HttpSession session) {
+    return identidadService.esInvitado(session);
   }
 
   @GetMapping("/")
@@ -27,43 +75,232 @@ public class PersonaDonanteController {
   }
 
   @GetMapping("/misDonaciones")
-  public String misDonaciones(HttpSession session, Model model) {
+  public String misDonaciones(Model model, HttpSession session) {
+    Long donanteId = identidadService.donanteIdActual(session);
+    if (donanteId == null) {
+      return "redirect:/login";
+    }
+
     model.addAttribute("titulo", "Mis donaciones");
     model.addAttribute("vistaActual", "misDonaciones");
 
-    Long idUsuarioAuth = (Long) session.getAttribute("idUsuarioAuth");
-    log.info("Accediendo a misDonaciones con idUsuarioAuth: {}", idUsuarioAuth);
-
-    if (idUsuarioAuth != null) {
-      DonanteDto donante = donanteApiService.obtenerPorIdUsuarioAuth(idUsuarioAuth);
-      model.addAttribute("donante", donante);
-      model.addAttribute("idUsuarioAuth", idUsuarioAuth);
+    List<DonacionVistaDto> donaciones;
+    boolean errorCarga = false;
+    try {
+      donaciones = donacionApiService.obtenerPorDonante(donanteId);
+    } catch (BackendNoDisponibleException e) {
+      donaciones = List.of();
+      errorCarga = true;
     }
 
+    model.addAttribute("donaciones", donaciones);
+    model.addAttribute("errorCarga", errorCarga);
+    model.addAttribute("estados", DonacionMapper.ESTADOS_DISPONIBLES);
+    model.addAttribute("categorias", valoresDistintos(donaciones, DonacionVistaDto::categoria));
+    model.addAttribute("subcategorias", valoresDistintos(donaciones, DonacionVistaDto::subcategoria));
     return "personaDonante/misDonaciones";
   }
+
+  private static List<String> valoresDistintos(List<DonacionVistaDto> donaciones, Function<DonacionVistaDto, String> extractor) {
+    return donaciones.stream()
+        .map(extractor)
+        .filter(Objects::nonNull)
+        .distinct()
+        .collect(Collectors.toList());
+  }
   @GetMapping("/entidadesBeneficiarias")
-  public String entidadesBeneficiarias(Model model) {
+  public String entidadesBeneficiarias(
+      Model model,
+      HttpSession session,
+      @RequestParam(required = false) String busqueda,
+      @RequestParam(required = false) String tipo) {
     model.addAttribute("titulo", "Entidades beneficiarias");
     model.addAttribute("vistaActual", "entidadesBeneficiarias");
+
+    model.addAttribute("tiposEntidad", List.of("Todas", "Educación", "Comedores", "Salud", "Refugios", "ONG"));
+    String tipoActivo = (tipo == null || tipo.isBlank()) ? "Todas" : tipo;
+    model.addAttribute("tipoEntidadActivo", tipoActivo);
+    model.addAttribute("busquedaActiva", busqueda != null ? busqueda : "");
+
+    List<EntidadVistaDto> entidades;
+    boolean errorCargaEntidades = false;
+    try {
+      entidades = entidadBeneficiariaApiService.obtenerConFiltros(vacioANull(busqueda), vacioANull(tipo));
+    } catch (BackendNoDisponibleException e) {
+      entidades = List.of();
+      errorCargaEntidades = true;
+    }
+
+    model.addAttribute("entidades", entidades);
+    model.addAttribute("errorCarga", errorCargaEntidades);
+    model.addAttribute("unidadesMedida", UNIDADES_MEDIDA);
+
+    Long donanteId = identidadService.donanteIdActual(session);
+    boolean mostrarConteo = donanteId != null;
+    Long cantidadEntidadesAyudadas = null;
+    boolean errorConteo = false;
+    if (mostrarConteo) {
+      try {
+        EntidadesAyudadasResponse conteo = donacionApiService.contarEntidadesAyudadas(donanteId);
+        cantidadEntidadesAyudadas = conteo.cantidad();
+      } catch (BackendNoDisponibleException e) {
+        errorConteo = true;
+      }
+    }
+
+    model.addAttribute("mostrarConteo", mostrarConteo && !errorConteo);
+    model.addAttribute("cantidadEntidadesAyudadas", cantidadEntidadesAyudadas);
+    model.addAttribute("errorConteo", errorConteo);
+
     return "personaDonante/entidadesBeneficiarias";
   }
+
+  private static String vacioANull(String valor) {
+    return (valor == null || valor.isBlank()) ? null : valor;
+  }
   @GetMapping("/incentivos")
-  public String incentivos(Model model) {
+  public String incentivos(Model model, HttpSession session) {
+    Long donanteId = identidadService.donanteIdActual(session);
+    if (donanteId == null) {
+      return "redirect:/login";
+    }
+
     model.addAttribute("titulo", "Incentivos");
     model.addAttribute("vistaActual", "incentivos");
+
+    IncentivosVistaDto incentivos;
+    boolean errorCarga = false;
+    try {
+      incentivos = incentivosApiService.obtenerIncentivos(donanteId);
+    } catch (BackendNoDisponibleException e) {
+      incentivos = IncentivosMapper.soloFallback();
+      errorCarga = true;
+    }
+
+    model.addAttribute("errorCarga", errorCarga);
+    model.addAttribute("categorias", incentivos.categorias());
+    model.addAttribute("categoriaActual", incentivos.categoriaActual());
+    model.addAttribute("categoriaSiguiente", incentivos.categoriaSiguiente());
+    model.addAttribute("misionesFaltantesCategoria", incentivos.misionesFaltantesCategoria());
+    model.addAttribute("filtrosCategoriaMision", incentivos.filtrosCategoriaMision());
+    model.addAttribute("misiones", incentivos.misiones());
+    model.addAttribute("insignias", incentivos.insignias());
+    model.addAttribute("insigniasObtenidas", incentivos.insigniasObtenidas());
+    model.addAttribute("insigniasTotales", incentivos.insigniasTotales());
+
     return "personaDonante/incentivos";
   }
   @GetMapping("/mapaDonaciones")
   public String mapaDonaciones(Model model) {
     model.addAttribute("titulo", "Mapa donaciones");
     model.addAttribute("vistaActual", "mapaDonaciones");
+
+    model.addAttribute("donacionEnRuta", new DonacionVistaDto(
+        1L, "3 camperas de abrigo", "Ropa", "Abrigos",
+        "Donación de la campaña de invierno.", "En transporte", "activo", null, true));
+
+    model.addAttribute("pines", List.of(
+        new PinMapaDto(1L, "Escuela Primaria 12", "pinTrasladoActivo",
+            "En ruta", "25 min", "/personaDonante/entidadesBeneficiarias", true),
+        new PinMapaDto(2L, "Escuela Secundaria 8", "pinDestinoEscuela",
+            "Destino", null, "/personaDonante/entidadesBeneficiarias", false),
+        new PinMapaDto(3L, "Comedor Los Bajitos", "pinEntregadoComedor",
+            "Entregado", null, "/personaDonante/entidadesBeneficiarias", false)));
+
+    model.addAttribute("puntosCercanos", List.of(
+        new PuntoCercanoDto(1L, "Punto Community Centro", "Av. Corrientes 1200",
+            "Lun a Sáb de 9 a 18 hs", true, "En ruta", "25 min"),
+        new PuntoCercanoDto(2L, "Biblioteca San Martín", "Av. Santa Fe 890",
+            "Lun a Vie de 10 a 19 hs", false, "Disponible", null),
+        new PuntoCercanoDto(3L, "Centro Cultural Recoleta", "Av. Independencia 1234",
+            "Mar a Dom de 10 a 22 hs", false, "Disponible", null),
+        new PuntoCercanoDto(4L, "Casa de la Solidaridad", "Rivadavia 456",
+            "Sáb de 11 a 16 hs", false, "Disponible", null)));
+
+    model.addAttribute("tiposPunto", List.of("Todos", "Puntos de acopio", "Comedores", "Escuelas"));
+    model.addAttribute("tipoPuntoActivo", "Todos");
     return "personaDonante/mapaDonaciones";
   }
-  @GetMapping("/verNecesidadEntidad")
-  public String verNecesidadEntidad(Model model) {
-    model.addAttribute("titulo", "Ver necesidad entidad");
+
+  @GetMapping("/verNecesidadEntidad/{id}")
+  public String verNecesidadEntidad(@PathVariable Long id, Model model) {
+    model.addAttribute("titulo", "Necesidades de la entidad");
     model.addAttribute("vistaActual", "verNecesidadEntidad");
+    model.addAttribute("entidadId", id);
+
+    EntidadDetalleDto entidad = null;
+    List<CategoriaNecesidadDto> categorias = List.of();
+    boolean errorCarga = false;
+    boolean noEncontrada = false;
+    try {
+      EntidadDetalleVistaDto vista = entidadBeneficiariaApiService.obtenerPorId(id);
+      entidad = vista.entidad();
+      categorias = vista.categorias();
+    } catch (NotFoundException e) {
+      noEncontrada = true;
+    } catch (BackendNoDisponibleException e) {
+      errorCarga = true;
+    }
+
+    model.addAttribute("entidad", entidad);
+    model.addAttribute("categorias", categorias);
+    model.addAttribute("errorCarga", errorCarga);
+    model.addAttribute("noEncontrada", noEncontrada);
+    model.addAttribute("unidadesMedida", UNIDADES_MEDIDA);
+
     return "personaDonante/verNecesidadEntidad";
+  }
+
+  @PostMapping("/donaciones")
+  public String crearDonacion(
+      HttpSession session,
+      @RequestParam(required = false) Long entidadId,
+      @RequestParam(required = false) String mensaje,
+      @RequestParam(required = false, name = "bienesNombre") List<String> bienesNombre,
+      @RequestParam(required = false, name = "bienesCantidad") List<Double> bienesCantidad,
+      @RequestParam(required = false, name = "bienesUnidad") List<String> bienesUnidad,
+      @RequestParam(required = false, name = "bienesSubcategoriaId") List<Long> bienesSubcategoriaId,
+      RedirectAttributes redirect) {
+    Long donanteId = identidadService.donanteIdActual(session);
+    if (donanteId == null) {
+      return "redirect:/login";
+    }
+
+    List<BienRequest> bienes = new ArrayList<>();
+    if (bienesNombre != null) {
+      for (int i = 0; i < bienesNombre.size(); i++) {
+        String nombre = bienesNombre.get(i);
+        Double cantidad = (bienesCantidad != null && i < bienesCantidad.size()) ? bienesCantidad.get(i) : null;
+        String unidad = (bienesUnidad != null && i < bienesUnidad.size()) ? bienesUnidad.get(i) : null;
+        Long subId = (bienesSubcategoriaId != null && i < bienesSubcategoriaId.size())
+            ? bienesSubcategoriaId.get(i) : null;
+        if (nombre == null || nombre.isBlank() || cantidad == null || cantidad < 1) {
+          continue;
+        }
+        if (unidad == null || unidad.isBlank() || !UNIDADES_MEDIDA.contains(unidad)) {
+          unidad = "unid";
+        }
+        bienes.add(new BienRequest(nombre.trim(), cantidad, unidad, subId));
+      }
+    }
+
+    if (bienes.isEmpty()) {
+      redirect.addFlashAttribute("errorDonacion", "Elegí al menos un insumo con cantidad válida.");
+      return entidadId != null
+          ? "redirect:/personaDonante/verNecesidadEntidad/" + entidadId
+          : "redirect:/personaDonante/entidadesBeneficiarias";
+    }
+
+    try {
+      donacionApiService.crear(new CrearDonacionRequest(donanteId, mensaje, bienes));
+    } catch (BackendNoDisponibleException e) {
+      redirect.addFlashAttribute("errorDonacion", "No se pudo registrar tu donación. Intentá de nuevo.");
+      return entidadId != null
+          ? "redirect:/personaDonante/verNecesidadEntidad/" + entidadId
+          : "redirect:/personaDonante/entidadesBeneficiarias";
+    }
+
+    redirect.addFlashAttribute("exitoDonacion", "¡Gracias! Registramos tu donación de " + bienes.size() + " insumo(s).");
+    return "redirect:/personaDonante/misDonaciones";
   }
 }

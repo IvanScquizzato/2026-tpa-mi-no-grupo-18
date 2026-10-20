@@ -1,10 +1,8 @@
 package ar.edu.utn.frba.dds.front_end_app.services;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
-import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaSimpleResponse;
-import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
@@ -43,7 +41,7 @@ public class EntidadBeneficiariaServiceImpl {
       throw new UnauthorizedException("La donación que trató de confirmar no está asignada a usted.");
     }
   }
-  public List<DonacionResponse> getDonacionesEnTraslado(Long idEntidad){
+  public List<DonacionResponseEntidad> getDonacionesEnTraslado(Long idEntidad){
     return this.getDonacionesByIdEntidad(idEntidad).stream().filter(d -> d.estado().toString().equals("EN_TRASLADO")).toList();
   }
   public NecesidadDTO getNecesidadById(Long idEntidad, Long idNecesidad){
@@ -109,7 +107,7 @@ public class EntidadBeneficiariaServiceImpl {
     }
     entidadBeneficiariaApiService.crearNecesidad(entidadId, necesidad);
   }
-  public List<DonacionResponse> getDonacionesByIdEntidad(Long entidadId){
+  public List<DonacionResponseEntidad> getDonacionesByIdEntidad(Long entidadId){
     return entidadBeneficiariaApiService.getDonacionesByIdEntidad(entidadId);
   }
   public Long getEntidadIdByUsuarioId(Long usuarioId){

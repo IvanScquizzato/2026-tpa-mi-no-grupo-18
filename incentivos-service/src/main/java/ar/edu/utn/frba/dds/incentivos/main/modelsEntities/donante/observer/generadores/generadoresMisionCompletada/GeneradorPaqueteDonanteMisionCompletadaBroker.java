@@ -1,57 +1,32 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.generadoresMisionCompletada;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
+import ar.edu.utn.frba.dds.common.messaging.EventsTypeEnum;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteMisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker.PaqueteBroker;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker.PropertiesBroker;
-import java.nio.charset.StandardCharsets;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker.PaqueteNotificacionFactory;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
-import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
-
 @Component
-@NoArgsConstructor
 public class GeneradorPaqueteDonanteMisionCompletadaBroker implements IGeneradorPaqueteDonanteMisionCompletada {
+  private final PaqueteNotificacionFactory paqueteNotificacionFactory;
+
+  public GeneradorPaqueteDonanteMisionCompletadaBroker(PaqueteNotificacionFactory paqueteNotificacionFactory) {
+    this.paqueteNotificacionFactory = paqueteNotificacionFactory;
+  }
+
   @Override
   public Optional<Paquete> generarPaqueteSiCorresponde(MisionCompletadaEvento misionCompletadaEvento) {
-    //Mock
-
-    String mensajeJson = "{\"usuarioId\": 12345, \"accion\": completo_mision}";
-    byte[] payload = mensajeJson.getBytes(StandardCharsets.UTF_8);
-
-    // 2. Instanciamos el record PropertiesBroker con metadatos del mensaje
-    PropertiesBroker propiedades = new PropertiesBroker(
-        "application/json",             // contentType
-        UUID.randomUUID().toString(),   // correlationId (para trazar el mensaje)
-        1,                              // prioridad
-        "queue.respuestas.incentivos"   // replyTo (a dónde responder si aplica)
-    );
-
-    // 3. Definimos los headers personalizados del mensaje
-    Map<String, String> headers = Map.of(
-        "sistema-origen", "API-Usuarios",
-        "version-evento", "1.0",
-        "reintentos", "0"
-    );
-
-    // 4. Definimos la routing key (hacia qué cola/exchange va dirigido)
-    String routingKey = "incentivos.eventos.usuario_registrado";
-
-    // 5. Finalmente, creamos el PaqueteBroker
-    PaqueteBroker paqueteBroker = new PaqueteBroker(
-        routingKey,
-        payload,
-        propiedades,
-        headers
-    );
-    return Optional.of(paqueteBroker);
+    Map<String, String> extraData = new HashMap<>();
+    if (misionCompletadaEvento.insigniaOtorgada() != null) {
+      extraData.put("insignia", misionCompletadaEvento.insigniaOtorgada().getDescripcion());
+    }
+    if (misionCompletadaEvento.misionAnterior() != null && misionCompletadaEvento.misionAnterior().getMision() != null) {
+      extraData.put("mision", misionCompletadaEvento.misionAnterior().getMision().getNombre());
+    }
+    return paqueteNotificacionFactory.crear(EventsTypeEnum.MISION_COMPLETADA, misionCompletadaEvento.donante(), extraData);
   }
 }

@@ -2,6 +2,12 @@ spring:
   application:
     name: incentivos-service
 
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+
   # Base de Datos MySQL y JPA
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/incentivos_service?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true
@@ -24,3 +30,12 @@ server:
 n8n:
   webhook:
     url: ${N8N_WEBHOOK_URL:http://localhost:9999/dummy-endpoint}
+
+donatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      notificacion:
+        critica: notificacion.critica
+        general: notificacion.general
+        bulk: notificacion.bulk

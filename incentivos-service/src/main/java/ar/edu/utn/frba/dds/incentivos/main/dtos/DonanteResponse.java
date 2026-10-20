@@ -7,15 +7,15 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record DonanteResponse(
-    Long id,
+    Long idUsuario,
     Long idDonanteDonacionesService,
     List<DonacionDto> donaciones,
     CategoriaDonanteDto categoria,
-    List<Insignia> insignias,
+    List<InsigniaResponse> insignias,
     List<MisionResponse> misionesCompletadas,
     MisionDto misionActual,
     List<CategoriaCompletadaDto> categoriasCompletadas,
-    ProgresoMision progresoMisionActual,
+    ProgresoMisionDto progresoMisionActual,
     List<MedioDeContactoDto> medioContacto,
     LocalDate fechaInicioMisionActual,
     Integer cantidadDeEntidadesQueAyudo

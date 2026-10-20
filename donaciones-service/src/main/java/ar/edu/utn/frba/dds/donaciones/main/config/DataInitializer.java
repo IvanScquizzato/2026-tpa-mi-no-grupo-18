@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.dds.donaciones.main.config;
 
-import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.CategoriaRequest;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.HumanoCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.JuridicoCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
@@ -12,31 +11,22 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBenef
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.TipoDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.services.CategoriaService;
-import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
-import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
-import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
-import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.TipoPersona;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadRecurrente;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.CategoriaRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.SubcategoriaRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.*;
+import ar.edu.utn.frba.dds.donaciones.main.services.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -109,35 +99,33 @@ public class DataInitializer {
                 catMobiliario.agregarSubcategoria(subSillas);
             }
 
-            // 1. Cargar Donantes iniciales
-            DonanteResponse dJuan = null;
-            DonanteResponse dUtn = null;
-            DonanteResponse dFacundo = null;
+            // 1. Cargar Donantes iniciales. Los IDs los asigna la base (IDENTITY) y los
+            // reintentos por rollback queman valores del AUTO_INCREMENT, asi que nunca se
+            // hardcodean: se capturan de las respuestas y se reutilizan abajo.
+            Long idDonanteJuan;
+            Long idDonanteUtn;
+            Long idDonanteFacundo;
             if (donanteService.obtenerTodos().isEmpty()) {
                 List<MedioDeContactoDTO> contactosJuan = new ArrayList<>();
                 contactosJuan.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "juan.perez@example.com"));
-                dJuan = donanteService.agregarDonante(new HumanoCreateRequest("Juan", "Perez", LocalDate.of(1990, 5, 15), "Masculino", "12345678", contactosJuan));
+                idDonanteJuan = donanteService.agregarDonante(new HumanoCreateRequest("Juan", "Perez", LocalDate.of(1990, 5, 15), "Masculino", "12345678", contactosJuan)).id();
 
                 List<MedioDeContactoDTO> contactosUtn = new ArrayList<>();
                 contactosUtn.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "1144556677"));
-                dUtn = donanteService.agregarDonante(new JuridicoCreateRequest("UTN FRBA", "INSTITUCION", "Educación", contactosUtn, new ArrayList<>()));
+                idDonanteUtn = donanteService.agregarDonante(new JuridicoCreateRequest("UTN FRBA", "INSTITUCION", "Educación", contactosUtn, new ArrayList<>())).id();
 
                 // Nuevo Donante para pruebas de Postman
                 List<MedioDeContactoDTO> contactosTest = new ArrayList<>();
                 contactosTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
                 contactosTest.add(new MedioDeContactoDTO(TipoDeContacto.WHATSAPP, "5491139393202"));
-                dFacundo = donanteService.agregarDonante(new HumanoCreateRequest("Facundo", "Test", LocalDate.of(1995, 10, 10), "Masculino", "99887766", contactosTest));
+                idDonanteFacundo = donanteService.agregarDonante(new HumanoCreateRequest("Facundo", "Test", LocalDate.of(1995, 10, 10), "Masculino", "99887766", contactosTest)).id();
             } else {
-                List<DonanteResponse> donantes = donanteService.obtenerTodos();
-                if (donantes.size() > 0) dJuan = donantes.get(0);
-                if (donantes.size() > 1) dUtn = donantes.get(1);
-                if (donantes.size() > 2) dFacundo = donantes.get(2);
+                idDonanteJuan = buscarIdDonantePorNombre(donanteService, "Juan Perez");
+                idDonanteUtn = buscarIdDonantePorNombre(donanteService, "UTN FRBA");
+                idDonanteFacundo = buscarIdDonantePorNombre(donanteService, "Facundo Test");
             }
 
             // 2. Cargar Entidades y Necesidades
-            EntidadBeneficiariaResponse eb1 = null;
-            EntidadBeneficiariaResponse eb2 = null;
-            EntidadBeneficiariaResponse eb3 = null;
             if (entidadService.obtenerTodas().isEmpty()) {
                 Subcategoria subArroz = subcategoriaRepository.findByNombre("Arroz").orElse(null);
                 Subcategoria subSillas = subcategoriaRepository.findByNombre("Sillas").orElse(null);
@@ -148,25 +136,37 @@ public class DataInitializer {
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
 
                 // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Sillas (Extraordinaria)
-                eb1 = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>(), null));
-                entidadService.agregarNecesidad(eb1.id(), new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
-                entidadService.agregarNecesidad(eb1.id(), new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
+                Long idEntidadBajitos = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>(), 100L)).id();
+                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0,"Necesitamos arroz para el mes." , "RECURRENTE", "P1M", LocalDate.now() ));
+                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.","EXTRAORDINARIA",null,null));
 
-                // Fundación Vida - Necesita Camperas (Extraordinaria)
-                eb2 = entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>(), new ArrayList<>(), null));
-                entidadService.agregarNecesidad(eb2.id(), new NecesidadRequest(subCamperas != null ? subCamperas.getId() : null, 100.0, "Abrigos para el invierno.", "EXTRAORDINARIA", null, null));
+                Long idEntidadVida = entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>(), new ArrayList<>(), 101L)).id();
+
+                entidadService.agregarNecesidad(idEntidadVida, new NecesidadRequest(
+                    subCamperas != null ? subCamperas.getId() : null,
+                    100.0,
+                    "Abrigos para el invierno.",
+                    "EXTRAORDINARIA",
+                    null,
+                    null
+                ));
 
                 List<RepresentanteDTO> representantesTest = new ArrayList<>();
                 representantesTest.add(new RepresentanteDTO("Representante Test", new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202")));
-                
-                eb3 = entidadService.crear(new EntidadBeneficiariaRequest("Entidad de Prueba Postman", "ONG", "Calle de Prueba", 1, contactosEntidadTest, representantesTest, null));
-                entidadService.agregarNecesidad(eb3.id(), new NecesidadRequest(subArrozBlanco != null ? subArrozBlanco.getId() : null, 10.0, "Necesitamos arroz para pruebas.", "EXTRAORDINARIA", null, null));
-            } else {
-                List<EntidadBeneficiariaResponse> entidades = entidadService.obtenerTodas();
-                if (entidades.size() > 0) eb1 = entidades.get(0);
-                if (entidades.size() > 1) eb2 = entidades.get(1);
-                if (entidades.size() > 2) eb3 = entidades.get(2);
+
+                Long idEntidadPostman = entidadService.crear(new EntidadBeneficiariaRequest("Entidad de Prueba Postman", "ONG", "Calle de Prueba", 1, contactosEntidadTest, representantesTest, 102L)).id();
+
+                entidadService.agregarNecesidad(idEntidadPostman, new NecesidadRequest(
+                    subArrozBlanco != null ? subArrozBlanco.getId() : null,
+                    10.0,
+                    "Necesitamos arroz para pruebas.",
+                    "EXTRAORDINARIA",
+                    null,
+                    null
+                ));
             }
+            Long idEntidadBajitosSeed = buscarIdEntidadPorRazonSocial(entidadService, "Comedor Los Bajitos");
+            Long idEntidadPostmanSeed = buscarIdEntidadPorRazonSocial(entidadService, "Entidad de Prueba Postman");
 
             // 3. Cargar Donaciones en Depósito
             if (donacionService.obtenerTodas().isEmpty()) {
@@ -174,19 +174,17 @@ public class DataInitializer {
                 Subcategoria subCamperas = subcategoriaRepository.findByNombre("Camperas").orElse(null);
                 Subcategoria subLeche = subcategoriaRepository.findByNombre("Leche Larga Vida").orElse(null);
 
-                // Donación 1: Arroz Blanco (Donante ID Facundo para matchear con Entidad eb3)
-                Long idDonanteFacundo = dFacundo != null ? dFacundo.id() : 3L;
+                // Donación 1: Arroz Blanco (donante Facundo, matchea con entidad Postman)
                 List<BienRequest> bienesArroz = new ArrayList<>();
                 bienesArroz.add(new BienRequest("Arroz Blanco", "5kg de arroz", 5.0, "KG", subArrozBlanco != null ? subArrozBlanco.getId() : null, "NUEVO", LocalDate.now().plusMonths(6), null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteFacundo, "Donación de Facundo para pruebas", bienesArroz));
 
-                // Donación 2: Camperas (Donante UTN FRBA)
-                Long idDonanteUtn = dUtn != null ? dUtn.id() : 2L;
+                // Donación 2: Camperas (donante UTN FRBA)
                 List<BienRequest> bienesRopa = new ArrayList<>();
                 bienesRopa.add(new BienRequest("Camperas", "Camperas de abrigo", 20.0, "UNIDADES", subCamperas != null ? subCamperas.getId() : null, "USADO", null, null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteUtn, "Ropa de invierno", bienesRopa));
 
-                // Donación 3: Leche Larga Vida (asignada a Entidad eb1, estado LISTA_PARA_ENTREGAR).
+                // Donación 3: Leche Larga Vida (asignada a Entidad 1L, estado LISTA_PARA_ENTREGAR).
                 // Los ids los asigna la base (IDENTITY). Fijarlos a mano hace que Spring Data
                 // considere la entidad detached y haga merge sobre una fila que no existe.
                 Humana donanteLeche = new Humana();
@@ -214,9 +212,8 @@ public class DataInitializer {
                 donacionLeche.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA, LocalDate.now(), "Asignación realizada", "Sistema"));
                 donacionLeche.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.LISTA_PARA_ENTREGAR, LocalDate.now(), "Listo para entregar", "Sistema"));
 
-                // Asociar con Entidad eb1
-                Long idEntidadAsociar = eb1 != null ? eb1.id() : null;
-                Optional<EntidadBeneficiaria> entidadOpt = idEntidadAsociar != null ? entidadBeneficiariaRepository.findById(idEntidadAsociar) : entidadBeneficiariaRepository.findAll().stream().findFirst();
+                // Asociar con la entidad Comedor Los Bajitos (ID capturado, no hardcodeado)
+                Optional<EntidadBeneficiaria> entidadOpt = entidadBeneficiariaRepository.findById(idEntidadBajitosSeed);
                 if (entidadOpt.isPresent()) {
                     EntidadBeneficiaria entidad = entidadOpt.get();
                     
@@ -256,5 +253,21 @@ public class DataInitializer {
 
             System.out.println("Data Seeding completed: Categories, Subcategories, Donors, Entities, Donations and SugerenciasMatch added.");
         });
+    }
+
+    private Long buscarIdDonantePorNombre(DonanteService donanteService, String nombre) {
+        return donanteService.obtenerTodos().stream()
+                .filter(d -> nombre.equals(d.nombre()))
+                .map(DonanteResponse::id)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Seed: no se encontró donante '" + nombre + "'"));
+    }
+
+    private Long buscarIdEntidadPorRazonSocial(EntidadBeneficiariaService entidadService, String razonSocial) {
+        return entidadService.obtenerTodas().stream()
+                .filter(e -> razonSocial.equals(e.razonSocial()))
+                .map(EntidadBeneficiariaResponse::id)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Seed: no se encontró entidad '" + razonSocial + "'"));
     }
 }

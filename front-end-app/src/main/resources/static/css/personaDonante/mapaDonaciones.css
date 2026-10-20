@@ -16,10 +16,10 @@
 
 .encabezadoSeccion {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 24px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
 }
 
 .tituloVista {
@@ -31,7 +31,12 @@
 .subtituloVista {
     color: var(--colorTextoMedio);
     font-size: 1.05rem;
-    margin-top: 4px;
+    max-width: 720px;
+}
+
+.bloqueNavegacionSuperior {
+    display: flex;
+    align-items: center;
 }
 
 .botonVolverMisDonaciones {
@@ -56,11 +61,11 @@
 
 /* Tarjeta Rastreando */
 .tarjetaDonacionEnRuta {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: white;
+    background-color: var(--colorSuperficie);
+    border: 2px solid var(--colorSecundario);
     border-radius: var(--radioBorde);
     padding: 24px 28px;
-    box-shadow: var(--sombraElevada);
+    box-shadow: var(--sombraSuave);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -84,26 +89,27 @@
 .tituloRutaDonacion {
     font-size: 1.6rem;
     font-weight: 800;
+    color: var(--colorTextoOscuro);
     margin-top: 4px;
 }
 
 .detalleRutaDonacion {
     font-size: 0.95rem;
-    color: #cbd5e1;
+    color: var(--colorTextoMedio);
     margin-top: 2px;
 }
 
 .estadoTiempoEstimado {
     text-align: right;
-    background-color: rgba(255,255,255,0.08);
+    background-color: var(--colorFondo);
     padding: 12px 20px;
     border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid #e2e8f0;
 }
 
 .etiquetaTiempo {
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: var(--colorTextoMedio);
     display: block;
     text-transform: uppercase;
 }
@@ -111,7 +117,7 @@
 .valorTiempo {
     font-size: 1.25rem;
     font-weight: 800;
-    color: #fef08a;
+    color: var(--colorSecundario);
 }
 
 /* Panel de Mapa */

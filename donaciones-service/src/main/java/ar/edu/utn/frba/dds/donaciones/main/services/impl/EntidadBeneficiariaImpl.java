@@ -4,6 +4,9 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
+import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaSimpleResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
@@ -41,41 +44,110 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
 public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
-  private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
-  private final NecesidadRepository necesidadRepository;
-  private final SubcategoriaService subcategoriaService;
-  private final Map<String, TipoNecesidad> tiposNecesidad;
-  private final ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial generadorId = new ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial();
+    private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+    private final NecesidadRepository necesidadRepository;
+    private final SubcategoriaService subcategoriaService;
+    private final Map<String, TipoNecesidad> tiposNecesidad;
+    private final ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial generadorId = new ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial();
 
-  public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository,
-                                 NecesidadRepository necesidadRepository,
-                                 SubcategoriaService subcategoriaService,
-                                 Map<String, TipoNecesidad> tiposNecesidad) {
-    this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
-    this.necesidadRepository = necesidadRepository;
-    this.subcategoriaService = subcategoriaService;
-    this.tiposNecesidad = tiposNecesidad;
-  }
+    public EntidadBeneficiariaImpl(EntidadBeneficiariaRepository entidadBeneficiariaRepository,
+                                   NecesidadRepository necesidadRepository,
+                                   SubcategoriaService subcategoriaService,
+                                   Map<String, TipoNecesidad> tiposNecesidad) {
+        this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+        this.necesidadRepository = necesidadRepository;
+        this.subcategoriaService = subcategoriaService;
+        this.tiposNecesidad = tiposNecesidad;
+    }
 
-  @Override
-  public List<EntidadBeneficiariaResponse> obtenerTodas(){
-    return entidadBeneficiariaRepository.findAll().stream()
-        .map(this::mapearEntidadResponse)
-        .collect(Collectors.toList());
-  }
+    private static boolean esBlanco(String s) {
+        return s == null || s.isBlank();
+    }
 
-  @Override
-  public EntidadBeneficiariaResponse findById(Long id){
-    return this.mapearEntidadResponse(this.obtenerEntidad(id));
-  }
+    private static String nuloSiBlanco(String s) {
+        return esBlanco(s) ? null : s.trim();
+    }
+
+    /**
+     * Escapa los comodines de LIKE para que el texto del usuario se busque
+     * literal (igual que el contains anterior). La query declara ESCAPE '\'.
+     */
+    private static String escaparLike(String s) {
+        if (s == null) return null;
+        return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
+    /**
+     * Mayusculas sin acentos para comparar sin importar case/acentos.
+     */
+    private static String normalizar(String s) {
+        String sinAcentos = Normalizer.normalize(s.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return sinAcentos.toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * Mapea el vocabulario del front (Todas, Educacion, Comedores, Salud,
+     * Refugios, ONG...) al codigo canonico guardado en TipoEntidad.
+     * Devuelve null cuando no hay que filtrar; lanza BusinessException (400)
+     * ante un valor desconocido.
+     */
+    private static String normalizarTipo(String tipo) {
+        if (esBlanco(tipo) || normalizar(tipo).equals("TODAS") || normalizar(tipo).equals("TODOS")) {
+            return null;
+        }
+        return switch (normalizar(tipo)) {
+            case "COMEDOR", "COMEDORES" -> "COMEDOR";
+            case "EDUCACION" -> "EDUCACION";
+            case "SALUD" -> "SALUD";
+            case "REFUGIO", "REFUGIOS" -> "REFUGIO";
+            case "ONG" -> "ONG";
+            default -> throw new BusinessException(
+                    "Tipo de entidad desconocido: '" + tipo.trim() + "'. Valores válidos: Todas, Educación, Comedores, Salud, Refugios, ONG");
+        };
+    }
+
+    @Override
+    public List<EntidadBeneficiariaResponse> obtenerTodas() {
+        return entidadBeneficiariaRepository.findAll().stream()
+                .map(this::mapearEntidadResponse)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Listado con filtros opcionales resueltos en la DB. Si viene `busqueda`
+     * (no blank) se ignoran `nombre`/`ubicacion` para evitar AND
+     * contradictorios; un param ausente o en blanco (o "Todas" para tipo) no
+     * filtra. Sin params equivale a obtenerTodas().
+     */
+    @Override
+    public List<EntidadBeneficiariaResponse> buscarConFiltros(String busqueda, String nombre, String ubicacion, String tipo) {
+        String tipoCanonico = normalizarTipo(tipo);
+        String b = nuloSiBlanco(busqueda);
+        String n = (b != null) ? null : nuloSiBlanco(nombre);
+        String u = (b != null) ? null : nuloSiBlanco(ubicacion);
+        return entidadBeneficiariaRepository
+                .buscarConFiltros(escaparLike(b), escaparLike(n), escaparLike(u), tipoCanonico)
+                .stream()
+                .map(this::mapearEntidadResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public EntidadBeneficiariaResponse findById(Long id) {
+        return this.mapearEntidadResponse(this.obtenerEntidad(id));
+    }
 
   @Override
   public EntidadBeneficiariaResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth) {
@@ -129,32 +201,32 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     return this.mapearEntidadResponse(entidad);
   }
 
-  @Override
-  @Transactional
-  public EntidadBeneficiariaResponse actualizar(Long id, EntidadBeneficiariaRequest request) {
-    EntidadBeneficiaria entidad = this.obtenerEntidad(id);
-    this.actualizarDatosDesdeRequest(entidad, request);
-    this.entidadBeneficiariaRepository.save(entidad);
-    return this.mapearEntidadResponse(entidad);
-  }
+    @Override
+    @Transactional
+    public EntidadBeneficiariaResponse actualizar(Long id, EntidadBeneficiariaRequest request) {
+        EntidadBeneficiaria entidad = this.obtenerEntidad(id);
+        this.actualizarDatosDesdeRequest(entidad, request);
+        this.entidadBeneficiariaRepository.save(entidad);
+        return this.mapearEntidadResponse(entidad);
+    }
 
-  @Override
-  @Transactional
-  public void eliminar(Long id) {
-    this.obtenerEntidad(id);
-    this.entidadBeneficiariaRepository.deleteById(id);
-  }
+    @Override
+    @Transactional
+    public void eliminar(Long id) {
+        this.obtenerEntidad(id);
+        this.entidadBeneficiariaRepository.deleteById(id);
+    }
 
-  @Override
-  @Transactional
-  public void agregarNecesidad(Long id, NecesidadRequest request) {
-    EntidadBeneficiaria entidad = this.obtenerEntidad(id);
-    
-    Necesidad necesidad = new Necesidad();
-    necesidad.setCantidad(request.cantidad());
-    necesidad.setDescripcion(request.descripcion());
-    necesidad.setFechaCreacion(LocalDate.now());
-    necesidad.setEntidadBeneficiaria(entidad);
+    @Override
+    @Transactional
+    public void agregarNecesidad(Long id, NecesidadRequest request) {
+        EntidadBeneficiaria entidad = this.obtenerEntidad(id);
+
+        Necesidad necesidad = new Necesidad();
+        necesidad.setCantidad(request.cantidad());
+        necesidad.setDescripcion(request.descripcion());
+        necesidad.setFechaCreacion(LocalDate.now());
+        necesidad.setEntidadBeneficiaria(entidad);
 
     Subcategoria sub = null;
     if (request.subcategoriaId() != null) {
@@ -165,7 +237,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       necesidad.setSubcategoria(sub);
       necesidad.setUnidadDeMedida(sub.getUnidadDeMedida());
     }
-    
+
     if (request.tipoNecesidad() != null) {
       necesidad.setTipoDeNecesidad(this.tiposNecesidad.get(request.tipoNecesidad().toUpperCase()));
     }
@@ -180,22 +252,22 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     this.entidadBeneficiariaRepository.save(entidad);
   }
 
-  @Override
-  @Transactional
-  public void eliminarNecesidad(Long id, Long idNecesidad) {
-    EntidadBeneficiaria entidad = this.obtenerEntidad(id);
-    boolean removed = entidad.getNecesidades().removeIf(n -> n.getId().equals(idNecesidad));
-    if (!removed) {
-        throw new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad + " en la entidad: " + id);
+    @Override
+    @Transactional
+    public void eliminarNecesidad(Long id, Long idNecesidad) {
+        EntidadBeneficiaria entidad = this.obtenerEntidad(id);
+        boolean removed = entidad.getNecesidades().removeIf(n -> n.getId().equals(idNecesidad));
+        if (!removed) {
+            throw new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad + " en la entidad: " + id);
+        }
+        this.entidadBeneficiariaRepository.save(entidad);
     }
-    this.entidadBeneficiariaRepository.save(entidad);
-  }
 
-  @Override
-  public EntidadBeneficiaria findByRazonSocial(String razonSocial) {
-    return this.entidadBeneficiariaRepository.findByRazonSocial(razonSocial)
-            .orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad beneficiaria con Razón Social: " + razonSocial));
-  }
+    @Override
+    public EntidadBeneficiaria findByRazonSocial(String razonSocial) {
+        return this.entidadBeneficiariaRepository.findByRazonSocial(razonSocial)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad beneficiaria con Razón Social: " + razonSocial));
+    }
 
   private void actualizarDatosDesdeRequest(EntidadBeneficiaria entidadBeneficiaria, EntidadBeneficiariaRequest request) {
     entidadBeneficiaria.setRazonSocial(request.razonSocial());
@@ -203,7 +275,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     if (request.idUsuarioAuth() != null) {
       entidadBeneficiaria.setIdUsuarioAuth(request.idUsuarioAuth());
     }
-    
+
     if (request.tipoEntidad() != null) {
       TipoEntidad tipoEntidad = new TipoEntidad();
       tipoEntidad.setTipoEntidad(request.tipoEntidad());
@@ -215,53 +287,67 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     dir.setAltura(request.altura());
     entidadBeneficiaria.setDireccion(dir);
 
-    if (request.contactos() != null) {
-      entidadBeneficiaria.getContactos().clear();
-      request.contactos().forEach(dto -> {
-        entidadBeneficiaria.agregarContacto(new MedioDeContacto(dto.tipo(), dto.valor(), true));
-      });
-    }
-    
-    if (request.representantes() != null) {
-      entidadBeneficiaria.getRepresentantes().clear();
-      request.representantes().forEach(representanteDto -> {
-        MedioDeContacto medio = null;
-        if (representanteDto.contacto() != null) {
-          medio = new MedioDeContacto(representanteDto.contacto().tipo(), representanteDto.contacto().valor(), true);
+        if (request.contactos() != null) {
+            entidadBeneficiaria.getContactos().clear();
+            request.contactos().forEach(dto -> {
+                entidadBeneficiaria.agregarContacto(new MedioDeContacto(dto.tipo(), dto.valor(), true));
+            });
         }
-        entidadBeneficiaria.agregarRepresentante(new Representante(representanteDto.nombre(), medio));
-      });
+
+        if (request.representantes() != null) {
+            entidadBeneficiaria.getRepresentantes().clear();
+            request.representantes().forEach(representanteDto -> {
+                MedioDeContacto medio = null;
+                if (representanteDto.contacto() != null) {
+                    medio = new MedioDeContacto(representanteDto.contacto().tipo(), representanteDto.contacto().valor(), true);
+                }
+                entidadBeneficiaria.agregarRepresentante(new Representante(representanteDto.nombre(), medio));
+            });
+        }
     }
-  }
 
-  private EntidadBeneficiaria obtenerEntidad(Long id) {
-    return this.entidadBeneficiariaRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad beneficiaria con ID: " + id));
-  }
+    private EntidadBeneficiaria obtenerEntidad(Long id) {
+        return this.entidadBeneficiariaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad beneficiaria con ID: " + id));
+    }
 
-  private EntidadBeneficiariaResponse mapearEntidadResponse(EntidadBeneficiaria entidad) {
-    List<MedioDeContactoDTO> contactoDTOS = entidad.getContactos().stream()
-        .map(contacto -> new MedioDeContactoDTO(contacto.getTipoDeContacto(), contacto.getValorDelContacto()))
-        .collect(Collectors.toList());
+    private EntidadBeneficiariaResponse mapearEntidadResponse(EntidadBeneficiaria entidad) {
+        List<MedioDeContactoDTO> contactoDTOS = entidad.getContactos().stream()
+                .map(contacto -> new MedioDeContactoDTO(contacto.getTipoDeContacto(), contacto.getValorDelContacto()))
+                .collect(Collectors.toList());
 
-    List<RepresentanteDTO> representanteDTOS = entidad.getRepresentantes().stream()
-        .map(this::mapearRepresentante)
-        .collect(Collectors.toList());
-        
-    List<NecesidadDto> necesidadesDtos = entidad.getNecesidades().stream()
-        .map(this::mapearNecesidad)
-        .collect(Collectors.toList());
+        List<RepresentanteDTO> representanteDTOS = entidad.getRepresentantes().stream()
+                .map(this::mapearRepresentante)
+                .collect(Collectors.toList());
 
-    return new EntidadBeneficiariaResponse(
-      entidad.getId(),
-      entidad.getRazonSocial(),
-      entidad.getTipo() != null ? entidad.getTipo().toString() : null,
-      contactoDTOS,
-      representanteDTOS,
-      necesidadesDtos,
-        entidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList()
-    );
-  }
+        List<NecesidadDto> necesidadesDtos = entidad.getNecesidades().stream()
+                .map(this::mapearNecesidad)
+                .collect(Collectors.toList());
+
+        return new EntidadBeneficiariaResponse(
+                entidad.getId(),
+                entidad.getRazonSocial(),
+                entidad.getTipo() != null ? entidad.getTipo().getTipoEntidad() : null,
+                contactoDTOS,
+                representanteDTOS,
+                necesidadesDtos,
+                entidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList(),
+                mapearDireccion(entidad.getDireccion())
+        );
+    }
+
+    private DireccionDto mapearDireccion(Direccion direccion) {
+        if (direccion == null) {
+            return null;
+        }
+        return new DireccionDto(
+                direccion.getCalle(),
+                direccion.getAltura(),
+                direccion.getCiudad() != null ? direccion.getCiudad().getNombre() : null,
+                direccion.getLatitud(),
+                direccion.getLongitud()
+        );
+    }
 
   private NecesidadDto mapearNecesidad(Necesidad necesidad) {
     return new NecesidadDto(
@@ -347,15 +433,15 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     return new RepresentanteDTO(representante.getNombre(), contactoDTO);
   }
 
-  @Override
-  public List<Necesidad> findAllNecesidades() {
-    return this.necesidadRepository.findAll();
-  }
+    @Override
+    public List<Necesidad> findAllNecesidades() {
+        return this.necesidadRepository.findAll();
+    }
 
-  @Override
-  public Necesidad findByNecesidadId(Long idNecesidad){
-    return this.necesidadRepository.findById(idNecesidad).orElseThrow(() -> new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad));
-  }
+    @Override
+    public Necesidad findByNecesidadId(Long idNecesidad) {
+        return this.necesidadRepository.findById(idNecesidad).orElseThrow(() -> new ResourceNotFoundException("No se encontró la necesidad con ID: " + idNecesidad));
+    }
 
   @Override
   @Transactional

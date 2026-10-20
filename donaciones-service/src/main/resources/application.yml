@@ -29,8 +29,6 @@ server:
 services:
   incentivos:
     url: ${SERVICES_INCENTIVOS_URL:http://localhost:8081}
-  notificaciones:
-    url: ${SERVICES_NOTIFICACIONES_URL:http://localhost:8082}
   logistica:
     url: ${SERVICES_LOGISTICA_URL:http://localhost:8083}
 
@@ -38,7 +36,11 @@ donatrack:
   events:
     exchange: eventos
     routing-keys:
-      notificaciones: notificaciones
+      #notificaciones: notificaciones
+      notificacion:
+        critica: notificacion.critica
+        general: notificacion.general
+        bulk: notificacion.bulk
       inicio-ruta: inicio.ruta
       entrega-exito: entrega.exito
       entrega-no-satisfactoria: entrega.no.satisfactoria

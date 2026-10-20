@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import java.util.List;
 
 public record EntidadBeneficiariaDTO(
@@ -10,6 +10,6 @@ public record EntidadBeneficiariaDTO(
     List<MedioDeContactoDTO> contactos,
     List<RepresentanteDTO> representantes,
     List<NecesidadDTO> necesidades,
-    List<DonacionResponse> donacionesAsignadas
+    List<DonacionResponseEntidad> donacionesAsignadas
 ) {
 }

@@ -1,0 +1,60 @@
+<div th:fragment="modalDonacion(idBase, titulo, subtitulo, entidadId, necesidades, unidadesMedida)"
+     class="modalContenedor" th:id="${idBase}">
+    <div class="modalContenido">
+        <div class="modalCabecera">
+            <div>
+                <h2 class="modalTitulo" th:text="${titulo}">Donar</h2>
+                <p class="modalSubtitulo" th:if="${subtitulo != null}" th:text="${subtitulo}">Detalle</p>
+            </div>
+            <a class="botonCerrarModal" href="#cerrar" aria-label="Cerrar">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="modalCuerpo">
+            <form class="formularioDonacion" method="post" th:action="@{/personaDonante/donaciones}">
+                <input type="hidden" name="entidadId" th:value="${entidadId}">
+
+                <p class="errorDonacion" th:if="${errorDonacion}" th:text="${errorDonacion}"></p>
+
+                <div class="listaDonacionInsumos">
+                    <div class="filaDonacionInsumo" th:each="nec, iter : ${necesidades}">
+                        <label class="selectorInsumo">
+                            <input type="checkbox" class="checkInsumo"
+                                   th:id="${idBase + '-check-' + iter.index}"
+                                   th:disabled="${nec.faltante <= 0}">
+                            <span th:text="${nec.nombre}">Aceite</span>
+                            <span class="faltanteInsumo"
+                                  th:text="'Faltan ' + ${nec.faltante}">Faltan 48</span>
+                            <span class="completoInsumo" th:if="${nec.faltante <= 0}">Completo</span>
+                        </label>
+
+                        <input type="hidden" name="bienesNombre" th:value="${nec.nombre}">
+                        <input type="hidden" name="bienesSubcategoriaId" th:value="${nec.subcategoriaId}">
+
+                        <div class="controlesFilaDonacion">
+                            <label th:for="${idBase + '-cant-' + iter.index}">Cantidad</label>
+                            <input type="number" class="campoCantidadDonacion" min="1"
+                                   name="bienesCantidad"
+                                   th:id="${idBase + '-cant-' + iter.index}"
+                                   th:attr="max=${nec.faltante}"
+                                   th:disabled="${nec.faltante <= 0}"
+                                   placeholder="Ej: 5">
+                            <span class="unidadBase"
+                                  th:text="${nec.unidadSugerida != null ? nec.unidadSugerida : 'unid'}">kg</span>
+                            <input type="hidden" name="bienesUnidad"
+                                   th:value="${nec.unidadSugerida != null ? nec.unidadSugerida : 'unid'}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grupoCampo">
+                    <label class="etiquetaCampo" th:for="${idBase + '-mensaje'}">Mensaje para la entidad</label>
+                    <input class="campoEntrada" type="text" name="mensaje"
+                           th:id="${idBase + '-mensaje'}" placeholder="Opcional">
+                </div>
+                <button class="botonConfirmarModal botonConfirmarDonacion" type="submit">Confirmar donación</button>
+            </form>
+        </div>
+    </div>
+</div>

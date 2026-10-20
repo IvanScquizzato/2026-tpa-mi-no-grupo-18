@@ -16,16 +16,21 @@ import java.util.List;
 @RequestMapping("donaciones-service/entidades-beneficiarias")
 public class EntidadBeneficiariaController {
 
-  private final EntidadBeneficiariaService entidadBeneficiariaService;
+    private final EntidadBeneficiariaService entidadBeneficiariaService;
 
-  public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService) {
-    this.entidadBeneficiariaService = entidadBeneficiariaService;
-  }
+    public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService) {
+        this.entidadBeneficiariaService = entidadBeneficiariaService;
+    }
 
   @GetMapping
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_ENTIDADES_BENEFICIARIAS')")
-  public List<EntidadBeneficiariaResponse> obtenerTodasLasEntidadesBeneficiarias(){
-    return this.entidadBeneficiariaService.obtenerTodas();
+  public List<EntidadBeneficiariaResponse> obtenerTodasLasEntidadesBeneficiarias(
+      @RequestParam(required = false) String busqueda,
+      @RequestParam(required = false) String nombre,
+      @RequestParam(required = false) String ubicacion,
+      @RequestParam(required = false) String tipo
+  ){
+    return this.entidadBeneficiariaService.buscarConFiltros(busqueda, nombre, ubicacion, tipo);
   }
 
   @GetMapping("/usuario/{idUsuarioAuth}")

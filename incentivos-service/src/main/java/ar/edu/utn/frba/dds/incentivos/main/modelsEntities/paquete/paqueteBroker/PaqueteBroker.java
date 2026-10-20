@@ -5,23 +5,27 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Lob;
 import java.time.LocalDateTime;
 import java.util.Map;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
 @DiscriminatorValue("Broker")
 @NoArgsConstructor
+@Getter
 public class PaqueteBroker extends Paquete {
 
   @Column(name = "routing_key")
   String routingKey;
 
-  @Column(name = "payload", length = 512)
+  @Lob
+  @Column(name = "payload")
   byte[] payload;
 
   @Embedded

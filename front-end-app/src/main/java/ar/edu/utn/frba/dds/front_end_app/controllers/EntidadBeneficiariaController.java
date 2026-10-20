@@ -1,10 +1,8 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
-import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
-import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
@@ -15,7 +13,6 @@ import jakarta.servlet.http.HttpSession;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -48,7 +45,7 @@ public class EntidadBeneficiariaController {
   @GetMapping("/donacionesAsignadas")
   public String donacionesAsignadas(Model model, HttpSession session){
     long id = Long.parseLong(session.getAttribute("idEntidad").toString());
-    List<DonacionResponse> donaciones = entidadBeneficiariaService.getDonacionesByIdEntidad(id);
+    List<DonacionResponseEntidad> donaciones = entidadBeneficiariaService.getDonacionesByIdEntidad(id);
     model.addAttribute("titulo", "Donaciones asignadas");
     model.addAttribute("vistaActual", "donacionesAsignadas");
     model.addAttribute("donaciones",donaciones);
@@ -116,7 +113,7 @@ public class EntidadBeneficiariaController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('VER_DONACIONES_ASIGNADAS')")
   public String donacionesEnMovimiento(Model model, HttpSession session) {
     long id = Long.parseLong(session.getAttribute("idEntidad").toString());
-    List<DonacionResponse> donacionesEnTraslado = entidadBeneficiariaService.getDonacionesEnTraslado(id);
+    List<DonacionResponseEntidad> donacionesEnTraslado = entidadBeneficiariaService.getDonacionesEnTraslado(id);
     model.addAttribute("titulo", "Donaciones en movimiento");
     model.addAttribute("vistaActual", "donacionesEnMovimiento");
     model.addAttribute("donaciones", donacionesEnTraslado);
@@ -134,7 +131,7 @@ public class EntidadBeneficiariaController {
   public String detalleNecesidad(Model model, HttpSession session, @PathVariable Long id) {
     Long idEntidad =  Long.parseLong(session.getAttribute("idEntidad").toString());
     NecesidadDTO necesidad = entidadBeneficiariaService.getNecesidadById(idEntidad ,id);
-    List<DonacionResponse> donaciones = donacionService.getDonacionesByNecesidad(id);
+    List<DonacionResponseEntidad> donaciones = donacionService.getDonacionesByNecesidad(id);
     System.out.println("Llegaron las donaciones: "+ donaciones);
 
     model.addAttribute("titulo", "Detalle necesidad");

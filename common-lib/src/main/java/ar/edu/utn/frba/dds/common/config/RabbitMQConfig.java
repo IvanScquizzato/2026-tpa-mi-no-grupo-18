@@ -1,9 +1,6 @@
-package ar.edu.utn.frba.dds.logistica.main.config;
+package ar.edu.utn.frba.dds.common.config;
 
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
-import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
@@ -26,7 +23,9 @@ public class RabbitMQConfig {
 
     @Bean
     // Convierte el DTO a json
-    public MessageConverter jsonMessageConverter() { return new JacksonJsonMessageConverter(); }
+    public MessageConverter jsonMessageConverter() {
+        return new JacksonJsonMessageConverter();
+    }
 
     @Bean
     // RabbitTemplate va a ser quien nos permite hacer la conexión directamente con RabbitMQ, es quien nos permite mandarle el mensaje al broker
