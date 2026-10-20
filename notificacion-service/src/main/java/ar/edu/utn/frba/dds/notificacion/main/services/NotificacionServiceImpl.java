@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.notificacion.main.services;
 
+import ar.edu.utn.frba.dds.common.messaging.EventsTypeEnum;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.Notificador;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.Destinatario;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
@@ -17,9 +18,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -40,16 +39,12 @@ public class NotificacionServiceImpl implements NotificacionService {
     @Autowired
     private Environment env;
 
-    @Override
-    public void notificarInactividad(String nombreDestinatario, List<MedioDeContactoDto> contactos) {
-        notificarInactividad(null, TipoDestinatario.PERSONA_FISICA, nombreDestinatario, contactos);
-    }
 
     @Override
     public void notificarInactividad(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombreDestinatario, List<MedioDeContactoDto> contactos) {
         try {
             TipoDestinatario tipo = tipoDestinatario != null ? tipoDestinatario : TipoDestinatario.PERSONA_FISICA;
-            Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, tipo, nombreDestinatario, contactos);
+            Notificacion notificacion = crearNotificacionBase( nombreDestinatario, contactos);
             notificacion.setMensaje("Hola " + nombreDestinatario + ", hace tiempo que no sabemos de vos. ¡Incentivate a realizar una nueva donación!");
             enviar(notificacion);
         } catch (Exception e) {
@@ -57,15 +52,11 @@ public class NotificacionServiceImpl implements NotificacionService {
         }
     }
 
-    @Override
-    public void notificarAsignacionEntidad(String nombreEntidad, List<MedioDeContactoDto> contactos, String detalleDonacion) {
-        notificarAsignacionEntidad(null, nombreEntidad, contactos, detalleDonacion);
-    }
 
     @Override
     public void notificarAsignacionEntidad(Long idDestinatarioOrigen, String nombreEntidad, List<MedioDeContactoDto> contactos, String detalleDonacion) {
         try {
-            Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, TipoDestinatario.ENTIDAD, nombreEntidad, contactos);
+            Notificacion notificacion = crearNotificacionBase(nombreEntidad, contactos);
 
             PlantillaCanal plantilla = notificacion.getPlantillaCanal();
             Map<String, String> variables = plantilla.getVariables();
@@ -79,16 +70,12 @@ public class NotificacionServiceImpl implements NotificacionService {
         }
     }
 
-    @Override
-    public void notificarAsignacionDonante(String nombreDonante, List<MedioDeContactoDto> contactosDonante, String detalleDonacion, String nombreEntidad) {
-        notificarAsignacionDonante(null, TipoDestinatario.PERSONA_FISICA, nombreDonante, contactosDonante, detalleDonacion, nombreEntidad);
-    }
 
     @Override
     public void notificarAsignacionDonante(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombreDonante, List<MedioDeContactoDto> contactosDonante, String detalleDonacion, String nombreEntidad) {
         try {
             TipoDestinatario tipo = tipoDestinatario != null ? tipoDestinatario : TipoDestinatario.PERSONA_FISICA;
-            Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, tipo, nombreDonante, contactosDonante);
+            Notificacion notificacion = crearNotificacionBase(nombreDonante, contactosDonante);
 
             PlantillaCanal plantilla = notificacion.getPlantillaCanal();
             Map<String, String> variables = plantilla.getVariables();
@@ -103,14 +90,11 @@ public class NotificacionServiceImpl implements NotificacionService {
     }
 
     @Override
-    public void enviarNotificacionGeneral(String nombreDestinatario, List<MedioDeContactoDto> contactos, String mensaje) {
-        enviarNotificacionGeneral(null, null, nombreDestinatario, contactos, mensaje);
-    }
-
-    @Override
     public void enviarNotificacionGeneral(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombreDestinatario, List<MedioDeContactoDto> contactos, String mensaje) {
         try {
-            Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, tipoDestinatario, nombreDestinatario, contactos);
+            //Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, tipoDestinatario, nombreDestinatario, contactos);
+            Notificacion notificacion = crearNotificacionBase(nombreDestinatario, contactos);
+
             notificacion.setMensaje(mensaje);
             enviar(notificacion);
         } catch (Exception e) {
@@ -118,37 +102,36 @@ public class NotificacionServiceImpl implements NotificacionService {
         }
     }
 
-    private Notificacion crearNotificacionBase(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombre, List<MedioDeContactoDto> contactosDto) {
+
+    @Override
+    public void notifyTruckRoute(String name, List<MedioDeContactoDto> contacts, EventsTypeEnum routeStatus) {
+        try {
+            Notificacion notification = crearNotificacionBase(name, contacts);
+            String message = switch (routeStatus) {
+                case EventsTypeEnum.ENTREGA_EXITO ->
+                        "Hola, " + name + ". Queríamos avisarte que el tu donación fue entregada con éxito!";
+                case EventsTypeEnum.ENTREGA_FALLIDA ->
+                        "Hola, " + name + ". Tuvimos un inconveniente para entregar tu pedido! Podes ver la razón vía web";
+                case EventsTypeEnum.INICIO_RUTA ->
+                        "Hola, " + name + ". Queríamos avisarte que tu donación salió en camino!";
+                default -> throw new IllegalStateException("Unexpected value: " + routeStatus);
+            };
+            notification.setMensaje(message);
+            enviar(notification);
+        } catch (Exception e) {
+            System.err.println("Error en enviarNotificacionGeneral: " + e.getMessage());
+        }
+    }
+
+    private Notificacion crearNotificacionBase(String nombre, List<MedioDeContactoDto> contactosDto) {
         List<MedioDeContacto> contactosMapeados = new ArrayList<>();
         if (contactosDto != null) {
             contactosMapeados = contactosDto.stream()
-                    .map(this::mapearMedioDeContacto)
-                    .collect(Collectors.toList());
+                .map(this::mapearMedioDeContacto)
+                .collect(Collectors.toList());
         }
 
-        Destinatario destinatario = null;
-        if (idDestinatarioOrigen != null && tipoDestinatario != null) {
-            destinatario = destinatarioRepository.findByIdDestinatarioOrigenAndTipoDestinatario(idDestinatarioOrigen, tipoDestinatario)
-                    .orElse(null);
-        } else if (idDestinatarioOrigen != null) {
-            destinatario = destinatarioRepository.findByIdDestinatarioOrigen(idDestinatarioOrigen)
-                    .orElse(null);
-        }
-
-        if (destinatario == null) {
-            destinatario = new Destinatario(idDestinatarioOrigen, tipoDestinatario, nombre, contactosMapeados);
-        } else {
-            if (nombre != null && !nombre.isBlank()) {
-                destinatario.setNombreCompleto(nombre);
-            }
-            if (tipoDestinatario != null) {
-                destinatario.setTipoDestinatario(tipoDestinatario);
-            }
-            if (!contactosMapeados.isEmpty()) {
-                destinatario.setMediosDeContactos(contactosMapeados);
-            }
-        }
-
+        Destinatario destinatario = new Destinatario(nombre, contactosMapeados);
         Notificacion notificacion = new Notificacion();
         notificacion.setDestinatario(destinatario);
         notificacion.setEstadoNotificaciones(new ArrayList<>());

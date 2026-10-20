@@ -8,6 +8,9 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
@@ -19,6 +22,10 @@ import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.*;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -180,7 +187,7 @@ public class DonanteServiceImpl implements DonanteService {
         if (humanoRequest.fechaDeNacimiento() != null) {
             humana.setFechaDeNacimiento(humanoRequest.fechaDeNacimiento());
         }
-        
+
         // Direccion restaurada de la rama incoming
         if (humanoRequest.calle() != null || humanoRequest.altura() != null) {
             Direccion direccion = new Direccion();
@@ -216,14 +223,15 @@ public class DonanteServiceImpl implements DonanteService {
     }
     //------------------------------------------------------------------------------
 
-    //------------- ELIMINACIÓN Y ACTIVIDAD LOGICA (Entrega 5) ---------------------
-    @Override
-    @Transactional
-    public void eliminarDonante(Long id) {
-        this.donanteRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
-        this.donanteRepository.deleteById(id);
-    }
+  //-----------------------------------------Delete de un donante--------------------------------------------------------
+  @Override
+  @Transactional
+  public void eliminarDonante(Long id){
+    this.donanteRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante con id " + id));
+    this.donanteRepository.deleteById(id);
+  }
+  //-----------------------------------------Delete de un donante--------------------------------------------------------
 
     @Override
     @Transactional

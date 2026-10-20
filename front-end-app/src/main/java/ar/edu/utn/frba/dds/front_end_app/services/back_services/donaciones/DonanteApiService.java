@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.HumanoCreateRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.JuridicoCreateRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.MedioDeContactoCreateDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.RegistroDonanteAdminForm;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.util.ArrayList;
@@ -11,7 +12,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.Duration;
 import java.util.List;
 
 @Service
@@ -46,8 +49,8 @@ public class DonanteApiService {
 
             return response != null ? response : List.of();
         } catch (Exception e) {
-            log.error("Error al obtener donantes filtrados de {}: {}", donacionesServiceUrl, e.getMessage());
-            return List.of();
+            log.error("Error al obtener donantes de {}: {}", donacionesServiceUrl, e.getMessage());
+            throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
 

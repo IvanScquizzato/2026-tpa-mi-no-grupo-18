@@ -39,14 +39,22 @@ donatrack:
   events:
     exchange: eventos
     routing-keys:
+      notificacion:
+        critica: notificacion.critica
+        general: notificacion.general
+        bulk: notificacion.bulk
+      #notificaciones: notificaciones
       inicio-ruta: inicio.ruta
-      notificaciones: notificaciones
       entrega-exito: entrega.exito
       entrega-no-satisfactoria: entrega.no.satisfactoria
     queues:
+      notificacion:
+        critica: notificacion.critica
+        general: notificacion.general
+        bulk: notificacion.bulk
       inicio-ruta: logistica.inicio-ruta.queue
-      notificaciones: notificaciones
-      notificacion: notificacion
+      #notificaciones: notificaciones
+      #notificacion: notificacion
 
 server:
   port: 8082

@@ -78,7 +78,7 @@ class DonanteServiceImplTest {
         DonanteResponse response = donanteService.agregarDonante(req);
 
         assertNotNull(response);
-        assertEquals(10L, response.id());
+        assertEquals(10L, response.idUsuario());
         assertEquals(100L, response.idDonanteDonacionesService());
         verify(donanteRepository, never()).save(any());
     }

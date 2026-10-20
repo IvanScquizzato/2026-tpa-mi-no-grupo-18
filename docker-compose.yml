@@ -9,7 +9,7 @@ services:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASSWORD: guest
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -22,14 +22,13 @@ services:
       context: .
       dockerfile: donaciones-service/Dockerfile
     container_name: donatrack-donaciones-service
+    restart: on-failure:5
     depends_on:
       rabbitmq:
         condition: service_healthy
       mysql:
         condition: service_healthy
       incentivos-service:
-        condition: service_started
-      notificacion-service:
         condition: service_started
       logistica-service:
         condition: service_started
@@ -45,7 +44,6 @@ services:
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: "123456"
       SERVICES_INCENTIVOS_URL: http://incentivos-service:8081
-      SERVICES_NOTIFICACIONES_URL: http://notificacion-service:8082
       SERVICES_LOGISTICA_URL: http://logistica-service:8083
     ports:
       - "8080:8080"
@@ -61,7 +59,7 @@ services:
     ports:
       - "3307:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -101,7 +99,7 @@ services:
     ports:
       - "27017:27017"
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
       interval: 10s
       timeout: 5s
       retries: 5

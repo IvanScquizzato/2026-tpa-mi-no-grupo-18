@@ -42,3 +42,6 @@ target/
 .env.local
 .env.*.local
 
+# Cosas de Luca, no commitear
+/openspec
+.opencode

@@ -1,0 +1,193 @@
+/* Fragmento compartido modalDonacion: multi-insumo + cantidad limitada por fila.
+   Paleta: ver variablesHeaderFooter.css (--colorPrimario teal, --colorSecundario
+   naranja, --colorExito, --colorError, --colorFondo/Superficie). */
+.listaDonacionInsumos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.filaDonacionInsumo {
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radioBorde);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: var(--colorFondo);
+    transition: var(--transicionSuave);
+}
+
+.filaDonacionInsumo.seleccionada {
+    border-color: var(--colorPrimario);
+    background-color: var(--colorPrimarioClaro);
+    box-shadow: var(--sombraSuave);
+}
+
+.selectorInsumo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--colorTextoOscuro);
+    cursor: pointer;
+}
+
+.selectorInsumo .checkInsumo {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--colorPrimario);
+    cursor: pointer;
+}
+
+.selectorInsumo .checkInsumo:disabled {
+    cursor: not-allowed;
+}
+
+.faltanteInsumo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--colorTextoMedio);
+    background-color: var(--colorSuperficie);
+    border: 1px solid var(--colorPrimarioBorde);
+    border-radius: 20px;
+    padding: 2px 10px;
+}
+
+.completoInsumo {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--colorExito);
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 20px;
+    padding: 2px 10px;
+}
+
+.controlesFilaDonacion {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+    color: var(--colorTextoOscuro);
+}
+
+.campoCantidadDonacion {
+    width: 100%;
+    padding: 8px 12px;
+    font-family: inherit;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    min-height: 40px;
+    background-color: var(--colorSuperficie);
+    color: var(--colorTextoOscuro);
+}
+
+.campoCantidadDonacion:focus {
+    border-color: var(--colorPrimario);
+    outline: none;
+}
+
+.campoCantidadDonacion:disabled {
+    opacity: 0.5;
+    background-color: var(--colorFondo);
+}
+
+.campoCantidadDonacion.error {
+    border-color: var(--colorError);
+    background-color: #fef2f2;
+}
+
+.unidadBase {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--colorPrimarioHover);
+    background-color: var(--colorPrimarioClaro);
+    border: 1px solid var(--colorPrimarioBorde);
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 64px;
+}
+
+.formularioDonacion {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.grupoCampo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.etiquetaCampo {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--colorTextoOscuro);
+}
+
+.formularioDonacion .campoEntrada {
+    width: 100%;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: var(--colorFondo);
+    color: var(--colorTextoOscuro);
+    min-height: 48px;
+}
+
+.formularioDonacion .campoEntrada:focus {
+    outline: none;
+    border-color: var(--colorPrimario);
+    background-color: var(--colorSuperficie);
+    box-shadow: 0 0 0 3px var(--colorPrimarioBorde);
+}
+
+.botonConfirmarModal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 20px;
+    border-radius: var(--radioBorde);
+    background-color: var(--colorPrimario);
+    color: white;
+    font-weight: 700;
+    font-size: 1.05rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--sombraSuave);
+    transition: var(--transicionSuave);
+}
+
+.botonConfirmarModal:hover:not(:disabled) {
+    background-color: var(--colorPrimarioHover);
+    transform: translateY(-2px);
+    box-shadow: var(--sombraMedia);
+}
+
+.botonConfirmarModal:disabled,
+.botonConfirmarDonacion:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.errorDonacion {
+    color: var(--colorError);
+    font-weight: 700;
+    background-color: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    padding: 8px 12px;
+}
