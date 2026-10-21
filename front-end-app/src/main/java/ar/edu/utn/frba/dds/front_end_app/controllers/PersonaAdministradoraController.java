@@ -4,7 +4,11 @@ import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.UnauthorizedException;
+import java.util.Objects;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
@@ -75,12 +79,20 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/gestionDeDonantes")
+  @PreAuthorize("hasAuthority('VER_DONANTES')")
   public String gestionDeDonantes(
-        @RequestParam(required = false) String buscar,
-        @RequestParam(required = false, defaultValue = "todos") String tipo,
-        @RequestParam(required = false, defaultValue = "todos") String estado,
-        @RequestParam(required = false, defaultValue = "1") int pagina,
-        Model model) {
+      @RequestParam(required = false) String buscar,
+      @RequestParam(required = false, defaultValue = "todos") String tipo,
+      @RequestParam(required = false, defaultValue = "todos") String estado,
+      @RequestParam(required = false, defaultValue = "1") int pagina,
+      Model model,
+      Authentication auth) {
+    if(Objects.equals(estado, "baja")){
+      if(auth.getAuthorities().stream()
+          .noneMatch(a -> Objects.equals(a.getAuthority(), "VER_DONANTES_INACTIVOS"))){
+        throw new UnauthorizedException("No tiene permiso para ver donantes inactivos");
+      }
+    }
     List<DonanteDto> todosDonantes = donanteApiService.getAll(buscar, tipo, estado);
     int totalDonantes = todosDonantes.size();
     int tamanoPagina = 20;
@@ -119,6 +131,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/registroDeDonaciones")
+  @PreAuthorize("hasAuthority('VER_DONANTES') and hasAuthority('REGISTRAR_DONANTE')")
   public String registroDeDonaciones(Model model) {
     List<DonanteDto> donantes = donanteApiService.getAll();
     List<SubcategoriaResponse> subcategorias = donacionApiService.obtenerSubcategorias();
@@ -133,6 +146,7 @@ public class PersonaAdministradoraController {
 
   @PostMapping("/subcategorias")
   @ResponseBody
+  @PreAuthorize("hasAuthority('CREAR_SUBCATEGORIAS')")
   public ResponseEntity<?> crearSubcategoria(@RequestBody SubcategoriaRequest request) {
     try {
       SubcategoriaResponse sub = donacionApiService.crearSubcategoria(request);
@@ -144,6 +158,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/registroDeDonaciones")
+  @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
   public String registrarDonacionEnDeposito(
       @RequestParam Long idDonante,
       @RequestParam(required = false) String descripcionDonacion,
@@ -168,6 +183,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/asignacionDeDonaciones")
+  @PreAuthorize("hasAuthority('VER_TODAS_LAS_DONACIONES') and hasAuthority('VER_MATCHEOS')")
   public String asignacionDeDonaciones(
       @RequestParam(required = false) String estado,
       @RequestParam(required = false) String buscar,
@@ -199,6 +215,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/donaciones/{id}/vencer")
+  @PreAuthorize("hasAuthority('CAMBIAR_ESTADO_DONACION')")
   public String vencerDonacion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
     try {
       donacionApiService.marcarComoVencida(id);
@@ -211,6 +228,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/matcheos/{idMatcheo}/asignar/{idNecesidad}")
+  @PreAuthorize("hasAuthority('SELECCIONAR_MATCHEO')")
   public String asignarMatcheo(
       @PathVariable("idMatcheo") Long idMatcheo,
       @PathVariable("idNecesidad") Long idNecesidad,
@@ -226,6 +244,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/camiones")
+  @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES')")
   public String camiones(Model model) {
     List<CamionResponse> camiones = logisticaApiService.obtenerTodosLosCamiones();
     model.addAttribute("camiones", camiones);
@@ -236,6 +255,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/camiones")
+  @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES')")
   public String agregarCamion(CamionRequest request, RedirectAttributes redirectAttributes) {
       try {
           logisticaApiService.agregarCamion(request);
@@ -247,6 +267,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/camiones/{id}/eliminar")
+  @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES')")
   public String eliminarCamion(@PathVariable("id") String id, RedirectAttributes redirectAttributes) {
       try {
           logisticaApiService.eliminarCamion(id);
@@ -260,6 +281,7 @@ public class PersonaAdministradoraController {
 
 
   @GetMapping("/ranking")
+  @PreAuthorize("hasAuthority('VER_RANKING')")
   public String ranking(
       @RequestParam(required = false) String periodo,
       @RequestParam(required = false) Integer mes,
@@ -318,6 +340,7 @@ public class PersonaAdministradoraController {
   public record PeriodoOpcion(String valor, String etiqueta) {}
 
   @GetMapping("/registrarDonante")
+  @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
   public String registrarDonante(Model model) {
     model.addAttribute("titulo", "Registrar donante");
     model.addAttribute("vistaActual", "registrarDonante");
@@ -325,6 +348,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/registrarDonante")
+  @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
   public String procesarRegistroDonante(
       @ModelAttribute RegistroDonanteAdminForm form,
       RedirectAttributes redirectAttributes) {
@@ -351,6 +375,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/importarDonantesCsv")
+  @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
   public String importarDonantesCsv(
       @RequestParam("archivoCsv") MultipartFile archivoCsv,
       RedirectAttributes redirectAttributes) {
@@ -375,6 +400,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/registrarRepresentante")
+  @PreAuthorize("hasAuthority('CREAR_ENTIDAD_BENEFICIARIA')")
   public String registrarRepresentante(Model model) {
     model.addAttribute("titulo", "Registrar representante");
     model.addAttribute("vistaActual", "registrarRepresentante");
@@ -382,6 +408,7 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/registrarEntidadBeneficiaria")
+  @PreAuthorize("hasAuthority('CREAR_ENTIDAD_BENEFICIARIA')")
   public String registrarEntidadBeneficiaria(Model model) {
     model.addAttribute("titulo", "Registrar entidad beneficiaria");
     model.addAttribute("vistaActual", "registrarEntidadBeneficiaria");
@@ -389,6 +416,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/registrarEntidadBeneficiaria")
+  @PreAuthorize("hasAuthority('CREAR_ENTIDAD_BENEFICIARIA')")
   public String procesarRegistroEntidadBeneficiaria(
       @ModelAttribute RegistroEntidadBeneficiariaForm form,
       Model model,
@@ -413,12 +441,14 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/donantes/{id}/baja")
+  @PreAuthorize("hasAuthority('DAR_DE_BAJA_DONATE')")
   public String bajaDonante(@PathVariable("id") Long id) {
       donanteApiService.darDeBajaDonante(id);
       return "redirect:/personaAdministradora/gestionDeDonantes";
   }
 
   @PostMapping("/donantes/{id}/alta")
+  @PreAuthorize("hasAuthority('DAR_DE_ALTA_DONATE')")
   public String altaDonante(@PathVariable("id") Long id) {
       donanteApiService.darDeAltaDonante(id);
       return "redirect:/personaAdministradora/gestionDeDonantes";

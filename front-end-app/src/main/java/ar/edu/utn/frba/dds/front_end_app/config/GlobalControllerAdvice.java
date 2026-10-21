@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @ControllerAdvice
 public class GlobalControllerAdvice {
@@ -20,6 +22,10 @@ public class GlobalControllerAdvice {
   }
   @ExceptionHandler(UnauthorizedException.class)
   public String handleUnauthorizedException(UnauthorizedException e){
+    return "redirect:/403";
+  }
+  @ExceptionHandler(WebClientResponseException.Forbidden.class)
+  public String handleUnauthorizedException(WebClientResponseException.Forbidden e){
     return "redirect:/403";
   }
 }

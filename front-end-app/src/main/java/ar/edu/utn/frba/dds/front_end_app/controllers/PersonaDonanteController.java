@@ -25,6 +25,7 @@ import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -79,22 +80,7 @@ public class PersonaDonanteController {
   }
 
   private Long resolverDonanteId(HttpSession session) {
-    if (session != null && session.getAttribute("donanteId") == null && donanteApiService != null) {
-      Object rawIdUsuarioAuth = session.getAttribute("idUsuarioAuth");
-      if (rawIdUsuarioAuth != null) {
-        Long idUsuarioAuth = Long.valueOf(rawIdUsuarioAuth.toString());
-        try {
-          DonanteDto donante = donanteApiService.obtenerPorIdUsuarioAuth(idUsuarioAuth);
-          if (donante != null && donante.id() != null) {
-            session.setAttribute("donanteId", donante.id());
-            return donante.id();
-          }
-        } catch (Exception e) {
-          log.error("Error al obtener donante por idUsuarioAuth {}: {}", idUsuarioAuth, e.getMessage());
-        }
-      }
-    }
-    return identidadService.donanteIdActual(session);
+    return Long.parseLong(session.getAttribute("idDonante").toString());
   }
 
   @ModelAttribute("esInvitado")
@@ -108,6 +94,7 @@ public class PersonaDonanteController {
   }
 
   @GetMapping("/misDonaciones")
+  @PreAuthorize("hasAuthority('VER_MIS_DONACIONES')")
   public String misDonaciones(Model model, HttpSession session) {
     Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
@@ -141,7 +128,9 @@ public class PersonaDonanteController {
         .distinct()
         .collect(Collectors.toList());
   }
+
   @GetMapping("/entidadesBeneficiarias")
+  @PreAuthorize("hasAuthority('VER_ENTIDADES_Y_NECESIDADES')")
   public String entidadesBeneficiarias(
       Model model,
       HttpSession session,
@@ -191,7 +180,9 @@ public class PersonaDonanteController {
   private static String vacioANull(String valor) {
     return (valor == null || valor.isBlank()) ? null : valor;
   }
+
   @GetMapping("/incentivos")
+  @PreAuthorize("hasAuthority('VER_INCENTIVOS')")
   public String incentivos(Model model, HttpSession session) {
     Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
@@ -223,7 +214,9 @@ public class PersonaDonanteController {
 
     return "personaDonante/incentivos";
   }
+
   @GetMapping("/mapaDonaciones")
+  @PreAuthorize("hasAuthority('VER_MIS_DONACIONES')")
   public String mapaDonaciones(Model model) {
     model.addAttribute("titulo", "Mapa donaciones");
     model.addAttribute("vistaActual", "mapaDonaciones");
@@ -256,6 +249,7 @@ public class PersonaDonanteController {
   }
 
   @GetMapping("/verNecesidadEntidad/{id}")
+  @PreAuthorize("hasAuthority('VER_ENTIDADES_Y_NECESIDADES')")
   public String verNecesidadEntidad(@PathVariable Long id, Model model) {
     model.addAttribute("titulo", "Necesidades de la entidad");
     model.addAttribute("vistaActual", "verNecesidadEntidad");

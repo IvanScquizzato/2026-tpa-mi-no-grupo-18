@@ -77,8 +77,8 @@ public class DataInitializer implements CommandLineRunner {
     Rol rolDonante = getOrCreateRol(TipoRol.DONANTE, List.of(
         "VER_MIS_DATOS",
         "ACTUALIZAR_MIS_DATOS",
+        "VER_ENTIDADES_Y_NECESIDADES",
         "VER_MIS_DONACIONES",
-        "REGISTRAR_DONACION",
         "VER_INCENTIVOS",
         "ELIMINAR_SU_DONACION"
     ));
