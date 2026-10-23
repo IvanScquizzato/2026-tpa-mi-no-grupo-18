@@ -42,6 +42,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String username = claims.getSubject();
+        Long usuarioId = claims.get(JwtUtil.CLAIM_USUARIO_ID, Long.class);
+        Usuario usuario = new Usuario(username, usuarioId);
+
         List<GrantedAuthority> authorities = construirAuthorities(claims);
 
         var auth = new UsernamePasswordAuthenticationToken(username, null, authorities);

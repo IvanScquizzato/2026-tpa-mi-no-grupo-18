@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte;
 
+import java.util.Comparator;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -43,5 +44,9 @@ public class Ruta {
 
     public void agregarEstado(EstadoDeLaRuta estado) {
         this.estadosDeLaRuta.add(estado);
+    }
+
+    public TipoDeEstadoRuta getUltimoEstado(){
+        return estadosDeLaRuta.stream().sorted(Comparator.comparing(EstadoDeLaRuta::getFecha)).toList().get(estadosDeLaRuta.size() -1).getTipoDeEstadoRuta();
     }
 }

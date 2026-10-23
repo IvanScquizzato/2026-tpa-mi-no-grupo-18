@@ -1,11 +1,19 @@
 package ar.edu.utn.frba.dds.incentivos.main.controllers;
 
+import ar.edu.utn.frba.dds.common.security.Usuario;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MisionResponse;
+import ar.edu.utn.frba.dds.incentivos.main.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
+import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.IncentivoService;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.yaml.snakeyaml.util.Tuple;
 
@@ -16,9 +24,11 @@ import java.util.List;
 @RequestMapping("/incentivos")
 public class IncentivoController {
     private final IncentivoService incentivoService;
+    private final DonanteService donanteService;
 
-    public IncentivoController(IncentivoService incentivoService) {
+    public IncentivoController(IncentivoService incentivoService, DonanteService donanteService) {
         this.incentivoService = incentivoService;
+        this.donanteService = donanteService;
     }
 
     @GetMapping("/{id}/metricas")
@@ -41,14 +51,29 @@ public class IncentivoController {
     public void getEstadoGeneralSistema(@PathVariable Long id) {}
 
     @GetMapping("/{id}/misiones")
-    public List<MisionResponse> getMisionesCompletadasParaDonante(@PathVariable Long id) {
+    @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_INCENTIVOS')")
+    public List<MisionResponse> getMisionesCompletadasParaDonante(@PathVariable Long id, Authentication authentication) {
+        if (!donanteService.validarUsuarioDeDonante(id, getIdUsuarioAuth(authentication))){
+            throw new UnauthorizedException("Un donante puede ver solo sus incentivos");
+        }
+
         List<MisionCompletada> misiones = this.incentivoService.getMisionesCompletadasPorDonante(id);
         return misiones.stream().map(MisionResponse::from).toList();
     }
 
     @GetMapping("/{id}/insignias")
-    public List<InsigniaResponse> getInsigniasDonante(@PathVariable Long id) {
+    @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_INCENTIVOS')")
+    public List<InsigniaResponse> getInsigniasDonante(@PathVariable Long id, Authentication authentication) {
+        if (!donanteService.validarUsuarioDeDonante(id, getIdUsuarioAuth(authentication))){
+            throw new UnauthorizedException("Un donante puede ver solo sus incentivos");
+        }
+        
         List<Insignia> insignias = this.incentivoService.getInsigniasDonante(id);
         return insignias.stream().map(InsigniaResponse::from).toList();
     }
+
+    private Long getIdUsuarioAuth(Authentication authentication){
+        return ((Usuario) authentication.getPrincipal()).idUsuarioAuth();
+    }
+
 }

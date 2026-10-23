@@ -31,6 +31,7 @@ public class PersonaChoferController {
     }
 
     @GetMapping({"", "/", "/miRuta"})
+    @PreAuthorize("hasAuthority('VER_MI_CAMION') and hasAuthority('VER_MI_RUTA')")
     public String miRuta(HttpSession session, Model model) {
         Object idUsuarioObj = session.getAttribute("idUsuarioAuth");
         Long idUsuario = null;
@@ -59,6 +60,7 @@ public class PersonaChoferController {
     }
 
     @PostMapping("/iniciarViaje/{idCamion}")
+    @PreAuthorize("hasAuthority('INICIAR_VIAJE')")
     public String iniciarViaje(@PathVariable String idCamion, RedirectAttributes redirectAttributes) {
         try {
             log.info("Chofer iniciando viaje para camión ID: {}", idCamion);
@@ -72,6 +74,7 @@ public class PersonaChoferController {
     }
 
     @PostMapping("/finalizarViaje/{idCamion}")
+    @PreAuthorize("hasAuthority('MODIFICAR_ESTADO_CAMION')")
     public String finalizarViaje(@PathVariable String idCamion, RedirectAttributes redirectAttributes) {
         try {
             log.info("Chofer finalizando viaje para camión ID: {}", idCamion);
@@ -85,6 +88,7 @@ public class PersonaChoferController {
     }
 
     @PostMapping("/cancelarEntrega/{idEntrega}")
+    @PreAuthorize("hasAuthority('CANCELAR_MI_ENTREGA')")
     public String cancelarEntrega(@PathVariable Long idEntrega,
                                   @RequestParam("motivo") String motivo,
                                   RedirectAttributes redirectAttributes) {

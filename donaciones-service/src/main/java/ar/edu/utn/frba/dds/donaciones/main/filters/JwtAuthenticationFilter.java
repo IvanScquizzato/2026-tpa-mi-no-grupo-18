@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.filters;
 
-import ar.edu.utn.frba.dds.donaciones.main.dtos.Usuario;
-import ar.edu.utn.frba.dds.donaciones.main.exceptions.UnauthorizedException;
+import ar.edu.utn.frba.dds.common.security.Usuario;
 import ar.edu.utn.frba.dds.donaciones.main.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;

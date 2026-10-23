@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.incentivos.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.*;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
@@ -10,6 +11,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.MisionService;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
@@ -85,6 +87,13 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public Optional<Donante> findByIdDonanteDonacionesService(Long idDonanteDonacionesService) {
         return this.donanteRepository.findByIdDonanteDonacionesService(idDonanteDonacionesService);
+    }
+
+    @Override
+    public Boolean validarUsuarioDeDonante(Long idDonante, Long idUsuarioAuth) {
+        Donante donante = donanteRepository.findById(idDonante)
+            .orElseThrow(() -> new ResourceNotFoundException("No existe donante con ese id"));
+        return Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
     }
 
     @Override

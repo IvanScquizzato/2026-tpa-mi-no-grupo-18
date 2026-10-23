@@ -53,6 +53,9 @@ public class Donante {
     @Column(name = "id_donante_donaciones_service", unique = true)
     private Long idDonanteDonacionesService;
 
+    @Column(name = "id_usuario_auth", unique = true)
+    private Long idUsuarioAuth;
+
     @Transient
     private DonanteEventoObserver observer;
 

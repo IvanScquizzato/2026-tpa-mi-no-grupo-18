@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.infrastructure.impl;
 
+import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.ActualizarDonacionIncentivos;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.incentivos.CrearDonacionRequest;
@@ -20,12 +21,12 @@ import java.util.List;
 @Component
 public class IncentivosRestAdapter implements IncentivosClient {
 
-    private final RestTemplate restTemplate;
+    private final RestApiCallerService restApiCallerService;
     private final String incentivosServiceUri;
     private final int intentosMaximos = 3;
 
-    public IncentivosRestAdapter(RestTemplate restTemplate, @Value("${services.incentivos.url}") String incentivosServiceUri) {
-        this.restTemplate = restTemplate;
+    public IncentivosRestAdapter(RestApiCallerService restApiCallerService, @Value("${services.incentivos.url}") String incentivosServiceUri) {
+      this.restApiCallerService = restApiCallerService;
         this.incentivosServiceUri = incentivosServiceUri;
     }
 
@@ -40,7 +41,7 @@ public class IncentivosRestAdapter implements IncentivosClient {
         while (intentosActuales < intentosMaximos) {
             try {
                 CrearDonacionRequest donacion = new CrearDonacionRequest(idDonacion, idDonante, fecha, cantidadBienes, nombreSubcategoria, nombreCategoria, idEntidadBeneficiaria);
-                restTemplate.postForEntity(uri, donacion, Void.class);
+                restApiCallerService.post(uri, donacion, Void.class);
                 log.info("[IncentivosAdapter] Donacion enviada con exito a Incentivos: idDonacion={}", idDonacion);
                 break;
             } catch (HttpServerErrorException e) {
@@ -68,7 +69,7 @@ public class IncentivosRestAdapter implements IncentivosClient {
 
     @Override
     public void actualizarDonacion(Long idDonacion, String razonSocialEntidadBeneficiaria) {
-        String path = "/donacion";
+        String path = "/donacion/" + idDonacion + "?nombreDeLaEntidad=" + razonSocialEntidadBeneficiaria;
         String uri = this.incentivosServiceUri + path;
         log.info("[IncentivosAdapter] Actualizando asignacion de donacion en Incentivos: idDonacion={}, entidad={}, uri={}",
                 idDonacion, razonSocialEntidadBeneficiaria, uri);
@@ -76,8 +77,7 @@ public class IncentivosRestAdapter implements IncentivosClient {
         long tiempoDeEspera = 1000;
         while (intentosActuales < intentosMaximos) {
             try {
-                ActualizarDonacionIncentivos donacion = new ActualizarDonacionIncentivos(idDonacion, razonSocialEntidadBeneficiaria);
-                restTemplate.put(uri, donacion);
+                restApiCallerService.put(uri, null);
                 log.info("[IncentivosAdapter] Asignacion actualizada con exito en Incentivos: idDonacion={}", idDonacion);
                 break;
             } catch (HttpServerErrorException e) {
@@ -104,7 +104,7 @@ public class IncentivosRestAdapter implements IncentivosClient {
     }
 
     @Override
-    public void agregarDonante(DonanteResponse donante) {
+    public void agregarDonante(DonanteResponse donante, Long idUsuarioAuth) {
         String crearDonantePath = "/donante";
         String uri = this.incentivosServiceUri + crearDonantePath;
         int intentosActuales = 0;
@@ -120,11 +120,11 @@ public class IncentivosRestAdapter implements IncentivosClient {
                     .toList();
         }
 
-        CrearDonanteRequest donanteDto = new CrearDonanteRequest(donante.id(), contactosList);
+        CrearDonanteRequest donanteDto = new CrearDonanteRequest(donante.id(), idUsuarioAuth, contactosList);
         log.info("[IncentivosAdapter] Enviando donante a Incentivos: idDonante={}, uri={}", donante.id(), uri);
         while (intentosActuales < intentosMaximos) {
             try {
-                restTemplate.postForEntity(uri, donanteDto, Void.class);
+                restApiCallerService.post(uri, donanteDto, Void.class);
                 log.info("[IncentivosAdapter] Donante enviado con exito a Incentivos: idDonante={}", donante.id());
                 break;
             } catch (HttpServerErrorException e) {

@@ -39,3 +39,6 @@ donatrack:
         critica: notificacion.critica
         general: notificacion.general
         bulk: notificacion.bulk
+
+jwt:
+  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
