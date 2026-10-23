@@ -26,7 +26,13 @@ public class MorphiaConfig {
 
   @Bean
   public Datastore datastore() {
-    String connectionString = String.format("mongodb://%s:%s@%s:%s", username, password, host, port);
+    String connectionString;
+
+    if (username != null && !username.trim().isEmpty() && password != null && !password.trim().isEmpty()) {
+      connectionString = String.format("mongodb://%s:%s@%s:%s", username, password, host, port);
+    } else {
+      connectionString = String.format("mongodb://%s:%s", host, port);
+    }
     MongoClient mongoClient = MongoClients.create(connectionString);
 
     dev.morphia.config.MorphiaConfig config = dev.morphia.config.MorphiaConfig.load()

@@ -30,6 +30,7 @@ public class GlobalExeptionHandler {
     }
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException ex){
+        System.out.println(ex.getMessage());
         return build(HttpStatus.FORBIDDEN, "unathorized", ex.getMessage());
     }
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String error, String message) {

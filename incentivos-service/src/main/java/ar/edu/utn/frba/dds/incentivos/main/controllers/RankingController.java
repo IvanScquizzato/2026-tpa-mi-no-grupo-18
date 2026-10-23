@@ -23,7 +23,7 @@ public class RankingController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') and hasAuthority('VER_RANKING')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_RANKING')")
     public RankingResponse obtenerRanking(
             @RequestParam(name = "mes", required = false) Integer mes,
             @RequestParam(name = "anio", required = false) Integer anio) {

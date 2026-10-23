@@ -27,6 +27,11 @@ spring:
 server:
   port: 8081
 
+service:
+  role: ROLE_INCENTIVOS_SERVICE
+  username: Incentivos service
+
+
 n8n:
   webhook:
     url: ${N8N_WEBHOOK_URL:http://localhost:9999/dummy-endpoint}

@@ -12,6 +12,7 @@ server:
 service:
   role: ROLE_LOGISTICA_SERVICE
   username: Logistica service
+
 services:
   donaciones:
     url: ${SERVICES_DONACIONES_URL:http://localhost:8080/donaciones-service}
@@ -49,3 +50,6 @@ mongo:
 horario:
   comienzo: 9
   fin: 18
+
+jwt:
+  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}

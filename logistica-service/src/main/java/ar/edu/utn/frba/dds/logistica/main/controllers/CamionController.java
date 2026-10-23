@@ -22,7 +22,7 @@ public class CamionController {
     }
 
     @GetMapping({"", "/"})
-    @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_CAMIONES')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('GESTIONAR_CAMIONES')")
     public List<CamionResponse> obtenerTodosLosCamiones() {
         return camionService.listarTodos();
     }
@@ -43,7 +43,7 @@ public class CamionController {
     }
 
     @PostMapping({"", "/"})
-    @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_CAMIONES')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('GESTIONAR_CAMIONES')")
     public CamionResponse agregarCamion(@RequestBody CamionRequest request) {
         return camionService.agregarCamion(request);
     }
@@ -68,7 +68,7 @@ public class CamionController {
     }
 
     @DeleteMapping({"/{id}", "/{id}/"})
-    @PreAuthorize("hasRole('ADMIN') and hasAuthority('GESTIONAR_CAMIONES')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('GESTIONAR_CAMIONES')")
     public void eliminarCamion(@PathVariable String id) {
         camionService.eliminarCamion(id);
     }

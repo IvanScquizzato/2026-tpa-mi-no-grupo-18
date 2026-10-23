@@ -1,0 +1,22 @@
+package ar.edu.utn.frba.dds.common.messaging;
+
+import ar.edu.utn.frba.dds.common.security.JwtUtil;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class GeneradorAccessTokenServicios {
+  private final String serviceRole;
+  private final String serviceUsername;
+  private final JwtUtil jwtUtil;
+
+  public GeneradorAccessTokenServicios(@Value("${service.role}") String serviceRole,@Value("${service.username}") String serviceUsername, JwtUtil jwtUtil) {
+    this.serviceRole = serviceRole;
+    this.serviceUsername = serviceUsername;
+    this.jwtUtil = jwtUtil;
+  }
+  public String generarAccessToken(){
+    return jwtUtil.generarAccessToken(serviceUsername, serviceRole, List.of());
+  }
+}

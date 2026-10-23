@@ -13,16 +13,21 @@ public class RabbitMessagePublisher implements MessagePublisher {
 
     private final RabbitTemplate rabbitTemplate;
     private final String exchange;
+    private final GeneradorAccessTokenServicios generadorAccessTokenServicios;
 
-    public RabbitMessagePublisher(RabbitTemplate rabbitTemplate, @Value("${donatrack.events.exchange:eventos}") String exchange) {
+    public RabbitMessagePublisher(RabbitTemplate rabbitTemplate, @Value("${donatrack.events.exchange:eventos}") String exchange, GeneradorAccessTokenServicios generadorAccessTokenServicios) {
         this.rabbitTemplate = rabbitTemplate;
         this.exchange = exchange;
+      this.generadorAccessTokenServicios = generadorAccessTokenServicios;
     }
 
     public void notifyUser(String severity, NotificationDto notificacion) {
         String routingKey = solve(severity);
         try {
-            this.rabbitTemplate.convertAndSend(this.exchange, routingKey, notificacion);
+            this.rabbitTemplate.convertAndSend(this.exchange, routingKey, notificacion, message ->{
+                message.getMessageProperties().setHeader("Authorization", "Bearer " + generadorAccessTokenServicios.generarAccessToken());
+                return message;
+            });
         } catch (Exception e) {
             log.error("Falló la notificación del evento {} de tipo: {} y routingKey: {}", notificacion.eventId(), severity, routingKey);
             throw new RuntimeException(e);

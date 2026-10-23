@@ -13,36 +13,29 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @Component
 public class RestApiCallerService {
   private final RestTemplate restTemplate;
-  private final String serviceRole;
-  private final String serviceUsername;
-  private final JwtUtil jwtUtil;
+  private final GeneradorAccessTokenServicios generadorAccessTokenServicios;
 
-
-  public RestApiCallerService(RestTemplate restTemplate, @Value("${service.role}") String serviceRole, @Value("${service.username}") String serviceUsername, JwtUtil jwtUtil) {
+  public RestApiCallerService(RestTemplate restTemplate, GeneradorAccessTokenServicios generadorAccessTokenServicios) {
     this.restTemplate = restTemplate;
-    this.serviceRole = serviceRole;
-    this.serviceUsername = serviceUsername;
-    this.jwtUtil = jwtUtil;
+    this.generadorAccessTokenServicios = generadorAccessTokenServicios;
   }
 
   public <T> T get(String url, Class<T> responseType){
-    String accessToken = generarAccessToken();
+    String accessToken = generadorAccessTokenServicios.generarAccessToken();
     return restTemplate.getForEntity(url, responseType).getBody();
   }
   public <T> T post(String url,Object request, Class<T> responseType){
-    String accessToken = generarAccessToken();
+    String accessToken = generadorAccessTokenServicios.generarAccessToken();
     return restTemplate.postForEntity(url,request, responseType).getBody();
   }
   public void put(String url,Object request){
-    String accessToken = generarAccessToken();
+    String accessToken = generadorAccessTokenServicios.generarAccessToken();
     restTemplate.put(url,request);
   }
   public <T> T patch(String url,Object request, Class<T> responseType){
-    String accessToken = generarAccessToken();
+    String accessToken = generadorAccessTokenServicios.generarAccessToken();
     return restTemplate.patchForObject(url,request, responseType);
   }
-  private String generarAccessToken(){
-    return jwtUtil.generarAccessToken(serviceUsername, serviceRole, List.of());
-  }
+
 }
 
