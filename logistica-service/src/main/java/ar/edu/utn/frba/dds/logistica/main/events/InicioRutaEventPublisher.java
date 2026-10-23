@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.events;
 
+import ar.edu.utn.frba.dds.common.messaging.RabbitMessagePublisher;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.InicioRutaEventDto;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.MensajeDonanteDto;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.MensajeEntidadBeneficiariaDto;
@@ -22,17 +23,14 @@ public class InicioRutaEventPublisher {
 
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(InicioRutaEventPublisher.class);
 
-    private final RabbitTemplate rabbitTemplate;
-    private final String exchange;
+    private final RabbitMessagePublisher rabbitMessagePublisher;
     private final String routingKey;
 
     public InicioRutaEventPublisher(
-      RabbitTemplate rabbitTemplate,
-      @Value("${donatrack.events.exchange}") String exchange,
-      @Value("${donatrack.events.routing-keys.inicio-ruta}") String routingKey
+        RabbitMessagePublisher rabbitMessagePublisher,
+        @Value("${donatrack.events.routing-keys.inicio-ruta}") String routingKey
     ) {
-      this.rabbitTemplate = rabbitTemplate;
-      this.exchange = exchange;
+      this.rabbitMessagePublisher = rabbitMessagePublisher;
       this.routingKey = routingKey;
     }
 
@@ -40,7 +38,7 @@ public class InicioRutaEventPublisher {
         InicioRutaEventDto dto = convertirADtoSalida(ruta);
         try {
                                             // Estos dos parámetros son nuestro topic
-            this.rabbitTemplate.convertAndSend(this.exchange, this.routingKey, dto);
+            this.rabbitMessagePublisher.publish(this.routingKey, dto);
             log.info("Evento de Inicio de Ruta publicado");
         } catch (Exception e) {
             log.error("Error publicando evento de Inicio de Ruta"); // agregar info de ruta para stacktrace

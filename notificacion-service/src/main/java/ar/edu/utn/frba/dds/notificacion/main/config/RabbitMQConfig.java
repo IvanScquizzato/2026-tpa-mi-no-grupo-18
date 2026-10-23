@@ -1,9 +1,15 @@
 package ar.edu.utn.frba.dds.notificacion.main.config;
 
+import ar.edu.utn.frba.dds.common.security.JwtUtil;
+import ar.edu.utn.frba.dds.common.security.RabbitJwtSecurityInterceptor;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -62,4 +68,5 @@ public class RabbitMQConfig {
     public Binding notificacionBulkBinding(Queue notificacionBulkQueue, DirectExchange eventosExchange, @Value("${donatrack.events.routing-keys.notificacion.bulk}") String routingKey) {
         return BindingBuilder.bind(notificacionBulkQueue).to(eventosExchange).with(routingKey);
     }
+
 }

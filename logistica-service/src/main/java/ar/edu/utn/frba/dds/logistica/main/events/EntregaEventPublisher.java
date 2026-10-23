@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.events;
 
+import ar.edu.utn.frba.dds.common.messaging.RabbitMessagePublisher;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.EntregaEventDto;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.MensajeDonanteDto;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.MensajeEntidadBeneficiariaDto;
@@ -16,20 +17,17 @@ public class EntregaEventPublisher {
 
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(EntregaEventPublisher.class);
 
-    private final RabbitTemplate rabbitTemplate;
-    private final String exchange;
+    private final RabbitMessagePublisher rabbitMessagePublisher;
     private final String routingKeyEntregaExito;
     private final String routingKeyEntregaNoSatisfactoria;
 
     public EntregaEventPublisher(
-            RabbitTemplate rabbitTemplate,
-            @Value("${donatrack.events.exchange}") String exchange,
-            @Value("${donatrack.events.routing-keys.entrega-exito}") String routingKeyEntregaExito,
-            @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria}") String routingKeyEntregaNoSatisfactoria
+        RabbitMessagePublisher rabbitMessagePublisher, @Value("${donatrack.events.routing-keys.entrega-exito}") String routingKeyEntregaExito,
+        @Value("${donatrack.events.routing-keys.entrega-no-satisfactoria}") String routingKeyEntregaNoSatisfactoria
     ) {
-        this.rabbitTemplate = rabbitTemplate;
-        this.exchange = exchange;
-        this.routingKeyEntregaExito = routingKeyEntregaExito;
+      this.rabbitMessagePublisher = rabbitMessagePublisher;
+
+      this.routingKeyEntregaExito = routingKeyEntregaExito;
         this.routingKeyEntregaNoSatisfactoria = routingKeyEntregaNoSatisfactoria;
     }
 
@@ -54,7 +52,7 @@ public class EntregaEventPublisher {
 
     private void publicar(EntregaEventDto dto, String routingKey, String descripcion) {
         try {
-            this.rabbitTemplate.convertAndSend(this.exchange, routingKey, dto);
+            this.rabbitMessagePublisher.publish(routingKey, dto);
             log.info("Evento de {} publicado", descripcion);
         } catch (Exception e) {
             log.error("Error publicando evento de {}", descripcion, e);
