@@ -136,9 +136,9 @@ public class LoginService {
       );
       case DONANTE -> List.of(
           "VER_MIS_DATOS",
+          "VER_ENTIDADES_Y_NECESIDADES",
           "ACTUALIZAR_MIS_DATOS",
           "VER_MIS_DONACIONES",
-          "REGISTRAR_DONACION",
           "VER_INCENTIVOS",
           "ELIMINAR_SU_DONACION"
       );

@@ -45,10 +45,6 @@ public class ValidadorDeAutorizacionDonante implements ValidadorDeAutorizacion{
   }
 
   public boolean puedeCrearDonacion(CrearDonacionRequest donacionRequest, Authentication auth){
-    if (ValidadorDeAutorizacionGeneral.tienePermiso( "REGISTRAR_DONACION", auth)){
-      Usuario usuario = (Usuario) auth.getPrincipal();
-      return donanteService.validarDonacionRequestDeDonante(donacionRequest, usuario.idUsuarioAuth());
-    }
     return false;
   }
 
@@ -64,17 +60,17 @@ public class ValidadorDeAutorizacionDonante implements ValidadorDeAutorizacion{
 
   @Override
   public boolean puedeVerEntidad(Long idEntidad, Authentication authentication) {
-    return true;
+    return ValidadorDeAutorizacionGeneral.tienePermiso("VER_ENTIDADES_Y_NECESIDADES", authentication);
   }
 
   @Override
   public boolean puedeVerNecesidadesDeEntidad(Long idEntidad, Authentication authentication) {
-    return true;
+    return ValidadorDeAutorizacionGeneral.tienePermiso("VER_ENTIDADES_Y_NECESIDADES", authentication);
   }
 
   @Override
   public boolean puedeVerDonacionesAEntidad(Long idEntidad, Authentication authentication) {
-    return false;
+    return ValidadorDeAutorizacionGeneral.tienePermiso("VER_ENTIDADES_Y_NECESIDADES", authentication);
   }
 
   @Override
