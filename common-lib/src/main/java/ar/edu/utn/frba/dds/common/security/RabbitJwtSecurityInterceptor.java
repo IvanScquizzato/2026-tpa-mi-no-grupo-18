@@ -37,7 +37,8 @@ public class RabbitJwtSecurityInterceptor implements MethodInterceptor {
         }
 
         String username = claims.getSubject();
-        Long usuarioId = claims.get(JwtUtil.CLAIM_USUARIO_ID, Long.class);
+        Object usuarioIdObj = claims.get(JwtUtil.CLAIM_USUARIO_ID);
+        Long usuarioId = usuarioIdObj instanceof Number num ? num.longValue() : null;
         Usuario usuario = new Usuario(username, usuarioId);
 
         List<GrantedAuthority> authorities = construirAuthorities(claims);
@@ -62,8 +63,9 @@ public class RabbitJwtSecurityInterceptor implements MethodInterceptor {
   private List<GrantedAuthority> construirAuthorities(Claims claims) {
     List<GrantedAuthority> authorities = new ArrayList<>();
     String rol = claims.get(JwtUtil.CLAIM_ROL, String.class);
-    if (rol != null) {
-      authorities.add(new SimpleGrantedAuthority("ROLE_" + rol));
+    if (rol != null && !rol.isBlank()) {
+      String roleAuthority = rol.startsWith("ROLE_") ? rol : "ROLE_" + rol;
+      authorities.add(new SimpleGrantedAuthority(roleAuthority));
     }
     List<?> permisos = claims.get(JwtUtil.CLAIM_PERMISOS, List.class);
     if (permisos != null) {

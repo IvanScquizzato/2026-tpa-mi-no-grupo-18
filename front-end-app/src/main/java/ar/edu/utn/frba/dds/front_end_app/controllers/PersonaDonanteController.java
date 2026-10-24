@@ -80,7 +80,20 @@ public class PersonaDonanteController {
   }
 
   private Long resolverDonanteId(HttpSession session) {
-    return Long.parseLong(session.getAttribute("idDonante").toString());
+    if (session == null) {
+      return null;
+    }
+    Object donanteId = session.getAttribute("idDonante");
+    if (donanteId == null) {
+      donanteId = session.getAttribute("donanteId");
+    }
+    if (donanteId != null) {
+      try {
+        return Long.parseLong(donanteId.toString());
+      } catch (NumberFormatException ignored) {
+      }
+    }
+    return identidadService != null ? identidadService.donanteIdActual(session) : null;
   }
 
   @ModelAttribute("esInvitado")

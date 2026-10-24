@@ -11,7 +11,7 @@ public class GeneradorAccessTokenServicios {
   private final String serviceUsername;
   private final JwtUtil jwtUtil;
 
-  public GeneradorAccessTokenServicios(@Value("${service.role}") String serviceRole,@Value("${service.username}") String serviceUsername, JwtUtil jwtUtil) {
+  public GeneradorAccessTokenServicios(@Value("${service.role:ROLE_SERVICE}") String serviceRole, @Value("${service.username:Service}") String serviceUsername, JwtUtil jwtUtil) {
     this.serviceRole = serviceRole;
     this.serviceUsername = serviceUsername;
     this.jwtUtil = jwtUtil;

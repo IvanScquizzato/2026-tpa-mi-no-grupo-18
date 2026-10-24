@@ -25,3 +25,8 @@ service:
 
 jwt:
   secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    ar.edu.utn.frba.dds: DEBUG

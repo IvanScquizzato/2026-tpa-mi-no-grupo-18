@@ -150,6 +150,13 @@ public class LoginService {
           "VER_DONACIONES_ASIGNADAS",
           "CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA"
       );
+      case CAMIONERO -> List.of(
+          "INICIAR_VIAJE",
+          "MODIFICAR_ESTADO_CAMION",
+          "VER_MI_RUTA",
+          "VER_MI_CAMION",
+          "CANCELAR_MI_ENTREGA"
+      );
       default -> List.of();
     };
 

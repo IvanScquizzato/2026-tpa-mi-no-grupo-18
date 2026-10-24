@@ -17,7 +17,7 @@ public interface CamionService {
     CamionResponse iniciarViaje(String id);
     void eliminarCamion(String id);
     void validarRutaDeCamion(Long idUsuarioAuth, Long idRuta);
-    void validarUsuarioDeCamion(Long idUsuarioAuth, Long idCamion);
+    void validarUsuarioDeCamion(Long idUsuarioAuth, String idCamion);
     void validarSiCamionPuedeCancelarEntrega(Long idUsuarioAuth, Long idEntrega, ActualizarEstadoEntregaRequest request);
 
 }

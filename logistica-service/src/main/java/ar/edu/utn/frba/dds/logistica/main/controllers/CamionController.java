@@ -56,14 +56,14 @@ public class CamionController {
     @PatchMapping({"/{id}/estado", "/{id}/estado/"})
     @PreAuthorize("hasRole('CAMIONERO') and hasAuthority('MODIFICAR_ESTADO_CAMION')")
     public CamionResponse modificarEstado(@PathVariable String id, @RequestParam(required = false, defaultValue = "false") Boolean estaEnDeposito, Authentication authentication) {
-        camionService.validarUsuarioDeCamion(((Usuario)authentication.getPrincipal()).idUsuarioAuth(),Long.parseLong(id));
+        camionService.validarUsuarioDeCamion(((Usuario)authentication.getPrincipal()).idUsuarioAuth(), id);
         return camionService.modificarEstado(id, estaEnDeposito);
     }
 
     @PatchMapping({"/{id}/iniciar-viaje", "/{id}/iniciar-viaje/"})
     @PreAuthorize("hasRole('CAMIONERO') and hasAuthority('INICIAR_VIAJE')")
     public CamionResponse iniciarViaje(@PathVariable String id, Authentication authentication) {
-        camionService.validarUsuarioDeCamion(((Usuario)authentication.getPrincipal()).idUsuarioAuth(),Long.parseLong(id));
+        camionService.validarUsuarioDeCamion(((Usuario)authentication.getPrincipal()).idUsuarioAuth(), id);
         return camionService.iniciarViaje(id);
     }
 

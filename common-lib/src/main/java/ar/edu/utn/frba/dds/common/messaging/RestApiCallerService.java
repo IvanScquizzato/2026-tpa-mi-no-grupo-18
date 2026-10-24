@@ -1,16 +1,15 @@
 package ar.edu.utn.frba.dds.common.messaging;
 
-import ar.edu.utn.frba.dds.common.security.JwtUtil;
-import jakarta.servlet.http.HttpServletRequest;
-import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Component
+@ConditionalOnBean(RestTemplate.class)
 public class RestApiCallerService {
   private final RestTemplate restTemplate;
   private final GeneradorAccessTokenServicios generadorAccessTokenServicios;
@@ -20,21 +19,32 @@ public class RestApiCallerService {
     this.generadorAccessTokenServicios = generadorAccessTokenServicios;
   }
 
+  private HttpHeaders crearHeadersConAuth() {
+    HttpHeaders headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    String accessToken = generadorAccessTokenServicios.generarAccessToken();
+    headers.setBearerAuth(accessToken);
+    return headers;
+  }
+
   public <T> T get(String url, Class<T> responseType){
-    String accessToken = generadorAccessTokenServicios.generarAccessToken();
-    return restTemplate.getForEntity(url, responseType).getBody();
+    HttpEntity<Void> entity = new HttpEntity<>(crearHeadersConAuth());
+    return restTemplate.exchange(url, HttpMethod.GET, entity, responseType).getBody();
   }
-  public <T> T post(String url,Object request, Class<T> responseType){
-    String accessToken = generadorAccessTokenServicios.generarAccessToken();
-    return restTemplate.postForEntity(url,request, responseType).getBody();
+
+  public <T> T post(String url, Object request, Class<T> responseType){
+    HttpEntity<Object> entity = new HttpEntity<>(request, crearHeadersConAuth());
+    return restTemplate.exchange(url, HttpMethod.POST, entity, responseType).getBody();
   }
-  public void put(String url,Object request){
-    String accessToken = generadorAccessTokenServicios.generarAccessToken();
-    restTemplate.put(url,request);
+
+  public void put(String url, Object request){
+    HttpEntity<Object> entity = new HttpEntity<>(request, crearHeadersConAuth());
+    restTemplate.exchange(url, HttpMethod.PUT, entity, Void.class);
   }
-  public <T> T patch(String url,Object request, Class<T> responseType){
-    String accessToken = generadorAccessTokenServicios.generarAccessToken();
-    return restTemplate.patchForObject(url,request, responseType);
+
+  public <T> T patch(String url, Object request, Class<T> responseType){
+    HttpEntity<Object> entity = new HttpEntity<>(request, crearHeadersConAuth());
+    return restTemplate.exchange(url, HttpMethod.PATCH, entity, responseType).getBody();
   }
 
 }

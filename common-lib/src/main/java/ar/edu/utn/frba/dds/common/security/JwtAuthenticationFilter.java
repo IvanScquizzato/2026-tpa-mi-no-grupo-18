@@ -42,15 +42,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String username = claims.getSubject();
-        Long usuarioId = claims.get(JwtUtil.CLAIM_USUARIO_ID, Long.class);
+        Object usuarioIdObj = claims.get(JwtUtil.CLAIM_USUARIO_ID);
+        Long usuarioId = usuarioIdObj instanceof Number num ? num.longValue() : null;
         Usuario usuario = new Usuario(username, usuarioId);
 
         List<GrantedAuthority> authorities = construirAuthorities(claims);
 
-        var auth = new UsernamePasswordAuthenticationToken(username, null, authorities);
+        var auth = new UsernamePasswordAuthenticationToken(usuario, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(auth);
 
       } catch (Exception e) {
+        System.err.println("Error al validar JWT en JwtAuthenticationFilter: " + e.getMessage());
         response.sendError(
             HttpServletResponse.SC_UNAUTHORIZED, "Token inválido o expirado");
         return;
@@ -63,10 +65,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private List<GrantedAuthority> construirAuthorities(Claims claims) {
     List<GrantedAuthority> authorities = new ArrayList<>();
 
-    // 1. Mapear rol con prefijo ROLE_
+    // 1. Mapear rol con prefijo ROLE_ (si no lo tiene ya)
     String rol = claims.get(JwtUtil.CLAIM_ROL, String.class);
     if (rol != null && !rol.isBlank()) {
-      authorities.add(new SimpleGrantedAuthority("ROLE_" + rol));
+      String roleAuthority = rol.startsWith("ROLE_") ? rol : "ROLE_" + rol;
+      authorities.add(new SimpleGrantedAuthority(roleAuthority));
     }
 
     // 2. Mapear permisos finos
@@ -80,8 +83,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   @Override
   protected boolean shouldNotFilter(HttpServletRequest request) {
-    String path = request.getRequestURI();
-    // Excluir endpoints públicos de autenticación si se usa en autenticacion-service
-    return path.startsWith("/api/auth");
+    String path = request.getServletPath();
+    if (path == null || path.isBlank()) {
+      path = request.getRequestURI();
+    }
+    // Solo excluir login y refresh públicos, NO register ni otros endpoints que requieren autenticación
+    return "/api/auth".equals(path) || "/api/auth/".equals(path)
+        || "/api/auth/refresh".equals(path) || "/api/auth/refresh/".equals(path);
   }
 }
