@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.donaciones.main.dtos;
+package ar.edu.utn.frba.dds.common.security;
 
 public record Usuario(
     String nombre,

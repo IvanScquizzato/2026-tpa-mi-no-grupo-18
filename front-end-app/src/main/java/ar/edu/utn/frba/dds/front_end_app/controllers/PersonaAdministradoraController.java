@@ -234,6 +234,7 @@ public class PersonaAdministradoraController {
       @PathVariable("idNecesidad") Long idNecesidad,
       RedirectAttributes redirectAttributes) {
     try {
+      System.out.println(idNecesidad);
       donacionApiService.seleccionarMatcheo(idMatcheo, idNecesidad);
       redirectAttributes.addFlashAttribute("exito", "Donación asignada correctamente a la entidad beneficiaria.");
     } catch (Exception e) {

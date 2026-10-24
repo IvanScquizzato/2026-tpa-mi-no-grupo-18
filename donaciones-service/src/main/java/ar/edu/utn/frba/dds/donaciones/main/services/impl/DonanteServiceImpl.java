@@ -161,7 +161,7 @@ public class DonanteServiceImpl implements DonanteService {
         }
         this.donanteRepository.save(donante);
         DonanteResponse donanteResponse = this.mapear(donante);
-        this.incentivosClient.agregarDonante(donanteResponse);
+        this.incentivosClient.agregarDonante(donanteResponse, donante.getIdUsuarioAuth());
         return donanteResponse;
     }
 

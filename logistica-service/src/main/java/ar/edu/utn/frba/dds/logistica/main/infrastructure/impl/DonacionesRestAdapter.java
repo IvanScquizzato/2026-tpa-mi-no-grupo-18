@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.infrastructure.impl;
 
+import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.dtos.CambiarEstadoRequest;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,12 +11,12 @@ import java.time.LocalDate;
 
 @Component
 public class DonacionesRestAdapter implements DonacionesClient {
-    private final RestTemplate restTemplate;
+    private final RestApiCallerService restApiCallerService;
     private final String donacionesServiceUri;
 
-    public DonacionesRestAdapter(RestTemplate restTemplate, @Value("${services.donaciones.url}") String donacionesServiceUri) {
-        this.restTemplate = restTemplate;
-        this.donacionesServiceUri = donacionesServiceUri;
+    public DonacionesRestAdapter(RestApiCallerService restApiCallerService, @Value("${services.donaciones.url}") String donacionesServiceUri) {
+      this.restApiCallerService = restApiCallerService;
+      this.donacionesServiceUri = donacionesServiceUri;
     }
 
     @Override
@@ -30,7 +31,7 @@ public class DonacionesRestAdapter implements DonacionesClient {
             autor
         );
         try {
-            restTemplate.patchForObject(uri, request, Void.class);
+            restApiCallerService.patch(uri, request, Void.class);
         } catch (Exception e) {
             System.err.println("Error al comunicar con Donaciones Service: " + e.getMessage());
         }

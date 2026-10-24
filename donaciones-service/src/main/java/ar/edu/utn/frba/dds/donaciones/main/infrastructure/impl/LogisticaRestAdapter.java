@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.infrastructure.impl;
 
+import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.services.impl.dto.DonacionAsignadaRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -14,12 +15,12 @@ import java.time.LocalDate;
 @Slf4j
 @Component
 public class LogisticaRestAdapter implements LogisticaClient {
-  private final RestTemplate restTemplate;
+  private final RestApiCallerService restApiCallerService;
   private final String logisticaServiceUri;
   private final int intentosMaximos = 3;
 
-  public LogisticaRestAdapter(RestTemplate restTemplate, @Value("${services.logistica.url}") String logisticaServiceUri) {
-    this.restTemplate = restTemplate;
+  public LogisticaRestAdapter(RestApiCallerService restApiCallerService, @Value("${services.logistica.url}") String logisticaServiceUri) {
+    this.restApiCallerService = restApiCallerService;
     this.logisticaServiceUri = logisticaServiceUri;
   }
 
@@ -47,7 +48,7 @@ public class LogisticaRestAdapter implements LogisticaClient {
                 latitud,
                 longitud
         );
-        restTemplate.postForEntity(uri, donacion, Void.class);
+        restApiCallerService.post(uri, donacion, Void.class);
         log.info("[LogisticaAdapter] Donacion asignada enviada con exito a Logistica: idDonacion={}", idDonacion);
         break;
       } catch (HttpServerErrorException e) {

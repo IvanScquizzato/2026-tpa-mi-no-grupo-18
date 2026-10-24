@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.services;
 
+import ar.edu.utn.frba.dds.common.security.Usuario;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.RutaResponse;

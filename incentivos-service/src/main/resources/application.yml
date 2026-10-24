@@ -27,6 +27,11 @@ spring:
 server:
   port: 8081
 
+service:
+  role: ROLE_INCENTIVOS_SERVICE
+  username: Incentivos service
+
+
 n8n:
   webhook:
     url: ${N8N_WEBHOOK_URL:http://localhost:9999/dummy-endpoint}
@@ -39,3 +44,6 @@ donatrack:
         critica: notificacion.critica
         general: notificacion.general
         bulk: notificacion.bulk
+
+jwt:
+  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}

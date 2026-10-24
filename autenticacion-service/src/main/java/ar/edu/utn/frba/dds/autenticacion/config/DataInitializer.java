@@ -79,7 +79,7 @@ public class DataInitializer implements CommandLineRunner {
         "ACTUALIZAR_MIS_DATOS",
         "VER_ENTIDADES_Y_NECESIDADES",
         "VER_MIS_DONACIONES",
-        "VER_INCENTIVOS",
+        "VER_MIS_INCENTIVOS",
         "ELIMINAR_SU_DONACION"
     ));
 
@@ -96,7 +96,10 @@ public class DataInitializer implements CommandLineRunner {
     // 4. Rol CAMIONERO y permisos
     Rol rolCamionero = getOrCreateRol(TipoRol.CAMIONERO, List.of(
         "INICIAR_VIAJE",
-        "VER_MI_RUTA"
+        "MODIFICAR_ESTADO_CAMION",
+        "VER_MI_RUTA",
+        "VER_MI_CAMION",
+        "CANCELAR_MI_ENTREGA"
     ));
 
     // 5. Usuario Administrador (user: "admin", pass: "admin1234")

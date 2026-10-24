@@ -2,18 +2,14 @@ package ar.edu.utn.frba.dds.donaciones.main.controllers;
 
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.Usuario;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasResponse;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -65,7 +61,8 @@ public class DonacionController {
 
   @PatchMapping("/{id}/estado")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('CAMBIAR_ESTADO_DONACION')" +
-      "or @validadorDeAutorizacion.puedeActualizarDonacion(#request, #idDonacion, authentication)")
+      "or @validadorDeAutorizacion.puedeActualizarDonacion(#request, #idDonacion, authentication)" +
+      "or hasRole('LOGISTICA_SERVICE')")
   public DonacionResponse actualizarEstadoDonacion(@PathVariable("id") Long idDonacion, @RequestBody CambiarEstadoRequest request) {
     return this.donacionService.actualizarEstado(idDonacion, request);
   }

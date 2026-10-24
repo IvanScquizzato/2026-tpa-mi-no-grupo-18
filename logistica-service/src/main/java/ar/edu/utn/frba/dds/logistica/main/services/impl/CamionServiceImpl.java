@@ -1,11 +1,13 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
+import ar.edu.utn.frba.dds.logistica.main.exception.UnauthorizedException;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
 import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
@@ -14,6 +16,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
+import java.util.Objects;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -159,6 +162,40 @@ public class CamionServiceImpl implements CamionService {
         }
 
         repository.eliminar(id);
+    }
+
+    @Override
+    public void validarRutaDeCamion(Long idUsuarioAuth, Long idRuta) {
+        Camion camion = repository.findByIdUsuario(idUsuarioAuth).orElseThrow(()->new ResourceNotFoundException("No se encontró el camión."));
+        if(camion.getRutas().stream().map(Ruta::getId).noneMatch(id-> Objects.equals(id, idRuta))){
+            throw new UnauthorizedException("Solo puede ver sus rutas.");
+        }
+    }
+
+    @Override
+    public void validarUsuarioDeCamion(Long idUsuarioAuth, Long idCamion) {
+        Camion camion = repository.findByIdUsuario(idUsuarioAuth).orElseThrow(()-> new ResourceNotFoundException("No se encontró el camión."));
+        if(Long.parseLong( camion.getId().toString()) != idCamion){
+            throw new UnauthorizedException("No tiene permiso para operar sobre otros camiones que no sean el suyo.");
+        }
+    }
+
+    @Override
+    public void validarSiCamionPuedeCancelarEntrega(Long idUsuarioAuth, Long idEntrega, ActualizarEstadoEntregaRequest request) {
+
+        if(!TipoDeEstadoEntrega.valueOf( request.nuevoEstado()).equals(TipoDeEstadoEntrega.CANCELADA)){
+            throw new UnauthorizedException("El camionero solo puede pasar el estado de la entrega a cancelado.");
+        }
+
+        Camion camion = repository.findByIdUsuario(idUsuarioAuth).orElseThrow(()-> new ResourceNotFoundException("No se encontró el camión."));
+
+        Ruta ruta = camion.getRutas().stream().filter(r->r.getUltimoEstado() == TipoDeEstadoRuta.VIAJE_COMENZADO).findFirst().orElseThrow(()->new ResourceNotFoundException("El camión no tiene viajes iniciados"));
+        Parada parada = ruta.getParadas().stream().filter(r -> Objects.equals(r.getEntrega().getId(), idEntrega)).findFirst().orElseThrow(()->new UnauthorizedException("El camionero no tiene esa entrega asignada."));
+
+        if(parada.getEntrega().getFueRecibidoPorLaEntidad()){
+            throw new UnauthorizedException("El camionero no puede cancelar una entrega que ya fue recibida.");
+        }
+
     }
 
     @Override

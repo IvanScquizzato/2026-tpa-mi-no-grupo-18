@@ -11,6 +11,7 @@ import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.support.AmqpHeaders;
 import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -26,6 +27,7 @@ public class NotificacionEventListener {
     }
 
     @RabbitListener(queues = {"${donatrack.events.queues.notificacion.critica}", "${donatrack.events.queues.notificacion.general}", "${donatrack.events.queues.notificacion.bulk}"})
+    @PreAuthorize("hasAnyRole('DONACIONES_SERVICE', 'LOGISTICA_SERVICE', 'INCENTIVOS_SERVICE')")
     public void handleNotificacionEvent(NotificationDto notificationDto, @Header(AmqpHeaders.CONSUMER_QUEUE) String severity) {
         log.info("Enviando la notificación de la queue {}", severity);
         if (notificationDto.eventsTypeEnum() == null) {

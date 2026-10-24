@@ -26,6 +26,10 @@ spring:
 server:
   port: 8080
 
+service:
+  role: ROLE_DONACIONES_SERVICE
+  username: Donaciones service
+
 services:
   incentivos:
     url: ${SERVICES_INCENTIVOS_URL:http://localhost:8081}

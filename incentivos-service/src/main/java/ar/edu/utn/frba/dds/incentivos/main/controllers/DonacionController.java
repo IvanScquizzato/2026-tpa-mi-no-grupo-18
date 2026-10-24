@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.incentivos.main.dtos.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonacionService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -18,6 +19,7 @@ public class DonacionController {
     }
 
     @PostMapping("")
+    @PreAuthorize("hasRole('DONACIONES_SERVICE')")
     public Donacion crearDonacion(@RequestBody CrearDonacionRequest donacionReq) {
         log.info("[Incentivos-Controller] POST /donacion recibido: idDonacion={}, idDonante={}, cantidad={}, subcat={}, cat={}",
                 donacionReq.idDonacion(), donacionReq.idDonante(), donacionReq.CantidadDeBien(),
@@ -28,6 +30,7 @@ public class DonacionController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('DONACIONES_SERVICE') or hasRole('LOGISTICA_SERVICE')")
     public Donacion marcarDonacionComoRecibida(@PathVariable("id") Long idDonacion, @RequestParam("nombreDeLaEntidad") String entidadId) {
         log.info("[Incentivos-Controller] PUT /donacion/{} recibido: entidad={}", idDonacion, entidadId);
         Donacion resultado = this.donacionService.marcarDonacionComoRecibida(idDonacion, entidadId);

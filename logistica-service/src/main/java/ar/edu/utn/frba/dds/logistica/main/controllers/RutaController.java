@@ -1,10 +1,14 @@
 package ar.edu.utn.frba.dds.logistica.main.controllers;
 
+import ar.edu.utn.frba.dds.common.security.Usuario;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.RutaResponse;
+import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,9 +18,11 @@ import java.util.Objects;
 @RequestMapping({"/logistica-service/rutas", "/logisticaService/rutas"})
 public class RutaController {
     private final RutaService service;
+    private final CamionService camionService;
 
-    public RutaController(RutaService service) {
+    public RutaController(RutaService service, CamionService camionService) {
         this.service = service;
+      this.camionService = camionService;
     }
 
     @PostMapping({"/confirmar", "/confirmar/"})
@@ -31,7 +37,9 @@ public class RutaController {
     }
 
     @GetMapping({"/{id}", "/{id}/"})
-    public RutaResponse buscarPorId(@PathVariable Long id) {
+    @PreAuthorize("hasRole('CAMIONERO') and hasAuthority('VER_MI_RUTA')")
+    public RutaResponse buscarPorId(@PathVariable Long id, Authentication authentication) {
+        camionService.validarRutaDeCamion(((Usuario) authentication.getPrincipal()).idUsuarioAuth(), id);
         return service.buscarPorId(id);
     }
 

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.infrastructure.impl;
 
+import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.AuthClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,14 +14,12 @@ import java.util.Map;
 @Component
 public class AuthRestAdapter implements AuthClient {
 
-    private final RestTemplate restTemplate;
     private final String authServiceUri;
-
+    private final RestApiCallerService restApiCallerService;
     public AuthRestAdapter(
-            RestTemplate restTemplate,
-            @Value("${services.autenticacion.url:http://autenticacion-service:8084}") String authServiceUri) {
-        this.restTemplate = restTemplate;
+        @Value("${services.autenticacion.url:http://autenticacion-service:8084}") String authServiceUri, RestApiCallerService restApiCallerService) {
         this.authServiceUri = authServiceUri;
+        this.restApiCallerService = restApiCallerService;
     }
 
     @Override
@@ -40,9 +39,9 @@ public class AuthRestAdapter implements AuthClient {
                             "nombreCompleto", nombreCompleto != null ? nombreCompleto : usernameToTry,
                             "rol", rol
                     );
-                    ResponseEntity<Map> response = restTemplate.postForEntity(uri, body, Map.class);
-                    if (response.getBody() != null && response.getBody().get("id") != null) {
-                        Long id = ((Number) response.getBody().get("id")).longValue();
+                    Map response = restApiCallerService.post(uri, body, Map.class);
+                    if (response != null && response.get("id") != null) {
+                        Long id = ((Number) response.get("id")).longValue();
                         log.info("[AuthAdapter] Usuario {} creado exitosamente en auth con ID {}", usernameToTry, id);
                         return id;
                     }

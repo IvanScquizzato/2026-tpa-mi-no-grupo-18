@@ -97,7 +97,7 @@ public class ImportadorDonantesService {
       DonanteResponse response = mapearResponse(donante);
       if (this.incentivosClient != null) {
         try {
-          this.incentivosClient.agregarDonante(response);
+          this.incentivosClient.agregarDonante(response, donante.getIdUsuarioAuth());
         } catch (Exception e) {
           log.warn("No se pudo notificar a incentivos para {}: {}", response.id(), e.getMessage());
         }

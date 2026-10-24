@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.logistica.main.services;
 
+import ar.edu.utn.frba.dds.common.security.Usuario;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionResponse;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,4 +16,8 @@ public interface CamionService {
     CamionResponse modificarEstado(String id, Boolean estaEnDeposito);
     CamionResponse iniciarViaje(String id);
     void eliminarCamion(String id);
+    void validarRutaDeCamion(Long idUsuarioAuth, Long idRuta);
+    void validarUsuarioDeCamion(Long idUsuarioAuth, Long idCamion);
+    void validarSiCamionPuedeCancelarEntrega(Long idUsuarioAuth, Long idEntrega, ActualizarEstadoEntregaRequest request);
+
 }

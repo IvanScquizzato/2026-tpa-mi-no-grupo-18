@@ -4,6 +4,7 @@ import java.util.List;
 
 public record CrearDonanteRequest(
         Long id,
+        Long idUsuarioAuth,
         List<MedioDeContactoRequest> contactos
 ) {
 }

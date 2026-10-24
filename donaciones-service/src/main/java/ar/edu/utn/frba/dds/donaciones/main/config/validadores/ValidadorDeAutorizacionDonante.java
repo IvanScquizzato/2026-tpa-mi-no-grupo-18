@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.config.validadores;
 
-
-import ar.edu.utn.frba.dds.donaciones.main.dtos.Usuario;
+import ar.edu.utn.frba.dds.common.security.Usuario;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteUpdateRequest;

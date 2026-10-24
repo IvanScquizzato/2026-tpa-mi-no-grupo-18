@@ -139,7 +139,7 @@ public class LoginService {
           "VER_ENTIDADES_Y_NECESIDADES",
           "ACTUALIZAR_MIS_DATOS",
           "VER_MIS_DONACIONES",
-          "VER_INCENTIVOS",
+          "VER_MIS_INCENTIVOS",
           "ELIMINAR_SU_DONACION"
       );
       case ENTIDAD_BENEFICIARIA -> List.of(

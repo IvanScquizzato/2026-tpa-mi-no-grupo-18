@@ -68,6 +68,8 @@ public class RutaServiceImpl implements RutaService {
         return;
     }
 
+
+
     @Override
     public RutaResponse actualizarEstado(Long id, ActualizarEstadoRutaRequest request) {
         // En un futuro -> validar que el chofer exista
