@@ -46,6 +46,14 @@
 }
 
 /* ================= BARRA DE FILTROS ================= */
+.contenedorBarraSuperiorDonaciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
 .barraFiltrosDonaciones {
     display: flex;
     align-items: center;
@@ -53,6 +61,95 @@
     flex-wrap: wrap;
     background-color: var(--colorFondo);
     padding: 16px 0;
+}
+
+.botonEjecutarMatchmaking {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    transition: var(--transicionSuave);
+    white-space: nowrap;
+}
+
+.botonEjecutarMatchmaking:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+}
+
+.filaTituloBeneficiario {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.etiquetaAlgoritmo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+.badgeSemantica {
+    background-color: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+}
+
+.badgePrioridad {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.badgeConsenso {
+    background-color: #f3e8ff;
+    color: #6b21a8;
+    border: 1px solid #d8b4fe;
+}
+
+.comparativaAlgoritmos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.chipRanking {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.chipSemantica {
+    background-color: #eff6ff;
+    color: #1e3a8a;
+    border: 1px solid #bfdbfe;
+}
+
+.chipPrioridad {
+    background-color: #f0fdf4;
+    color: #14532d;
+    border: 1px solid #bbf7d0;
 }
 
 .grupoFiltro { min-width: 160px; }
@@ -252,3 +349,101 @@
     .infoUbicacionBeneficiario { text-align: left; flex-direction: row; gap: 8px; align-items: center; }
     .infoUbicacionBeneficiario::before { content: '•'; color: var(--colorTextoClaro); }
 }
+
+/* ==========================================================================
+   ================ ESTILOS MODAL Y BOTÓN DE PESAJE ========================
+   ========================================================================== */
+.botonPesajeAccion {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #f0fdf4;
+    color: #15803d;
+    border: 1.5px solid #86efac;
+    font-family: inherit;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: var(--transicionSuave);
+}
+.botonPesajeAccion:hover {
+    background-color: #dcfce7;
+    border-color: #22c55e;
+    color: #14532d;
+    transform: translateY(-1px);
+}
+
+.modalPesajeContenido {
+    max-width: 480px;
+}
+
+.descripcionModalPesaje {
+    font-size: 0.92rem;
+    color: var(--colorTextoMedio);
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.formularioPesaje {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.grupoCampoPesaje {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.etiquetaCampoPesaje {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--colorTextoOscuro);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.etiquetaCampoPesaje i {
+    color: var(--colorPrimario);
+}
+
+.inputPesaje {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--colorTextoOscuro);
+    box-sizing: border-box;
+    transition: var(--transicionSuave);
+}
+
+.inputPesaje:focus {
+    outline: none;
+    border-color: var(--colorPrimario);
+    box-shadow: 0 0 0 3px var(--colorPrimarioBorde);
+}
+
+.badgeRequiereAsignacion {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #f8fafc;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: not-allowed;
+    user-select: none;
+}
+
+

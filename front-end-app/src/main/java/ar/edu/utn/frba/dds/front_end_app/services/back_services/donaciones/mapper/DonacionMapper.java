@@ -54,7 +54,7 @@ public final class DonacionMapper {
         response.descripcionGeneral(),
         LABELS_ESTADO.get(estado),
         claseEstado(estado),
-        null,
+        response.fotoEntrega(),
         estado == TipoDeEstado.EN_TRASLADO
     );
   }

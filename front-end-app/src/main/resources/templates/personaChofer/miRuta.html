@@ -56,9 +56,30 @@
             </div>
         </div>
 
-        <!-- Acción: Iniciar viaje -->
+        <!-- Acción: Iniciar o estado de viaje -->
         <div style="text-align: center; padding-top: 10px;">
-            <form th:if="${camion.estaEnDeposito}" th:action="@{/personaChofer/iniciarViaje/{id}(id=${camion.id})}" method="post">
+            <!-- Caso 1: Ruta ya completada en su totalidad -->
+            <div th:if="${rutaFinalizada}" style="background-color: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 20px; display: inline-block; max-width: 520px;">
+                <p style="color: #15803d; font-size: 1.15rem; font-weight: 700; margin: 0 0 6px 0; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fas fa-circle-check" style="font-size: 1.3rem;"></i> Recorrido Finalizado
+                </p>
+                <p style="color: #166534; font-size: 0.9rem; margin: 0;">
+                    Todas las paradas de este recorrido fueron completadas o canceladas. El viaje ha concluido con éxito y no se puede reiniciar.
+                </p>
+            </div>
+
+            <!-- Caso 2A: En depósito pero aún sin paradas generadas -->
+            <div th:if="${!rutaFinalizada and camion.estaEnDeposito and (paradas == null or #lists.isEmpty(paradas))}" style="background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 18px 24px; display: inline-block; max-width: 540px;">
+                <p style="color: #475569; font-size: 1rem; font-weight: 600; margin: 0 0 6px 0; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fas fa-hourglass-half" style="color: #64748b;"></i> Esperando generación de ruta
+                </p>
+                <p style="color: #64748b; font-size: 0.85rem; margin: 0;">
+                    Cuando se asignen y pesen las donaciones en depósito, el planificador generará automáticamente la ruta con sus paradas y podrás iniciar el recorrido.
+                </p>
+            </div>
+
+            <!-- Caso 2B: En depósito, con paradas asignadas y listo para partir -->
+            <form th:if="${!rutaFinalizada and camion.estaEnDeposito and paradas != null and !#lists.isEmpty(paradas)}" th:action="@{/personaChofer/iniciarViaje/{id}(id=${camion.id})}" method="post">
                 <button type="submit" style="background-color: #10b981; color: white; border: none; padding: 14px 32px; font-size: 1.1rem; font-weight: 600; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3); transition: background 0.2s;">
                     <i class="fas fa-play"></i> Iniciar mi recorrido
                 </button>
@@ -67,7 +88,8 @@
                 </p>
             </form>
 
-            <div th:unless="${camion.estaEnDeposito}">
+            <!-- Caso 3: En viaje activo -->
+            <div th:if="${!rutaFinalizada and !camion.estaEnDeposito}">
                 <div style="padding: 14px 20px; background-color: #f0fdf4; border-radius: 8px; display: inline-block; margin-bottom: 16px;">
                     <p style="color: #15803d; font-size: 1rem; font-weight: 600; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px;">
                         <i class="fas fa-truck-moving"></i> El recorrido ya fue iniciado y está en curso.
@@ -121,7 +143,7 @@
                             <span style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: #64748b;" th:text="'Parada #' + ${parada.numeroDeParada}">Parada #1</span>
                             
                             <!-- Badges de estado -->
-                            <span th:if="${parada.entrega != null and (parada.entrega.estadoActual == 'NO_RECIBIDA' or parada.entrega.estadoActual == 'CANCELADA')}"
+                            <span th:if="${parada.entrega != null and (parada.entrega.estadoActual == 'NO_RECIBIDA' or parada.entrega.estadoActual == 'CANCELADA' or parada.entrega.estadoActual == 'EN_DEPOSITO')}"
                                   style="background-color: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fas fa-ban"></i> Cancelada
                             </span>
@@ -129,7 +151,7 @@
                                   style="background-color: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fas fa-circle-check"></i> Entregada
                             </span>
-                            <span th:if="${parada.entrega != null and parada.entrega.estadoActual != 'NO_RECIBIDA' and parada.entrega.estadoActual != 'CANCELADA' and parada.entrega.estadoActual != 'EXITOSA'}"
+                            <span th:if="${parada.entrega != null and parada.entrega.estadoActual != 'NO_RECIBIDA' and parada.entrega.estadoActual != 'CANCELADA' and parada.entrega.estadoActual != 'EN_DEPOSITO' and parada.entrega.estadoActual != 'EXITOSA'}"
                                   style="background-color: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fas fa-clock"></i> Pendiente
                             </span>
@@ -145,13 +167,13 @@
 
                 <!-- Botón Cancelar Entrega -->
                 <div style="flex-shrink: 0;">
-                    <button th:if="${parada.entrega != null and parada.entrega.estadoActual != 'NO_RECIBIDA' and parada.entrega.estadoActual != 'CANCELADA' and parada.entrega.estadoActual != 'EXITOSA'}"
+                    <button th:if="${!rutaFinalizada and parada.entrega != null and parada.entrega.estadoActual != 'NO_RECIBIDA' and parada.entrega.estadoActual != 'CANCELADA' and parada.entrega.estadoActual != 'EN_DEPOSITO' and parada.entrega.estadoActual != 'EXITOSA'}"
                             type="button"
                             th:attr="onclick=|abrirModalCancelar('${parada.entrega.id}', '${parada.numeroDeParada}', '${parada.entrega.direccionEntidad}')|"
                             style="background-color: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 10px 18px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; white-space: nowrap;">
                         <i class="fas fa-ban"></i> Cancelar entrega
                     </button>
-                    <span th:if="${parada.entrega != null and (parada.entrega.estadoActual == 'NO_RECIBIDA' or parada.entrega.estadoActual == 'CANCELADA')}"
+                    <span th:if="${parada.entrega != null and (parada.entrega.estadoActual == 'NO_RECIBIDA' or parada.entrega.estadoActual == 'CANCELADA' or parada.entrega.estadoActual == 'EN_DEPOSITO')}"
                           style="color: #94a3b8; font-size: 0.85rem; font-style: italic;">
                         Cancelada por chofer
                     </span>

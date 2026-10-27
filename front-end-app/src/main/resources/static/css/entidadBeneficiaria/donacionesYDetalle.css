@@ -19,8 +19,8 @@ section h2 { text-align: center; margin: 40px 24px 24px 24px; font-size: 1.8rem;
 .lista-donaciones { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; padding: 20px 24px 60px 24px; max-width: 1280px; margin: 0 auto; row-gap: 50px}
 
 .donacion-de-lista {
-    position: relative; padding: 24px; width: 240px; min-height: 180px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; padding: 24px 20px 48px 20px; width: 250px; min-height: 230px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     background-color: var(--colorSuperficie); border-radius: var(--radioBorde);
     box-shadow: var(--sombraSuave); border: 1px solid rgba(0, 0, 0, 0.05); transition: var(--transicionSuave);
 }
@@ -36,7 +36,7 @@ section h2 { text-align: center; margin: 40px 24px 24px 24px; font-size: 1.8rem;
     text-align: center; margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: var(--colorTextoMedio); background-color: var(--colorFondo); padding: 4px 12px; border-radius: 12px; border: 1px solid #e2e8f0;
 }
 
-.desplazadoAbajo { position: absolute; bottom: 0; transform: translate(-50%, 50%); z-index: 10; width: 80%; }
+.desplazadoAbajo { position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 50%); z-index: 10; width: 80%; cursor: pointer; }
 
 .pin-circular {
     display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px;
@@ -66,4 +66,48 @@ section h2 { text-align: center; margin: 40px 24px 24px 24px; font-size: 1.8rem;
 }
 .botonOpcion.desplazadoAbajo:hover{
     background-color: var(--colorPrimarioHover);
+}
+
+.form-confirmar-recepcion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: 12px;
+    padding-bottom: 18px;
+}
+
+.campo-foto-entrega {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 10px;
+    background-color: var(--colorFondo, #f8fafc);
+    color: var(--colorTextoMedio, #475569);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transicionSuave);
+    text-align: center;
+}
+
+.campo-foto-entrega:hover {
+    border-color: var(--colorPrimario, #0d9488);
+    color: var(--colorPrimario, #0d9488);
+    background-color: var(--colorPrimarioClaro, #f0fdfa);
+}
+
+.texto-foto-entrega {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.input-foto-entrega {
+    display: none;
 }

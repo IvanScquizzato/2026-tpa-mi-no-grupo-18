@@ -24,11 +24,17 @@ public class SecurityConfig {
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
-        .csrf(csrf -> csrf.ignoringRequestMatchers("/personaAdministradora/subcategorias"))
+        .csrf(csrf -> csrf.ignoringRequestMatchers(
+            "/personaAdministradora/subcategorias",
+            "/api/**",
+            "/ws-rutas/**",
+            "/entidadBeneficiaria/confirmarRecepcion/**"
+        ))
         .authorizeHttpRequests(auth -> auth
             // Recursos estáticos y páginas públicas
             .requestMatchers(
                 "/",
+                "/acceso/main",
                 "/quienesSomos",
                 "/programas",
                 "/empresas",
@@ -39,7 +45,9 @@ public class SecurityConfig {
                 "/css/**",
                 "/js/**",
                 "/images/**",
-                "/img/**"
+                "/img/**",
+                "/ws-rutas/**",
+                "/api/**"
             ).permitAll()
             // Rutas protegidas por Rol
             .requestMatchers("/personaAdministradora/**").hasRole("ADMINISTRADOR")

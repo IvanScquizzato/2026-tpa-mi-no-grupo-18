@@ -33,9 +33,16 @@ public class EntidadBeneficiariaServiceImpl {
     return entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
   }
   public void confirmarDonacionAsignadaAEntidad(Long idDonacion, Long idEntidad){
+    confirmarDonacionAsignadaAEntidad(idDonacion, idEntidad, null);
+  }
+  public void confirmarDonacionAsignadaAEntidad(Long idDonacion, Long idEntidad, String fotoEntrega){
     EntidadBeneficiariaDTO entidad = this.getEntidadById(idEntidad);
-    if(entidad.donacionesAsignadas().stream().anyMatch(d-> Objects.equals(d.id(), idDonacion) && d.estado().toString().equals("EN_TRASLADO"))){
-      donacionService.confirmarDonacion(idDonacion, "La entidad confirmó la recepción.", "La entidad " + entidad.razonSocial() + ", con id " + entidad.id());
+    List<DonacionResponseEntidad> donaciones = this.getDonacionesByIdEntidad(idEntidad);
+    boolean asignada = (donaciones != null && donaciones.stream().anyMatch(d -> Objects.equals(d.id(), idDonacion)))
+        || (entidad != null && entidad.donacionesAsignadas() != null && entidad.donacionesAsignadas().stream().anyMatch(d -> Objects.equals(d.id(), idDonacion)));
+    if (asignada) {
+      String razonSocial = entidad != null && entidad.razonSocial() != null ? entidad.razonSocial() : "Entidad";
+      donacionService.confirmarDonacion(idDonacion, "La entidad confirmó la recepción.", "La entidad " + razonSocial + ", con id " + idEntidad, fotoEntrega);
     }
     else{
       throw new UnauthorizedException("La donación que trató de confirmar no está asignada a usted.");

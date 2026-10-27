@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.*;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.services.AccesoServiceImpl;
+import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -17,9 +18,11 @@ public class AccesoController {
 
   private static final Logger log = LoggerFactory.getLogger(AccesoController.class);
   private final AccesoServiceImpl accesoServiceImpl;
+  private final DonacionService donacionService;
 
-  public AccesoController(AccesoServiceImpl accesoServiceImpl) {
+  public AccesoController(AccesoServiceImpl accesoServiceImpl, DonacionService donacionService) {
     this.accesoServiceImpl = accesoServiceImpl;
+    this.donacionService = donacionService;
   }
 
   @GetMapping({"/", "/acceso/main"})
@@ -32,10 +35,18 @@ public class AccesoController {
       donantes = List.of();
       errorCarga = true;
     }
+    List<CasoExitoDto> casosExito = donacionService.obtenerCasosExito();
+    String casosExitoJson = "[]";
+    try {
+      casosExitoJson = new tools.jackson.databind.ObjectMapper().writeValueAsString(casosExito);
+    } catch (Exception ignored) {
+    }
     model.addAttribute("titulo", "Página principal");
     model.addAttribute("vistaActual", "inicio");
     model.addAttribute("cantidadDonantes", donantes != null ? donantes.size() : 0);
     model.addAttribute("donantes", donantes);
+    model.addAttribute("casosExito", casosExito);
+    model.addAttribute("casosExitoJson", casosExitoJson);
     model.addAttribute("errorCarga", errorCarga);
     return "acceso/main";
   }
