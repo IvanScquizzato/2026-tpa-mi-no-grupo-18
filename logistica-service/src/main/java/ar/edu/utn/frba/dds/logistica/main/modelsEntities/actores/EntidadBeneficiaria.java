@@ -27,7 +27,7 @@ public class EntidadBeneficiaria {
     private List<MedioDeContacto> contactos = new ArrayList<>();
 
     @Setter(AccessLevel.NONE)
-    @Reference(lazy = true)
+    @Reference(lazy = true, ignoreMissing = true)
     private List<Donacion> donacionesAsignadas = new ArrayList<>();
 
     public List<MedioDeContacto> getContactos() {

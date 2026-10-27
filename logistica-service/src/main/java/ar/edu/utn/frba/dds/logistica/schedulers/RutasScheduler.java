@@ -12,16 +12,15 @@ public class RutasScheduler {
         this.planificadorDeRutasService = planificadorDeRutasService;
     }
 
-    @Scheduled(initialDelay = 40000, fixedDelay = 40000)
+    @Scheduled(initialDelay = 30000, fixedDelay = 30000)
     public void generarRutas(){
         System.out.println("generando rutas");
         planificadorDeRutasService.generarRutas();
     }
 
-    @Scheduled(initialDelay = 40000, fixedDelay = 40000)
+    @Scheduled(initialDelay = 30000, fixedDelay = 30000)
     public void tratarPedidosNoRecibidos(){
         System.out.println("Tratando no recibidos");
         planificadorDeRutasService.tratarPedidosNoRecibidos();
     }
 }
-

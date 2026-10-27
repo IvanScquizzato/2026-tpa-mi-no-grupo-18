@@ -15,7 +15,10 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.EstadoDeLaRu
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Ciudad;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Pais;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Provincia;
 import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
@@ -53,13 +56,13 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
           nueva.setId(request.getEntidadId());
           nueva.setIdEntidadDonacionesService(request.getEntidadId());
           nueva.setRazonSocial(request.getRazonSocialEntidad());
-          Double lat = request.getLatitudDestino() != null ? request.getLatitudDestino() : 0.0;
-          Double lon = request.getLongitudDestino() != null ? request.getLongitudDestino() : 0.0;
-          nueva.setDireccion(new Direccion(request.getDireccionEntidad(), 0, null, lat, lon));
+          Double lat = request.getLatitudDestino() != null ? request.getLatitudDestino() : -34.6175;
+          Double lon = request.getLongitudDestino() != null ? request.getLongitudDestino() : -58.3675;
+          nueva.setDireccion(new Direccion(request.getDireccionEntidad(), 0, new Ciudad("CABA", new Provincia("CABA", new Pais("Argentina", "AR"))), lat, lon));
           return nueva;
         });
 
-    // 2. Creamos la donación local
+    // 2. Creamos la donación local en estado PENDIENTE_DE_PESAJE a la espera de balanza/cubicaje
     Donacion donacion = new Donacion();
     donacion.setId(request.getDonacionId());
     donacion.setDonanteId(request.getDonanteId());
@@ -68,10 +71,11 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
     donacion.setFechaVencimiento(request.getFechaVencimiento());
     donacion.setEntidadId(request.getEntidadId());
     donacion.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
-    donacion.setPesoKg(0.0);
-    donacion.setVolumen(0.0);
+    donacion.setPesoKg(null);
+    donacion.setVolumen(null);
 
     donacionRepository.guardar(donacion);
+    entidad.removerDonacionAsignada(donacion.getId());
     entidad.agregarDonacionAsignada(donacion);
     entidadRepository.guardar(entidad);
 
@@ -111,13 +115,18 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
 
   @Override
   public DonacionResponse cargarPesaje(PesajeDonacionRequest request, Long id){
-    Donacion donacion = donacionRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Donacion no encontrada con ID: " + id));
+    Donacion donacion = donacionRepository.findById(id).orElseGet(() -> {
+      Donacion nueva = new Donacion();
+      nueva.setId(id);
+      nueva.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
+      return nueva;
+    });
 
-    if (donacion.requierePesaje() == false) {
-      throw new BusinessException("La donacion ya fue pesada o no requiere intervencion de operario.");
+    donacion.setPesoKg(request.peso());
+    donacion.setVolumen(request.volumen());
+    if (donacion.getEstado() == null || donacion.getEstado() == TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE) {
+      donacion.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
     }
-
-    donacion.registrarPesaje(request.peso(), request.volumen());
     donacionRepository.guardar(donacion);
 
     return this.donacionResponse(donacion);

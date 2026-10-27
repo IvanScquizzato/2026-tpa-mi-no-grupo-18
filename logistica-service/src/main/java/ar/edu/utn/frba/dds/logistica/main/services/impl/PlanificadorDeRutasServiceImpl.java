@@ -2,14 +2,16 @@ package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.*;
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.*;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.OptimizadorRutasAdapter;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.PlanificadorDeRutasDeEntrega;
@@ -21,6 +23,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +37,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     private final DonacionRepository donacionRepository;
     private final EntregaRepository entregaRepository;
     private final RutaRepository rutaRepository;
+    private final DonacionesClient donacionesClient;
     @Getter
     private final PlanificadorDeRutasDeEntrega planificadorDominio;
     private final String warehouseAddress;
@@ -42,6 +46,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     private final Integer horarioComienzo;
     private final Integer horarioFin;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public PlanificadorDeRutasServiceImpl(
             CamionRepository camionRepository,
             PlanificadorRutasRepository planificadorRutasRepository,
@@ -49,6 +54,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             DonacionRepository donacionRepository,
             EntregaRepository entregaRepository,
             RutaRepository rutaRepository,
+            DonacionesClient donacionesClient,
             OptimizadorRutasAdapter optimizadorRutasAdapter,
             @Value("${warehouse.address}") String warehouseAddress,
             @Value("${warehouse.latitude}") Double warehouseLatitude,
@@ -61,12 +67,32 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         this.donacionRepository = donacionRepository;
         this.entregaRepository = entregaRepository;
         this.rutaRepository = rutaRepository;
+        this.donacionesClient = donacionesClient;
         this.planificadorDominio = new PlanificadorDeRutasDeEntrega(optimizadorRutasAdapter, 100);
         this.warehouseAddress = warehouseAddress;
         this.warehouseLatitude = warehouseLatitude;
         this.warehouseLongitude = warehouseLongitude;
         this.horarioComienzo = horarioComienzo;
         this.horarioFin = horarioFin;
+    }
+
+    public PlanificadorDeRutasServiceImpl(
+            CamionRepository camionRepository,
+            PlanificadorRutasRepository planificadorRutasRepository,
+            EntidadBeneficiariaRepository entidadBeneficiariaRepository,
+            DonacionRepository donacionRepository,
+            EntregaRepository entregaRepository,
+            RutaRepository rutaRepository,
+            OptimizadorRutasAdapter optimizadorRutasAdapter,
+            String warehouseAddress,
+            Double warehouseLatitude,
+            Double warehouseLongitude,
+            Integer horarioComienzo,
+            Integer horarioFin) {
+        this(camionRepository, planificadorRutasRepository, entidadBeneficiariaRepository,
+                donacionRepository, entregaRepository, rutaRepository, null,
+                optimizadorRutasAdapter, warehouseAddress, warehouseLatitude, warehouseLongitude,
+                horarioComienzo, horarioFin);
     }
 
     public void setMaximoPorLote(int maximoPorLote) {
@@ -94,7 +120,11 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 if (deliveryActual != null) {
                     Entrega entrega = planificadorDominio.crearEntrega(deliveryActual.getDelivery(),
                             deliveryActual.getDonaciones());
+                    entrega.agregarEstado(new EstadoEntrega("Asignada a ruta", LocalDate.now(), TipoDeEstadoEntrega.PENDIENTE));
+                    entregaRepository.guardar(entrega);
+
                     Parada parada = planificadorDominio.crearParada(stop, entrega);
+                    parada.setId((long) stop.stopNumber());
                     paradas.add(parada);
 
                     // Marcamos las donaciones de la entrega como asignadas a ruta
@@ -104,10 +134,15 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                             donacionDb.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
                             donacionRepository.guardar(donacionDb);
                             d.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
+                            try {
+                                if (donacionesClient != null) {
+                                    donacionesClient.actualizarEstado(d.getId(), "LISTA_PARA_ENTREGAR", "Asignada a ruta de entrega", "Sistema Logistica");
+                                }
+                            } catch (Exception e) {
+                                System.out.println("Aviso al actualizar estado a LISTA_PARA_ENTREGAR en donaciones-service: " + e.getMessage());
+                            }
                         });
                     }
-
-                    entregaRepository.guardar(entrega);
                 }
             });
 
@@ -179,10 +214,52 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
 
     @Override
     public void generarRutas() {
-        List<Camion> camiones = camionRepository.findAll();
+        List<Donacion> todasLasDonaciones = donacionRepository.findAll();
+        boolean hayPendientesDePesaje = todasLasDonaciones.stream()
+                .anyMatch(d -> d.getEstado() == TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
+        List<Donacion> donacionesListas = todasLasDonaciones.stream()
+                .filter(Donacion::estaListaParaPlanificar)
+                .toList();
+
+        // Esperar a que las donaciones asignadas hayan sido pesadas
+        if (hayPendientesDePesaje || donacionesListas.isEmpty()) {
+            return;
+        }
+
+        // Filtrar únicamente camiones que estén en el depósito y no tengan una ruta activa sin finalizar
+        List<Camion> camionesDisponibles = camionRepository.findAll().stream()
+                .filter(c -> Boolean.TRUE.equals(c.getEstaEnDeposito()))
+                .filter(c -> c.getRutas() == null || c.getRutas().stream().noneMatch(r ->
+                        r != null && (r.getUltimoEstado() == ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta.RUTA_ASIGNADA
+                                || r.getUltimoEstado() == ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta.VIAJE_COMENZADO)))
+                .sorted((c1, c2) -> {
+                    if ("ABC-123".equalsIgnoreCase(c1.getPatente())) return -1;
+                    if ("ABC-123".equalsIgnoreCase(c2.getPatente())) return 1;
+                    return 0;
+                })
+                .toList();
+
+        if (camionesDisponibles.isEmpty()) {
+            System.out.println("No hay camiones disponibles en depósito para planificar rutas.");
+            return;
+        }
+
+        double pesoTotalListo = donacionesListas.stream()
+                .mapToDouble(d -> d.getPesoKg() != null ? d.getPesoKg() : 0.0)
+                .sum();
+        double volumenTotalListo = donacionesListas.stream()
+                .mapToDouble(d -> d.getVolumen() != null ? d.getVolumen() : 0.0)
+                .sum();
+
+        Camion primerCamion = camionesDisponibles.getFirst();
+        List<Camion> camionesParaPlanificar = (primerCamion.getCapacidadEnKg() >= pesoTotalListo
+                && primerCamion.getVolumen() >= volumenTotalListo)
+                ? List.of(primerCamion)
+                : camionesDisponibles;
+
         List<EntidadBeneficiaria> entidadesBeneficiarias = entidadBeneficiariaRepository.findAll();
 
-        List<PlanificadorRutaRequest> requestsApiRutas = planificadorDominio.generarLotes(camiones,
+        List<PlanificadorRutaRequest> requestsApiRutas = planificadorDominio.generarLotes(camionesParaPlanificar,
                 entidadesBeneficiarias);
 
         requestsApiRutas.forEach(planificadorRutaRequest -> {
