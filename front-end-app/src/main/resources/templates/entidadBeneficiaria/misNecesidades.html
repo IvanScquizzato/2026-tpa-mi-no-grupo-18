@@ -4,8 +4,8 @@
   <div class="contenedorNecesidades">
   <ul class="listaNecesidades">
     <li th:each="necesidad : ${necesidades}" class="necesidad">
-      <span class="textoSubcategoria" th:text="${necesidad.subcategoria.nombre}">Fideos</span>
-      <span th:text="|${necesidad.cantidadDonada}/${necesidad.cantidad} ${necesidad.subcategoria.unidadDeMedida}|">29/400 Kg</span>
+      <span class="textoSubcategoria" th:text="${necesidad.subcategoria != null ? necesidad.subcategoria.nombre : 'General'}">Fideos</span>
+      <span th:text="|${necesidad.cantidadDonada != null ? necesidad.cantidadDonada : 0}/${necesidad.cantidad} ${necesidad.subcategoria != null ? necesidad.subcategoria.unidadDeMedida : ''}|">29/400 Kg</span>
       <a th:href="@{/entidadBeneficiaria/detalleNecesidad/{id}(id=${necesidad.id})}" class="necesidad-ver-mas">
         <i class="fa fa-info-circle fa-2x" aria-hidden="true"></i>
       </a>

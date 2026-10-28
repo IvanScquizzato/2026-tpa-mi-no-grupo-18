@@ -21,8 +21,10 @@ public class DonacionesRestAdapter implements DonacionesClient {
 
     @Override
     public void actualizarEstado(Long donacionId, String nuevoEstado, String motivo, String autor) {
-        String path = "/donaciones/" + donacionId + "/estado";
-        String uri = this.donacionesServiceUri + path;
+        String base = this.donacionesServiceUri.endsWith("/donaciones-service")
+            ? this.donacionesServiceUri
+            : this.donacionesServiceUri + "/donaciones-service";
+        String uri = base + "/donaciones/" + donacionId + "/estado";
 
         CambiarEstadoRequest request = new CambiarEstadoRequest(
             motivo,

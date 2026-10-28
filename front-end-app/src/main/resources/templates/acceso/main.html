@@ -98,30 +98,7 @@
                         <p class="descripcionMapa">Visualizá las heladeras sociales, comedores y centros de recepción activos en tu zona.</p>
 
                         <div class="contenedorMapa">
-                            <!-- Mapa con th:src para resolución correcta de ruta estática -->
-                            <img th:src="@{/img/mapa.jpg}" src="/img/mapa.jpg" alt="Mapa con ubicaciones de comedores y heladeras sociales en la ciudad" class="imagenMapaReal">
-
-                            <!-- Marcadores interactivos superpuestos en el mapa con tooltips (CSS Puro) -->
-                            <div class="marcadorMapa marcadorUno" data-entidad="Comedor Rayito de Sol" data-direccion="Av. Rivadavia 1240">
-                                <i class="fas fa-location-dot"></i>
-                                <div class="tooltipMarcador">
-                                    <strong>Comedor Rayito de Sol</strong><br>Necesita: Leche y harina
-                                </div>
-                            </div>
-
-                            <div class="marcadorMapa marcadorDos" data-entidad="Heladera Social Centro" data-direccion="Mitre 455">
-                                <i class="fas fa-location-dot"></i>
-                                <div class="tooltipMarcador">
-                                    <strong>Heladera Social Centro</strong><br>Abierto 24hs
-                                </div>
-                            </div>
-
-                            <div class="marcadorMapa marcadorTres" data-entidad="Centro Comunitario Solidario" data-direccion="San Martín 2890">
-                                <i class="fas fa-location-dot"></i>
-                                <div class="tooltipMarcador">
-                                    <strong>Centro Comunitario Solidario</strong><br>Recepción de ropa
-                                </div>
-                            </div>
+                            <div th:replace="~{fragments/mapaLeaflet :: mapaPublico(${casosExitoJson})}"></div>
                         </div>
                     </article>
 

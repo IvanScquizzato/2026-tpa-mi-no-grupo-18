@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.donaciones.main.controllers;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CasoExitoResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasResponse;
@@ -29,6 +30,11 @@ public class DonacionController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_DONACIONES')")
   public List<DonacionResponse> obtenerTodasLasDonaciones() {
     return donacionService.obtenerTodas();
+  }
+
+  @GetMapping("/casos-exito")
+  public List<CasoExitoResponse> obtenerCasosExito() {
+    return donacionService.obtenerCasosExito();
   }
 
   @GetMapping(params = "idNecesidad")
@@ -77,6 +83,13 @@ public class DonacionController {
   @GetMapping("/matcheador")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_MATCHEOS')")
   public List<SugerenciaMatchResponse> mostrarResultadoDeSeleccion(){
+    return this.donacionService.sugerenciaDeMatcheoDeDonacion();
+  }
+
+  @PostMapping("/matcheador/ejecutar")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_MATCHEOS', 'SELECCIONAR_MATCHEO')")
+  public List<SugerenciaMatchResponse> ejecutarMatcheoADemanda() {
+    this.donacionService.realizarMatcheoDonaciones();
     return this.donacionService.sugerenciaDeMatcheoDeDonacion();
   }
 

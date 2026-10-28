@@ -24,9 +24,11 @@ public class EntregaController {
     }
 
     @PatchMapping("/{id}/estado")
-    @PreAuthorize("hasRole('CAMIONERO') and hasAuthority('CANCELAR_MI_ENTREGA')")
+    @PreAuthorize("(hasRole('CAMIONERO') and hasAuthority('CANCELAR_MI_ENTREGA')) or (hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA'))")
     public EntregaResponse actualizarEstado(@PathVariable Long id, @RequestBody ActualizarEstadoEntregaRequest request, Authentication authentication) {
-        camionService.validarSiCamionPuedeCancelarEntrega(((Usuario) authentication.getPrincipal()).idUsuarioAuth(), id, request);
+        if ("CANCELADA".equalsIgnoreCase(request.nuevoEstado())) {
+            camionService.validarSiCamionPuedeCancelarEntrega(((Usuario) authentication.getPrincipal()).idUsuarioAuth(), id, request);
+        }
         return entregaService.actualizarEstado(id, request);
     }
 

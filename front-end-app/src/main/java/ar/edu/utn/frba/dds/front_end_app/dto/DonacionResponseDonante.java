@@ -15,6 +15,16 @@ public record DonacionResponseDonante(
         List<BienResponse> bienes,
         String descripcionGeneral,
         TipoDeEstado estado,
-        SubcategoriaResponse subcategoria
+        SubcategoriaResponse subcategoria,
+        String fotoEntrega
 ) {
+    public DonacionResponseDonante(
+            Long id,
+            List<BienResponse> bienes,
+            String descripcionGeneral,
+            TipoDeEstado estado,
+            SubcategoriaResponse subcategoria
+    ) {
+        this(id, bienes, descripcionGeneral, estado, subcategoria, null);
+    }
 }

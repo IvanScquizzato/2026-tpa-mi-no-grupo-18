@@ -22,33 +22,45 @@ public class RabbitJwtSecurityInterceptor implements MethodInterceptor {
 
   @Override
   public Object invoke(MethodInvocation invocation) throws Throwable {
-    Message message = (Message) invocation.getArguments()[0];
-
-    Object authHeader = message.getMessageProperties().getHeaders().get("Authorization");
-
-    if (authHeader != null && authHeader.toString().startsWith("Bearer ")) {
-      String token = authHeader.toString().substring(7);
-
-      try {
-        Claims claims = jwtUtil.parsearClaims(token);
-
-        if (JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
-          throw new AmqpRejectAndDontRequeueException("Token inválido (es refresh token)");
+    Message message = null;
+    if (invocation.getArguments() != null) {
+      for (Object arg : invocation.getArguments()) {
+        if (arg instanceof Message msg) {
+          message = msg;
+          break;
         }
+      }
+    }
 
-        String username = claims.getSubject();
-        Object usuarioIdObj = claims.get(JwtUtil.CLAIM_USUARIO_ID);
-        Long usuarioId = usuarioIdObj instanceof Number num ? num.longValue() : null;
-        Usuario usuario = new Usuario(username, usuarioId);
+    if (message != null) {
+      Object authHeader = message.getMessageProperties().getHeaders().get("Authorization");
 
-        List<GrantedAuthority> authorities = construirAuthorities(claims);
+      if (authHeader != null && authHeader.toString().startsWith("Bearer ")) {
+        String token = authHeader.toString().substring(7);
 
-        var auth = new UsernamePasswordAuthenticationToken(usuario, null, authorities);
-        SecurityContextHolder.getContext().setAuthentication(auth);
+        try {
+          Claims claims = jwtUtil.parsearClaims(token);
 
-      } catch (Exception e) {
-        System.out.println("Token invalido en Rabbit: " + token);
-        throw new AmqpRejectAndDontRequeueException("Fallo de seguridad: Token inválido");
+          if (JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
+            throw new AmqpRejectAndDontRequeueException("Token inválido (es refresh token)");
+          }
+
+          String username = claims.getSubject();
+          Object usuarioIdObj = claims.get(JwtUtil.CLAIM_USUARIO_ID);
+          Long usuarioId = usuarioIdObj instanceof Number num ? num.longValue() : null;
+          Usuario usuario = new Usuario(username, usuarioId);
+
+          List<GrantedAuthority> authorities = construirAuthorities(claims);
+
+          var auth = new UsernamePasswordAuthenticationToken(usuario, null, authorities);
+          SecurityContextHolder.getContext().setAuthentication(auth);
+
+        } catch (AmqpRejectAndDontRequeueException e) {
+          throw e;
+        } catch (Exception e) {
+          System.out.println("Token invalido en Rabbit: " + token);
+          throw new AmqpRejectAndDontRequeueException("Fallo de seguridad: Token inválido");
+        }
       }
     }
 

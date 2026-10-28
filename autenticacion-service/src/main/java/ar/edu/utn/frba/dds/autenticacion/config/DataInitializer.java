@@ -116,18 +116,32 @@ public class DataInitializer implements CommandLineRunner {
       log.info("Usuario inicial 'donante_juan' creado en MySQL con ID: {}", donante.getId());
     }
 
-    // 7. Usuario Entidad Beneficiaria (user: "comedor_sol", pass: "1234")
+    // 7. Usuario Entidad Beneficiaria 1 (user: "comedor_sol", pass: "1234")
     if (usuariosRepository.findByNombreDeUsuario("comedor_sol").isEmpty()) {
       Usuario beneficiaria = new Usuario(null, rolBeneficiaria, "Comedor El Sol", "comedor_sol", passwordEncoder.encode("1234"));
       usuariosRepository.save(beneficiaria);
       log.info("Usuario inicial 'comedor_sol' creado en MySQL con ID: {}", beneficiaria.getId());
     }
 
-    // 8. Usuario Chofer (user: "chofer_juan", pass: "1234")
+    // 7b. Usuario Entidad Beneficiaria 2 (user: "merendero_sol", pass: "1234")
+    if (usuariosRepository.findByNombreDeUsuario("merendero_sol").isEmpty()) {
+      Usuario merendero = new Usuario(null, rolBeneficiaria, "Merendero Sol Naciente", "merendero_sol", passwordEncoder.encode("1234"));
+      usuariosRepository.save(merendero);
+      log.info("Usuario inicial 'merendero_sol' creado en MySQL con ID: {}", merendero.getId());
+    }
+
+    // 8. Usuario Chofer 1 (user: "chofer_juan", pass: "1234")
     if (usuariosRepository.findByNombreDeUsuario("chofer_juan").isEmpty()) {
       Usuario chofer = new Usuario(null, rolCamionero, "Juan Chofer", "chofer_juan", passwordEncoder.encode("1234"));
       usuariosRepository.save(chofer);
       log.info("Usuario inicial 'chofer_juan' creado en MySQL con ID: {}", chofer.getId());
+    }
+
+    // 9. Usuario Chofer 2 (user: "chofer_ana", pass: "1234")
+    if (usuariosRepository.findByNombreDeUsuario("chofer_ana").isEmpty()) {
+      Usuario choferAna = new Usuario(null, rolCamionero, "Ana García", "chofer_ana", passwordEncoder.encode("1234"));
+      usuariosRepository.save(choferAna);
+      log.info("Usuario inicial 'chofer_ana' creado en MySQL con ID: {}", choferAna.getId());
     }
   }
 

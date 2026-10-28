@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.CasoExitoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionResponseDonante;
@@ -68,7 +69,8 @@ public class DonacionApiService {
             "Marcada como vencida por el administrador",
             LocalDate.now(),
             "VENCIDO",
-            "Administrador"
+            "Administrador",
+            null
         );
         String url = donacionesServiceUrl + "/donaciones/" + donacionId + "/estado";
         log.info("Marcando donación {} como vencida en: {}", donacionId, url);
@@ -85,6 +87,12 @@ public class DonacionApiService {
             log.error("Error al obtener sugerencias de matcheo: {}", e.getMessage());
             return List.of();
         }
+    }
+
+    public void ejecutarMatcheo() {
+        String url = donacionesServiceUrl + "/donaciones/matcheador/ejecutar";
+        log.info("Ejecutando matchmaking a demanda en: {}", url);
+        webApiCaller.post(url, Map.of(), Object.class);
     }
 
     public void seleccionarMatcheo(Long idMatcheo, Long idNecesidadRecibidora) {
@@ -186,6 +194,30 @@ public class DonacionApiService {
             webApiCaller.patch(url, request, Void.class);
         } catch (Exception e) {
             log.error("Error al confirmar donacion: {}", e.getMessage());
+            throw new BackendNoDisponibleException("donaciones-service", e);
+        }
+    }
+
+    public List<CasoExitoDto> obtenerCasosExito() {
+        try {
+            String url = donacionesServiceUrl + "/donaciones/casos-exito";
+            org.springframework.web.reactive.function.client.ExchangeStrategies strategies =
+                org.springframework.web.reactive.function.client.ExchangeStrategies.builder()
+                    .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(50 * 1024 * 1024))
+                    .build();
+            List<CasoExitoDto> res = org.springframework.web.reactive.function.client.WebClient.builder()
+                .exchangeStrategies(strategies)
+                .build()
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToFlux(CasoExitoDto.class)
+                .collectList()
+                .block();
+            return res != null ? res : List.of();
+        } catch (Exception e) {
+            log.warn("No se pudieron cargar casos de éxito desde donaciones-service: {}", e.getMessage());
+            return List.of();
         }
     }
 
