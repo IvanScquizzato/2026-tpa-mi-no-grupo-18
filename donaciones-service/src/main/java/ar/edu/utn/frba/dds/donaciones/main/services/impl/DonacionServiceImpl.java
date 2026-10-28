@@ -218,6 +218,31 @@ public class DonacionServiceImpl implements DonacionService {
 
     private Bien mapearBien(BienRequest request) {
         Bien bien = new Bien();
+        if(request.nombre() == null){
+            throw new BusinessException("El bien tiene que tener nombre");
+        }
+        if(request.cantidad() != null){
+            if(request.cantidad() <=0){
+                throw new BusinessException("El bien tiene que tener cantidad");
+            }
+        }
+        else{
+            throw new BusinessException("El bien tiene que tener cantidad");
+        }
+        if(request.subcategoriaId() ==null){
+            throw new BusinessException("El bien tiene que tener el id de la subcategoria");
+        }
+        if(request.estado() != null){
+            if(!request.estado().equals(EstadoDeBienNoPerecedero.USADO.toString()) && !request.estado().equals(EstadoDeBienNoPerecedero.NUEVO.toString())){
+                throw new BusinessException("El bien tiene que tener el estado Nuevo o Usado");
+            }
+        }
+        else{
+            throw new BusinessException("El bien tiene que tener estado Nuevo o Usado");
+        }
+        if(request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(LocalDate.now())){
+            throw new BusinessException("El bien tiene que tener fecha de vencimiento en el futuro");
+        }
         bien.setNombre(request.nombre());
         bien.setDescripcion(request.descripcion());
         bien.setCantidad(request.cantidad());

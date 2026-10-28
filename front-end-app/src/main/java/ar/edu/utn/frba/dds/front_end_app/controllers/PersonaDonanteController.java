@@ -182,7 +182,7 @@ public class PersonaDonanteController {
   }
 
   @GetMapping("/incentivos")
-  @PreAuthorize("hasAuthority('VER_INCENTIVOS')")
+  @PreAuthorize("hasAuthority('VER_MIS_INCENTIVOS')")
   public String incentivos(Model model, HttpSession session) {
     Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {

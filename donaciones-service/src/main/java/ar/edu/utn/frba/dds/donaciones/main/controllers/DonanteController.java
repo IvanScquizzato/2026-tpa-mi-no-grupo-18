@@ -45,14 +45,14 @@ public class DonanteController {
 
 
   @GetMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES') " +
       "or @validadorDeAutorizacion.puedeVerDonante(#id, authentication)")
   public DonanteResponse obtenerDonantePodId(@PathVariable Long id){
     return this.donanteService.buscarPorId(id);
   }
 
   @GetMapping("/usuario/{idUsuarioAuth}")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES') " +
   "or @validadorDeAutorizacion.puedeObtenerDonanteConUsuario(#idUsuarioAuth, authentication)")
   public DonanteResponse obtenerDonantePorUsuarioAuth(@PathVariable Long idUsuarioAuth) {
     return this.donanteService.buscarPorIdUsuarioAuth(idUsuarioAuth);
@@ -83,7 +83,7 @@ public class DonanteController {
   }
 
   @PutMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_DONANTES')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_DONANTES') " +
       "or @validadorDeAutorizacion.puedeEditarDonante(#id,#donante, authentication)")
   public DonanteResponse actualizarDonante(@PathVariable Long id ,@RequestBody DonanteUpdateRequest donante){
     //TODO

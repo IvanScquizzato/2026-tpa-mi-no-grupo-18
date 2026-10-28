@@ -21,7 +21,7 @@ public class DonanteController {
     }
 
     @PostMapping("")
-    @PreAuthorize("hasRole(DONACIONES_SERVICE)")
+    @PreAuthorize("hasRole('DONACIONES_SERVICE')")
     public DonanteResponse crearDonante(@RequestBody CrearDonanteRequest donante) {
         log.info("[Incentivos-Controller] POST /donante recibido: idDonante={}, contactosCount={}",
                 donante.id(), donante.contactos() != null ? donante.contactos().size() : 0);

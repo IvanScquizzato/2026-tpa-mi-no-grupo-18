@@ -29,6 +29,7 @@ public class VerificarIdEntidadInterceptor implements HandlerInterceptor {
         }
       } catch (Exception e) {
         // En caso de que no tenga entidad asociada aún
+        System.out.println("No pude conseguir el id de la entidad");
       }
     }
     return true;

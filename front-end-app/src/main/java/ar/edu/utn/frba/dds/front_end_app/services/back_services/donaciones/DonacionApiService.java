@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.donante.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.time.LocalDate;
@@ -173,6 +174,33 @@ public class DonacionApiService {
         }
         if (bienes.isEmpty()) {
             throw new IllegalArgumentException("Debe ingresar al menos un bien a donar");
+        }
+        ValidationException validationException = new ValidationException("Errores de validacion");
+        bienes.forEach(b ->{
+            if(b.nombre() == null){
+                validationException.addFieldError("Bien sin nombre: ", "El bien debe tener un nombre.");
+            }
+            if(b.cantidad() != null){
+                if(b.cantidad()<=0){
+                    validationException.addFieldError(b.nombre() + ": ", "La cantidad debe ser mayor a 0");
+                }
+            }
+            else{
+                validationException.addFieldError(b.nombre() + ": ", "El bien debe tener cantidad");
+            }
+            if(b.estado() == null || (!b.estado().equals("NUEVO") && !b.estado().equals("USADO"))){
+                validationException.addFieldError(b.nombre() + ": ", "El estado del bien debe ser Nuevo o Usado.");
+            }
+            if(b.fechaVencimiento() != null && b.fechaVencimiento().isBefore(LocalDate.now())){
+                validationException.addFieldError(b.nombre() + ": ", "La fecha de vencimiento tiene que ser en el futuro.");
+            }
+            if(b.subcategoriaId() == null){
+                validationException.addFieldError(b.nombre() + ": ", "La subcategoría es obligatoria");
+            }
+
+        });
+        if(validationException.hasFieldErrors()){
+            throw validationException;
         }
         ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request = new ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest(idDonante, descripcion, bienes);
         registrarDonacionEnDeposito(request);

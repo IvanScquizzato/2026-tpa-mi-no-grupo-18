@@ -34,7 +34,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       try {
         Claims claims = jwtUtil.parsearClaims(token);
 
-        // Un refresh token no debe poder usarse como access token
         if (JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
           response.sendError(
               HttpServletResponse.SC_UNAUTHORIZED, "Token inválido (se esperaba access token)");
@@ -47,13 +46,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         List<GrantedAuthority> authorities = construirAuthorities(claims);
 
-        var auth = new UsernamePasswordAuthenticationToken(username, null, authorities);
+        // Pasamos 'usuario' (Objeto completo) en lugar de solo 'username'
+        var auth = new UsernamePasswordAuthenticationToken(usuario, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(auth);
 
       } catch (Exception e) {
         response.sendError(
             HttpServletResponse.SC_UNAUTHORIZED, "Token inválido o expirado");
-        return;
+        return; // Con return para cortar el flujo de filtros correctamente
       }
     }
 
@@ -63,13 +63,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private List<GrantedAuthority> construirAuthorities(Claims claims) {
     List<GrantedAuthority> authorities = new ArrayList<>();
 
-    // 1. Mapear rol con prefijo ROLE_
     String rol = claims.get(JwtUtil.CLAIM_ROL, String.class);
     if (rol != null && !rol.isBlank()) {
-      authorities.add(new SimpleGrantedAuthority("ROLE_" + rol));
-    }
+      if(rol.startsWith("ROLE_")){
+        authorities.add(new SimpleGrantedAuthority( rol));
+      }
+      else{
+        authorities.add(new SimpleGrantedAuthority("ROLE_"+ rol));
+      }    }
 
-    // 2. Mapear permisos finos
     List<?> permisos = claims.get(JwtUtil.CLAIM_PERMISOS, List.class);
     if (permisos != null) {
       permisos.forEach(p -> authorities.add(new SimpleGrantedAuthority(String.valueOf(p))));
@@ -81,7 +83,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   @Override
   protected boolean shouldNotFilter(HttpServletRequest request) {
     String path = request.getRequestURI();
-    // Excluir endpoints públicos de autenticación si se usa en autenticacion-service
     return path.startsWith("/api/auth");
   }
 }

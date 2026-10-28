@@ -25,7 +25,7 @@ public class PaqueteBroker extends Paquete {
   String routingKey;
 
   @Lob
-  @Column(name = "payload")
+  @Column(name = "payload", columnDefinition = "LONGBLOB")
   byte[] payload;
 
   @Embedded

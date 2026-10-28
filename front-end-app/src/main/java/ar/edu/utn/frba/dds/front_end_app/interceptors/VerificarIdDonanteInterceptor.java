@@ -29,6 +29,7 @@ public class VerificarIdDonanteInterceptor implements HandlerInterceptor {
         }
       } catch (Exception e) {
         // En caso de que no tenga entidad asociada aún
+        System.out.println("No pude conseguir el id del donante");
       }
     }
     return true;

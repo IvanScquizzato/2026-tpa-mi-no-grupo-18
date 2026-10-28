@@ -34,40 +34,40 @@ public class EntidadBeneficiariaController {
   }
 
   @GetMapping("/usuario/{idUsuarioAuth}")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_ENTIDADES_BENEFICIARIAS')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_ENTIDADES_BENEFICIARIAS') " +
       "or @validadorDeAutorizacion.puedeObtenerEntidadPorUsuario(#idUsuarioAuth, authentication)")
   public EntidadBeneficiariaResponse obtenerEntidadPorUsuarioAuth(@PathVariable Long idUsuarioAuth) {
     return this.entidadBeneficiariaService.buscarPorIdUsuarioAuth(idUsuarioAuth);
   }
 
   @GetMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_ENTIDADES_BENEFICIARIAS')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_ENTIDADES_BENEFICIARIAS') " +
   "or @validadorDeAutorizacion.puedeVerEntidad(#id, authentication)")
   public EntidadBeneficiariaResponse obtenerEntidadPorId(@PathVariable Long id){
     return this.entidadBeneficiariaService.findById(id);
   }
 
   @GetMapping("/{id}/necesidades")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_NECESIDADES')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_NECESIDADES') " +
   "or @validadorDeAutorizacion.puedeVerNecesidadesDeEntidad(#id, authentication)")
   public List<NecesidadDto> obtenerNecesidadesDeEntidad(@PathVariable Long id){
     return this.entidadBeneficiariaService.findNecesidadesByIdEntidad(id);
   }
 
   @GetMapping("/{id}/donaciones")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_DONACIONES')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_DONACIONES') " +
   "or @validadorDeAutorizacion.puedeVerDonacionesAEntidad(#id, authentication)")
   public List<DonacionResponse> obtenerDonacionesAEntidad(@PathVariable Long id){
     return this.entidadBeneficiariaService.findDonacionesByIdEntidad(id);
   }
   @GetMapping("/necesidades/{id}")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_NECESIDADES')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_NECESIDADES') " +
   "or @validadorDeAutorizacion.puedeVerNecesidad(#id, authentication)")
   public NecesidadDto obtenerNecesidadPorId(@PathVariable Long id){
     return this.entidadBeneficiariaService.findNecesidadById(id);
   }
   @PutMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ACTUALIZAR_ENTIDAD_BENEFICIARIA')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ACTUALIZAR_ENTIDAD_BENEFICIARIA') " +
   "or @validadorDeAutorizacion.puedeActualizarEntidad(#id,#request, authentication)")
   public EntidadBeneficiariaResponse actualizarEntidadBeneficiaria(@PathVariable Long id, @RequestBody EntidadBeneficiariaRequest request){
     return this.entidadBeneficiariaService.actualizar(id, request);
@@ -86,7 +86,7 @@ public class EntidadBeneficiariaController {
   }
 
   @PostMapping("/{id}/necesidades")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('CREAR_NECESIDADES')" +
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('CREAR_NECESIDADES') " +
       "or @validadorDeAutorizacion.puedeCrearNecesidad(#id,#request, authentication)")
   public void agregarNecesidad(@PathVariable Long id, @RequestBody NecesidadRequest request){
     this.entidadBeneficiariaService.agregarNecesidad(id, request);
