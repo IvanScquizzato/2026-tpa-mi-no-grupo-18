@@ -51,7 +51,7 @@ class DonanteServiceImplTest {
     @Test
     @DisplayName("agregarDonante guarda el id_donante_donaciones_service y deja id para autogenerar")
     void agregarDonanteGuardaIdDeOrigen() {
-        CrearDonanteRequest req = new CrearDonanteRequest(100L, 100L, List.of());
+        CrearDonanteRequest req = new CrearDonanteRequest(100L, 100L,null, List.of());
 
         when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.empty());
         when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
@@ -71,7 +71,7 @@ class DonanteServiceImplTest {
     @Test
     @DisplayName("agregarDonante es idempotente si ya existe por idDonanteDonacionesService")
     void agregarDonanteIdempotenteSiExiste() {
-        CrearDonanteRequest req = new CrearDonanteRequest(100L, 100L, List.of());
+        CrearDonanteRequest req = new CrearDonanteRequest(100L, 100L,null, List.of());
 
         when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.of(donanteGuardado));
 
