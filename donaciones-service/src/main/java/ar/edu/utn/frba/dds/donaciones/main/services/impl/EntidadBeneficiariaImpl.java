@@ -236,6 +236,9 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         EntidadBeneficiaria entidad = this.obtenerEntidad(id);
 
         Necesidad necesidad = new Necesidad();
+        if(request.cantidad() <= 0){
+          throw new BusinessException("La cantidad necesitada no puede ser negativa");
+        }
         necesidad.setCantidad(request.cantidad());
         necesidad.setDescripcion(request.descripcion());
         necesidad.setFechaCreacion(LocalDate.now());

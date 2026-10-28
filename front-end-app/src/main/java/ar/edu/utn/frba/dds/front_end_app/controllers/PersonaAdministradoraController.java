@@ -5,7 +5,10 @@ import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.UnauthorizedException;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -158,7 +161,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/registroDeDonaciones")
-  @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
+  @PreAuthorize("hasAuthority('REGISTRAR_DONACION')")
   public String registrarDonacionEnDeposito(
       @RequestParam Long idDonante,
       @RequestParam(required = false) String descripcionDonacion,
@@ -175,7 +178,12 @@ public class PersonaAdministradoraController {
       }
       redirectAttributes.addFlashAttribute("exito", "Donación registrada en depósito con éxito.");
       return "redirect:/personaAdministradora/asignacionDeDonaciones";
-    } catch (Exception e) {
+    }
+    catch(ValidationException e){
+      redirectAttributes.addFlashAttribute("error", formatearErrores(e.getFieldErrors()));
+      return "redirect:/personaAdministradora/registroDeDonaciones";
+    }
+    catch (Exception e) {
       log.error("Error al registrar donación en depósito: {}", e.getMessage());
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar la donación: " + e.getMessage());
       return "redirect:/personaAdministradora/registroDeDonaciones";
@@ -497,5 +505,13 @@ public class PersonaAdministradoraController {
   public String altaDonante(@PathVariable("id") Long id) {
       donanteApiService.darDeAltaDonante(id);
       return "redirect:/personaAdministradora/gestionDeDonantes";
+  }
+
+  private String formatearErrores(Map<String, String> errores) {
+    String detalles = errores.entrySet().stream()
+        .map(entry -> entry.getKey() + entry.getValue())
+        .collect(Collectors.joining("<br>"));
+
+    return "Corrija los siguientes errores antes de volver a enviar:<br>" + detalles + "<br>";
   }
 }

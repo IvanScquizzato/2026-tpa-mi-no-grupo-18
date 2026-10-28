@@ -40,6 +40,8 @@ public class DonanteServiceImpl implements DonanteService {
             Optional<Donante> existing = this.donanteRepository.findByIdDonanteDonacionesService(donanteRequest.id())
                     .or(() -> this.donanteRepository.findById(donanteRequest.id()));
             if(existing.isPresent()){
+                existing.get().setIdUsuarioAuth(donanteRequest.idUsuarioAuth());
+                this.donanteRepository.save(existing.get());
                 return mapToResponse(existing.get());
             }
 
@@ -65,9 +67,9 @@ public class DonanteServiceImpl implements DonanteService {
                 donanteRequest.id(),
                 misionService.obtenerPrimeraMision().orElse(null),
                 contactos,
-                null
+                donanteRequest.nombreUsuario(),
+                donanteRequest.idUsuarioAuth()
             );
-            donante.setIdUsuarioAuth(donanteRequest.idUsuarioAuth());
 
             this.donanteRepository.save(donante);
             return mapToResponse(donante);

@@ -34,7 +34,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       try {
         Claims claims = jwtUtil.parsearClaims(token);
 
-        // Un refresh token no debe poder usarse como access token
         if (JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
           response.sendError(
               HttpServletResponse.SC_UNAUTHORIZED, "Token inválido (se esperaba access token)");
@@ -65,12 +64,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private List<GrantedAuthority> construirAuthorities(Claims claims) {
     List<GrantedAuthority> authorities = new ArrayList<>();
 
-    // 1. Mapear rol con prefijo ROLE_ (si no lo tiene ya)
+    // 1. Mapear rol con prefijo ROLE_
     String rol = claims.get(JwtUtil.CLAIM_ROL, String.class);
     if (rol != null && !rol.isBlank()) {
-      String roleAuthority = rol.startsWith("ROLE_") ? rol : "ROLE_" + rol;
-      authorities.add(new SimpleGrantedAuthority(roleAuthority));
-    }
+      if(rol.startsWith("ROLE_")){
+        authorities.add(new SimpleGrantedAuthority( rol));
+      }
+      else{
+        authorities.add(new SimpleGrantedAuthority("ROLE_"+ rol));
+      }    }
 
     // 2. Mapear permisos finos
     List<?> permisos = claims.get(JwtUtil.CLAIM_PERMISOS, List.class);

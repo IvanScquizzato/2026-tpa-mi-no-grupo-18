@@ -77,7 +77,7 @@ public class DataInitializer {
                 subcategoriaRepository.save(subLeche);
                 catAlimentos.agregarSubcategoria(subLeche);
 
-                Subcategoria subFideos = new Subcategoria("FIDEOS SECOS", catAlimentos, "PAQUETES");
+                Subcategoria subFideos = new Subcategoria("FIDEOS SECOS", catAlimentos, "KG");
                 subcategoriaRepository.save(subFideos);
                 catAlimentos.agregarSubcategoria(subFideos);
 

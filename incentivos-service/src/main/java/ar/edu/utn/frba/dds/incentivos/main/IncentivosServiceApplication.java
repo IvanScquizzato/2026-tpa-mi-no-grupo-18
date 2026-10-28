@@ -17,8 +17,4 @@ public class IncentivosServiceApplication {
                 .run(args);
     }
 
-    @Bean
-    public RestTemplate restTemplate() {
-        return new RestTemplate();
-    }
 }

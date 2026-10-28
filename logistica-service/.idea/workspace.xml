@@ -4,30 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="35a2b858-c34d-4719-954c-efe2449aec4a" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/security/RabbitJwtSecurityInterceptor.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../common-lib/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../common-lib/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/config/RabbitMQConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/config/RabbitMQConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/messaging/MessagePublisher.java" beforeDir="false" afterPath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/messaging/MessagePublisher.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/messaging/RabbitMessagePublisher.java" beforeDir="false" afterPath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/messaging/RabbitMessagePublisher.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/RabbitMQConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/config/RabbitMQConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/events/EntregaEventListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/events/EntregaEventListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/events/InicioRutaListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/events/InicioRutaListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front-end-app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../incentivos-service/src/main/java/ar/edu/utn/frba/dds/incentivos/main/IncentivosServiceApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/../incentivos-service/src/main/java/ar/edu/utn/frba/dds/incentivos/main/IncentivosServiceApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/LogisticaApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/LogisticaApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/events/EntregaEventPublisher.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/events/EntregaEventPublisher.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/events/InicioRutaEventPublisher.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/events/InicioRutaEventPublisher.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../notificacion-service/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../notificacion-service/.idea/compiler.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../notificacion-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../notificacion-service/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../notificacion-service/src/main/java/ar/edu/utn/frba/dds/notificacion/main/NotificacionMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/../notificacion-service/src/main/java/ar/edu/utn/frba/dds/notificacion/main/NotificacionMain.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../notificacion-service/src/main/java/ar/edu/utn/frba/dds/notificacion/main/config/RabbitMQConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/../notificacion-service/src/main/java/ar/edu/utn/frba/dds/notificacion/main/config/RabbitMQConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../notificacion-service/src/main/java/ar/edu/utn/frba/dds/notificacion/main/events/NotificacionEventListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/../notificacion-service/src/main/java/ar/edu/utn/frba/dds/notificacion/main/events/NotificacionEventListener.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../notificacion-service/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../notificacion-service/src/main/resources/application.yml" afterDir="false" />
-    </list>
+    <list default="true" id="35a2b858-c34d-4719-954c-efe2449aec4a" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -63,7 +40,7 @@
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;Spring Boot.LogisticaApplication.executor&quot;: &quot;Run&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feature/autorizacion-servicios&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/flujo-2-y-2B&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/iescq/Escritorio/utn tercer nivel/diseño/2026-tpa-mi-no-grupo-18-1/logistica-service&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,

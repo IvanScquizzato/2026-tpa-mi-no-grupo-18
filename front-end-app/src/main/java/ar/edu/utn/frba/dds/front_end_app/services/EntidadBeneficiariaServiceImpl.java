@@ -72,7 +72,7 @@ public class EntidadBeneficiariaServiceImpl {
       validationException.addFieldError("cantidad", "La cantidad en obligatoria");
     }
     else {
-      if (necesidad.getCantidad() < 0) {
+      if (necesidad.getCantidad() <= 0) {
         validationException.addFieldError("cantidad", "La cantidad tiene que ser  mayor a 0");
       }
     }
