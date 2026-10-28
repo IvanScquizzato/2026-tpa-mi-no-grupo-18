@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.common.security.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -16,6 +17,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Component
+@ConditionalOnBean(RestTemplate.class)
 public class RestApiCallerService {
   private final RestTemplate restTemplate;
   private final GeneradorAccessTokenServicios generadorAccessTokenServicios;

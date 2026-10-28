@@ -44,7 +44,7 @@ public class SubcategoriaController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ELMINAR_SUBCATEGORIAS')")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ELIMINAR_SUBCATEGORIAS')")
     public void eliminar(@PathVariable Long id) {
         this.subcategoriaService.eliminar(id);
     }

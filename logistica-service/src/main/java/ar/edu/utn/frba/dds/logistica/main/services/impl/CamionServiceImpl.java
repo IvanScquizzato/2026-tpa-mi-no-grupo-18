@@ -173,9 +173,10 @@ public class CamionServiceImpl implements CamionService {
     }
 
     @Override
-    public void validarUsuarioDeCamion(Long idUsuarioAuth, Long idCamion) {
+    public void validarUsuarioDeCamion(Long idUsuarioAuth, String idCamion) {
         Camion camion = repository.findByIdUsuario(idUsuarioAuth).orElseThrow(()-> new ResourceNotFoundException("No se encontró el camión."));
-        if(Long.parseLong( camion.getId().toString()) != idCamion){
+        String camionIdHex = camion.getId() != null ? camion.getId().toHexString() : "";
+        if(!camionIdHex.equals(idCamion) && (camion.getId() == null || !camion.getId().toString().equals(idCamion))){
             throw new UnauthorizedException("No tiene permiso para operar sobre otros camiones que no sean el suyo.");
         }
     }

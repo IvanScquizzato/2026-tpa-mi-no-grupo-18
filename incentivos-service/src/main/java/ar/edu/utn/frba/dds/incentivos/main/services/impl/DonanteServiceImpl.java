@@ -94,9 +94,9 @@ public class DonanteServiceImpl implements DonanteService {
 
     @Override
     public Boolean validarUsuarioDeDonante(Long idDonante, Long idUsuarioAuth) {
-        Donante donante = donanteRepository.findById(idDonante)
+        Donante donante = buscarPorCualquierId(idDonante)
             .orElseThrow(() -> new ResourceNotFoundException("No existe donante con ese id"));
-        return Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
+        return idUsuarioAuth != null && Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
     }
 
     @Override

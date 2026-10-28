@@ -4,15 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="35a2b858-c34d-4719-954c-efe2449aec4a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../autenticacion-service/src/main/java/ar/edu/utn/frba/dds/autenticacion/config/RestTemplateConfig.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../common-lib/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../common-lib/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/messaging/GeneradorAccessTokenServicios.java" beforeDir="false" afterPath="$PROJECT_DIR$/../common-lib/src/main/java/ar/edu/utn/frba/dds/common/messaging/GeneradorAccessTokenServicios.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../front-end-app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../notificacion-service/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../notificacion-service/src/main/resources/application.yml" afterDir="false" />
-    </list>
+    <list default="true" id="35a2b858-c34d-4719-954c-efe2449aec4a" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

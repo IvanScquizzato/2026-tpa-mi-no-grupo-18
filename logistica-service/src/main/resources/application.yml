@@ -15,9 +15,9 @@ service:
 
 services:
   donaciones:
-    url: ${SERVICES_DONACIONES_URL:http://localhost:8080/donaciones-service}
+    url: ${SERVICES_DONACIONES_URL:http://localhost:8080}
   incentivos:
-    url: ${SERVICES_INCENTIVOS_URL:http://localhost:8081/incentivos-service}
+    url: ${SERVICES_INCENTIVOS_URL:http://localhost:8081}
 donatrack:
   events:
     exchange: eventos

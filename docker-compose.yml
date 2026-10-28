@@ -172,8 +172,8 @@ services:
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
       SPRING_RABBITMQ_PASSWORD: guest
-      SERVICES_DONACIONES_URL: http://donaciones-service:8080/donaciones-service
-      SERVICES_INCENTIVOS_URL: http://incentivos-service:8081/incentivos-service
+      SERVICES_DONACIONES_URL: http://donaciones-service:8080
+      SERVICES_INCENTIVOS_URL: http://incentivos-service:8081
       XSIGNATURE: ${XSIGNATURE}
       CLIENT_SECRET: ${CLIENT_SECRET}
       MONGO_HOST: mongo
