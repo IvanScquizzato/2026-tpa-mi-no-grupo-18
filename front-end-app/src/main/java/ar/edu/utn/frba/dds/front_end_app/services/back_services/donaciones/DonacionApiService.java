@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.CasoExitoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
-import ar.edu.utn.frba.dds.front_end_app.dto.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionResponseDonante;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
@@ -293,21 +292,6 @@ public class DonacionApiService {
         }
         catch (Exception e) {
             log.error("Error al obtener donaciones de {} para donante {}: {}", donacionesServiceUrl, donanteId, e.getMessage());
-            throw new BackendNoDisponibleException("donaciones-service", e);
-        }
-    }
-
-    public void crear(CrearDonacionRequest request) {
-        try {
-            String url = donacionesServiceUrl + "/donaciones";
-            log.info("Creando donacion en: {} para donante {}", url, request.idDonante());
-
-            // Llamada delegada al servicio interceptor
-            webApiCaller.post(url, request, Void.class);
-        } catch (BackendNoDisponibleException e) {
-            throw e;
-        } catch (Exception e) {
-            log.error("Error al crear donacion en {}: {}", donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }

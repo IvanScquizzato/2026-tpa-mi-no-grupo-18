@@ -325,34 +325,6 @@
     background-color: var(--colorExito);
 }
 
-.pieCategoriaNecesidad {
-    margin-top: 8px;
-}
-
-.botonDonarCategoria {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 48px;
-    padding: 12px 20px;
-    border-radius: var(--radioBorde);
-    background-color: var(--colorPrimario);
-    color: white;
-    font-weight: 700;
-    font-size: 1.05rem;
-    text-decoration: none;
-    box-shadow: var(--sombraSuave);
-    transition: var(--transicionSuave);
-}
-
-.botonDonarCategoria:hover {
-    background-color: var(--colorPrimarioHover);
-    transform: translateY(-2px);
-    box-shadow: var(--sombraMedia);
-}
-
 /* BARRA FLOTANTE MÓVIL */
 .barraFlotanteMovil {
     display: none;

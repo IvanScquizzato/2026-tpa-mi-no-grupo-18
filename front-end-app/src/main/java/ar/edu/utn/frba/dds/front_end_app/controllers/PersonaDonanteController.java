@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.BienRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
@@ -29,12 +27,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,9 +42,6 @@ import java.util.stream.Collectors;
 public class PersonaDonanteController {
 
   private static final Logger log = LoggerFactory.getLogger(PersonaDonanteController.class);
-
-  public static final List<String> UNIDADES_MEDIDA =
-      List.of("unid", "kg", "g", "L", "mL", "cajas", "bultos", "m", "m2");
 
   private final IdentidadService identidadService;
   private final DonacionApiService donacionApiService;
@@ -94,11 +86,6 @@ public class PersonaDonanteController {
       }
     }
     return identidadService != null ? identidadService.donanteIdActual(session) : null;
-  }
-
-  @ModelAttribute("esInvitado")
-  public boolean esInvitado(HttpSession session) {
-    return identidadService.esInvitado(session);
   }
 
   @GetMapping("/")
@@ -168,7 +155,6 @@ public class PersonaDonanteController {
 
     model.addAttribute("entidades", entidades);
     model.addAttribute("errorCarga", errorCargaEntidades);
-    model.addAttribute("unidadesMedida", UNIDADES_MEDIDA);
 
     Long donanteId = resolverDonanteId(session);
     boolean mostrarConteo = donanteId != null;
@@ -330,61 +316,7 @@ public class PersonaDonanteController {
     model.addAttribute("categorias", categorias);
     model.addAttribute("errorCarga", errorCarga);
     model.addAttribute("noEncontrada", noEncontrada);
-    model.addAttribute("unidadesMedida", UNIDADES_MEDIDA);
 
     return "personaDonante/verNecesidadEntidad";
-  }
-
-  @PostMapping("/donaciones")
-  public String crearDonacion(
-      HttpSession session,
-      @RequestParam(required = false) Long entidadId,
-      @RequestParam(required = false) String mensaje,
-      @RequestParam(required = false, name = "bienesNombre") List<String> bienesNombre,
-      @RequestParam(required = false, name = "bienesCantidad") List<Double> bienesCantidad,
-      @RequestParam(required = false, name = "bienesUnidad") List<String> bienesUnidad,
-      @RequestParam(required = false, name = "bienesSubcategoriaId") List<Long> bienesSubcategoriaId,
-      RedirectAttributes redirect) {
-    Long donanteId = resolverDonanteId(session);
-    if (donanteId == null) {
-      return "redirect:/login";
-    }
-
-    List<BienRequest> bienes = new ArrayList<>();
-    if (bienesNombre != null) {
-      for (int i = 0; i < bienesNombre.size(); i++) {
-        String nombre = bienesNombre.get(i);
-        Double cantidad = (bienesCantidad != null && i < bienesCantidad.size()) ? bienesCantidad.get(i) : null;
-        String unidad = (bienesUnidad != null && i < bienesUnidad.size()) ? bienesUnidad.get(i) : null;
-        Long subId = (bienesSubcategoriaId != null && i < bienesSubcategoriaId.size())
-            ? bienesSubcategoriaId.get(i) : null;
-        if (nombre == null || nombre.isBlank() || cantidad == null || cantidad < 1) {
-          continue;
-        }
-        if (unidad == null || unidad.isBlank() || !UNIDADES_MEDIDA.contains(unidad)) {
-          unidad = "unid";
-        }
-        bienes.add(new BienRequest(nombre.trim(), cantidad, unidad, subId));
-      }
-    }
-
-    if (bienes.isEmpty()) {
-      redirect.addFlashAttribute("errorDonacion", "Elegí al menos un insumo con cantidad válida.");
-      return entidadId != null
-          ? "redirect:/personaDonante/verNecesidadEntidad/" + entidadId
-          : "redirect:/personaDonante/entidadesBeneficiarias";
-    }
-
-    try {
-      donacionApiService.crear(new CrearDonacionRequest(donanteId, mensaje, bienes));
-    } catch (BackendNoDisponibleException e) {
-      redirect.addFlashAttribute("errorDonacion", "No se pudo registrar tu donación. Intentá de nuevo.");
-      return entidadId != null
-          ? "redirect:/personaDonante/verNecesidadEntidad/" + entidadId
-          : "redirect:/personaDonante/entidadesBeneficiarias";
-    }
-
-    redirect.addFlashAttribute("exitoDonacion", "¡Gracias! Registramos tu donación de " + bienes.size() + " insumo(s).");
-    return "redirect:/personaDonante/misDonaciones";
   }
 }

@@ -48,10 +48,15 @@
         </div>
     </section>
 
+    <p class="avisoDonacionPresencial">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        <span>Las donaciones se registran presencialmente en el depósito. Acercate con los bienes y una persona administradora los carga a tu nombre.</span>
+    </p>
+
     <div class="encabezadoPaginaNecesidades">
         <h2 class="tituloPaginaNecesidades">Necesidades actuales</h2>
         <p class="subtituloPaginaNecesidades">
-            Elegí una categoría para ver qué falta y qué podés donar.
+            Consultá qué falta en cada categoría.
         </p>
     </div>
 
@@ -91,27 +96,8 @@
                 </th:block>
             </div>
 
-            <div class="pieCategoriaNecesidad">
-                <a class="botonDonarCategoria" th:href="@{/login}" th:if="${esInvitado}">
-                    <i class="fas fa-heart" aria-hidden="true"></i> Donar a esta categoría
-                </a>
-                <a class="botonDonarCategoria" th:href="'#modalFormulario' + ${iter.index}" th:unless="${esInvitado}">
-                    <i class="fas fa-heart" aria-hidden="true"></i> Donar a esta categoría
-                </a>
-            </div>
-
         </section>
     </div>
-
-    <th:block th:each="categoria, iter : ${categorias}" th:if="${!esInvitado}">
-        <div th:replace="~{fragments/modalDonacion :: modalDonacion(
-            'modalFormulario' + ${iter.index},
-            'Donar a',
-            ${categoria.titulo},
-            ${entidadId},
-            ${categoria.insumos},
-            ${unidadesMedida})}"></div>
-    </th:block>
 
     <div class="barraFlotanteMovil">
         <a class="botonMovilFijo" th:href="@{/personaDonante/entidadesBeneficiarias}">
@@ -122,9 +108,5 @@
 </main>
 <th:block th:fragment="estilosExtra">
     <link rel="stylesheet" href="/css/personaDonante/verNecesidadEntidad.css">
-    <link rel="stylesheet" href="/css/personaDonante/modalDonacion.css">
-</th:block>
-<th:block th:fragment="scriptsExtra">
-    <script defer src="/js/personaDonante/modalDonacion.js"></script>
 </th:block>
 </html>

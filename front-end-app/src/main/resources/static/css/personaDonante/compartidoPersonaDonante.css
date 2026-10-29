@@ -542,6 +542,25 @@ body {
     margin: 8px 0;
 }
 
+/* Aviso de registro presencial de donaciones */
+.avisoDonacionPresencial {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    padding: 12px 16px;
+    border-radius: 10px;
+}
+
+.avisoDonacionPresencial i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
 /* Breakpoint del Header para Tablets y Móviles */
 @media (max-width: 1024px) {
     .botonHamburguesa {
