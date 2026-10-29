@@ -5,69 +5,41 @@
   <nav class="migasPan" aria-label="Ruta de navegación">
     <a href="/acceso/main">Inicio</a>
     <i class="fas fa-chevron-right" aria-hidden="true"></i>
-    <a href="gestionDeDonantes.html">Gestión de donantes</a>
+    <a th:href="@{/personaAdministradora/gestionDeDonantes}">Gestión de donantes</a>
     <i class="fas fa-chevron-right" aria-hidden="true"></i>
     <span class="migaActual" aria-current="page">Registrar representante</span>
   </nav>
 
   <div class="encabezadoVista">
     <h1>Registrar representante</h1>
-    <p class="subtituloVista">Vinculá una nueva persona representante a una entidad o persona jurídica ya registrada en el sistema.</p>
+    <p class="subtituloVista">Vinculá una nueva persona representante a la persona jurídica seleccionada.</p>
   </div>
 
-  <form class="formularioRegistroRepresentante" action="#" method="POST">
-    
+  <div th:if="${error}" style="padding: 14px 18px; border-radius: 12px; background-color: #fef2f2; border: 1px solid #fecaca; color: #dc2626; font-size: 0.9rem;">
+    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+    <span th:text="${error}">Error</span>
+  </div>
+
+  <form class="formularioRegistroRepresentante" th:action="@{/personaAdministradora/registrarRepresentante}" method="POST">
+    <input type="hidden" name="idDonante" th:value="${donante.id}">
+
     <fieldset class="bloqueFormulario">
       <legend class="tituloBloque">
         <span class="numeroPaso" aria-hidden="true">1</span>
         Persona Jurídica
       </legend>
-      <p class="descripcionBloque">Buscá la entidad donante a la que pertenece este representante. La lista muestra únicamente personas jurídicas.</p>
+      <p class="descripcionBloque">Entidad donante a la cual se vinculará este representante.</p>
 
-      <div class="grupoCampo buscadorEntidad">
-        <label class="etiquetaCampo" for="campoBuscarEntidad">Buscar entidad *</label>
-
-        <div class="cajaBusquedaEntidad">
-          <i class="fas fa-building iconoBusqueda" aria-hidden="true"></i>
-          <input type="search" id="campoBuscarEntidad" name="buscarEntidad"
-                 class="campoTexto campoBusquedaEntidad"
-                 placeholder="Ej: Supermercado La Familia o CUIT 30-71054321-9..."
-                 aria-describedby="ayudaBuscarEntidad" autocomplete="off" required>
-
-          <div class="listaResultadosEntidad">
-            <p class="tituloResultados">Entidades jurídicas sugeridas</p>
-            <ul class="grupoResultados">
-              <li>
-                <button type="button" class="resultadoEntidad">
-                  <span class="avatarResultado" aria-hidden="true">SF</span>
-                  <span class="textoResultado">
-                    <span class="nombreResultado">Supermercado La Familia</span>
-                    <span class="metaResultado">CUIT 30-71054321-9 · 2 representantes actuales</span>
-                  </span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="resultadoEntidad">
-                  <span class="avatarResultado" aria-hidden="true">PT</span>
-                  <span class="textoResultado">
-                    <span class="nombreResultado">Panadería El Trigal</span>
-                    <span class="metaResultado">CUIT 30-70998112-4 · 0 representantes actuales</span>
-                  </span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="resultadoEntidad">
-                  <span class="avatarResultado" aria-hidden="true">TS</span>
-                  <span class="textoResultado">
-                    <span class="nombreResultado">Tech Solutions S.A.</span>
-                    <span class="metaResultado">CUIT 33-65487921-9 · 1 representante actual</span>
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </div>
+      <div class="grupoCampo">
+        <label class="etiquetaCampo" for="campoPersonaJuridica">Persona Jurídica</label>
+        <div class="cajaCampoIcono">
+          <i class="fas fa-building iconoCampoDoble" aria-hidden="true"></i>
+          <input type="text" id="campoPersonaJuridica"
+                 class="campoTexto campoConIcono"
+                 th:value="'Persona Jurídica: ' + ${donante.nombre}"
+                 readonly
+                 style="background-color: #f8fafc; font-weight: 600; color: var(--colorTextoOscuro); cursor: default;">
         </div>
-        <span class="textoAyuda" id="ayudaBuscarEntidad">Escribí al menos 3 caracteres. Si la entidad no existe, primero debés darla de alta en "Registrar donante".</span>
       </div>
     </fieldset>
 
@@ -120,7 +92,7 @@
     <div class="pieFormulario">
       <span class="textoObligatorio">Los campos marcados con * son obligatorios.</span>
       <div class="accionesFormulario">
-        <a href="gestionDeDonantes.html" class="botonOpcion">Cancelar</a>
+        <a th:href="@{/personaAdministradora/gestionDeDonantes} + '#modalRepresentantes-' + ${donante.id}" class="botonOpcion">Cancelar</a>
         <button type="submit" class="botonPrimario">
           <i class="fas fa-user-plus" aria-hidden="true"></i> Registrar representante
         </button>

@@ -37,7 +37,7 @@ public class EntidadBeneficiaria {
     private Direccion direccion;
 
     @Getter(lombok.AccessLevel.NONE)
-    @OneToMany(cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "id_titularEntidadBeneficiaria", referencedColumnName = "id_entidadBeneficiaria")
     private List<MedioDeContacto> contactos = new ArrayList<>();
 
@@ -53,7 +53,7 @@ public class EntidadBeneficiaria {
     private List<Necesidad> necesidades = new ArrayList<>();
 
     @Getter(AccessLevel.NONE)
-    @OneToMany(cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "id_entidadBeneficiariaRepresentada", referencedColumnName = "id_entidadBeneficiaria")
     private List<Representante> representantes = new ArrayList<>();
 

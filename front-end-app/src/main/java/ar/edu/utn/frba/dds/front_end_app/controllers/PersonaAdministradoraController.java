@@ -471,11 +471,84 @@ public class PersonaAdministradoraController {
   }
 
   @GetMapping("/registrarRepresentante")
-  @PreAuthorize("hasAuthority('CREAR_ENTIDAD_BENEFICIARIA')")
-  public String registrarRepresentante(Model model) {
-    model.addAttribute("titulo", "Registrar representante");
-    model.addAttribute("vistaActual", "registrarRepresentante");
-    return "personaAdministradora/registrarRepresentante";
+  @PreAuthorize("hasAnyAuthority('CREAR_ENTIDAD_BENEFICIARIA', 'EDITAR_DONANTES', 'REGISTRAR_DONANTE')")
+  public String registrarRepresentante(
+      @RequestParam(name = "idDonante", required = false) Long idDonante,
+      Model model,
+      RedirectAttributes redirectAttributes) {
+    if (idDonante == null) {
+      return "redirect:/personaAdministradora/gestionDeDonantes";
+    }
+    try {
+      DonanteDto donante = donanteApiService.obtenerPorId(idDonante);
+      if (donante == null) {
+        return "redirect:/personaAdministradora/gestionDeDonantes";
+      }
+      model.addAttribute("donante", donante);
+      model.addAttribute("titulo", "Registrar representante");
+      model.addAttribute("vistaActual", "registrarRepresentante");
+      return "personaAdministradora/registrarRepresentante";
+    } catch (Exception e) {
+      log.error("Error al cargar persona jurídica {} para registrar representante: {}", idDonante, e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo encontrar la persona jurídica seleccionada.");
+      return "redirect:/personaAdministradora/gestionDeDonantes";
+    }
+  }
+
+  @PostMapping("/registrarRepresentante")
+  @PreAuthorize("hasAnyAuthority('CREAR_ENTIDAD_BENEFICIARIA', 'EDITAR_DONANTES', 'REGISTRAR_DONANTE')")
+  public String procesarRegistroRepresentante(
+      @RequestParam("idDonante") Long idDonante,
+      @RequestParam("nombreRepresentante") String nombreRepresentante,
+      @RequestParam("apellidoRepresentante") String apellidoRepresentante,
+      @RequestParam("emailRepresentante") String emailRepresentante,
+      @RequestParam("telefonoRepresentante") String telefonoRepresentante,
+      RedirectAttributes redirectAttributes) {
+    try {
+      donanteApiService.agregarRepresentante(idDonante, nombreRepresentante, apellidoRepresentante, emailRepresentante, telefonoRepresentante);
+      redirectAttributes.addFlashAttribute("exito", "Representante registrado correctamente.");
+      return "redirect:/personaAdministradora/gestionDeDonantes#modalRepresentantes-" + idDonante;
+    } catch (Exception e) {
+      log.error("Error al registrar representante para donante {}: {}", idDonante, e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo registrar el representante: " + e.getMessage());
+      return "redirect:/personaAdministradora/registrarRepresentante?idDonante=" + idDonante;
+    }
+  }
+
+  @PostMapping("/donantes/{idDonante}/representantes/{idRepresentante}/editar")
+  @PreAuthorize("hasAuthority('EDITAR_DONANTES')")
+  public String editarRepresentante(
+      @PathVariable("idDonante") Long idDonante,
+      @PathVariable("idRepresentante") Long idRepresentante,
+      @RequestParam("nombreRepresentante") String nombreRepresentante,
+      @RequestParam("apellidoRepresentante") String apellidoRepresentante,
+      @RequestParam("correoRepresentante") String correoRepresentante,
+      @RequestParam("telefonoRepresentante") String telefonoRepresentante,
+      RedirectAttributes redirectAttributes) {
+    try {
+      donanteApiService.editarRepresentante(idDonante, idRepresentante, nombreRepresentante, apellidoRepresentante, correoRepresentante, telefonoRepresentante);
+      redirectAttributes.addFlashAttribute("exito", "Representante actualizado correctamente.");
+    } catch (Exception e) {
+      log.error("Error al editar representante {} del donante {}: {}", idRepresentante, idDonante, e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo editar el representante: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/gestionDeDonantes#modalRepresentantes-" + idDonante;
+  }
+
+  @PostMapping("/donantes/{idDonante}/representantes/{idRepresentante}/eliminar")
+  @PreAuthorize("hasAnyAuthority('EDITAR_DONANTES', 'ELIMINAR_DONANTES')")
+  public String eliminarRepresentante(
+      @PathVariable("idDonante") Long idDonante,
+      @PathVariable("idRepresentante") Long idRepresentante,
+      RedirectAttributes redirectAttributes) {
+    try {
+      donanteApiService.eliminarRepresentante(idDonante, idRepresentante);
+      redirectAttributes.addFlashAttribute("exito", "Representante eliminado correctamente.");
+    } catch (Exception e) {
+      log.error("Error al eliminar representante {} del donante {}: {}", idRepresentante, idDonante, e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo eliminar el representante: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/gestionDeDonantes#modalRepresentantes-" + idDonante;
   }
 
   @GetMapping("/registrarEntidadBeneficiaria")

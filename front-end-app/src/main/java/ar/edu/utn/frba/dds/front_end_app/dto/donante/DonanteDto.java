@@ -10,6 +10,16 @@ public record DonanteDto(
     String nombre,
     List<MedioContactoDto> contactos,
     String tipo,
-    Boolean estaActivo
+    Boolean estaActivo,
+    List<RepresentanteDonanteDto> representantes
 ) {
+  public DonanteDto(
+      Long id,
+      String nombre,
+      List<MedioContactoDto> contactos,
+      String tipo,
+      Boolean estaActivo
+  ) {
+    this(id, nombre, contactos, tipo, estaActivo, List.of());
+  }
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
@@ -13,19 +14,13 @@ import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.*;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.*;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.*;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -106,12 +101,18 @@ public class DonanteServiceImpl implements DonanteService {
     private DonanteResponse mapear(Donante donante) {
         String nombre;
         String tipo;
+        List<RepresentanteDTO> representantes = List.of();
         if (donante instanceof Humana h) {
             nombre = h.getNombre() + " " + h.getApellido();
             tipo = "HUMANA";
         } else if (donante instanceof Juridica j) {
             nombre = j.getRazonSocial();
             tipo = "JURIDICA";
+            if (j.getRepresentantes() != null) {
+                representantes = j.getRepresentantes().stream()
+                        .map(this::mapearRepresentante)
+                        .toList();
+            }
         } else {
             nombre = "Sin nombre";
             tipo = "DESCONOCIDO";
@@ -120,10 +121,22 @@ public class DonanteServiceImpl implements DonanteService {
         return new DonanteResponse(
                 donante.getId(),
                 nombre,
-                donante.getContactos() == null ? List.of() : donante.getContactos().stream().map(contacto -> new MedioDeContactoDTO(contacto.getTipoDeContacto(), contacto.getValorDelContacto())).toList(),
+                donante.getContactos() == null ? List.of() : donante.getContactos().stream()
+                        .filter(Objects::nonNull)
+                        .map(contacto -> new MedioDeContactoDTO(contacto.getTipoDeContacto(), contacto.getValorDelContacto(), contacto.getEsPreferido()))
+                        .toList(),
                 tipo,
-                donante.getEstaActivo()
+                donante.getEstaActivo(),
+                representantes
         );
+    }
+
+    private RepresentanteDTO mapearRepresentante(Representante rep) {
+        List<MedioDeContactoDTO> contactosDto = rep.getContactos() == null ? List.of() : rep.getContactos().stream()
+                .filter(Objects::nonNull)
+                .map(c -> new MedioDeContactoDTO(c.getTipoDeContacto(), c.getValorDelContacto(), c.getEsPreferido()))
+                .toList();
+        return new RepresentanteDTO(rep.getId_representante(), rep.getNombre(), contactosDto);
     }
 
     @Override
@@ -212,14 +225,90 @@ public class DonanteServiceImpl implements DonanteService {
     private void agregarRepresentantes(Juridica juridica, List<RepresentanteDTO> representantesDTO) {
         if (representantesDTO != null) {
             representantesDTO.forEach(representanteDTO -> {
-                MedioDeContacto medio = null;
-                if (representanteDTO.contacto() != null) {
-                    medio = new MedioDeContacto(representanteDTO.contacto().tipo(), representanteDTO.contacto().valor(), true);
-                }
-                Representante rep = new Representante(representanteDTO.nombre(), medio);
+                Representante rep = construirRepresentanteDesdeDto(representanteDTO);
                 juridica.agregarRepresentante(rep);
             });
         }
+    }
+
+    private Representante construirRepresentanteDesdeDto(RepresentanteDTO representanteDTO) {
+        List<MedioDeContacto> medios = extraerMediosDeContacto(representanteDTO);
+        return new Representante(representanteDTO.nombre(), medios);
+    }
+
+    private List<MedioDeContacto> extraerMediosDeContacto(RepresentanteDTO representanteDTO) {
+        List<MedioDeContacto> medios = new ArrayList<>();
+        if (representanteDTO.contactos() != null && !representanteDTO.contactos().isEmpty()) {
+            for (int i = 0; i < representanteDTO.contactos().size(); i++) {
+                MedioDeContactoDTO c = representanteDTO.contactos().get(i);
+                if (c != null && c.tipo() != null && c.valor() != null && !c.valor().isBlank()) {
+                    boolean pref = c.esPreferido() != null ? c.esPreferido() : (i == 0);
+                    medios.add(new MedioDeContacto(c.tipo(), c.valor().trim(), pref));
+                }
+            }
+        } else if (representanteDTO.contacto() != null && representanteDTO.contacto().tipo() != null
+                && representanteDTO.contacto().valor() != null && !representanteDTO.contacto().valor().isBlank()) {
+            medios.add(new MedioDeContacto(representanteDTO.contacto().tipo(), representanteDTO.contacto().valor().trim(), true));
+        }
+        return medios;
+    }
+
+    //------------------ GESTIÓN DE REPRESENTANTES (Persona Jurídica) --------------
+    private Juridica obtenerDonanteJuridica(Long idDonante) {
+        Donante donante = this.obtenerDonante(idDonante);
+        if (!(donante instanceof Juridica juridica)) {
+            throw new BusinessException("El donante con id " + idDonante + " no es una persona jurídica");
+        }
+        return juridica;
+    }
+
+    @Override
+    @Transactional
+    public DonanteResponse agregarRepresentante(Long idDonante, RepresentanteDTO representanteDTO) {
+        if (representanteDTO == null || representanteDTO.nombre() == null || representanteDTO.nombre().isBlank()) {
+            throw new BusinessException("El nombre del representante es obligatorio");
+        }
+        Juridica juridica = this.obtenerDonanteJuridica(idDonante);
+        Representante nuevo = construirRepresentanteDesdeDto(representanteDTO);
+        juridica.agregarRepresentante(nuevo);
+        this.donanteRepository.save(juridica);
+        return this.mapear(juridica);
+    }
+
+    @Override
+    @Transactional
+    public DonanteResponse editarRepresentante(Long idDonante, Long idRepresentante, RepresentanteDTO representanteDTO) {
+        if (representanteDTO == null || representanteDTO.nombre() == null || representanteDTO.nombre().isBlank()) {
+            throw new BusinessException("El nombre del representante es obligatorio");
+        }
+        Juridica juridica = this.obtenerDonanteJuridica(idDonante);
+        Representante representante = juridica.getRepresentantes().stream()
+                .filter(r -> Objects.equals(r.getId_representante(), idRepresentante))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No se encontró el representante con id " + idRepresentante + " en la persona jurídica " + idDonante));
+
+        representante.setNombre(representanteDTO.nombre().trim());
+        List<MedioDeContacto> nuevosContactos = extraerMediosDeContacto(representanteDTO);
+        representante.getContactos().clear();
+        representante.getContactos().addAll(nuevosContactos);
+
+        this.donanteRepository.save(juridica);
+        return this.mapear(juridica);
+    }
+
+    @Override
+    @Transactional
+    public DonanteResponse eliminarRepresentante(Long idDonante, Long idRepresentante) {
+        Juridica juridica = this.obtenerDonanteJuridica(idDonante);
+        boolean eliminado = juridica.getRepresentantes()
+                .removeIf(r -> Objects.equals(r.getId_representante(), idRepresentante));
+        if (!eliminado) {
+            throw new ResourceNotFoundException(
+                    "No se encontró el representante con id " + idRepresentante + " en la persona jurídica " + idDonante);
+        }
+        this.donanteRepository.save(juridica);
+        return this.mapear(juridica);
     }
     //------------------------------------------------------------------------------
 

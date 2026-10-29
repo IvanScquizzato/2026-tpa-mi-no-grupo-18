@@ -29,11 +29,15 @@ public class Juridica extends Donante {
     @Column(name = "CUIT")
     private String nroCuit;
 
-    @OneToMany(cascade = CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "id_donantePersonaJuridicaRepresentado", referencedColumnName = "id_donante")
     private List<Representante> representantes = new ArrayList<>();
 
     public void agregarRepresentante(Representante representante) {
         this.representantes.add(representante);
+    }
+
+    public void removerRepresentante(Long idRepresentante) {
+        this.representantes.removeIf(r -> r.getId_representante() != null && r.getId_representante().equals(idRepresentante));
     }
 }
