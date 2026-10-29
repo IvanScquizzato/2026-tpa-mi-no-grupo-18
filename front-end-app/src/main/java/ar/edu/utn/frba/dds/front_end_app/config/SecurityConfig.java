@@ -46,7 +46,7 @@ public class SecurityConfig {
                 "/js/**",
                 "/images/**",
                 "/img/**",
-                "/uploads/**"
+                "/uploads/**",
                 "/ws-rutas/**",
                 "/api/**"
             ).permitAll()
