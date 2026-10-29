@@ -1,8 +1,17 @@
+// Fecha (YYYY-MM-DD) en hora local. toISOString() devuelve la fecha UTC, que en Argentina
+// ya es "mañana" a partir de las 21 h.
+function fechaLocal(fecha) {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return fecha.getFullYear() + '-' + mes + '-' + dia;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+  const hoy = fechaLocal(new Date());
+
   // 1. Establecer fecha de hoy en el campo de fecha
   const campoFecha = document.getElementById('campoFechaDonacion');
   if (campoFecha && !campoFecha.value) {
-    const hoy = new Date().toISOString().split('T')[0];
     campoFecha.value = hoy;
   }
 
@@ -129,63 +138,51 @@ document.addEventListener('DOMContentLoaded', function () {
   // =========================================================================
   // 3. GESTIÓN DINÁMICA DE ÍTEMS / BIENES
   // =========================================================================
-  let items = [
-    {
-      nombre: "Campera de abrigo",
-      descripcion: "Campera azul talle 10, con capucha y cierre completo.",
-      categoria: "Vestimenta",
-      cantidad: 42,
-      unidadDeMedida: "UNIDADES",
-      subcategoriaId: 4,
-      estado: "USADO",
-      fechaVencimiento: null,
-      urlFoto: null
-    },
-    {
-      nombre: "Short deportivo",
-      descripcion: "Shorts de gimnasia talles 8 a 12, sin uso.",
-      categoria: "Vestimenta",
-      cantidad: 10,
-      unidadDeMedida: "UNIDADES",
-      subcategoriaId: 5,
-      estado: "NUEVO",
-      fechaVencimiento: null,
-      urlFoto: null
-    },
-    {
-      nombre: "Zapatillas deportivas",
-      descripcion: "Talles 34 al 38, con desgaste leve en la suela.",
-      categoria: "Vestimenta",
-      cantidad: 6,
-      unidadDeMedida: "UNIDADES",
-      subcategoriaId: 5,
-      estado: "USADO",
-      fechaVencimiento: null,
-      urlFoto: null
-    },
-    {
-      nombre: "Arroz largo fino 1 kg",
-      descripcion: "Paquetes cerrados, no perecederos.",
-      categoria: "Alimentos",
-      cantidad: 25,
-      unidadDeMedida: "KG",
-      subcategoriaId: 1,
-      estado: "NUEVO",
-      fechaVencimiento: null,
-      urlFoto: null
-    },
-    {
-      nombre: "Mesa plegable",
-      descripcion: "Mesas de madera plegables para comedor, patas reforzadas.",
-      categoria: "Mobiliario",
-      cantidad: 3,
-      unidadDeMedida: "UNIDADES",
-      subcategoriaId: 6,
-      estado: "USADO",
-      fechaVencimiento: null,
-      urlFoto: null
+  // Lote de prueba del Flujo 3 (sillas usadas, mesa nueva, fideos, conservas).
+  // La subcategoría se resuelve por nombre desde el selector del modal para no depender de IDs.
+  function crearItemPrecargado(nombreSubcategoria, datos) {
+    const selectSubcat = document.getElementById('modalCategoriaItem');
+    const opcion = selectSubcat
+      ? Array.from(selectSubcat.options).find(o => (o.getAttribute('data-nombre') || '').toUpperCase() === nombreSubcategoria)
+      : null;
+    if (!opcion) {
+      console.warn('Subcategoría "' + nombreSubcategoria + '" no encontrada; se omite el ítem precargado "' + datos.nombre + '".');
+      return null;
     }
-  ];
+    return {
+      nombre: datos.nombre,
+      descripcion: datos.descripcion,
+      categoria: opcion.getAttribute('data-categoria') || 'General',
+      cantidad: datos.cantidad,
+      unidadDeMedida: (opcion.getAttribute('data-unidad') || 'UNIDADES').toUpperCase(),
+      subcategoriaId: parseInt(opcion.value) || null,
+      estado: datos.estado,
+      fechaVencimiento: datos.fechaVencimiento || null,
+      urlFoto: null
+    };
+  }
+
+  const vencimientoLataPrecargada = new Date();
+  vencimientoLataPrecargada.setMonth(vencimientoLataPrecargada.getMonth() + 6);
+
+  let items = [
+    crearItemPrecargado('SILLAS', {
+      nombre: 'Sillas de madera', descripcion: 'Sillas de comedor con desgaste leve.',
+      cantidad: 6, estado: 'USADO'
+    }),
+    crearItemPrecargado('MESAS', {
+      nombre: 'Mesa de comedor', descripcion: 'Mesa de madera sin uso.',
+      cantidad: 1, estado: 'NUEVO'
+    }),
+    crearItemPrecargado('FIDEOS SECOS', {
+      nombre: 'Fideos secos 500 g', descripcion: 'Paquetes cerrados, no perecederos.',
+      cantidad: 100, estado: 'NUEVO'
+    }),
+    crearItemPrecargado('LATAS DE CONSERVA', {
+      nombre: 'Latas de conserva', descripcion: 'Latas de conserva con vencimiento a más de 6 meses.',
+      cantidad: 50, estado: 'NUEVO', fechaVencimiento: fechaLocal(vencimientoLataPrecargada)
+    })
+  ].filter(item => item !== null);
 
   const listaItemsUl = document.getElementById('listaItems');
   const contadorItemsSpan = document.getElementById('contadorItems');
@@ -227,6 +224,17 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       filaVenc.style.display = 'none';
     }
+    document.getElementById('detalleEstado').textContent = item.estado === 'NUEVO' ? 'Nuevo' : 'Usado';
+    document.getElementById('detalleDescripcion').textContent = item.descripcion || '-';
+
+    const imgDetalle = document.getElementById('detalleFoto');
+    if (item.urlFoto) {
+      imgDetalle.src = item.urlFoto;
+      imgDetalle.hidden = false;
+    } else {
+      imgDetalle.hidden = true;
+      imgDetalle.removeAttribute('src');
+    }
     window.location.hash = 'modalDetalleGenerico';
   }
 
@@ -242,7 +250,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       li.innerHTML = `
         <div class="miniaturaItem">
-          <img src="/img/images (1).jpg" alt="Foto del bien donado" class="imagenItem" onerror="this.src='/img/voluntarios.jpg'">
+          <img src="${item.urlFoto || '/img/images (1).jpg'}" alt="Foto del bien donado" class="imagenItem" onerror="this.src='/img/voluntarios.jpg'">
         </div>
 
         <div class="datosItem">
@@ -550,9 +558,81 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // --- Vencimiento: no se aceptan bienes ya vencidos ---
+  const inputVencimiento = document.getElementById('modalVencimientoItem');
+  const errorVencimiento = document.getElementById('errorVencimientoItem');
+  if (inputVencimiento) inputVencimiento.min = hoy;
+
+  function mostrarError(input, spanError, mensaje) {
+    spanError.textContent = mensaje;
+    spanError.hidden = false;
+    input.classList.add('campoConError');
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+  }
+
+  function limpiarError(input, spanError) {
+    spanError.textContent = '';
+    spanError.hidden = true;
+    input.classList.remove('campoConError');
+    input.removeAttribute('aria-invalid');
+  }
+
+  if (inputVencimiento && errorVencimiento) {
+    inputVencimiento.addEventListener('input', function () {
+      limpiarError(inputVencimiento, errorVencimiento);
+    });
+  }
+
+  // --- Foto del bien: preview local y subida al confirmar el ítem ---
+  const inputFoto = document.getElementById('modalFotoItem');
+  const previewFoto = document.getElementById('previewFotoItem');
+  const errorFoto = document.getElementById('errorFotoItem');
+
+  function limpiarFoto() {
+    if (previewFoto.src && previewFoto.src.startsWith('blob:')) URL.revokeObjectURL(previewFoto.src);
+    inputFoto.value = '';
+    previewFoto.hidden = true;
+    previewFoto.removeAttribute('src');
+    limpiarError(inputFoto, errorFoto);
+  }
+
+  if (inputFoto && previewFoto && errorFoto) {
+    inputFoto.addEventListener('change', function () {
+      limpiarError(inputFoto, errorFoto);
+      if (previewFoto.src && previewFoto.src.startsWith('blob:')) URL.revokeObjectURL(previewFoto.src);
+      const archivo = inputFoto.files[0];
+      if (!archivo) {
+        previewFoto.hidden = true;
+        previewFoto.removeAttribute('src');
+        return;
+      }
+      previewFoto.src = URL.createObjectURL(archivo);
+      previewFoto.hidden = false;
+    });
+  }
+
+  // Sube la imagen al front-end-app y devuelve la URL pública que se guarda en urlFoto.
+  async function subirFoto(archivo) {
+    const csrfInput = document.querySelector('input[name="_csrf"]');
+    const formData = new FormData();
+    formData.append('archivo', archivo);
+
+    const headers = {};
+    if (csrfInput && csrfInput.value) headers['X-CSRF-TOKEN'] = csrfInput.value;
+
+    const res = await fetch('/personaAdministradora/fotos', { method: 'POST', headers: headers, body: formData });
+    let cuerpo = null;
+    try { cuerpo = await res.json(); } catch (_) {}
+    if (!res.ok) {
+      throw new Error((cuerpo && cuerpo.error) || ('No se pudo subir la imagen (' + res.status + ').'));
+    }
+    return cuerpo.url;
+  }
+
   const btnConfirmar = document.getElementById('btnConfirmarAgregarItem');
   if (btnConfirmar) {
-    btnConfirmar.addEventListener('click', function () {
+    btnConfirmar.addEventListener('click', async function () {
       const nombreInput = document.getElementById('modalNombreItem');
       const categoriaSelect = document.getElementById('modalCategoriaItem');
       const cantidadInput = document.getElementById('modalCantidadItem');
@@ -586,6 +666,12 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
+      if (vencInput.value && vencInput.value < hoy) {
+        mostrarError(vencInput, errorVencimiento,
+          'La fecha de vencimiento (' + vencInput.value + ') es anterior a hoy (' + hoy + '). No se pueden registrar bienes vencidos.');
+        return;
+      }
+
       const selectedUnitOpt = unidadSelect ? unidadSelect.options[unidadSelect.selectedIndex] : null;
       const factor = selectedUnitOpt ? (parseFloat(selectedUnitOpt.dataset.factor) || 1) : 1;
       const unidadIngresada = selectedUnitOpt ? selectedUnitOpt.value : baseUnidad;
@@ -596,6 +682,23 @@ document.addEventListener('DOMContentLoaded', function () {
       const estado = estadoRadio ? estadoRadio.value : 'USADO';
       const descripcion = descInput.value.trim();
       const vencimiento = vencInput.value || null;
+
+      let urlFoto = null;
+      const archivoFoto = inputFoto && inputFoto.files[0];
+      if (archivoFoto) {
+        const textoOriginal = btnConfirmar.innerHTML;
+        btnConfirmar.disabled = true;
+        btnConfirmar.textContent = 'Subiendo foto…';
+        try {
+          urlFoto = await subirFoto(archivoFoto);
+        } catch (err) {
+          mostrarError(inputFoto, errorFoto, err.message);
+          return;
+        } finally {
+          btnConfirmar.disabled = false;
+          btnConfirmar.innerHTML = textoOriginal;
+        }
+      }
 
       items.push({
         nombre: nombre,
@@ -608,7 +711,7 @@ document.addEventListener('DOMContentLoaded', function () {
         subcategoriaId: subcatId,
         estado: estado,
         fechaVencimiento: vencimiento,
-        urlFoto: null
+        urlFoto: urlFoto
       });
 
       // Limpiar inputs del modal
@@ -617,6 +720,8 @@ document.addEventListener('DOMContentLoaded', function () {
       cantidadInput.value = '1';
       descInput.value = '';
       vencInput.value = '';
+      limpiarError(vencInput, errorVencimiento);
+      limpiarFoto();
       if (bannerConversion) bannerConversion.style.display = 'none';
 
       // Cerrar modal

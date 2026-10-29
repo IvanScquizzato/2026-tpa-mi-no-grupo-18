@@ -226,6 +226,13 @@ public class DonacionServiceImpl implements DonacionService {
     }
 
     private Bien mapearBien(BienRequest request) {
+        LocalDate hoy = LocalDate.now(clock);
+        if (request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(hoy)) {
+            throw new BusinessException("El bien '" + request.nombre() + "' tiene fecha de vencimiento "
+                    + request.fechaVencimiento() + ", anterior a la fecha actual (" + hoy
+                    + "). No se pueden registrar bienes vencidos.");
+        }
+
         Bien bien = new Bien();
         if(request.nombre() == null){
             throw new BusinessException("El bien tiene que tener nombre");

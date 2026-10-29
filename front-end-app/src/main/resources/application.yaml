@@ -25,6 +25,8 @@ jwt:
 app:
   #  donante-demo-id: ${DONANTE_DEMO_ID:}
   donante-demo-id: ${DONANTE_DEMO_ID:1}
+  uploads:
+    dir: ${UPLOADS_DIR:uploads}
 
 auth:
   service:

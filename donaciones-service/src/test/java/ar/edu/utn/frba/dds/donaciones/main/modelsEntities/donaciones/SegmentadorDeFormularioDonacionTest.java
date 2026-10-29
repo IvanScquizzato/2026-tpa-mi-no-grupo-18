@@ -16,15 +16,31 @@ class SegmentadorDeFormularioDonacionTest {
     private SegmentadorDeFormularioDonacion segmentador;
     private Subcategoria leche;
     private Subcategoria ropa;
+    private Subcategoria sillas;
+    private Subcategoria mesas;
+    private Subcategoria fideos;
+    private Subcategoria conservas;
 
     @BeforeEach
     void setUp() {
         segmentador = new SegmentadorDeFormularioDonacion();
         leche = new Subcategoria();
         leche.setNombre("Leche");
-        
+
         ropa = new Subcategoria();
         ropa.setNombre("Ropa");
+
+        sillas = new Subcategoria();
+        sillas.setNombre("Sillas");
+
+        mesas = new Subcategoria();
+        mesas.setNombre("Mesas");
+
+        fideos = new Subcategoria();
+        fideos.setNombre("Fideos secos");
+
+        conservas = new Subcategoria();
+        conservas.setNombre("Latas de conserva");
     }
 
     @Test
@@ -94,12 +110,71 @@ class SegmentadorDeFormularioDonacionTest {
         assertEquals(TipoDeEstado.DEPOSITO, estado);
     }
 
+    @Test
+    @DisplayName("Debe separar bienes de la misma subcategoría pero distinto estado (NUEVO vs USADO)")
+    void testSegmentarPorEstado() {
+        System.out.println("\n--- Ejecutando: testSegmentarPorEstado ---");
+        Bien sillaUsada = crearBien("Silla usada", sillas, null, EstadoDeBienNoPerecedero.USADO, 6.0);
+        Bien sillaNueva = crearBien("Silla nueva", sillas, null, EstadoDeBienNoPerecedero.NUEVO, 2.0);
+
+        List<Donacion> resultado = segmentador.segmentar(List.of(sillaUsada, sillaNueva));
+        System.out.println("Donaciones generadas: " + resultado.size());
+
+        assertEquals(2, resultado.size(), "Deberían generarse 2 donaciones por tener distinto estado");
+        resultado.forEach(d -> assertEquals(1, d.getBienes().size(), "Cada donación debe tener bienes de un solo estado"));
+        assertTrue(resultado.stream().anyMatch(d -> d.getBienes().get(0).getEstado() == EstadoDeBienNoPerecedero.USADO));
+        assertTrue(resultado.stream().anyMatch(d -> d.getBienes().get(0).getEstado() == EstadoDeBienNoPerecedero.NUEVO));
+    }
+
+    @Test
+    @DisplayName("Debe agrupar bienes con misma subcategoría, mismo estado y mismo vencimiento")
+    void testAgruparMismoEstado() {
+        System.out.println("\n--- Ejecutando: testAgruparMismoEstado ---");
+        Bien silla1 = crearBien("Silla A", sillas, null, EstadoDeBienNoPerecedero.USADO, 3.0);
+        Bien silla2 = crearBien("Silla B", sillas, null, EstadoDeBienNoPerecedero.USADO, 3.0);
+
+        List<Donacion> resultado = segmentador.segmentar(List.of(silla1, silla2));
+        System.out.println("Donaciones generadas: " + resultado.size());
+
+        assertEquals(1, resultado.size(), "Debería haber una sola donación");
+        assertEquals(2, resultado.get(0).getBienes().size(), "La donación debería contener ambos bienes");
+    }
+
+    @Test
+    @DisplayName("Flujo 3: el lote variado se segmenta en donaciones independientes, todas en DEPOSITO")
+    void testLoteFlujo3() {
+        System.out.println("\n--- Ejecutando: testLoteFlujo3 ---");
+        LocalDate vencimientoFuturo = LocalDate.now().plusMonths(6);
+
+        List<Bien> lote = List.of(
+            crearBien("Sillas de madera", sillas, null, EstadoDeBienNoPerecedero.USADO, 6.0),
+            crearBien("Mesa de comedor", mesas, null, EstadoDeBienNoPerecedero.NUEVO, 1.0),
+            crearBien("Fideos secos 500 g", fideos, null, EstadoDeBienNoPerecedero.NUEVO, 100.0),
+            crearBien("Latas de conserva", conservas, vencimientoFuturo, EstadoDeBienNoPerecedero.NUEVO, 50.0)
+        );
+
+        List<Donacion> resultado = segmentador.segmentar(lote);
+        System.out.println("Donaciones generadas: " + resultado.size());
+
+        assertEquals(4, resultado.size(), "El lote debe dividirse en 4 donaciones independientes");
+        resultado.forEach(d -> {
+            assertEquals(1, d.getEstadosDeDonaciones().size());
+            assertEquals(TipoDeEstado.DEPOSITO, d.getEstadosDeDonaciones().getLast().getTipo());
+        });
+    }
+
     private Bien crearBien(String nombre, Subcategoria subcat, LocalDate vencimiento) {
+        return crearBien(nombre, subcat, vencimiento, null, 1.00);
+    }
+
+    private Bien crearBien(String nombre, Subcategoria subcat, LocalDate vencimiento,
+                           EstadoDeBienNoPerecedero estado, Double cantidad) {
         Bien bien = new Bien();
         bien.setNombre(nombre);
         bien.setSubcategoria(subcat);
         bien.setFechaVencimiento(vencimiento);
-        bien.setCantidad(1.00);
+        bien.setEstado(estado);
+        bien.setCantidad(cantidad);
         return bien;
     }
 }

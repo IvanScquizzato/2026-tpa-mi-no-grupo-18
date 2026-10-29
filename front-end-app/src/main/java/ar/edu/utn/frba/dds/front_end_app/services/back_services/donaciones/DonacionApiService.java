@@ -21,7 +21,9 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 @Service
 public class DonacionApiService {
@@ -141,7 +143,37 @@ public class DonacionApiService {
         }
         String url = donacionesServiceUrl + "/donaciones";
         log.info("Registrando donacion en deposito para donante {}: {}", request.idDonante(), url);
-        webApiCaller.post(url, request, Object.class);
+        try {
+            webApiCaller.post(url, request, Object.class);
+        } catch (RuntimeException e) {
+            String mensajeNegocio = extraerMensajeDeError400(e);
+            if (mensajeNegocio != null) {
+                throw new IllegalArgumentException(mensajeNegocio, e);
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * WebApiCallerService envuelve los errores del backend y pierde el mensaje de negocio.
+     * Si la causa es un 400 con el ErrorResponse del donaciones-service, devuelve su "message".
+     */
+    private String extraerMensajeDeError400(RuntimeException e) {
+        if (!(e.getCause() instanceof WebClientResponseException respuesta)
+            || respuesta.getStatusCode() != HttpStatus.BAD_REQUEST) {
+            return null;
+        }
+        try {
+            tools.jackson.databind.ObjectMapper mapper = new tools.jackson.databind.ObjectMapper();
+            Map<String, Object> cuerpo = mapper.readValue(
+                respuesta.getResponseBodyAsString(),
+                new tools.jackson.core.type.TypeReference<Map<String, Object>>() {});
+            Object mensaje = cuerpo.get("message");
+            return mensaje != null && !mensaje.toString().isBlank() ? mensaje.toString() : null;
+        } catch (Exception parseError) {
+            log.warn("No se pudo leer el mensaje de error del backend: {}", parseError.getMessage());
+            return null;
+        }
     }
 
     public void registrarDonacionEnDeposito(Long idDonante, String descripcion, String nombreItem, Double cantidad, String estadoItem) {
