@@ -13,6 +13,27 @@
         <p class="notaMapaIlustrativo">Mapa ilustrativo: las rutas y tiempos estimados son de ejemplo.</p>
     </div>
 
+    <!-- Selector de entregas si hay más de 1 donación en traslado -->
+    <div class="selectorEntregasEnRuta" th:if="${donacionesEnRuta != null and #lists.size(donacionesEnRuta) > 1}" style="display:flex; gap:10px; margin-bottom:16px; align-items:center; flex-wrap:wrap;">
+        <span style="font-weight:600; color:#334155; font-size:0.95rem;"><i class="fas fa-boxes-packing" style="color:#0d9488;"></i> Tus donaciones en camino:</span>
+        <a th:each="d : ${donacionesEnRuta}"
+           th:href="@{/personaDonante/mapaDonaciones(donacionId=${d.id})}"
+           class="btn-pill-envio"
+           th:style="${donacionEnRuta != null and donacionEnRuta.id == d.id} ? 'padding:6px 14px; border-radius:20px; font-size:0.88rem; font-weight:600; text-decoration:none; background:#0d9488; color:#fff; box-shadow:0 2px 4px rgba(13,148,136,0.3);' : 'padding:6px 14px; border-radius:20px; font-size:0.88rem; font-weight:500; text-decoration:none; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;'">
+            <i class="fas fa-truck"></i>
+            <span th:text="|#${d.id} · ${d.titulo}|"></span>
+        </a>
+    </div>
+
+    <!-- Comprobante con foto si la entrega fue completada -->
+    <div class="comprobanteEntregaCard" th:if="${donacionEnRuta != null and donacionEnRuta.imagenUrl != null and donacionEnRuta.estado == 'Entregada'}" style="background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:16px; margin-bottom:20px; display:flex; gap:20px; align-items:center;">
+        <img th:src="${donacionEnRuta.imagenUrl}" alt="Comprobante de entrega" style="width:120px; height:90px; object-fit:cover; border-radius:8px; border:2px solid #22c55e;"/>
+        <div>
+            <h3 style="margin:0 0 4px 0; color:#15803d; font-size:1.1rem;"><i class="fas fa-check-circle"></i> ¡Entrega confirmada por la entidad!</h3>
+            <p style="margin:0; color:#374151; font-size:0.9rem;">La entidad beneficiaria confirmó la recepción satisfactoria de tu donación adjuntando esta fotografía como constancia.</p>
+        </div>
+    </div>
+
     <section class="tarjetaDonacionEnRuta" th:if="${donacionEnRuta != null}">
         <div>
             <span class="insigniaEstadoEnRuta">
@@ -47,33 +68,7 @@
             </div>
         </div>
 
-        <div class="visorMapaContenedor">
-            <img class="imagenMapaPrincipal" src="/img/mapa.jpg" alt="Mapa de la ciudad">
-
-            <div class="pinMapa" th:each="pin : ${pines}"
-                 th:classappend="${pin.clasePosicion}">
-                <span class="pulsoRadar" th:if="${pin.esCamionEnMovimiento}" aria-hidden="true"></span>
-                <i class="fas fa-truck iconoPinCamion" th:if="${pin.esCamionEnMovimiento}"
-                   aria-hidden="true"></i>
-                <i class="fas fa-school iconoPin" th:unless="${pin.esCamionEnMovimiento}"
-                   th:classappend="${pin.clasePosicion == 'pinDestinoEscuela'} ? 'teal' : 'verde'"
-                   aria-hidden="true"></i>
-
-                <div class="globitoPopup">
-                    <span class="etiquetaPopupEnRuta" th:classappend="${pin.etiquetaEstado == 'Entregado'} ? 'etiquetaPopupEntregado' : ''"
-                          th:text="${pin.etiquetaEstado}">En ruta</span>
-                    <strong th:text="${pin.nombre}">Escuela Primaria 12</strong>
-                    <p th:if="${pin.tiempoEstimado != null}">
-                        <span class="etiquetaTiempo">Llegada estimada</span>
-                        <span class="valorTiempo" th:text="${pin.tiempoEstimado}">25 min</span>
-                    </p>
-                    <p class="subtextoPopup" th:unless="${pin.tiempoEstimado != null}">
-                        punto de acopio de la ruta
-                    </p>
-                    <a class="enlacePopup" th:href="${pin.enlace}">Ver más</a>
-                </div>
-            </div>
-        </div>
+        <div th:replace="~{fragments/mapaLeaflet :: mapaSeguimiento(${origenLat}, ${origenLng}, ${destinoLat}, ${destinoLng}, ${destinoNombre})}"></div>
 
         <section class="seccionPuntosCercanos">
             <h2 class="tituloPuntosCercanos">

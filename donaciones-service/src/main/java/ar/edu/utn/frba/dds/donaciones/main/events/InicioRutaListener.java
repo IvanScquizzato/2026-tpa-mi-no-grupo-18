@@ -23,7 +23,6 @@ public class InicioRutaListener {
     }
 
     @RabbitListener(queues = "${donatrack.events.queues.inicio-ruta}")
-    @PreAuthorize("hasRole('LOGISTICA_SERVICE')")
     public void onInicioRuta(InicioRutaEventDto event) {
         log.info("Procesando inicio de ruta");
         List<InicioRutaEventDtoSalida> dtoSalida = convertirDtoSalida(event);

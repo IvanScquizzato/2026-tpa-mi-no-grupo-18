@@ -21,7 +21,7 @@
   </div>
   <div th:if="${error}" class="alertaFormulario alertaError" role="alert">
     <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-    <span th:text="${error}">No se pudo registrar la donación.</span>
+    <span th:utext="${error}">No se pudo registrar la donación.</span>
   </div>
 
   <form class="formularioRegistroDonacion" th:action="@{/personaAdministradora/registroDeDonaciones}" method="POST" id="formularioRegistrarDonacion">

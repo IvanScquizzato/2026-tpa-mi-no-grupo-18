@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.CasoExitoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionResponseDonante;
@@ -11,6 +12,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.donante.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.time.LocalDate;
@@ -70,7 +72,8 @@ public class DonacionApiService {
             "Marcada como vencida por el administrador",
             LocalDate.now(),
             "VENCIDO",
-            "Administrador"
+            "Administrador",
+            null
         );
         String url = donacionesServiceUrl + "/donaciones/" + donacionId + "/estado";
         log.info("Marcando donación {} como vencida en: {}", donacionId, url);
@@ -87,6 +90,12 @@ public class DonacionApiService {
             log.error("Error al obtener sugerencias de matcheo: {}", e.getMessage());
             return List.of();
         }
+    }
+
+    public void ejecutarMatcheo() {
+        String url = donacionesServiceUrl + "/donaciones/matcheador/ejecutar";
+        log.info("Ejecutando matchmaking a demanda en: {}", url);
+        webApiCaller.post(url, Map.of(), Object.class);
     }
 
     public void seleccionarMatcheo(Long idMatcheo, Long idNecesidadRecibidora) {
@@ -206,6 +215,33 @@ public class DonacionApiService {
         if (bienes.isEmpty()) {
             throw new IllegalArgumentException("Debe ingresar al menos un bien a donar");
         }
+        ValidationException validationException = new ValidationException("Errores de validacion");
+        bienes.forEach(b ->{
+            if(b.nombre() == null){
+                validationException.addFieldError("Bien sin nombre: ", "El bien debe tener un nombre.");
+            }
+            if(b.cantidad() != null){
+                if(b.cantidad()<=0){
+                    validationException.addFieldError(b.nombre() + ": ", "La cantidad debe ser mayor a 0");
+                }
+            }
+            else{
+                validationException.addFieldError(b.nombre() + ": ", "El bien debe tener cantidad");
+            }
+            if(b.estado() == null || (!b.estado().equals("NUEVO") && !b.estado().equals("USADO"))){
+                validationException.addFieldError(b.nombre() + ": ", "El estado del bien debe ser Nuevo o Usado.");
+            }
+            if(b.fechaVencimiento() != null && b.fechaVencimiento().isBefore(LocalDate.now())){
+                validationException.addFieldError(b.nombre() + ": ", "La fecha de vencimiento tiene que ser en el futuro.");
+            }
+            if(b.subcategoriaId() == null){
+                validationException.addFieldError(b.nombre() + ": ", "La subcategoría es obligatoria");
+            }
+
+        });
+        if(validationException.hasFieldErrors()){
+            throw validationException;
+        }
         ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request = new ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest(idDonante, descripcion, bienes);
         registrarDonacionEnDeposito(request);
     }
@@ -218,6 +254,30 @@ public class DonacionApiService {
             webApiCaller.patch(url, request, Void.class);
         } catch (Exception e) {
             log.error("Error al confirmar donacion: {}", e.getMessage());
+            throw new BackendNoDisponibleException("donaciones-service", e);
+        }
+    }
+
+    public List<CasoExitoDto> obtenerCasosExito() {
+        try {
+            String url = donacionesServiceUrl + "/donaciones/casos-exito";
+            org.springframework.web.reactive.function.client.ExchangeStrategies strategies =
+                org.springframework.web.reactive.function.client.ExchangeStrategies.builder()
+                    .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(50 * 1024 * 1024))
+                    .build();
+            List<CasoExitoDto> res = org.springframework.web.reactive.function.client.WebClient.builder()
+                .exchangeStrategies(strategies)
+                .build()
+                .get()
+                .uri(url)
+                .retrieve()
+                .bodyToFlux(CasoExitoDto.class)
+                .collectList()
+                .block();
+            return res != null ? res : List.of();
+        } catch (Exception e) {
+            log.warn("No se pudieron cargar casos de éxito desde donaciones-service: {}", e.getMessage());
+            return List.of();
         }
     }
 

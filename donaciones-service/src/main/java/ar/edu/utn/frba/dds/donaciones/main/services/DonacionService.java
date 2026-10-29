@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.donaciones.main.services;
 
 import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CasoExitoResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasResponse;
@@ -31,4 +32,5 @@ public interface DonacionService {
   public MedioDeContacto recuperarMedioContactoDonante(Long id);
   public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial);
   public DonacionResponse mapearDonacionResponse(Donacion donacion);
+  public List<CasoExitoResponse> obtenerCasosExito();
 }

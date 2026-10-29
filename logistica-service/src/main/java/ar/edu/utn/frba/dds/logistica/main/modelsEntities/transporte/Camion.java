@@ -30,7 +30,7 @@ public class Camion {
     private Long idUsuario;
 
     @Setter(AccessLevel.NONE)
-    @Reference(lazy = true)
+    @Reference(lazy = true, ignoreMissing = true)
     private List<Ruta> rutas = new ArrayList<>();
 
     public List<Ruta> getRutas() {

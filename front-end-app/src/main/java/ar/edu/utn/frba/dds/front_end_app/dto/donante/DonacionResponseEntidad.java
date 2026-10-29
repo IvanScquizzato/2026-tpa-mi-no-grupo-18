@@ -14,6 +14,20 @@ public record DonacionResponseEntidad(
     LocalDate ultimaActualizacion,
     SubcategoriaResponse subcategoria,
     Long NecesidadAsignadaId,
-    Long PeriodoAsignadoId
+    Long PeriodoAsignadoId,
+    String fotoEntrega
 ) {
+    public DonacionResponseEntidad(
+        Long id,
+        List<BienResponse> bienes,
+        Double cantidadDonada,
+        String descripcionGeneral,
+        TipoDeEstado estado,
+        LocalDate ultimaActualizacion,
+        SubcategoriaResponse subcategoria,
+        Long NecesidadAsignadaId,
+        Long PeriodoAsignadoId
+    ) {
+        this(id, bienes, cantidadDonada, descripcionGeneral, estado, ultimaActualizacion, subcategoria, NecesidadAsignadaId, PeriodoAsignadoId, null);
+    }
 }

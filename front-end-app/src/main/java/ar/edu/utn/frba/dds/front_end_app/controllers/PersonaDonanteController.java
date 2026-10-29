@@ -195,7 +195,7 @@ public class PersonaDonanteController {
   }
 
   @GetMapping("/incentivos")
-  @PreAuthorize("hasAuthority('VER_INCENTIVOS')")
+  @PreAuthorize("hasAuthority('VER_MIS_INCENTIVOS')")
   public String incentivos(Model model, HttpSession session) {
     Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
@@ -230,13 +230,37 @@ public class PersonaDonanteController {
 
   @GetMapping("/mapaDonaciones")
   @PreAuthorize("hasAuthority('VER_MIS_DONACIONES')")
-  public String mapaDonaciones(Model model) {
+  public String mapaDonaciones(Model model, HttpSession session, @RequestParam(required = false) Long donacionId) {
     model.addAttribute("titulo", "Mapa donaciones");
     model.addAttribute("vistaActual", "mapaDonaciones");
 
-    model.addAttribute("donacionEnRuta", new DonacionVistaDto(
-        1L, "3 camperas de abrigo", "Ropa", "Abrigos",
-        "Donación de la campaña de invierno.", "En transporte", "activo", null, true));
+    Long donanteId = resolverDonanteId(session);
+    List<DonacionVistaDto> donacionesEnRuta = new ArrayList<>();
+    DonacionVistaDto donacionSeleccionada = null;
+    if (donanteId != null) {
+      try {
+        List<DonacionVistaDto> misDonaciones = donacionApiService.obtenerPorDonante(donanteId);
+        donacionesEnRuta = misDonaciones.stream()
+            .filter(d -> d.estado() != null && (d.estado().equalsIgnoreCase("En traslado") || d.estado().equalsIgnoreCase("EN_TRASLADO") || d.estado().equalsIgnoreCase("En transporte")))
+            .toList();
+
+        if (donacionId != null) {
+          donacionSeleccionada = misDonaciones.stream()
+              .filter(d -> Objects.equals(d.id(), donacionId))
+              .findFirst()
+              .orElse(null);
+        }
+        if (donacionSeleccionada == null && !donacionesEnRuta.isEmpty()) {
+          donacionSeleccionada = donacionesEnRuta.get(0);
+        }
+      } catch (Exception ignored) {
+      }
+    }
+
+    model.addAttribute("donacionesEnRuta", donacionesEnRuta);
+    model.addAttribute("donacionEnRuta", donacionSeleccionada);
+    boolean viajeActivo = donacionSeleccionada != null && (donacionSeleccionada.destacado() || "En transporte".equalsIgnoreCase(donacionSeleccionada.estado()) || "En traslado".equalsIgnoreCase(donacionSeleccionada.estado()));
+    model.addAttribute("viajeActivo", viajeActivo);
 
     model.addAttribute("pines", List.of(
         new PinMapaDto(1L, "Escuela Primaria 12", "pinTrasladoActivo",
@@ -258,6 +282,26 @@ public class PersonaDonanteController {
 
     model.addAttribute("tiposPunto", List.of("Todos", "Puntos de acopio", "Comedores", "Escuelas"));
     model.addAttribute("tipoPuntoActivo", "Todos");
+    model.addAttribute("origenLat", -34.598500);
+    model.addAttribute("origenLng", -58.420100);
+
+    double destLat = -34.617500;
+    double destLng = -58.367500;
+    String destNombre = "Comedor Los Bajitos";
+    if (donacionSeleccionada != null) {
+      if (Long.valueOf(2L).equals(donacionSeleccionada.id()) || (donacionSeleccionada.subcategoria() != null && donacionSeleccionada.subcategoria().equalsIgnoreCase("Camperas"))) {
+        destLat = -34.601500;
+        destLng = -58.452000;
+        destNombre = "Merendero Sol Naciente";
+      } else if (Long.valueOf(3L).equals(donacionSeleccionada.id()) || (donacionSeleccionada.subcategoria() != null && donacionSeleccionada.subcategoria().toLowerCase().contains("leche"))) {
+        destLat = -34.617500;
+        destLng = -58.367500;
+        destNombre = "Comedor Los Bajitos";
+      }
+    }
+    model.addAttribute("destinoLat", destLat);
+    model.addAttribute("destinoLng", destLng);
+    model.addAttribute("destinoNombre", destNombre);
     return "personaDonante/mapaDonaciones";
   }
 

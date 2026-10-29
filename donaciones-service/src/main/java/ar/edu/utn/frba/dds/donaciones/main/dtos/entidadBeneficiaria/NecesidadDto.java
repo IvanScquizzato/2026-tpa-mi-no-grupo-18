@@ -18,6 +18,49 @@ public record NecesidadDto(
     LocalDate proximoReinicio,
     String tiempoParaProximoReinicio,
     List<DonacionResponse> donacionesAsignadas,
-    List<PeriodoDto> historialDePeriodos
+    List<PeriodoDto> historialDePeriodos,
+    String razonSocialEntidad,
+    String descripcion,
+    String algoritmoRecomendador,
+    Integer rankingSemantica,
+    Double puntajeSemantica,
+    Integer rankingPrioridad,
+    Double puntajePrioridad,
+    Integer donacionesTrimestreEntidad
 ) {
+  public NecesidadDto(
+      Long id,
+      SubcategoriaResponse subcategoria,
+      String tipoNecesidad,
+      Double cantidad,
+      Double cantidadDonada,
+      Period periodoRecurrencia,
+      LocalDate inicioRecurrencia,
+      LocalDate proximoReinicio,
+      String tiempoParaProximoReinicio,
+      List<DonacionResponse> donacionesAsignadas,
+      List<PeriodoDto> historialDePeriodos
+  ) {
+    this(
+        id,
+        subcategoria,
+        tipoNecesidad,
+        cantidad,
+        cantidadDonada,
+        periodoRecurrencia,
+        inicioRecurrencia,
+        proximoReinicio,
+        tiempoParaProximoReinicio,
+        donacionesAsignadas,
+        historialDePeriodos,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+    );
+  }
 }

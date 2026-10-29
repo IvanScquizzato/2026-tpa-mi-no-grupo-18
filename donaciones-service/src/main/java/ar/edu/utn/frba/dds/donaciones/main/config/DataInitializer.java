@@ -77,7 +77,7 @@ public class DataInitializer {
                 subcategoriaRepository.save(subLeche);
                 catAlimentos.agregarSubcategoria(subLeche);
 
-                Subcategoria subFideos = new Subcategoria("FIDEOS SECOS", catAlimentos, "PAQUETES");
+                Subcategoria subFideos = new Subcategoria("FIDEOS SECOS", catAlimentos, "KG");
                 subcategoriaRepository.save(subFideos);
                 catAlimentos.agregarSubcategoria(subFideos);
 
@@ -224,21 +224,23 @@ public class DataInitializer {
                 Subcategoria subSillas = subcategoriaRepository.findByNombre("SILLAS").orElse(null);
                 Subcategoria subCamperas = subcategoriaRepository.findByNombre("CAMPERAS").orElse(null);
                 Subcategoria subArrozBlanco = subcategoriaRepository.findByNombre("ARROZ BLANCO").orElse(null);
+                Subcategoria subLeche = subcategoriaRepository.findByNombre("LECHE LARGA VIDA").orElse(null);
 
                 List<MedioDeContactoDTO> contactosEntidadTest = new ArrayList<>();
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
 
-                // Comedor Los Bajitos - Necesita Arroz (Recurrente) y Sillas (Extraordinaria)
-                Long idEntidadBajitos = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Siempreviva", 742, contactosEntidadTest, new ArrayList<>(), 100L)).id();
-                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0,"Necesitamos arroz para el mes." , "RECURRENTE", "P1M", LocalDate.now() ));
-                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.","EXTRAORDINARIA",null,null));
+                // Comedor Los Bajitos (idUsuarioAuth = 3L) - Necesita Leche, Arroz y Sillas
+                Long idEntidadBajitos = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Paseo Colón", 850, contactosEntidadTest, new ArrayList<>(), 3L)).id();
+                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subLeche != null ? subLeche.getId() : null, 20.0, "Necesitamos leche para los chicos.", "RECURRENTE", "P1M", LocalDate.now()));
+                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
+                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
 
-                Long idEntidadVida = entidadService.crear(new EntidadBeneficiariaRequest("Fundacion Vida", "ONG", "Calle Falsa", 123, new ArrayList<>(), new ArrayList<>(), 101L)).id();
-
+                // Merendero Sol Naciente (idUsuarioAuth = 4L) - Necesita Camperas
+                Long idEntidadVida = entidadService.crear(new EntidadBeneficiariaRequest("Merendero Sol Naciente", "COMEDOR", "Av. San Martín", 2890, contactosEntidadTest, new ArrayList<>(), 4L)).id();
                 entidadService.agregarNecesidad(idEntidadVida, new NecesidadRequest(
                     subCamperas != null ? subCamperas.getId() : null,
-                    100.0,
-                    "Abrigos para el invierno.",
+                    20.0,
+                    "Abrigos y camperas para el invierno.",
                     "EXTRAORDINARIA",
                     null,
                     null
@@ -248,7 +250,6 @@ public class DataInitializer {
                 representantesTest.add(new RepresentanteDTO("Representante Test", new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202")));
 
                 Long idEntidadPostman = entidadService.crear(new EntidadBeneficiariaRequest("Entidad de Prueba Postman", "ONG", "Calle de Prueba", 1, contactosEntidadTest, representantesTest, 102L)).id();
-
                 entidadService.agregarNecesidad(idEntidadPostman, new NecesidadRequest(
                     subArrozBlanco != null ? subArrozBlanco.getId() : null,
                     10.0,
@@ -258,11 +259,40 @@ public class DataInitializer {
                     null
                 ));
             }
+
             Long idEntidadBajitosSeed = buscarIdEntidadPorRazonSocial(entidadService, "Comedor Los Bajitos");
-            Long idEntidadPostmanSeed = buscarIdEntidadPorRazonSocial(entidadService, "Entidad de Prueba Postman");
+            Long idEntidadVidaSeed = buscarIdEntidadPorRazonSocial(entidadService, "Merendero Sol Naciente");
+
+            // Asegurar coordenadas y datos de Comedor Los Bajitos
+            Optional<EntidadBeneficiaria> ebBajitosOpt = entidadBeneficiariaRepository.findById(idEntidadBajitosSeed);
+            if (ebBajitosOpt.isPresent()) {
+                EntidadBeneficiaria ebBajitos = ebBajitosOpt.get();
+                if (ebBajitos.getDireccion() != null) {
+                    ebBajitos.getDireccion().setCalle("Av. Paseo Colón");
+                    ebBajitos.getDireccion().setAltura(850);
+                    ebBajitos.getDireccion().setLatitud(-34.6175);
+                    ebBajitos.getDireccion().setLongitud(-58.3675);
+                }
+                ebBajitos.setIdUsuarioAuth(3L);
+            }
+
+            // Asegurar coordenadas y datos de Merendero Sol Naciente
+            Optional<EntidadBeneficiaria> ebVidaOpt = entidadBeneficiariaRepository.findById(idEntidadVidaSeed);
+            if (ebVidaOpt.isPresent()) {
+                EntidadBeneficiaria ebVida = ebVidaOpt.get();
+                ebVida.setRazonSocial("Merendero Sol Naciente");
+                if (ebVida.getDireccion() != null) {
+                    ebVida.getDireccion().setCalle("Av. San Martín");
+                    ebVida.getDireccion().setAltura(2890);
+                    ebVida.getDireccion().setLatitud(-34.6015);
+                    ebVida.getDireccion().setLongitud(-58.4520);
+                }
+                ebVida.setIdUsuarioAuth(4L);
+            }
 
             // 3. Cargar Donaciones en Depósito
-            if (donacionService.obtenerTodas().isEmpty()) {
+            if (donacionRepository.findAll().isEmpty()) {
+                Subcategoria subArroz = subcategoriaRepository.findByNombre("ARROZ").orElse(null);
                 Subcategoria subArrozBlanco = subcategoriaRepository.findByNombre("ARROZ BLANCO").orElse(null);
                 Subcategoria subCamperas = subcategoriaRepository.findByNombre("CAMPERAS").orElse(null);
                 Subcategoria subLeche = subcategoriaRepository.findByNombre("LECHE LARGA VIDA").orElse(null);
@@ -272,65 +302,30 @@ public class DataInitializer {
                 bienesArroz.add(new BienRequest("Arroz Blanco", "5kg de arroz", 5.0, "KG", subArrozBlanco != null ? subArrozBlanco.getId() : null, "NUEVO", LocalDate.now().plusMonths(6), null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteFacundo, "Donación de Facundo para pruebas", bienesArroz));
 
-                // Donación 2: Camperas (donante UTN FRBA)
+                // Donación 2: Camperas (donante Juan Perez, matchea con Merendero Sol Naciente) en DEPOSITO, SIN ASIGNAR
                 List<BienRequest> bienesRopa = new ArrayList<>();
                 bienesRopa.add(new BienRequest("Camperas", "Camperas de abrigo", 20.0, "UNIDADES", subCamperas != null ? subCamperas.getId() : null, "USADO", null, null));
-                donacionService.crearDonacion(new CrearDonacionRequest(idDonanteUtn, "Ropa de invierno", bienesRopa));
+                donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Ropa de invierno", bienesRopa));
 
-                // Donación 3: Leche Larga Vida (asignada a Entidad eb1, estado LISTA_PARA_ENTREGAR).
-                // Usa el donante Juan ya creado en el lote inicial para mantener exactamente 60 donantes totales
-                Donacion donacionLeche = new Donacion();
-                donacionLeche.setIdDonante(idDonanteJuan != null ? idDonanteJuan : 1L);
-                donacionLeche.setFechaDeCreacion(LocalDate.now());
-                donacionLeche.setDescripcionGeneral("Donación de Leche Larga Vida");
-                donacionLeche.setSubcategoria(subLeche);
+                // Donación 3: Leche Larga Vida (donante Juan Perez, matchea con Comedor Los Bajitos) en DEPOSITO, SIN ASIGNAR
+                List<BienRequest> bienesLeche = new ArrayList<>();
+                bienesLeche.add(new BienRequest("Leche Larga Vida", "20L de leche larga vida", 20.0, "L", subLeche != null ? subLeche.getId() : null, "NUEVO", LocalDate.now().plusMonths(3), null));
+                donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Donación de Leche Larga Vida", bienesLeche));
 
-                Bien bienLeche = new Bien();
-                bienLeche.setNombre("Leche Larga Vida");
-                bienLeche.setDescripcion("Leche Larga Vida");
-                bienLeche.setCantidad(20.0);
-                bienLeche.setUnidadDeMedida(subLeche != null ? subLeche.getUnidadDeMedida() : "L");
-                bienLeche.setSubcategoria(subLeche);
-                bienLeche.setFechaVencimiento(LocalDate.now().plusMonths(3));
-                donacionLeche.agregarBien(bienLeche);
-
-                donacionLeche.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.DEPOSITO, LocalDate.now(), "Donación en depósito", "Sistema"));
-                donacionLeche.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA, LocalDate.now(), "Asignación realizada", "Sistema"));
-                donacionLeche.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.LISTA_PARA_ENTREGAR, LocalDate.now(), "Listo para entregar", "Sistema"));
-
-                // Asociar con la entidad Comedor Los Bajitos (ID capturado, no hardcodeado)
-                Optional<EntidadBeneficiaria> entidadOpt = entidadBeneficiariaRepository.findById(idEntidadBajitosSeed);
-                if (entidadOpt.isPresent()) {
-                    EntidadBeneficiaria entidad = entidadOpt.get();
-                    
-                    Necesidad necesidadLeche = new Necesidad();
-                    necesidadLeche.setCantidad(20.0);
-                    necesidadLeche.setCantidadDonadaTotal(20.0);
-                    necesidadLeche.setFechaCreacion(LocalDate.now());
-                    necesidadLeche.setDescripcion("Necesidad de leche");
-                    necesidadLeche.setTipoDeNecesidad(new TipoNecesidadRecurrente());
-                    necesidadLeche.setSubcategoria(subLeche);
-                    necesidadLeche.setUnidadDeMedida(subLeche != null ? subLeche.getUnidadDeMedida() : "L");
-                    necesidadLeche.setPeriodoCorrespondiente(Period.ofMonths(1));
-                    necesidadLeche.setInicioRecurrencia(LocalDate.now());
-                    // agregarNecesidad ya sincroniza las dos puntas de la relacion.
-                    entidad.agregarNecesidad(necesidadLeche);
-
-                    // Hay que persistirla ANTES de referenciarla desde la donacion:
-                    // Donacion.necesidad es @OneToOne sin cascade, asi que si al flush
-                    // apunta a una instancia transient, Hibernate aborta.
-                    necesidadRepository.save(necesidadLeche);
-
-                    donacionLeche.setNecesidad(necesidadLeche);
-                    entidad.agregarDonacion(donacionLeche);
-                    entidad.setIdUsuarioAuth(3L);
-                    // Ojo: nada de entidadBeneficiariaRepository.save(entidad) aca. Dentro de la
-                    // transaccion "entidad" esta managed, sus cambios se flushean solos, y save()
-                    // sobre una entidad managed hace merge(), que COPIA el grafo: persistiria
-                    // duplicados de necesidadLeche y donacionLeche y dejaria los originales sueltos.
+                // Donación 4: Arroz para el Comedor (donante Juan Perez, en DEPOSITO, SIN ASIGNAR)
+                List<BienRequest> bienesArrozComedor = new ArrayList<>();
+                bienesArrozComedor.add(new BienRequest("Arroz", "30kg de arroz largo fino", 30.0, "KG", subArroz != null ? subArroz.getId() : null, "NUEVO", LocalDate.now().plusMonths(6), null));
+                donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Donación de Arroz para Comedor", bienesArrozComedor));
+            } else {
+                // Si ya existen donaciones pero falta la de Arroz en DEPOSITO para el admin
+                boolean existeArrozEnDeposito = donacionRepository.findAll().stream()
+                        .anyMatch(d -> d.getDescripcionGeneral() != null && d.getDescripcionGeneral().contains("Donación de Arroz para Comedor"));
+                if (!existeArrozEnDeposito) {
+                    Subcategoria subArroz = subcategoriaRepository.findByNombre("ARROZ").orElse(null);
+                    List<BienRequest> bienesArrozComedor = new ArrayList<>();
+                    bienesArrozComedor.add(new BienRequest("Arroz", "30kg de arroz largo fino", 30.0, "KG", subArroz != null ? subArroz.getId() : null, "NUEVO", LocalDate.now().plusMonths(6), null));
+                    donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Donación de Arroz para Comedor", bienesArrozComedor));
                 }
-
-                donacionRepository.save(donacionLeche);
             }
 
             // 4. FORZAR MATCHMAKING INICIAL

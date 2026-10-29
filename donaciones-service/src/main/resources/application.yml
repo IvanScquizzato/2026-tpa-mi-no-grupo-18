@@ -1,6 +1,11 @@
 spring:
   application:
     name: donaciones-service
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 20MB
+      max-request-size: 20MB
   rabbitmq:
     host: ${SPRING_RABBITMQ_HOST:localhost}
     port: ${SPRING_RABBITMQ_PORT:5672}
@@ -25,6 +30,8 @@ spring:
 
 server:
   port: 8080
+  tomcat:
+    max-http-form-post-size: 20MB
 
 service:
   role: ROLE_DONACIONES_SERVICE

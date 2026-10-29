@@ -39,6 +39,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import lombok.ToString;
 
 @Entity @Table(name = "donante")
 @EntityListeners(DonanteObserverListener.class)
@@ -67,6 +68,7 @@ public class Donante {
     private String nombreUsuario;
 
     @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL)
+    @ToString.Exclude
     private List<Donacion> donaciones =new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -99,7 +101,7 @@ public class Donante {
     @Column(name = "fecha_inicio_mision_actual")
     private LocalDate fechaInicioMisionActual = LocalDate.now();
 
-    public Donante(DonanteObserverFactory observerFactory, Long idDonanteDonacionesService, Mision misionActual, List<MedioDeContacto> medioContacto, String nombreUsuario) {
+    public Donante(DonanteObserverFactory observerFactory, Long idDonanteDonacionesService, Mision misionActual, List<MedioDeContacto> medioContacto, String nombreUsuario, Long idUsuarioAuth) {
         this.observer = observerFactory != null ? observerFactory.generar(this) : null;
         this.id = null;
         this.idDonanteDonacionesService = idDonanteDonacionesService;
@@ -113,6 +115,7 @@ public class Donante {
         this.medioContacto = medioContacto != null ? medioContacto : new ArrayList<>();
         this.fechaInicioMisionActual = LocalDate.now();
         this.nombreUsuario = nombreUsuario;
+        this.idUsuarioAuth = idUsuarioAuth;
     }
     public Integer getCantidadDonaciones(){
         return donaciones.size();

@@ -210,6 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('detalleTitulo').textContent = item.nombre;
     document.getElementById('detalleSubtitulo').textContent = item.categoria || 'Bien donado';
     document.getElementById('detalleCategoria').textContent = item.categoria || 'General';
+    document.getElementById('detalleEstado').textContent = item.estado === 'NUEVO' ? 'Nuevo' : 'Usado';
     let textoCant = item.cantidad + ' ' + (item.unidadDeMedida || 'unidades');
     if (item.unidadOriginal && item.unidadOriginal !== item.unidadDeMedida) {
       textoCant += ' (equivalente a ' + item.cantidadOriginal + ' ' + item.unidadOriginal + ')';

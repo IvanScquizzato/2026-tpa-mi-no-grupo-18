@@ -182,7 +182,20 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   @Override
   public List<DonacionResponse> findDonacionesByIdEntidad(Long idEntidad) {
-    return this.obtenerEntidad(idEntidad).getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList();
+    EntidadBeneficiaria entidad = this.obtenerEntidad(idEntidad);
+    List<Donacion> donaciones = new java.util.ArrayList<>(entidad.getDonacionesAsignadas());
+    if (entidad.getNecesidades() != null) {
+      for (Necesidad n : entidad.getNecesidades()) {
+        if (n.getDonacionesAsignadas() != null) {
+          for (Donacion d : n.getDonacionesAsignadas()) {
+            if (!donaciones.contains(d)) {
+              donaciones.add(d);
+            }
+          }
+        }
+      }
+    }
+    return donaciones.stream().map(this::mapearDonacionResponse).toList();
   }
 
   @Override
@@ -223,6 +236,9 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         EntidadBeneficiaria entidad = this.obtenerEntidad(id);
 
         Necesidad necesidad = new Necesidad();
+        if(request.cantidad() <= 0){
+          throw new BusinessException("La cantidad necesitada no puede ser negativa");
+        }
         necesidad.setCantidad(request.cantidad());
         necesidad.setDescripcion(request.descripcion());
         necesidad.setFechaCreacion(LocalDate.now());

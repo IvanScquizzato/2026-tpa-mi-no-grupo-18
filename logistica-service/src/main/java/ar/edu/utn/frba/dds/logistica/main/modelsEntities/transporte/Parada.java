@@ -19,6 +19,6 @@ public class Parada {
     private Integer numeroDeParada;
     private LocalDateTime fechaEntrega;
 
-    @Reference(lazy = true)
+    @Reference(lazy = true, ignoreMissing = true)
     private Entrega entrega;
 }

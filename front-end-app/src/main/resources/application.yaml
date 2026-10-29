@@ -15,8 +15,9 @@ spring:
       force: true
       enabled: true
     multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
+      enabled: true
+      max-file-size: 20MB
+      max-request-size: 20MB
 
 jwt:
   secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}

@@ -5,7 +5,10 @@ import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.UnauthorizedException;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -176,7 +179,7 @@ public class PersonaAdministradoraController {
   }
 
   @PostMapping("/registroDeDonaciones")
-  @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
+  @PreAuthorize("hasAuthority('REGISTRAR_DONACION')")
   public String registrarDonacionEnDeposito(
       @RequestParam Long idDonante,
       @RequestParam(required = false) String descripcionDonacion,
@@ -193,7 +196,12 @@ public class PersonaAdministradoraController {
       }
       redirectAttributes.addFlashAttribute("exito", "Donación registrada en depósito con éxito.");
       return "redirect:/personaAdministradora/asignacionDeDonaciones";
-    } catch (Exception e) {
+    }
+    catch(ValidationException e){
+      redirectAttributes.addFlashAttribute("error", formatearErrores(e.getFieldErrors()));
+      return "redirect:/personaAdministradora/registroDeDonaciones";
+    }
+    catch (Exception e) {
       log.error("Error al registrar donación en depósito: {}", e.getMessage());
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar la donación: " + e.getMessage());
       return "redirect:/personaAdministradora/registroDeDonaciones";
@@ -245,14 +253,58 @@ public class PersonaAdministradoraController {
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
   }
 
-  @PostMapping("/matcheos/{idMatcheo}/asignar/{idNecesidad}")
+  @PostMapping("/donaciones/{id}/pesaje")
+  @PreAuthorize("hasAnyAuthority('CAMBIAR_ESTADO_DONACION', 'VER_TODAS_LAS_DONACIONES')")
+  public String registrarPesaje(
+      @PathVariable("id") Long id,
+      @RequestParam("peso") Double peso,
+      @RequestParam("volumen") Double volumen,
+      RedirectAttributes redirectAttributes) {
+    try {
+      // Regla de negocio: La donación debe estar asignada previamente a una entidad
+      List<DonacionResponseEntidad> todas = donacionApiService.obtenerTodasLasDonaciones();
+      DonacionResponseEntidad donacion = todas.stream()
+          .filter(d -> Objects.equals(d.id(), id))
+          .findFirst().orElse(null);
+      if (donacion != null && donacion.estado() != null && "DEPOSITO".equalsIgnoreCase(donacion.estado().name())) {
+        redirectAttributes.addFlashAttribute("error", "No se puede registrar el pesaje de la Donación #" + id + " porque aún está en depósito. Primero debe asignarse a una entidad beneficiaria.");
+        return "redirect:/personaAdministradora/asignacionDeDonaciones";
+      }
+
+      logisticaApiService.registrarPesaje(id, peso, volumen);
+      redirectAttributes.addFlashAttribute("exito", "Pesaje registrado con éxito para la Donación #" + id + " (" + peso + " kg, " + volumen + " m³). Donación lista para planificar ruta.");
+    } catch (Exception e) {
+      log.error("Error al registrar pesaje para la donación #{}: {}", id, e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo registrar el pesaje: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/asignacionDeDonaciones";
+  }
+
+  @PostMapping("/matcheos/ejecutar")
+  @PreAuthorize("hasAnyAuthority('VER_MATCHEOS', 'SELECCIONAR_MATCHEO')")
+  public String ejecutarMatcheoADemanda(RedirectAttributes redirectAttributes) {
+    try {
+      donacionApiService.ejecutarMatcheo();
+      redirectAttributes.addFlashAttribute("exito", "Matchmaking ejecutado a demanda con éxito. Se actualizaron las sugerencias de Compatibilidad Semántica y Prioridad Sub-atendidos.");
+    } catch (Exception e) {
+      log.error("Error al ejecutar matchmaking a demanda: {}", e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo ejecutar el matchmaking: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/asignacionDeDonaciones";
+  }
+
+  @PostMapping({"/matcheos/{idMatcheo}/asignar", "/matcheos/{idMatcheo}/asignar/{idNecesidadPath}"})
   @PreAuthorize("hasAuthority('SELECCIONAR_MATCHEO')")
   public String asignarMatcheo(
       @PathVariable("idMatcheo") Long idMatcheo,
-      @PathVariable("idNecesidad") Long idNecesidad,
+      @PathVariable(value = "idNecesidadPath", required = false) String idNecesidadPath,
+      @RequestParam(value = "idNecesidad", required = false) Long idNecesidadParam,
       RedirectAttributes redirectAttributes) {
     try {
-      System.out.println(idNecesidad);
+      Long idNecesidad = idNecesidadParam;
+      if (idNecesidad == null && idNecesidadPath != null) {
+        idNecesidad = Long.parseLong(idNecesidadPath);
+      }
       donacionApiService.seleccionarMatcheo(idMatcheo, idNecesidad);
       redirectAttributes.addFlashAttribute("exito", "Donación asignada correctamente a la entidad beneficiaria.");
     } catch (Exception e) {
@@ -471,5 +523,13 @@ public class PersonaAdministradoraController {
   public String altaDonante(@PathVariable("id") Long id) {
       donanteApiService.darDeAltaDonante(id);
       return "redirect:/personaAdministradora/gestionDeDonantes";
+  }
+
+  private String formatearErrores(Map<String, String> errores) {
+    String detalles = errores.entrySet().stream()
+        .map(entry -> entry.getKey() + entry.getValue())
+        .collect(Collectors.joining("<br>"));
+
+    return "Corrija los siguientes errores antes de volver a enviar:<br>" + detalles + "<br>";
   }
 }

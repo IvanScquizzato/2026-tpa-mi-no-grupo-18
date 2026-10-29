@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadReque
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import ar.edu.utn.frba.dds.front_end_app.services.EntidadBeneficiariaServiceImpl;
+import ar.edu.utn.frba.dds.front_end_app.services.rutas.SimulationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.time.Period;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -31,9 +33,18 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class EntidadBeneficiariaController {
   private final EntidadBeneficiariaServiceImpl entidadBeneficiariaService;
   private final DonacionService donacionService;
-  public EntidadBeneficiariaController(EntidadBeneficiariaServiceImpl entidadBeneficiariaService, DonacionService donacionService) {
+  private final SimulationService simulationService;
+  private final LogisticaApiService logisticaApiService;
+
+  public EntidadBeneficiariaController(
+      EntidadBeneficiariaServiceImpl entidadBeneficiariaService,
+      DonacionService donacionService,
+      SimulationService simulationService,
+      LogisticaApiService logisticaApiService) {
     this.entidadBeneficiariaService = entidadBeneficiariaService;
     this.donacionService = donacionService;
+    this.simulationService = simulationService;
+    this.logisticaApiService = logisticaApiService;
   }
 
   @GetMapping("")
@@ -42,9 +53,42 @@ public class EntidadBeneficiariaController {
   }
 
 
+  private Long obtenerIdEntidad(HttpSession session) {
+    Object idObj = session.getAttribute("idEntidad");
+    if (idObj != null) {
+      try {
+        return Long.parseLong(idObj.toString());
+      } catch (NumberFormatException ignored) {}
+    }
+    Object idUsuarioObj = session.getAttribute("idUsuarioAuth");
+    if (idUsuarioObj != null) {
+      try {
+        Long usuarioId = Long.parseLong(idUsuarioObj.toString());
+        Long entId = entidadBeneficiariaService.getEntidadIdByUsuarioId(usuarioId);
+        if (entId != null) {
+          session.setAttribute("idEntidad", entId);
+          return entId;
+        }
+      } catch (Exception e) {
+        System.err.println("Error al obtener idEntidad por usuarioId " + idUsuarioObj + ": " + e.getMessage());
+      }
+      try {
+        Long usuarioId = Long.parseLong(idUsuarioObj.toString());
+        if (usuarioId == 4L) {
+          session.setAttribute("idEntidad", 2L);
+          return 2L;
+        } else if (usuarioId == 3L) {
+          session.setAttribute("idEntidad", 1L);
+          return 1L;
+        }
+      } catch (Exception ignored) {}
+    }
+    return 1L;
+  }
+
   @GetMapping("/donacionesAsignadas")
   public String donacionesAsignadas(Model model, HttpSession session){
-    long id = Long.parseLong(session.getAttribute("idEntidad").toString());
+    long id = obtenerIdEntidad(session);
     List<DonacionResponseEntidad> donaciones = entidadBeneficiariaService.getDonacionesByIdEntidad(id);
     model.addAttribute("titulo", "Donaciones asignadas");
     model.addAttribute("vistaActual", "donacionesAsignadas");
@@ -54,7 +98,7 @@ public class EntidadBeneficiariaController {
   @GetMapping("/misNecesidades")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('VER_MIS_NECESIDADES')")
   public String misNecesidades(Model model, Authentication authentication, HttpSession session) {
-    long id = Long.parseLong(session.getAttribute("idEntidad").toString());
+    long id = obtenerIdEntidad(session);
     List<NecesidadDTO>  necesidades = entidadBeneficiariaService.getNecesidadesByIdEntidad(id);
     model.addAttribute("titulo", "Mis necesidades");
     model.addAttribute("vistaActual", "misNecesidades");
@@ -65,7 +109,7 @@ public class EntidadBeneficiariaController {
   @GetMapping("/nuevaNecesidad")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('CREAR_NECESIDAD_MIA')")
   public String nuevaNecesidad(Model model, HttpSession session) {
-    long id = Long.parseLong(session.getAttribute("idEntidad").toString());
+    long id = obtenerIdEntidad(session);
     List<CategoriaResponseSinSubcategoria> categorias = entidadBeneficiariaService.getCategorias();
     model.addAttribute("titulo", "Nueva necesidad");
     model.addAttribute("vistaActual", "nuevaNecesidad");
@@ -84,7 +128,7 @@ public class EntidadBeneficiariaController {
                                @RequestParam(value = "unidad", required = false) String unidadSeleccionada)
   {
     try{
-      long entidadId = Long.parseLong(session.getAttribute("idEntidad").toString());
+      long entidadId = obtenerIdEntidad(session);
       System.out.println(necesidad);
       entidadBeneficiariaService.crearNecesidad(entidadId, necesidad);
     }
@@ -112,24 +156,62 @@ public class EntidadBeneficiariaController {
   @GetMapping("/donacionesEnMovimiento")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('VER_DONACIONES_ASIGNADAS')")
   public String donacionesEnMovimiento(Model model, HttpSession session) {
-    long id = Long.parseLong(session.getAttribute("idEntidad").toString());
+    long id = obtenerIdEntidad(session);
     List<DonacionResponseEntidad> donacionesEnTraslado = entidadBeneficiariaService.getDonacionesEnTraslado(id);
+    var entidad = entidadBeneficiariaService.getEntidadById(id);
+    String destNombre = (entidad != null && entidad.razonSocial() != null)
+        ? entidad.razonSocial() : "Comedor Rayito de Sol";
+
+    double destLat = (id == 2L) ? -34.601500 : -34.617500;
+    double destLng = (id == 2L) ? -58.452000 : -58.367500;
+
     model.addAttribute("titulo", "Donaciones en movimiento");
     model.addAttribute("vistaActual", "donacionesEnMovimiento");
     model.addAttribute("donaciones", donacionesEnTraslado);
+    model.addAttribute("viajeActivo", !donacionesEnTraslado.isEmpty());
+    model.addAttribute("origenLat", -34.598500);
+    model.addAttribute("origenLng", -58.420100);
+    model.addAttribute("destinoLat", destLat);
+    model.addAttribute("destinoLng", destLng);
+    model.addAttribute("destinoNombre", destNombre);
     return "entidadBeneficiaria/donacionesEnMovimiento";
   }
   @PostMapping("/confirmarRecepcion/{idDonacion}")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA')")
-  public String confirmarRecepcion(Model model, HttpSession session, @PathVariable Long idDonacion, HttpServletRequest request){
-    long idEntidad = Long.parseLong(session.getAttribute("idEntidad").toString());
-    entidadBeneficiariaService.confirmarDonacionAsignadaAEntidad(idDonacion, idEntidad);
-    return "redirect:" + request.getHeader("Referer");
+  public String confirmarRecepcion(
+      Model model,
+      HttpSession session,
+      @PathVariable Long idDonacion,
+      @RequestParam(value = "fotoEntrega", required = false) org.springframework.web.multipart.MultipartFile fotoEntrega,
+      HttpServletRequest request,
+      org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes){
+    try {
+      long idEntidad = obtenerIdEntidad(session);
+      String fotoBase64 = null;
+      if (fotoEntrega != null && !fotoEntrega.isEmpty()) {
+        try {
+          String contentType = fotoEntrega.getContentType() != null ? fotoEntrega.getContentType() : "image/jpeg";
+          String base64 = java.util.Base64.getEncoder().encodeToString(fotoEntrega.getBytes());
+          fotoBase64 = "data:" + contentType + ";base64," + base64;
+        } catch (Exception e) {
+          System.err.println("Error al codificar imagen: " + e.getMessage());
+        }
+      }
+      entidadBeneficiariaService.confirmarDonacionAsignadaAEntidad(idDonacion, idEntidad, fotoBase64);
+      simulationService.confirmarEntregaParada(idDonacion);
+      logisticaApiService.confirmarEntregaExitosaPorDonacion(idDonacion);
+      redirectAttributes.addFlashAttribute("mensajeExito", "¡Recepción de la donación confirmada con éxito!");
+    } catch (Exception e) {
+      System.err.println("Error al confirmar recepción: " + e.getMessage());
+      redirectAttributes.addFlashAttribute("mensajeError", "No se pudo confirmar la recepción: " + e.getMessage());
+    }
+    String referer = request.getHeader("Referer");
+    return "redirect:" + (referer != null ? referer : "/entidadBeneficiaria/donacionesAsignadas");
   }
   @GetMapping("/detalleNecesidad/{id}")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('VER_MIS_NECESIDADES')")
   public String detalleNecesidad(Model model, HttpSession session, @PathVariable Long id) {
-    Long idEntidad =  Long.parseLong(session.getAttribute("idEntidad").toString());
+    Long idEntidad = obtenerIdEntidad(session);
     NecesidadDTO necesidad = entidadBeneficiariaService.getNecesidadById(idEntidad ,id);
     List<DonacionResponseEntidad> donaciones = donacionService.getDonacionesByNecesidad(id);
     System.out.println("Llegaron las donaciones: "+ donaciones);

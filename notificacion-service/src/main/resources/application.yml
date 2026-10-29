@@ -36,6 +36,11 @@ spring:
           auth: ${SPRING_MAIL_SMTP_AUTH:false}
           starttls:
             enable: ${SPRING_MAIL_STARTTLS:false}
+
+service:
+  role: ROLE_NOTIFICACION_SERVICE
+  username: Notificacion service
+
 donatrack:
   events:
     exchange: eventos
@@ -73,3 +78,6 @@ twilio:
   auth-token: ${TWILIO_AUTH_TOKEN:}
   whatsapp-from: ${TWILIO_WHATSAPP_FROM:}
   sms-from: ${TWILIO_SMS_FROM:}
+
+jwt:
+  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}

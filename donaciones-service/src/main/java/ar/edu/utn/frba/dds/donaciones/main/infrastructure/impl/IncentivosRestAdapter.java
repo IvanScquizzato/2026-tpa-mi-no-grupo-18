@@ -120,7 +120,7 @@ public class IncentivosRestAdapter implements IncentivosClient {
                     .toList();
         }
 
-        CrearDonanteRequest donanteDto = new CrearDonanteRequest(donante.id(), idUsuarioAuth, contactosList);
+        CrearDonanteRequest donanteDto = new CrearDonanteRequest(donante.id(), idUsuarioAuth,donante.nombre(), contactosList);
         log.info("[IncentivosAdapter] Enviando donante a Incentivos: idDonante={}, uri={}", donante.id(), uri);
         while (intentosActuales < intentosMaximos) {
             try {
