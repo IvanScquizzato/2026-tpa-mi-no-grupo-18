@@ -113,7 +113,7 @@
 
       <p class="avisoInformativo">
         <i class="fas fa-circle-info" aria-hidden="true"></i>
-        <span>La donación quedará en estado <strong>Esperando asignación</strong> hasta vincularla con una entidad beneficiaria.</span>
+        <span>La donación quedará en estado <strong>En depósito</strong> hasta vincularla con una entidad beneficiaria.</span>
       </p>
     </fieldset>
 
@@ -275,8 +275,9 @@
           <!-- Fecha de vencimiento (opcional para alimentos/perecederos) -->
           <div class="grupoCampo">
             <label class="etiquetaCampo" for="modalVencimientoItem">Fecha de vencimiento (opcional)</label>
-            <input type="date" id="modalVencimientoItem" class="campoFecha">
-            <span class="textoAyuda">Completar si aplica a alimentos perecederos o medicamentos.</span>
+            <input type="date" id="modalVencimientoItem" class="campoFecha" aria-describedby="errorVencimientoItem">
+            <span class="textoAyuda">Completar si aplica a alimentos perecederos o medicamentos. No puede ser anterior a hoy.</span>
+            <span class="textoError" id="errorVencimientoItem" role="alert" hidden></span>
           </div>
 
           <!-- Descripción -->
@@ -285,6 +286,16 @@
             <input type="text" id="modalDescripcionItem" class="campoTexto"
                    placeholder="Ej: Talles 8 a 12, en buen estado, color azul.">
             <span class="textoAyuda">Opcional. Ayuda a identificar el bien al momento de la asignación.</span>
+          </div>
+
+          <!-- Foto del bien -->
+          <div class="grupoCampo">
+            <label class="etiquetaCampo" for="modalFotoItem">Foto del bien</label>
+            <input type="file" id="modalFotoItem" class="campoTexto"
+                   accept="image/jpeg,image/png,image/webp" aria-describedby="errorFotoItem">
+            <img id="previewFotoItem" class="previewFotoItem" alt="Vista previa de la foto del bien" hidden>
+            <span class="textoAyuda">Opcional. JPG, PNG o WEBP de hasta 5 MB.</span>
+            <span class="textoError" id="errorFotoItem" role="alert" hidden></span>
           </div>
 
         </div>
@@ -335,6 +346,7 @@
           <span class="etiquetaCampo">Descripción</span>
           <p class="descripcionDetalle" id="detalleDescripcion">-</p>
         </div>
+        <img id="detalleFoto" class="previewFotoItem" alt="Foto del bien donado" hidden>
       </div>
       <div class="pieModal">
         <a href="#" class="botonPrimario">Cerrar</a>

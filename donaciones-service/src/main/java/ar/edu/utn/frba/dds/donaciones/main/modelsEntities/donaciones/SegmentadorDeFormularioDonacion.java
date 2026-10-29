@@ -11,12 +11,13 @@ import java.util.stream.Collectors;
 public class SegmentadorDeFormularioDonacion {
 
   public List<Donacion> segmentar(List<Bien> bienesADonar){
-    // Agrupo los bienes por subcategoría y fecha de vencimiento.
+    // Agrupo los bienes por subcategoría, estado (nuevo/usado) y fecha de vencimiento.
     Map<String, List<Bien>> bienesAgrupados = bienesADonar.stream()
         .collect(Collectors.groupingBy(bien -> {
             String subcat = (bien.getSubcategoria() != null) ? bien.getSubcategoria().getNombre() : "SIN_SUBCATEGORIA";
+            String estado = (bien.getEstado() != null) ? bien.getEstado().name() : "SIN_ESTADO";
             String vencimiento = (bien.getFechaVencimiento() != null) ? bien.getFechaVencimiento().toString() : "SIN_VENCIMIENTO";
-            return subcat + "_" + vencimiento;
+            return subcat + "_" + estado + "_" + vencimiento;
         }));
 
     // Mapeo los grupos de bienes en donaciones independientes
@@ -35,7 +36,7 @@ public class SegmentadorDeFormularioDonacion {
           donacion.agregarEstado(new EstadoDeUnaDonacion(
               TipoDeEstado.DEPOSITO,
               LocalDate.now(),
-              "Segmentación automática por subcategoría",
+              "Segmentación automática por subcategoría, estado y vencimiento",
               "SEGMENTADOR DE DONACIONES"
           ));
           return donacion;

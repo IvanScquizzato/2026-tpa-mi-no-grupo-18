@@ -45,3 +45,6 @@ target/
 # Cosas de Luca, no commitear
 /openspec
 .opencode
+# Fotos subidas por los usuarios (runtime)
+uploads/
+front-end-app/uploads/

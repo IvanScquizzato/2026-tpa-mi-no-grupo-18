@@ -14,6 +14,9 @@ spring:
       charset: UTF-8
       force: true
       enabled: true
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 jwt:
   secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
@@ -21,6 +24,8 @@ jwt:
 app:
   #  donante-demo-id: ${DONANTE_DEMO_ID:}
   donante-demo-id: ${DONANTE_DEMO_ID:1}
+  uploads:
+    dir: ${UPLOADS_DIR:uploads}
 
 auth:
   service:

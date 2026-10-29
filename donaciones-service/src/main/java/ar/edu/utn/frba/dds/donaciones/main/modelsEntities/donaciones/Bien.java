@@ -68,7 +68,7 @@ public class Bien {
   /**
    * La subcategoria canonica del DER vive en donacion; se persiste tambien
    * aca porque el bien la conoce antes de existir la donacion (el
-   * SegmentadorDeFormularioDonacion agrupa por subcategoria + vencimiento).
+   * SegmentadorDeFormularioDonacion agrupa por subcategoria + estado + vencimiento).
    */
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "subcategoria_id", referencedColumnName = "id")
