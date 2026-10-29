@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 
 @Service
@@ -87,11 +88,11 @@ public class EntidadBeneficiariaApiService {
      */
     public List<EntidadVistaDto> obtenerConFiltros(String busqueda, String tipo) {
         try {
-            String url = construirUrl(donacionesServiceUrl, busqueda, tipo);
-            log.info("Llamando a donaciones-service en: {}", url);
+            URI uri = construirUrl(donacionesServiceUrl, busqueda, tipo);
+            log.info("Llamando a donaciones-service en: {}", uri);
 
             // Llamada delegada al servicio interceptor
-            List<EntidadBeneficiariaResponse> response = webApiCallerService.getList(url, EntidadBeneficiariaResponse.class);
+            List<EntidadBeneficiariaResponse> response = webApiCallerService.getList(uri, EntidadBeneficiariaResponse.class);
 
             return EntidadVistaMapper.aVista(response != null ? response : List.of());
         } catch (Exception e) {
@@ -101,7 +102,7 @@ public class EntidadBeneficiariaApiService {
     }
 
     /** Construye la URL con query params; blank = ausente (no filtra). */
-    static String construirUrl(String base, String busqueda, String tipo) {
+    static URI construirUrl(String base, String busqueda, String tipo) {
         UriComponentsBuilder builder =
             UriComponentsBuilder.fromUriString(base + "/entidades-beneficiarias");
         if (busqueda != null && !busqueda.isBlank()) {
@@ -110,7 +111,7 @@ public class EntidadBeneficiariaApiService {
         if (tipo != null && !tipo.isBlank()) {
             builder.queryParam("tipo", tipo);
         }
-        return builder.build().encode().toUriString();
+        return builder.build().encode().toUri();
     }
 
     public EntidadDetalleVistaDto obtenerPorId(Long id) {

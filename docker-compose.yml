@@ -97,7 +97,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
     ports:
-      - "27017:27017"
+      - "27018:27017"
     healthcheck:
       test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
       interval: 10s
@@ -183,6 +183,36 @@ services:
       MONGO_DATABASE: logistica
     ports:
       - "8083:8083"
+    networks:
+      - donatrack
+
+  front-end-app:
+    build:
+      context: .
+      dockerfile: front-end-app/Dockerfile
+    container_name: donatrack-front-end-app
+    restart: on-failure:5
+    depends_on:
+      autenticacion-service:
+        condition: service_started
+      donaciones-service:
+        condition: service_started
+      incentivos-service:
+        condition: service_started
+      logistica-service:
+        condition: service_started
+      notificacion-service:
+        condition: service_started
+    environment:
+      AUTH_SERVICE_URL: http://autenticacion-service:8084/api
+      DONACIONES_SERVICE_URL: http://donaciones-service:8080/donaciones-service
+      INCENTIVOS_SERVICE_URL: http://incentivos-service:8081
+      LOGISTICA_SERVICE_URL: http://logistica-service:8083/logistica-service
+      NOTIFICACIONES_SERVICE_URL: http://notificacion-service:8082
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+      DONANTE_DEMO_ID: ${DONANTE_DEMO_ID:-1}
+    ports:
+      - "8085:8085"
     networks:
       - donatrack
 
