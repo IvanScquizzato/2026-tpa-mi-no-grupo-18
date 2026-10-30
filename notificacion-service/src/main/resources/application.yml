@@ -65,6 +65,8 @@ donatrack:
 server:
   port: 8082
 
+jwt:
+  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
 
 # Twilio (usar variables de entorno para datos reales)
 twilio:
@@ -72,6 +74,3 @@ twilio:
   auth-token: ${TWILIO_AUTH_TOKEN:}
   whatsapp-from: ${TWILIO_WHATSAPP_FROM:}
   sms-from: ${TWILIO_SMS_FROM:}
-
-jwt:
-  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}

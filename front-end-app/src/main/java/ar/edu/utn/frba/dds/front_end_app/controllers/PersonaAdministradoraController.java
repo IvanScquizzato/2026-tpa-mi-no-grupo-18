@@ -30,6 +30,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.donante.RegistroDonanteAdminForm;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.internal.AlmacenamientoFotosService;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.TextStyle;
@@ -60,6 +61,7 @@ public class PersonaAdministradoraController {
   private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
   private final AuthApiService authApiService;
   private final DonacionApiService donacionApiService;
+  private final AlmacenamientoFotosService almacenamientoFotosService;
 
   public PersonaAdministradoraController(
       DonanteApiService donanteApiService,
@@ -67,13 +69,15 @@ public class PersonaAdministradoraController {
       IncentivosApiService incentivosApiService,
       EntidadBeneficiariaApiService entidadBeneficiariaApiService,
       AuthApiService authApiService,
-      DonacionApiService donacionApiService) {
+      DonacionApiService donacionApiService,
+      AlmacenamientoFotosService almacenamientoFotosService) {
     this.donanteApiService = donanteApiService;
     this.logisticaApiService = logisticaApiService;
     this.incentivosApiService = incentivosApiService;
     this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
     this.authApiService = authApiService;
     this.donacionApiService = donacionApiService;
+    this.almacenamientoFotosService = almacenamientoFotosService;
   }
 
   @GetMapping("/")
@@ -157,6 +161,20 @@ public class PersonaAdministradoraController {
     } catch (Exception e) {
       log.error("Error al crear subcategoría: {}", e.getMessage());
       return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage() != null ? e.getMessage() : "Error al crear subcategoría"));
+    }
+  }
+
+  @PostMapping("/fotos")
+  @ResponseBody
+  @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
+  public ResponseEntity<?> subirFotoDeBien(@RequestParam("archivo") MultipartFile archivo) {
+    try {
+      return ResponseEntity.ok(java.util.Map.of("url", almacenamientoFotosService.guardar(archivo)));
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+    } catch (Exception e) {
+      log.error("Error al guardar la foto del bien: {}", e.getMessage());
+      return ResponseEntity.internalServerError().body(java.util.Map.of("error", "No se pudo guardar la imagen."));
     }
   }
 

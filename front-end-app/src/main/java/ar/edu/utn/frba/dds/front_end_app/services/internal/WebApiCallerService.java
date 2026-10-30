@@ -15,6 +15,8 @@ import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+import java.net.URI;
+
 /**
  * Servicio genérico para hacer llamadas HTTP con manejo automático de tokens
  */
@@ -87,6 +89,21 @@ public class WebApiCallerService {
   }
 
   /**
+   * Ejecuta una llamada HTTP GET con una URL ya codificada.
+   */
+  public <T> T get(URI uri, Class<T> responseType) {
+    return executeWithTokenRetry(accessToken ->
+        webClient
+            .get()
+            .uri(uri)
+            .header("Authorization", "Bearer " + accessToken)
+            .retrieve()
+            .bodyToMono(responseType)
+            .block()
+    );
+  }
+
+  /**
    * Ejecuta una llamada HTTP GET que retorna una lista
    */
   public <T> java.util.List<T> getList(String url, Class<T> responseType) {
@@ -94,6 +111,22 @@ public class WebApiCallerService {
         webClient
             .get()
             .uri(url)
+            .header("Authorization", "Bearer " + accessToken)
+            .retrieve()
+            .bodyToFlux(responseType)
+            .collectList()
+            .block()
+    );
+  }
+
+  /**
+   * Ejecuta una llamada HTTP GET que retorna una lista con una URL ya codificada.
+   */
+  public <T> java.util.List<T> getList(URI uri, Class<T> responseType) {
+    return executeWithTokenRetry(accessToken ->
+        webClient
+            .get()
+            .uri(uri)
             .header("Authorization", "Bearer " + accessToken)
             .retrieve()
             .bodyToFlux(responseType)

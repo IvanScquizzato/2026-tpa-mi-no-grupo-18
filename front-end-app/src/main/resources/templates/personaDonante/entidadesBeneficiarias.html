@@ -3,7 +3,7 @@
 
     <div class="encabezadoSeccion">
         <h1 class="tituloVista">Entidades beneficiarias</h1>
-        <p class="subtituloVista">Descubrí las organizaciones que reciben donaciones y elegí dónde ayudar.</p>
+        <p class="subtituloVista">Descubrí las organizaciones que reciben donaciones y conocé cómo ayudar.</p>
 
         <div class="tarjetaImpactoRapido" th:if="${mostrarConteo}">
             <i aria-hidden="true" class="fas fa-hand-holding-heart iconoImpacto"></i>
@@ -16,6 +16,11 @@
             No se pudo cargar tu impacto de este mes. Intenta recargar la página en unos minutos.
         </p>
     </div>
+
+    <p class="avisoDonacionPresencial">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        <span>Las donaciones se registran presencialmente en el depósito. Acercate con los bienes y una persona administradora los carga a tu nombre.</span>
+    </p>
 
     <p style="color:#b00020;" th:if="${errorCarga}">
         No se pudieron cargar las entidades. Intenta recargar la página en unos minutos.
@@ -89,35 +94,14 @@
                    th:href="@{/personaDonante/verNecesidadEntidad/{id}(id=${entidad.id})}">Ver necesidades</a>
             </div>
 
-            <div class="bloqueDonacionDirecta">
-                <a class="botonDonarAhora" th:href="@{/login}" th:if="${esInvitado}">
-                    <i aria-hidden="true" class="fas fa-heart"></i> Donar ahora
-                </a>
-                <a class="botonDonarAhora" th:href="'#modalDonar' + ${entidad.id}" th:unless="${esInvitado}">
-                    <i aria-hidden="true" class="fas fa-heart"></i> Donar ahora
-                </a>
-            </div>
-
         </article>
     </div>
-
-    <th:block th:each="entidad : ${entidades}" th:if="${!esInvitado}">
-        <div th:replace="~{fragments/modalDonacion :: modalDonacion(
-            'modalDonar' + ${entidad.id},
-            ${entidad.razonSocial},
-            ${entidad.ubicacion},
-            ${entidad.id},
-            ${entidad.necesidades},
-            ${unidadesMedida})}"></div>
-    </th:block>
 
 </main>
 <th:block th:fragment="estilosExtra">
     <link href="/css/personaDonante/entidadesBeneficiarias.css" rel="stylesheet">
-    <link href="/css/personaDonante/modalDonacion.css" rel="stylesheet">
 </th:block>
 <th:block th:fragment="scriptsExtra">
     <script defer src="/js/personaDonante/entidadesBeneficiarias.js"></script>
-    <script defer src="/js/personaDonante/modalDonacion.js"></script>
 </th:block>
 </html>
