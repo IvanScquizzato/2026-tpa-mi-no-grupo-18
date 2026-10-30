@@ -24,4 +24,5 @@ public class CamionResponse {
     private Double longitud;
     private Long idUsuario;
     private List<Long> rutasIds;
+    private RutaResponse rutaActiva;
 }

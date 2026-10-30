@@ -81,11 +81,11 @@ public class EntidadBeneficiaria {
     }
 
     public void agregarRepresentante(Representante representante) {
-        this.representantes.add(representante);
+        this.getRepresentantes().add(representante);
     }
 
     public void agregarDonacion(Donacion donacion) {
-        this.donacionesAsignadas.add(donacion);
+        this.getDonacionesAsignadas().add(donacion);
     }
 
     public void agregarContacto(MedioDeContacto contacto) {
@@ -98,7 +98,7 @@ public class EntidadBeneficiaria {
 
     public void agregarNecesidad(Necesidad necesidad) {
         necesidad.setEntidadBeneficiaria(this);
-        this.necesidades.add(necesidad);
+        this.getNecesidades().add(necesidad);
     }
 
     public List<Necesidad> getNecesidades() {
@@ -106,15 +106,15 @@ public class EntidadBeneficiaria {
     }
 
     public List<Donacion> ultimasDonacionesDelTrimestre() {
-        if (this.donacionesAsignadas == null) return Collections.emptyList();
+        if (this.getDonacionesAsignadas() == null) return Collections.emptyList();
 
         LocalDate fechaLimite = LocalDate.now().minusMonths(3);
-        return donacionesAsignadas.stream().filter(donacion -> donacion.fechaUltimoEstado().isAfter(fechaLimite)).toList();
+        return getDonacionesAsignadas().stream().filter(donacion -> donacion.fechaUltimoEstado().isAfter(fechaLimite)).toList();
 
     }
 
     public void removerDonacion(Donacion donacion) {
-        this.donacionesAsignadas.removeIf(d -> d.getId().equals(donacion.getId()));
+        this.getDonacionesAsignadas().removeIf(d -> d.getId().equals(donacion.getId()));
     }
 
 }

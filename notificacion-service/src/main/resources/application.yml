@@ -65,12 +65,6 @@ donatrack:
 server:
   port: 8082
 
-service:
-  role: ROLE_NOTIFICACION_SERVICE
-  username: Notificacion service
-
-jwt:
-  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
 
 # Twilio (usar variables de entorno para datos reales)
 twilio:

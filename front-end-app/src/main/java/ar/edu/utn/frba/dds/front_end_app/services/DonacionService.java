@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.front_end_app.services;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.CasoExitoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.CambiarEstadoRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
 import java.time.LocalDate;
@@ -31,5 +32,9 @@ public class DonacionService {
 
   public List<CasoExitoDto> obtenerCasosExito() {
     return donacionApiService.obtenerCasosExito();
+  }
+
+  public DonacionResponse obtenerDonacion(Long idDonacion){
+    return donacionApiService.obtenerDonacion(idDonacion);
   }
 }

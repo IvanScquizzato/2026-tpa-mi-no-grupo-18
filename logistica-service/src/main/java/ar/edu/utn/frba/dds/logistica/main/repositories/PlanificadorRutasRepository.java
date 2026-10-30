@@ -10,5 +10,6 @@ public interface PlanificadorRutasRepository {
     Optional<PlanificadorRutaRequest> findById(String id);
     void eliminar(String id);
     List<PlanificadorRutaRequest> findAll();
+    void deleteAll();
 }
 

@@ -148,12 +148,13 @@ public class PlanificadorDeRutasDeEntrega {
         return ruta;
     }
 
-    public Entrega crearEntrega(Delivery delivery, List<Donacion> donaciones) {
+    public Entrega crearEntrega(Delivery delivery, List<Donacion> donaciones, String razonSocial) {
         Entrega entrega = new Entrega();
         entrega.setDireccionEntidad(delivery.address());
         entrega.setLatitud(delivery.latitude());
         entrega.setLongitud(delivery.longitude());
         entrega.setFueRecibidoPorLaEntidad(false);
+        entrega.setRazonSocialEntidadBeneficiaria(razonSocial);
         for (Donacion donacion : donaciones) {
             DonacionEnEntrega donacionEnEntrega = new DonacionEnEntrega(
                     donacion.getId(),
@@ -161,6 +162,7 @@ public class PlanificadorDeRutasDeEntrega {
                     donacion.getCantidad(),
                     donacion.getPesoKg(),
                     donacion.getDonanteId());
+
             entrega.agregarDonacion(donacionEnEntrega);
         }
         return entrega;

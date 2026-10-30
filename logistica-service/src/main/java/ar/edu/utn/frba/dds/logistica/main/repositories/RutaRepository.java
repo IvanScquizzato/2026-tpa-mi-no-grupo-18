@@ -9,4 +9,5 @@ public interface RutaRepository {
     Optional<Ruta> findById(Long id);
     List<Ruta> findAll();
     void eliminar(Long id);
+    void deleteAll();
 }

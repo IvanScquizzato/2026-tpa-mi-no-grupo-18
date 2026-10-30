@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
@@ -61,5 +62,9 @@ public class EntregaRepositoryImpl implements EntregaRepository {
                 .filter(e -> !e.getEstadosEntrega().isEmpty() &&
                         e.getEstadosEntrega().getLast().getTipoEstadoEntrega() == TipoDeEstadoEntrega.PENDIENTE)
                 .collect(Collectors.toList());
+    }
+    @Override
+    public void deleteAll() {
+        datastore.find(Entrega.class).delete();
     }
 }

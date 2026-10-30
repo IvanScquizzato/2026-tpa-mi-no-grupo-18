@@ -64,7 +64,7 @@ public class PersonaChoferController {
             // Fallback para chofer de flota asignado a unidad principal
             camion = logisticaApiService.buscarCamionPorId("ABC-123");
             if (camion == null) {
-                List<CamionResponse> todos = logisticaApiService.obtenerTodosLosCamiones();
+                List<CamionResponse> todos = logisticaApiService.obtenerTodosLosCamionesConDonaciones();
                 if (!todos.isEmpty()) {
                     camion = todos.get(0);
                 }

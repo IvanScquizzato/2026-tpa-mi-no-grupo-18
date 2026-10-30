@@ -75,6 +75,14 @@
             </div>
 
             <div class="accionesCamion">
+              <a th:if="${camion.rutaActiva != null}"
+                 th:href="'#modalRutaActiva-' + ${camion.id}"
+                 class="botonOpcion"
+                 style="text-decoration: none; margin-right: 10px;"
+                 th:aria-label="'Ver ruta activa de ' + ${camion.patente}">
+                <i class="fas fa-route" aria-hidden="true"></i> Ruta Activa
+              </a>
+
               <a th:href="'#modalEliminarCamion-' + ${camion.id}"
                  class="botonOpcionCancelar"
                  style="text-decoration: none;"
@@ -133,6 +141,70 @@
               </button>
             </div>
           </form>
+        </div>
+      </div>
+      <div th:if="${camion.rutaActiva != null}" class="capaModal" th:id="'modalRutaActiva-' + ${camion.id}" role="dialog" aria-modal="true">
+        <a href="#" class="fondoModal" aria-label="Cerrar modal de ruta activa" tabindex="-1"></a>
+        <div class="contenidoModal">
+          <header class="cabeceraModal">
+            <div class="titulosModal">
+              <h2 class="tituloModal">Ruta Activa - Entregas</h2>
+              <p class="subtituloModalInfo" th:text="'Camión: ' + ${camion.patente} + ' | Estado: ' + ${camion.rutaActiva.estadoActual}"></p>
+            </div>
+            <a href="#" class="botonCerrarModal" aria-label="Cerrar modal">
+              <i class="fas fa-xmark" aria-hidden="true"></i>
+            </a>
+          </header>
+
+          <div class="cuerpoModal">
+            <!-- Estado vacío de la ruta -->
+            <div th:if="${camion.rutaActiva.paradas == null or camion.rutaActiva.paradas.isEmpty()}">
+              <p><i class="fas fa-info-circle"></i> No hay paradas registradas en esta ruta.</p>
+            </div>
+
+            <!-- Listado de paradas -->
+            <div th:if="${camion.rutaActiva.paradas != null and !camion.rutaActiva.paradas.isEmpty()}">
+              <div th:each="parada : ${camion.rutaActiva.paradas}" style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+
+                <h3 style="font-size: 1.1rem; margin-bottom: 5px; color: var(--colorPrimario);">
+                  <i class="fas fa-map-marker-alt"></i>
+                  <span th:text="'Parada ' + ${parada.numeroDeParada} + ' - ' + (${parada.nombreEntidad != null ? parada.nombreEntidad : 'Entidad a designar'})"></span>
+                </h3>
+                <p style="font-size: 0.9rem; margin-bottom: 2px;">
+                  <i class="fas fa-location-dot" style="margin-right: 4px; color: var(--colorSecundario);"></i>
+                  <span th:text="${parada.entrega.direccionEntidad}">Dirección</span>
+                </p>
+                <p style="font-size: 0.9rem; color: var(--colorSecundario); margin-bottom: 10px;"
+                   th:text="'Estado de la entrega: ' + ${parada.entrega.estadoActual}"></p>
+                <!-- Estado vacío de las donaciones en la entrega -->
+                <div th:if="${parada.entrega.donaciones == null or parada.entrega.donaciones.isEmpty()}">
+                  <p style="font-size: 0.9rem; color: var(--colorError);">No hay donaciones asociadas a esta entrega.</p>
+                </div>
+
+                <!-- Listado de donaciones de la entrega -->
+                <ul th:if="${parada.entrega.donaciones != null and !parada.entrega.donaciones.isEmpty()}" style="list-style-type: none; padding-left: 0;">
+                  <li th:each="donacion : ${parada.entrega.donaciones}" style="background-color: var(--colorFondo); padding: 8px 12px; margin-bottom: 5px; border-radius: 4px; font-size: 0.95rem;">
+
+                    <i class="fas fa-box" aria-hidden="true"></i>
+                    <strong th:text="${donacion.descripcionGeneral}">Descripción</strong>
+
+                    <!-- Acá sumamos el ID, la cantidad, la unidad de medida y el nombre de la subcategoría -->
+                    — <span th:text="'Donacion #' + ${donacion.id} + ' | Cant: ' + ${donacion.cantidadDonada} + ' ' + ${donacion.subcategoria.unidadDeMedida} + ' (' + ${donacion.subcategoria.nombre} + ')'">
+                        ID: #1 | Cant: 10 kg (Subcategoría)
+                      </span>
+
+                    <span th:text="'(' + ${donacion.estado} + ')'" style="font-size: 0.85rem; color: var(--colorSecundario); margin-left: 5px;"></span>
+
+                  </li>
+                </ul>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="pieModal">
+            <a href="#" class="botonOpcion">Cerrar</a>
+          </div>
         </div>
       </div>
     </li>

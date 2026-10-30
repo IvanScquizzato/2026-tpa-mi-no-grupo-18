@@ -209,6 +209,7 @@ public class CamionServiceImpl implements CamionService {
                 .filter(r -> r != null && r.getId() != null)
                 .map(Ruta::getId)
                 .collect(Collectors.toList()) : List.of();
+        Ruta rutaActiva = camion.getRutaActiva().orElse(null);
 
         return new CamionResponse(
                 camion.getId() != null ? camion.getId().toHexString() : null,
@@ -222,7 +223,8 @@ public class CamionServiceImpl implements CamionService {
                 camion.getLatitud(),
                 camion.getLongitud(),
                 camion.getIdUsuario(),
-                rutasIds
+                rutasIds,
+                rutaActiva != null? rutaService.mapearRutaResponse(rutaActiva):null
         );
     }
 }

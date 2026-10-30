@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
@@ -36,5 +37,8 @@ public class DonacionRepositoryImpl implements DonacionRepository {
     public void eliminar(Long id) {
         datastore.find(Donacion.class).filter(Filters.eq("id", id)).delete();
     }
-
+    @Override
+    public void deleteAll() {
+        datastore.find(Donacion.class).delete();
+    }
 }

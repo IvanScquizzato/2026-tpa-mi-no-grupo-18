@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.PlanificadorRutasRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
@@ -45,5 +46,9 @@ public class PlanificadorRutasRepositoryImpl implements PlanificadorRutasReposit
     @Override
     public List<PlanificadorRutaRequest> findAll() {
         return datastore.find(PlanificadorRutaRequest.class).iterator().toList();
+    }
+    @Override
+    public void deleteAll() {
+        datastore.find(PlanificadorRutaRequest.class).delete();
     }
 }

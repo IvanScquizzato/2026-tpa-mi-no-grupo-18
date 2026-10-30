@@ -31,7 +31,11 @@ public class DonacionController {
   public List<DonacionResponse> obtenerTodasLasDonaciones() {
     return donacionService.obtenerTodas();
   }
-
+  @GetMapping("/{idDonacion}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_DONACIONES')")
+  public DonacionResponse obtenerDonacionPorId(@PathVariable Long idDonacion) {
+    return donacionService.obtenerDonacionPorId(idDonacion);
+  }
   @GetMapping("/casos-exito")
   public List<CasoExitoResponse> obtenerCasosExito() {
     return donacionService.obtenerCasosExito();

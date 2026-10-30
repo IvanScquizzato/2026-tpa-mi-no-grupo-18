@@ -299,7 +299,7 @@ public class PersonaAdministradoraController {
   @GetMapping("/camiones")
   @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES')")
   public String camiones(Model model) {
-    List<CamionResponse> camiones = logisticaApiService.obtenerTodosLosCamiones();
+    List<CamionResponse> camiones = logisticaApiService.obtenerTodosLosCamionesConDonaciones();
     model.addAttribute("camiones", camiones);
     model.addAttribute("totalCamiones", camiones.size());
     model.addAttribute("titulo", "Camiones");

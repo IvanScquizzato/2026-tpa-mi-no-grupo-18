@@ -97,4 +97,8 @@ public class CamionRepositoryImpl implements CamionRepository {
             eliminar(new ObjectId(id));
         }
     }
+    @Override
+    public void deleteAll() {
+        datastore.find(Camion.class).delete();
+    }
 }

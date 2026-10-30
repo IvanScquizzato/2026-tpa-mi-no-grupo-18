@@ -26,6 +26,7 @@ import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
+@Order(2)
 public class DataInitializer implements CommandLineRunner {
 
         private final CamionService camionService;

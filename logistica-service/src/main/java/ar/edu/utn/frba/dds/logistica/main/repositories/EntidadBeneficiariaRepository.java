@@ -9,4 +9,5 @@ public interface EntidadBeneficiariaRepository {
     Optional<EntidadBeneficiaria> findById(Long id);
     Optional<EntidadBeneficiaria> findByIdEntidadDonacionesService(Long idEntidadDonacionesService);
     void guardar(EntidadBeneficiaria entidad);
+    void deleteAll();
 }
