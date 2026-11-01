@@ -30,13 +30,22 @@ public class Representante {
   @Column(name = "nombre", nullable = false)
   private String nombre;
 
-  @OneToMany(cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="id_titularRepresentante", referencedColumnName="id_representante")
   private List<MedioDeContacto> contactos = new ArrayList<>();
 
   public Representante(String nombre, MedioDeContacto contacto) {
     this.nombre = nombre;
-    this.contactos.add(contacto);
+    if (contacto != null) {
+      this.contactos.add(contacto);
+    }
+  }
+
+  public Representante(String nombre, List<MedioDeContacto> contactos) {
+    this.nombre = nombre;
+    if (contactos != null) {
+      this.contactos.addAll(contactos);
+    }
   }
 
   public MedioDeContacto getContacto() {

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.donaciones.main.services;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 
@@ -24,7 +25,7 @@ public interface DonanteService {
   public void darDeAltaDonante(Long id);
   public void verificarInactividadDonantes();
   public MedioDeContacto buscarMedioDeContactoPorId(Long usuariosId);
+  public DonanteResponse agregarRepresentante(Long idDonante, RepresentanteDTO representanteDTO);
+  public DonanteResponse editarRepresentante(Long idDonante, Long idRepresentante, RepresentanteDTO representanteDTO);
+  public DonanteResponse eliminarRepresentante(Long idDonante, Long idRepresentante);
 }
-
-
-

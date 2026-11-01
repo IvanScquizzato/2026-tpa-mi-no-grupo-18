@@ -4,6 +4,7 @@ package ar.edu.utn.frba.dds.donaciones.main.controllers;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteUpdateRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
@@ -90,6 +91,31 @@ public class DonanteController {
     return null;
   }
 
+  @PostMapping("/{id}/representantes")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_DONANTES', 'REGISTRAR_DONANTE')")
+  public DonanteResponse agregarRepresentante(
+      @PathVariable Long id,
+      @RequestBody RepresentanteDTO representanteDTO) {
+    return this.donanteService.agregarRepresentante(id, representanteDTO);
+  }
+
+  @PutMapping("/{id}/representantes/{idRepresentante}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_DONANTES')")
+  public DonanteResponse editarRepresentante(
+      @PathVariable Long id,
+      @PathVariable Long idRepresentante,
+      @RequestBody RepresentanteDTO representanteDTO) {
+    return this.donanteService.editarRepresentante(id, idRepresentante, representanteDTO);
+  }
+
+  @DeleteMapping("/{id}/representantes/{idRepresentante}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_DONANTES', 'ELIMINAR_DONANTES')")
+  public DonanteResponse eliminarRepresentante(
+      @PathVariable Long id,
+      @PathVariable Long idRepresentante) {
+    return this.donanteService.eliminarRepresentante(id, idRepresentante);
+  }
+
   @PostMapping("/importar")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('REGISTRAR_DONANTE')")
   public List<DonanteResponse> importarDonantesCsv(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
@@ -97,5 +123,3 @@ public class DonanteController {
   }
 
 }
-
-

@@ -6,9 +6,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record MedioContactoDto(
     Long id,
-    @JsonAlias("tipoDeContacto")
+    @JsonAlias({"tipoDeContacto", "tipo"})
     TipoDeContactoDto tipoDeContactoDto,
-    @JsonAlias({"valorDelContacto", "ValorDelContacto"})
+    @JsonAlias({"valorDelContacto", "ValorDelContacto", "valor"})
     String valorDelContacto,
     Boolean esPreferido
 ) {

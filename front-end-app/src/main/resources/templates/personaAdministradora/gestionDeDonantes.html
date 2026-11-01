@@ -125,7 +125,7 @@
                   <i class="fas fa-pen" aria-hidden="true"></i>
                 </a>
                 <!-- El botón de gestionar representantes se muestra solo para personas jurídicas -->
-                <a href="#modalRepresentantes" class="botonAccionTabla botonDestacado" title="Gestionar representantes" 
+                <a th:href="'#modalRepresentantes-' + ${donante.id}" class="botonAccionTabla botonDestacado" title="Gestionar representantes" 
                    th:if="${donante.tipo != null and #strings.containsIgnoreCase(donante.tipo, 'jur')}">
                   <i class="fas fa-users" aria-hidden="true"></i>
                 </a>
@@ -138,7 +138,7 @@
               </div>
 
 <!-- Modales de Baja y Alta (Generados por fila) -->
-<div class="capaModal" th:id="'modalBajaDonante-' + ${donante.id}" role="dialog" aria-modal="true">
+<div class="capaModal" th:id="'modalBajaDonante-' + ${donante.id}" role="dialog" aria-modal="true" style="text-align: left; white-space: normal;">
   <a href="#" class="fondoModal" aria-label="Cancelar la baja del donante" tabindex="-1"></a>
   <div class="contenidoModal contenidoModalAngosto">
     <header class="cabeceraModal">
@@ -184,7 +184,7 @@
   </div>
 </div>
 
-<div class="capaModal" th:id="'modalAltaDonante-' + ${donante.id}" role="dialog" aria-modal="true">
+<div class="capaModal" th:id="'modalAltaDonante-' + ${donante.id}" role="dialog" aria-modal="true" style="text-align: left; white-space: normal;">
   <a href="#" class="fondoModal" aria-label="Cancelar el alta del donante" tabindex="-1"></a>
   <div class="contenidoModal contenidoModalAngosto">
     <header class="cabeceraModal">
@@ -214,6 +214,168 @@
     </form>
   </div>
 </div>
+
+<!-- ======================================================================
+     MODALES DE REPRESENTANTES (Por cada Persona Jurídica)
+     ====================================================================== -->
+<th:block th:if="${donante.tipo != null and #strings.containsIgnoreCase(donante.tipo, 'jur')}">
+  <!-- MODAL 3: LISTADO DE REPRESENTANTES -->
+  <div class="capaModal" th:id="'modalRepresentantes-' + ${donante.id}" role="dialog" aria-modal="true" style="text-align: left; white-space: normal;">
+    <a href="#" class="fondoModal" aria-label="Cerrar panel de representantes" tabindex="-1"></a>
+
+    <div class="contenidoModal">
+      <header class="cabeceraModal">
+        <div class="titulosModal">
+          <h2 class="tituloModal">Representantes</h2>
+          <p class="subtituloModalInfo" th:text="${donante.nombre} + ' (ID ' + ${donante.id} + ')'">Persona Jurídica</p>
+        </div>
+        <a href="#" class="botonCerrarModal" aria-label="Cerrar panel de representantes">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </a>
+      </header>
+
+      <div class="cuerpoModal">
+        <div class="accionesModalSuperior">
+          <span class="contadorRepresentantes"
+                th:text="${donante.representantes != null ? donante.representantes.size() : 0} + (${donante.representantes != null and donante.representantes.size() == 1} ? ' representante vinculado' : ' representantes vinculados')">0 representantes vinculados</span>
+          <a th:href="@{/personaAdministradora/registrarRepresentante(idDonante=${donante.id})}" class="botonOpcion">
+            <i class="fas fa-user-plus" aria-hidden="true"></i> Añadir representante
+          </a>
+        </div>
+
+        <div class="sinRepresentantes" th:if="${donante.representantes == null or donante.representantes.isEmpty()}">
+          <i class="fas fa-users-slash" aria-hidden="true"></i>
+          <p>Esta persona jurídica aún no tiene representantes registrados.</p>
+        </div>
+
+        <ul class="listaRepresentantes" th:if="${donante.representantes != null and !donante.representantes.isEmpty()}">
+          <li class="itemRepresentante" th:each="rep : ${donante.representantes}">
+            <span class="avatarRepresentante" aria-hidden="true" th:text="${rep.iniciales}">RP</span>
+            <div class="datosRepresentante">
+              <span class="nombreRepresentante" th:text="${rep.nombre}">Nombre Representante</span>
+              <span class="contactoRepresentante" th:text="${rep.resumenContactos}">correo · teléfono</span>
+            </div>
+            <div class="accionesItemRepresentante">
+              <a th:href="'#modalEditarRepresentante-' + ${donante.id} + '-' + ${rep.id}" class="botonAccionTabla" th:aria-label="'Editar datos de ' + ${rep.nombre}" title="Editar">
+                <i class="fas fa-pen" aria-hidden="true"></i>
+              </a>
+              <a th:href="'#modalQuitarRepresentante-' + ${donante.id} + '-' + ${rep.id}" class="botonAccionTabla botonPeligro" th:aria-label="'Quitar a ' + ${rep.nombre} + ' como representante'" title="Quitar">
+                <i class="fas fa-user-minus" aria-hidden="true"></i>
+              </a>
+            </div>
+          </li>
+        </ul>
+
+        <p class="notaModal">
+          <i class="fas fa-circle-info" aria-hidden="true"></i>
+          <span>Los representantes son el contacto operativo de la entidad. Quitar uno realiza la baja física del representante en esta persona jurídica.</span>
+        </p>
+      </div>
+
+      <div class="pieModal">
+        <a href="#" class="botonPrimario">Hecho</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALES 4 y 5: EDITAR Y QUITAR CADA REPRESENTANTE -->
+  <th:block th:if="${donante.representantes != null}" th:each="rep : ${donante.representantes}">
+    <!-- MODAL 4: EDITAR REPRESENTANTE -->
+    <div class="capaModal" th:id="'modalEditarRepresentante-' + ${donante.id} + '-' + ${rep.id}" role="dialog" aria-modal="true" style="text-align: left; white-space: normal;">
+      <a th:href="'#modalRepresentantes-' + ${donante.id}" class="fondoModal" aria-label="Volver al panel de representantes" tabindex="-1"></a>
+
+      <div class="contenidoModal">
+        <header class="cabeceraModal">
+          <div class="titulosModal">
+            <h2 class="tituloModal">Editar representante</h2>
+            <p class="subtituloModalInfo" th:text="${rep.nombre} + ' · ' + ${donante.nombre}">Representante · Entidad</p>
+          </div>
+          <a th:href="'#modalRepresentantes-' + ${donante.id}" class="botonCerrarModal" aria-label="Volver al panel de representantes">
+            <i class="fas fa-xmark" aria-hidden="true"></i>
+          </a>
+        </header>
+
+        <form class="formularioModal" th:action="@{/personaAdministradora/donantes/{idDonante}/representantes/{idRep}/editar(idDonante=${donante.id}, idRep=${rep.id})}" method="post">
+          <div class="cuerpoModal">
+            <div class="gridDosColumnas">
+              <div class="grupoCampo">
+                <label class="etiquetaCampo" th:for="'nombreRepEditar-' + ${rep.id}">Nombre *</label>
+                <input type="text" th:id="'nombreRepEditar-' + ${rep.id}" name="nombreRepresentante" class="campoTexto" th:value="${rep.nombrePila}" required>
+              </div>
+
+              <div class="grupoCampo">
+                <label class="etiquetaCampo" th:for="'apellidoRepEditar-' + ${rep.id}">Apellido *</label>
+                <input type="text" th:id="'apellidoRepEditar-' + ${rep.id}" name="apellidoRepresentante" class="campoTexto" th:value="${rep.apellido}">
+              </div>
+            </div>
+
+            <div class="grupoCampo">
+              <label class="etiquetaCampo" th:for="'correoRepEditar-' + ${rep.id}">Correo de contacto *</label>
+              <div class="cajaCampoIcono">
+                <i class="fas fa-envelope iconoCampo" aria-hidden="true"></i>
+                <input type="email" th:id="'correoRepEditar-' + ${rep.id}" name="correoRepresentante" class="campoTexto campoConIcono" th:value="${rep.email}" placeholder="correo@empresa.com" required>
+              </div>
+            </div>
+
+            <div class="grupoCampo">
+              <label class="etiquetaCampo" th:for="'telefonoRepEditar-' + ${rep.id}">Teléfono de contacto *</label>
+              <div class="cajaCampoIcono">
+                <i class="fas fa-phone iconoCampo" aria-hidden="true"></i>
+                <input type="tel" th:id="'telefonoRepEditar-' + ${rep.id}" name="telefonoRepresentante" class="campoTexto campoConIcono" th:value="${rep.telefono}" placeholder="Ej: 11 4567-8901" required>
+              </div>
+            </div>
+
+            <p class="notaModal">
+              <i class="fas fa-shield-halved" aria-hidden="true"></i>
+              <span>Son los datos de contacto que la entidad publica para coordinar retiros. No modifican la cuenta personal del representante.</span>
+            </p>
+          </div>
+
+          <div class="pieModal">
+            <a th:href="'#modalRepresentantes-' + ${donante.id}" class="botonOpcion">Cancelar</a>
+            <button type="submit" class="botonPrimario">
+              <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 5: QUITAR REPRESENTANTE -->
+    <div class="capaModal" th:id="'modalQuitarRepresentante-' + ${donante.id} + '-' + ${rep.id}" role="dialog" aria-modal="true" style="text-align: left; white-space: normal;">
+      <a th:href="'#modalRepresentantes-' + ${donante.id}" class="fondoModal" aria-label="Volver al panel de representantes" tabindex="-1"></a>
+
+      <div class="contenidoModal contenidoModalAngosto">
+        <header class="cabeceraModal">
+          <div class="titulosModal">
+            <h2 class="tituloModal">Quitar representante</h2>
+            <p class="subtituloModalInfo" th:text="${donante.nombre}">Persona Jurídica</p>
+          </div>
+          <a th:href="'#modalRepresentantes-' + ${donante.id}" class="botonCerrarModal" aria-label="Volver al panel de representantes">
+            <i class="fas fa-xmark" aria-hidden="true"></i>
+          </a>
+        </header>
+
+        <form class="formularioModal" th:action="@{/personaAdministradora/donantes/{idDonante}/representantes/{idRep}/eliminar(idDonante=${donante.id}, idRep=${rep.id})}" method="post">
+          <div class="cuerpoModal cuerpoConfirmacion">
+            <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-minus"></i></span>
+            <p class="textoConfirmacion">¿Quitás a <strong th:text="${rep.nombre}">Representante</strong> como representante?</p>
+            <p class="detalleConfirmacion">
+              Se eliminará de forma permanente como representante de esta persona jurídica junto con sus medios de contacto asociados.
+            </p>
+          </div>
+
+          <div class="pieModal">
+            <a th:href="'#modalRepresentantes-' + ${donante.id}" class="botonOpcion">Cancelar</a>
+            <button type="submit" class="botonOpcionCancelar">
+              <i class="fas fa-user-minus" aria-hidden="true"></i> Quitar representante
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </th:block>
+</th:block>
             </td>
           </tr>
         </tbody>
@@ -393,183 +555,9 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 3: REPRESENTANTES (solo para personas jurídicas)
-       ====================================================================== -->
-  <div class="capaModal" id="modalRepresentantes" role="dialog" aria-modal="true" aria-labelledby="tituloModalRepresentantes">
-    <a href="#" class="fondoModal" aria-label="Cerrar panel de representantes" tabindex="-1"></a>
-
-    <div class="contenidoModal">
-      <header class="cabeceraModal">
-        <div class="titulosModal">
-          <h2 class="tituloModal" id="tituloModalRepresentantes">Representantes</h2>
-          <p class="subtituloModalInfo">Supermercado La Familia (CUIT 30-71054321-9)</p>
-        </div>
-        <a href="#" class="botonCerrarModal" aria-label="Cerrar panel de representantes">
-          <i class="fas fa-xmark" aria-hidden="true"></i>
-        </a>
-      </header>
-
-      <div class="cuerpoModal">
-        <div class="accionesModalSuperior">
-          <span class="contadorRepresentantes">2 representantes vinculados</span>
-          <!-- El alta usa la vista dedicada -->
-          <a th:href="@{/personaAdministradora/registrarRepresentante}" class="botonOpcion">
-            <i class="fas fa-user-plus" aria-hidden="true"></i> Añadir representante
-          </a>
-        </div>
-
-        <ul class="listaRepresentantes">
-          <li class="itemRepresentante">
-            <span class="avatarRepresentante" aria-hidden="true">LM</span>
-            <div class="datosRepresentante">
-              <span class="nombreRepresentante">Laura Martínez</span>
-              <span class="contactoRepresentante">laura@lafamilia.com · 11 4567-8901</span>
-            </div>
-            <div class="accionesItemRepresentante">
-              <a href="#modalEditarRepresentante" class="botonAccionTabla" aria-label="Editar datos de Laura Martínez" title="Editar">
-                <i class="fas fa-pen" aria-hidden="true"></i>
-              </a>
-              <a href="#modalQuitarRepresentante" class="botonAccionTabla botonPeligro" aria-label="Quitar a Laura Martínez como representante" title="Quitar">
-                <i class="fas fa-user-minus" aria-hidden="true"></i>
-              </a>
-            </div>
-          </li>
-
-          <li class="itemRepresentante">
-            <span class="avatarRepresentante" aria-hidden="true">RS</span>
-            <div class="datosRepresentante">
-              <span class="nombreRepresentante">Roberto Sánchez</span>
-              <span class="contactoRepresentante">roberto@lafamilia.com · 11 9876-5432</span>
-            </div>
-            <div class="accionesItemRepresentante">
-              <a href="#modalEditarRepresentante" class="botonAccionTabla" aria-label="Editar datos de Roberto Sánchez" title="Editar">
-                <i class="fas fa-pen" aria-hidden="true"></i>
-              </a>
-              <a href="#modalQuitarRepresentante" class="botonAccionTabla botonPeligro" aria-label="Quitar a Roberto Sánchez como representante" title="Quitar">
-                <i class="fas fa-user-minus" aria-hidden="true"></i>
-              </a>
-            </div>
-          </li>
-        </ul>
-
-        <p class="notaModal">
-          <i class="fas fa-circle-info" aria-hidden="true"></i>
-          <span>Los representantes son el contacto operativo de la entidad. Quitar uno no elimina su cuenta personal ni las donaciones que gestionó.</span>
-        </p>
-      </div>
-
-      <div class="pieModal">
-        <a href="#" class="botonPrimario">Hecho</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================
-       MODAL 4: EDITAR REPRESENTANTE
-       ====================================================================== -->
-  <div class="capaModal" id="modalEditarRepresentante" role="dialog" aria-modal="true" aria-labelledby="tituloModalEditarRepresentante">
-    <a href="#modalRepresentantes" class="fondoModal" aria-label="Volver al panel de representantes" tabindex="-1"></a>
-
-    <div class="contenidoModal">
-      <header class="cabeceraModal">
-        <div class="titulosModal">
-          <h2 class="tituloModal" id="tituloModalEditarRepresentante">Editar representante</h2>
-          <p class="subtituloModalInfo">Laura Martínez · Supermercado La Familia</p>
-        </div>
-        <a href="#modalRepresentantes" class="botonCerrarModal" aria-label="Volver al panel de representantes">
-          <i class="fas fa-xmark" aria-hidden="true"></i>
-        </a>
-      </header>
-
-      <form class="formularioModal" id="formularioEditarRepresentante">
-        <div class="cuerpoModal">
-          <div class="gridDosColumnas">
-            <div class="grupoCampo">
-              <label class="etiquetaCampo" for="nombreRepresentanteEditar">Nombre *</label>
-              <input type="text" id="nombreRepresentanteEditar" name="nombreRepresentante" class="campoTexto" value="Laura" required>
-            </div>
-
-            <div class="grupoCampo">
-              <label class="etiquetaCampo" for="apellidoRepresentanteEditar">Apellido *</label>
-              <input type="text" id="apellidoRepresentanteEditar" name="apellidoRepresentante" class="campoTexto" value="Martínez" required>
-            </div>
-          </div>
-
-          <div class="grupoCampo">
-            <label class="etiquetaCampo" for="correoRepresentanteEditar">Correo de contacto *</label>
-            <div class="cajaCampoIcono">
-              <i class="fas fa-envelope iconoCampo" aria-hidden="true"></i>
-              <input type="email" id="correoRepresentanteEditar" name="correoRepresentante" class="campoTexto campoConIcono" value="laura@lafamilia.com" required>
-            </div>
-          </div>
-
-          <div class="grupoCampo">
-            <label class="etiquetaCampo" for="telefonoRepresentanteEditar">Teléfono de contacto *</label>
-            <div class="cajaCampoIcono">
-              <i class="fas fa-phone iconoCampo" aria-hidden="true"></i>
-              <input type="tel" id="telefonoRepresentanteEditar" name="telefonoRepresentante" class="campoTexto campoConIcono" value="11 4567-8901" required>
-            </div>
-          </div>
-
-          <p class="notaModal">
-            <i class="fas fa-shield-halved" aria-hidden="true"></i>
-            <span>Son los datos de contacto que la entidad publica para coordinar retiros. No modifican la cuenta personal del representante.</span>
-          </p>
-        </div>
-
-        <div class="pieModal">
-          <a href="#modalRepresentantes" class="botonOpcion">Cancelar</a>
-          <button type="submit" class="botonPrimario">
-            <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar cambios
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================
-       MODAL 5: QUITAR REPRESENTANTE
-       ====================================================================== -->
-  <div class="capaModal" id="modalQuitarRepresentante" role="dialog" aria-modal="true" aria-labelledby="tituloModalQuitarRepresentante">
-    <a href="#modalRepresentantes" class="fondoModal" aria-label="Volver al panel de representantes" tabindex="-1"></a>
-
-    <div class="contenidoModal contenidoModalAngosto">
-      <header class="cabeceraModal">
-        <div class="titulosModal">
-          <h2 class="tituloModal" id="tituloModalQuitarRepresentante">Quitar representante</h2>
-          <p class="subtituloModalInfo">Supermercado La Familia</p>
-        </div>
-        <a href="#modalRepresentantes" class="botonCerrarModal" aria-label="Volver al panel de representantes">
-          <i class="fas fa-xmark" aria-hidden="true"></i>
-        </a>
-      </header>
-
-      <div class="cuerpoModal cuerpoConfirmacion">
-        <span class="iconoConfirmacion" aria-hidden="true"><i class="fas fa-user-minus"></i></span>
-        <p class="textoConfirmacion">¿Quitás a <strong>Laura Martínez</strong> como representante?</p>
-        <p class="detalleConfirmacion">
-          Deja de figurar como contacto de la entidad y pierde los permisos para gestionar sus donaciones.
-          Su cuenta personal y el historial de la entidad no se modifican.
-        </p>
-      </div>
-
-      <div class="pieModal">
-        <a href="#modalRepresentantes" class="botonOpcion">Cancelar</a>
-        <button type="button" class="botonOpcionCancelar">
-          <i class="fas fa-user-minus" aria-hidden="true"></i> Quitar representante
-        </button>
-      </div>
-    </div>
-  </div>
-
-
 </main>
 <th:block th:fragment="estilosExtra">
     <link rel="stylesheet" href="/css/personaAdministradora/global.css">
     <link rel="stylesheet" href="/css/personaAdministradora/gestionDeDonantes.css">
 </th:block>
 </html>
-
-
-

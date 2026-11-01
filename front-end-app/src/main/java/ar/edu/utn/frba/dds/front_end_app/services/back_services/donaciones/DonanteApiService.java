@@ -8,13 +8,12 @@ import ar.edu.utn.frba.dds.front_end_app.dto.donante.RegistroDonanteAdminForm;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.util.ArrayList;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
-import java.time.Duration;
 import java.util.List;
 
 @Service
@@ -52,6 +51,15 @@ public class DonanteApiService {
             log.error("Error al obtener donantes de {}: {}", donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
+    }
+
+    public DonanteDto obtenerPorId(Long id) {
+        if (id == null) {
+            return null;
+        }
+        String url = donacionesServiceUrl + "/donantes/" + id;
+        log.info("Obteniendo donante por id en: {}", url);
+        return webApiCaller.get(url, DonanteDto.class);
     }
 
     public DonanteDto crearDonante(Object request) {
@@ -138,6 +146,42 @@ public class DonanteApiService {
         String url = donacionesServiceUrl + "/donantes/" + id + "/alta";
         log.info("Dando de alta donante en donaciones-service: {}", url);
         webApiCaller.patch(url, Void.class);
+    }
+
+    public DonanteDto agregarRepresentante(Long idDonante, String nombre, String apellido, String email, String telefono) {
+        String url = donacionesServiceUrl + "/donantes/" + idDonante + "/representantes";
+        Map<String, Object> body = construirPayloadRepresentante(nombre, apellido, email, telefono);
+        log.info("Agregando representante a donante {} en: {}", idDonante, url);
+        return webApiCaller.post(url, body, DonanteDto.class);
+    }
+
+    public DonanteDto editarRepresentante(Long idDonante, Long idRepresentante, String nombre, String apellido, String email, String telefono) {
+        String url = donacionesServiceUrl + "/donantes/" + idDonante + "/representantes/" + idRepresentante;
+        Map<String, Object> body = construirPayloadRepresentante(nombre, apellido, email, telefono);
+        log.info("Editando representante {} de donante {} en: {}", idRepresentante, idDonante, url);
+        return webApiCaller.put(url, body, DonanteDto.class);
+    }
+
+    public DonanteDto eliminarRepresentante(Long idDonante, Long idRepresentante) {
+        String url = donacionesServiceUrl + "/donantes/" + idDonante + "/representantes/" + idRepresentante;
+        log.info("Eliminando representante {} de donante {} en: {}", idRepresentante, idDonante, url);
+        webApiCaller.delete(url);
+        return null;
+    }
+
+    private Map<String, Object> construirPayloadRepresentante(String nombre, String apellido, String email, String telefono) {
+        String nombreCompleto = ((nombre != null ? nombre.trim() : "") + " " + (apellido != null ? apellido.trim() : "")).trim();
+        List<MedioDeContactoCreateDto> contactos = new ArrayList<>();
+        if (email != null && !email.isBlank()) {
+            contactos.add(new MedioDeContactoCreateDto("EMAIL", email.trim(), true));
+        }
+        if (telefono != null && !telefono.isBlank()) {
+            contactos.add(new MedioDeContactoCreateDto("TELEFONO", telefono.trim(), contactos.isEmpty()));
+        }
+        return Map.of(
+            "nombre", nombreCompleto,
+            "contactos", contactos
+        );
     }
 
     public List<DonanteDto> importarDonantesCsv(org.springframework.web.multipart.MultipartFile file) {
