@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import dev.morphia.Datastore;
@@ -43,5 +44,9 @@ public class RutaRepositoryImpl implements RutaRepository {
     @Override
     public void eliminar(Long id) {
         datastore.find(Ruta.class).filter(Filters.eq("id", id)).delete();
+    }
+    @Override
+    public void deleteAll() {
+        datastore.find(Ruta.class).delete();
     }
 }

@@ -49,4 +49,7 @@ public class Ruta {
     public TipoDeEstadoRuta getUltimoEstado(){
         return estadosDeLaRuta.stream().sorted(Comparator.comparing(EstadoDeLaRuta::getFecha)).toList().get(estadosDeLaRuta.size() -1).getTipoDeEstadoRuta();
     }
+    public Boolean esActiva(){
+        return getUltimoEstado().toString().equals(TipoDeEstadoRuta.RUTA_ASIGNADA.toString()) || getUltimoEstado().toString().equals(TipoDeEstadoRuta.VIAJE_COMENZADO.toString());
+    }
 }

@@ -91,7 +91,6 @@ public class DonacionServiceImpl implements DonacionService {
         EstadoDeUnaDonacion ultimoEstado = donacion.getEstadosDeDonaciones().getLast();
         TipoDeEstado estadoResponse = ultimoEstado.getTipo();
         LocalDate fechaUltimaActualizacion = ultimoEstado.getFecha();
-
         return new DonacionResponse(
                 donacion.getId(),
                 bienesResponse,
@@ -102,7 +101,8 @@ public class DonacionServiceImpl implements DonacionService {
                 mapearSubcategoria(donacion.getSubcategoria()),
                 donacion.getNecesidad() != null ? donacion.getNecesidad().getId() : null,
                 donacion.getPeriodo() != null ? donacion.getPeriodo().getId() : null,
-                donacion.getFotoEntrega()
+                donacion.getFotoEntrega(),
+                donacion.getNecesidad() != null? donacion.getNecesidad().getEntidadBeneficiaria().getRazonSocial(): null
         );
     }
 
@@ -559,5 +559,10 @@ public class DonacionServiceImpl implements DonacionService {
                     );
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public DonacionResponse obtenerDonacionPorId(Long idDonacion) {
+        return mapearDonacionResponse(this.donacionRepository.findById(idDonacion).orElseThrow(()->new ResourceNotFoundException("No se encontró la donación")));
     }
 }

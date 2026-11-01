@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
@@ -38,5 +39,10 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     @Override
     public void guardar(EntidadBeneficiaria entidad) {
         datastore.save(entidad);
+    }
+
+    @Override
+    public void deleteAll() {
+        datastore.find(EntidadBeneficiaria.class).delete();
     }
 }

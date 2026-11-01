@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.logistica.EntregaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ParadaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.PesajeDonacionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.RutaResponse;
+import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,23 +24,36 @@ public class LogisticaApiService {
 
     private static final Logger log = LoggerFactory.getLogger(LogisticaApiService.class);
     private final String logisticaServiceUrl;
+    private final DonacionService donacionService;
     private final WebApiCallerService webApiCallerService;
 
     public LogisticaApiService(
-            @Value("${logistica.service.url:http://localhost:8083/logistica-service}") String logisticaServiceUrl,
-            WebApiCallerService webApiCallerService) {
+        @Value("${logistica.service.url:http://localhost:8083/logistica-service}") String logisticaServiceUrl, DonacionService donacionService,
+        WebApiCallerService webApiCallerService) {
         this.logisticaServiceUrl = logisticaServiceUrl;
-        this.webApiCallerService = webApiCallerService;
+      this.donacionService = donacionService;
+      this.webApiCallerService = webApiCallerService;
     }
 
-    public List<CamionResponse> obtenerTodosLosCamiones() {
+    public List<CamionResponse> obtenerTodosLosCamionesConDonaciones() {
         try {
             String url = logisticaServiceUrl + "/camiones";
             log.info("Llamando a logistica-service usando WebApiCallerService: {}", url);
 
             List<CamionResponse> response = webApiCallerService.getList(url, CamionResponse.class);
-
-            return response != null ? response : List.of();
+            if(response != null) {
+                response.forEach(c -> {
+                    if (c.getRutaActiva() != null) {
+                        c.getRutaActiva().getParadas().forEach(p -> {
+                            p.getEntrega()
+                                .setDonaciones(p.getEntrega().getDonacionesIds().stream()
+                                    .map(donacionService::obtenerDonacion).toList());
+                        });
+                    }
+                });
+                return response;
+            }
+            return List.of();
         } catch (Exception e) {
             log.error("Error al obtener camiones de {}: {}", logisticaServiceUrl, e.getMessage());
             return List.of();

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.dtos.entrega;
 
+import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.DonacionResponse;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

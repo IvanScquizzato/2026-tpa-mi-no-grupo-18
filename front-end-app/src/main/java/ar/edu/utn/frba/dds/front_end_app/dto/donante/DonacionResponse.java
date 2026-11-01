@@ -14,6 +14,7 @@ public record DonacionResponse(
     LocalDate ultimaActualizacion,
     SubcategoriaResponse subcategoria,
     Long NecesidadAsignadaId,
-    Long PeriodoAsignadoId
+    Long PeriodoAsignadoId,
+    String nombreEntidad
 ) {
 }

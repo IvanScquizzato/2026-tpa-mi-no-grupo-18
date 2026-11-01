@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.CambiarEstadoRequest;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
@@ -17,6 +18,7 @@ import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,6 +49,17 @@ public class DonacionApiService {
         } catch (Exception e) {
             log.error("Error al obtener todas las donaciones: {}", e.getMessage());
             return List.of();
+        }
+    }
+    public DonacionResponse obtenerDonacion(Long idDonacion){
+        try {
+            String url = donacionesServiceUrl + "/donaciones/" + idDonacion;
+            log.info("Llamando a donaciones-service en: {}", url);
+
+            return webApiCaller.get(url, DonacionResponse.class);
+        } catch (Exception e) {
+            log.error("Error al obtener donaciones de necesidad de {}: {}", donacionesServiceUrl, e.getMessage());
+            return null;
         }
     }
 

@@ -10,4 +10,5 @@ public interface EntregaRepository {
     Optional<Entrega> findByCodigo(String codigo);
     Long guardar(Entrega entrega);
     List<Entrega> findPendientes();
+    void deleteAll();
 }

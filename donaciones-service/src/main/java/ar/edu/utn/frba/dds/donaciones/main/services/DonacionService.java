@@ -33,4 +33,5 @@ public interface DonacionService {
   public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial);
   public DonacionResponse mapearDonacionResponse(Donacion donacion);
   public List<CasoExitoResponse> obtenerCasosExito();
+  DonacionResponse obtenerDonacionPorId(Long idDonacion);
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.dtos.camion;
 
+import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.RutaResponse;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,4 +25,5 @@ public class CamionResponse {
     private Double longitud;
     private Long idUsuario;
     private List<Long> rutasIds;
+    private RutaResponse rutaActiva;
 }

@@ -14,4 +14,5 @@ public interface CamionRepository {
     String guardar(Camion camion);
     void eliminar(ObjectId id);
     void eliminar(String id);
+    void deleteAll();
 }

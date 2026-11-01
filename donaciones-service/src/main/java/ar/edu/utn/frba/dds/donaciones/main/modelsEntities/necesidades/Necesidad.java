@@ -74,7 +74,7 @@ public class Necesidad {
     @Column( name = "inicio_recurrencia" )
     private LocalDate inicioRecurrencia;
 
-    @ManyToOne( fetch = FetchType.LAZY)
+    @ManyToOne( fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn( name = "entidad_beneficiaria_id")
     private EntidadBeneficiaria entidadBeneficiaria;
 
@@ -96,7 +96,7 @@ public class Necesidad {
         return entidadBeneficiaria.ultimasDonacionesDelTrimestre();
     }
     private void aumentarCantidad(Double cantidad){
-        this.tipoDeNecesidad.aumentarCantidad(this, cantidad, this.historialPeriodos);
+        this.getTipoDeNecesidad().aumentarCantidad(this, cantidad, this.historialPeriodos);
     }
 
     public Double getCantidadDonada(){
@@ -114,8 +114,8 @@ public class Necesidad {
         return Optional.of(periodo);
     }
     public void agregarDonacion(Donacion donacion){
-        donacionesAsignadas.add(donacion);
-        this.entidadBeneficiaria.agregarDonacion(donacion);
+        getDonacionesAsignadas().add(donacion);
+        this.getEntidadBeneficiaria().agregarDonacion(donacion);
         this.aumentarCantidad(donacion.getCantidad());
     }
     public void desasignar(Donacion donacion){

@@ -140,9 +140,6 @@ public class Donacion {
         this.necesidad = necesidad;
         this.periodo = necesidad.getUltimoPeriodo().orElse(null);
         necesidad.agregarDonacion(this);
-        if (necesidad.getEntidadBeneficiaria() != null) {
-            necesidad.getEntidadBeneficiaria().agregarDonacion(this);
-        }
     }
     public void desasignar(){
         if (this.necesidad != null){

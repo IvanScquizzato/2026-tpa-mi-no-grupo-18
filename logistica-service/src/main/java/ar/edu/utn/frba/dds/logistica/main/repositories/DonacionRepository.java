@@ -12,4 +12,6 @@ public interface DonacionRepository {
     void guardar(Donacion donacion);
 
     void eliminar(Long id);
+    void deleteAll();
+
 }

@@ -7,5 +7,6 @@ public record ParadaResponse(
     Long id,
     Integer numeroDeParada,
     LocalDateTime fechaEntrega,
+    String nombreEntidad,
     EntregaResponse entrega
 ) {}

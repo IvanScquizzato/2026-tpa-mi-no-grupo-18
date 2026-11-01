@@ -5,14 +5,59 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="35a2b858-c34d-4719-954c-efe2449aec4a" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/logistica/EntidadBeneficiariaCamionResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/config/ResetDatabase.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../common-lib/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../common-lib/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../donaciones-service/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/dtos/incentivos/CrearDonanteRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/dtos/incentivos/CrearDonanteRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/infrastructure/impl/IncentivosRestAdapter.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/infrastructure/impl/IncentivosRestAdapter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/DonacionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/controllers/DonacionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/dtos/donacion/DonacionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/dtos/donacion/DonacionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/modelsEntities/donaciones/Donacion.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/modelsEntities/donaciones/Donacion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/modelsEntities/entidadesBeneficiarias/EntidadBeneficiaria.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/modelsEntities/entidadesBeneficiarias/EntidadBeneficiaria.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/modelsEntities/necesidades/Necesidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/modelsEntities/necesidades/Necesidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/DonacionService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/DonacionService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/DonacionServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/DonacionServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/EntidadBeneficiariaImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/../donaciones-service/src/main/java/ar/edu/utn/frba/dds/donaciones/main/services/impl/EntidadBeneficiariaImpl.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../front-end-app/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../incentivos-service/src/main/java/ar/edu/utn/frba/dds/incentivos/main/dtos/CrearDonanteRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/../incentivos-service/src/main/java/ar/edu/utn/frba/dds/incentivos/main/dtos/CrearDonanteRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../incentivos-service/src/test/java/ar/edu/utn/frba/dds/incentivos/DonanteServiceImplTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/../incentivos-service/src/test/java/ar/edu/utn/frba/dds/incentivos/DonanteServiceImplTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/controllers/PersonaAdministradoraController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/controllers/PersonaAdministradoraController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/controllers/PersonaChoferController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/controllers/PersonaChoferController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/donante/DonacionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/donante/DonacionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/donante/DonacionResponseEntidad.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/donante/DonacionResponseEntidad.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/logistica/CamionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/logistica/CamionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/logistica/EntregaResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/logistica/EntregaResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/logistica/ParadaResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/dto/logistica/ParadaResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/DonacionService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/DonacionService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/back_services/donaciones/DonacionApiService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/back_services/donaciones/DonacionApiService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/back_services/logistica/LogisticaApiService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/java/ar/edu/utn/frba/dds/front_end_app/services/back_services/logistica/LogisticaApiService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/resources/templates/personaAdministradora/asignacionDeDonaciones.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/resources/templates/personaAdministradora/asignacionDeDonaciones.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../front-end-app/src/main/resources/templates/personaAdministradora/camiones.html" beforeDir="false" afterPath="$PROJECT_DIR$/../front-end-app/src/main/resources/templates/personaAdministradora/camiones.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/config/DataInitializer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/config/DataInitializer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/dtos/camion/CamionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/dtos/camion/CamionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/dtos/entrega/EntregaResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/dtos/entrega/EntregaResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/dtos/transporte/ParadaResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/dtos/transporte/ParadaResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/modelsEntities/transporte/Camion.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/modelsEntities/transporte/Camion.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/modelsEntities/transporte/PlanificadorDeRutasDeEntrega.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/modelsEntities/transporte/PlanificadorDeRutasDeEntrega.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/modelsEntities/transporte/Ruta.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/modelsEntities/transporte/Ruta.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/CamionRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/CamionRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/DonacionRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/DonacionRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/EntidadBeneficiariaRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/EntidadBeneficiariaRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/EntregaRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/EntregaRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/PlanificadorRutasRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/PlanificadorRutasRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/RutaRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/RutaRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/CamionRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/CamionRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/DonacionRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/DonacionRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/EntidadRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/EntidadRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/EntregaRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/EntregaRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/PlanificadorRutasRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/PlanificadorRutasRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/RutaRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/repositories/impl/RutaRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/CamionService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/CamionService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/RutaService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/RutaService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/impl/CamionServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/impl/CamionServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/impl/PlanificadorDeRutasServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/impl/PlanificadorDeRutasServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/impl/RutaServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/impl/RutaServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../notificacion-service/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../notificacion-service/src/main/resources/application.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -22,9 +67,9 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Class" />
         <option value="Exception" />
         <option value="Record" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -45,9 +90,10 @@
     "JUnit.All in logistica-service.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "Spring Boot.LogisticaApplication.executor": "Run",
+    "Spring Boot.LogisticaApplication.executor": "Debug",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "ENTREGA__6",
     "kotlin-language-version-configured": "true",
@@ -129,5 +175,21 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ar/edu/utn/frba/dds/logistica/main/services/impl/RutaServiceImpl.java</url>
+          <line>151</line>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+    <watches-manager>
+      <configuration name="SpringBootApplicationConfigurationType">
+        <watch expression="this.donacionesAEntregar" custom="ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega" />
+      </configuration>
+    </watches-manager>
   </component>
 </project>

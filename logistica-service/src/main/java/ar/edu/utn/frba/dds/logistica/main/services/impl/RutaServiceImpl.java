@@ -32,21 +32,12 @@ public class RutaServiceImpl implements RutaService {
     private final RutaRepository repository;
     private final EntregaService entregaService;
     private final InicioRutaEventPublisher inicioRutaEventPublisher;
-    private final EntregaRepository entregaRepository;
-    private final DonacionesClient donacionesClient;
-    private final CamionRepository camionRepository;
 
     public RutaServiceImpl(RutaRepository repository,
-            EntregaService entregaService, InicioRutaEventPublisher inicioRutaEventPublisher,
-            EntregaRepository entregaRepository,
-            DonacionesClient donacionesClient,
-            CamionRepository camionRepository) {
+            EntregaService entregaService, InicioRutaEventPublisher inicioRutaEventPublisher) {
         this.repository = repository;
         this.entregaService = entregaService;
         this.inicioRutaEventPublisher = inicioRutaEventPublisher;
-        this.entregaRepository = entregaRepository;
-        this.donacionesClient = donacionesClient;
-        this.camionRepository = camionRepository;
     }
 
     @Override
@@ -134,7 +125,8 @@ public class RutaServiceImpl implements RutaService {
         return mapearRutaResponse(ruta);
     }
 
-    private RutaResponse mapearRutaResponse(Ruta ruta) {
+    @Override
+    public RutaResponse mapearRutaResponse(Ruta ruta) {
         String estadoActual = ruta.getEstadosDeLaRuta().isEmpty() ? "SIN_ESTADO"
                 : ruta.getEstadosDeLaRuta().getLast().getTipoDeEstadoRuta().toString();
 
@@ -161,6 +153,7 @@ public class RutaServiceImpl implements RutaService {
                 parada.getId(),
                 parada.getNumeroDeParada(),
                 parada.getFechaEntrega(),
+                parada.getEntrega() != null? parada.getEntrega().getRazonSocialEntidadBeneficiaria(): null,
                 entregaResponse);
     }
 

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.*;
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.*;
+import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.OptimizadorRutasAdapter;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
@@ -118,8 +119,9 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                         .findFirst().orElse(null);
 
                 if (deliveryActual != null) {
+                    String razonSocial = (entidadBeneficiariaRepository.findById(deliveryActual.getDonaciones().getFirst().getEntidadId()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad de la parada"))).getRazonSocial();
                     Entrega entrega = planificadorDominio.crearEntrega(deliveryActual.getDelivery(),
-                            deliveryActual.getDonaciones());
+                            deliveryActual.getDonaciones(), razonSocial);
                     entrega.agregarEstado(new EstadoEntrega("Asignada a ruta", LocalDate.now(), TipoDeEstadoEntrega.PENDIENTE));
                     entregaRepository.guardar(entrega);
 
@@ -229,9 +231,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         // Filtrar únicamente camiones que estén en el depósito y no tengan una ruta activa sin finalizar
         List<Camion> camionesDisponibles = camionRepository.findAll().stream()
                 .filter(c -> Boolean.TRUE.equals(c.getEstaEnDeposito()))
-                .filter(c -> c.getRutas() == null || c.getRutas().stream().noneMatch(r ->
-                        r != null && (r.getUltimoEstado() == ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta.RUTA_ASIGNADA
-                                || r.getUltimoEstado() == ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta.VIAJE_COMENZADO)))
+                .filter(c -> !c.tieneRutaActiva())
                 .sorted((c1, c2) -> {
                     if ("ABC-123".equalsIgnoreCase(c1.getPatente())) return -1;
                     if ("ABC-123".equalsIgnoreCase(c2.getPatente())) return 1;

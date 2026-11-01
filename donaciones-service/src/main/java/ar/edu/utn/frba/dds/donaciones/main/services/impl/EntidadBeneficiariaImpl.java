@@ -480,7 +480,8 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         fechaUltimaActualizacion,
         this.mapearSubcategoria( donacion.getSubcategoria()),
         donacion.getNecesidad() != null ? donacion.getNecesidad().getId() : null,
-        donacion.getPeriodo() != null ? donacion.getPeriodo().getId() : null
+        donacion.getPeriodo() != null ? donacion.getPeriodo().getId() : null,
+        donacion.getNecesidad() != null ? donacion.getNecesidad().getEntidadBeneficiaria().getRazonSocial():null
     );
   }
   private List<BienResponse> mapearBienes(List<Bien> bienes) {

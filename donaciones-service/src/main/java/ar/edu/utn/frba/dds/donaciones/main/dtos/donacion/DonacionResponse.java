@@ -16,7 +16,8 @@ public record DonacionResponse(
     SubcategoriaResponse subcategoria,
     Long NecesidadAsignadaId,
     Long PeriodoAsignadoId,
-    String fotoEntrega
+    String fotoEntrega,
+    String nombreEntidad
 ) {
     public DonacionResponse(
         Long id,
@@ -27,8 +28,8 @@ public record DonacionResponse(
         LocalDate ultimaActualizacion,
         SubcategoriaResponse subcategoria,
         Long NecesidadAsignadaId,
-        Long PeriodoAsignadoId
-    ) {
-        this(id, bienes, cantidadDonada, descripcionGeneral, estado, ultimaActualizacion, subcategoria, NecesidadAsignadaId, PeriodoAsignadoId, null);
+        Long PeriodoAsignadoId,
+        String nombreEntidad) {
+        this(id, bienes, cantidadDonada, descripcionGeneral, estado, ultimaActualizacion, subcategoria, NecesidadAsignadaId, PeriodoAsignadoId, null, nombreEntidad);
     }
 }

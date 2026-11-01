@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.common.security.Usuario;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
+import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.RutaResponse;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,5 +20,4 @@ public interface CamionService {
     void validarRutaDeCamion(Long idUsuarioAuth, Long idRuta);
     void validarUsuarioDeCamion(Long idUsuarioAuth, String idCamion);
     void validarSiCamionPuedeCancelarEntrega(Long idUsuarioAuth, Long idEntrega, ActualizarEstadoEntregaRequest request);
-
 }
