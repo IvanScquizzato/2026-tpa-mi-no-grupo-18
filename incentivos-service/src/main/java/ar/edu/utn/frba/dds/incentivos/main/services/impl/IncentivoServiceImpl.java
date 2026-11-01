@@ -15,6 +15,7 @@ import ar.edu.utn.frba.dds.incentivos.main.services.IncentivoService;
 import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -51,12 +52,13 @@ public class IncentivoServiceImpl implements IncentivoService {
     }
 
     @Override
+    @Transactional
     public void reiniciarMisionesMensuales() {
         List<Donante> donantes = this.donanteService.findAll();
         YearMonth mesActual = YearMonth.now().minusMonths(1);
         for (Donante donante : donantes) {
            Mision misionActual = donante.getMisionActual();
-           if (misionActual.esDeRacha()) {
+           if (misionActual != null && misionActual.esDeRacha()) {
                if (!donante.donoEnMes(mesActual)) {
                    donante.reiniciarMision();
                    this.donanteService.guardarDonante(donante);

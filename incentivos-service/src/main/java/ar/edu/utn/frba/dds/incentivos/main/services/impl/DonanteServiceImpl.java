@@ -13,6 +13,7 @@ import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.MisionService;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
@@ -35,6 +36,7 @@ public class DonanteServiceImpl implements DonanteService {
     }
 
     @Override
+    @Transactional
     public DonanteResponse agregarDonante(CrearDonanteRequest donanteRequest) {
         try {
             Optional<Donante> existing = this.donanteRepository.findByIdDonanteDonacionesService(donanteRequest.id())
@@ -105,6 +107,7 @@ public class DonanteServiceImpl implements DonanteService {
     }
 
     @Override
+    @Transactional
     public Donante guardarDonante(Donante donante) {
         this.donanteRepository.save(donante);
         return donante;
