@@ -29,12 +29,12 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesi
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadEnum;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
-import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
@@ -49,7 +49,6 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -313,11 +312,20 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         if (request.representantes() != null) {
             entidadBeneficiaria.getRepresentantes().clear();
             request.representantes().forEach(representanteDto -> {
-                MedioDeContacto medio = null;
-                if (representanteDto.contacto() != null) {
-                    medio = new MedioDeContacto(representanteDto.contacto().tipo(), representanteDto.contacto().valor(), true);
+                List<MedioDeContacto> medios = new ArrayList<>();
+                if (representanteDto.contactos() != null && !representanteDto.contactos().isEmpty()) {
+                    for (int i = 0; i < representanteDto.contactos().size(); i++) {
+                        MedioDeContactoDTO c = representanteDto.contactos().get(i);
+                        if (c != null && c.tipo() != null && c.valor() != null && !c.valor().isBlank()) {
+                            boolean pref = c.esPreferido() != null ? c.esPreferido() : (i == 0);
+                            medios.add(new MedioDeContacto(c.tipo(), c.valor().trim(), pref));
+                        }
+                    }
+                } else if (representanteDto.contacto() != null && representanteDto.contacto().tipo() != null
+                        && representanteDto.contacto().valor() != null && !representanteDto.contacto().valor().isBlank()) {
+                    medios.add(new MedioDeContacto(representanteDto.contacto().tipo(), representanteDto.contacto().valor().trim(), true));
                 }
-                entidadBeneficiaria.agregarRepresentante(new Representante(representanteDto.nombre(), medio));
+                entidadBeneficiaria.agregarRepresentante(new Representante(representanteDto.nombre(), medios));
             });
         }
     }
@@ -439,14 +447,11 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
             periodo.getCantidadDonada())).toList();
   }
   private RepresentanteDTO mapearRepresentante(Representante representante) {
-    MedioDeContactoDTO contactoDTO = null;
-    if (representante.getContacto() != null) {
-      contactoDTO = new MedioDeContactoDTO(
-          representante.getContacto().getTipoDeContacto(),
-          representante.getContacto().getValorDelContacto()
-      );
-    }
-    return new RepresentanteDTO(representante.getNombre(), contactoDTO);
+    List<MedioDeContactoDTO> contactosDto = representante.getContactos() == null ? List.of() : representante.getContactos().stream()
+        .filter(Objects::nonNull)
+        .map(c -> new MedioDeContactoDTO(c.getTipoDeContacto(), c.getValorDelContacto(), c.getEsPreferido()))
+        .toList();
+    return new RepresentanteDTO(representante.getId_representante(), representante.getNombre(), contactosDto);
   }
 
     @Override

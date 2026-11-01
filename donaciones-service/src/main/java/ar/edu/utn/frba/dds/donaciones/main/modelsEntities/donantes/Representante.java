@@ -11,6 +11,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -44,7 +45,7 @@ public class Representante {
   public Representante(String nombre, List<MedioDeContacto> contactos) {
     this.nombre = nombre;
     if (contactos != null) {
-      this.contactos.addAll(contactos);
+      contactos.stream().filter(Objects::nonNull).forEach(this.contactos::add);
     }
   }
 

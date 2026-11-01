@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonacionService;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,6 +23,7 @@ public class DonacionServiceImpl implements DonacionService {
     }
 
     @Override
+    @Transactional
     public Donacion agregarDonacion(CrearDonacionRequest donacionReq) {
         Donante donante = donanteService.findById(donacionReq.idDonante())
                 .orElseThrow(() -> new RuntimeException("Donante "+donacionReq.idDonante() +" no encontrado en incentivos"));
@@ -44,6 +46,7 @@ public class DonacionServiceImpl implements DonacionService {
     }
 
     @Override
+    @Transactional
     public Donacion marcarDonacionComoRecibida(Long idDonacion, String entidadId) {
         try {
             Donacion donacionFromDb = this.donacionRepository.findByIdDonacionDonacionesService(idDonacion)

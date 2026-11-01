@@ -49,11 +49,13 @@ public abstract class Donante {
     si la relacion es uno a muchos, hay que cambiar aca la logica porque deberia ser una Lista de formularios de donacion
 */
   @Getter
-  @OneToMany(cascade = CascadeType.ALL)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
   @JoinColumn(name="id_titularDonante", referencedColumnName="id_donante")
   private List<MedioDeContacto> contactos = new ArrayList<>();
 
   public void agregarContacto(MedioDeContacto contacto) {
-    this.contactos.add(contacto);
+    if (contacto != null) {
+      this.contactos.add(contacto);
+    }
   }
 }
