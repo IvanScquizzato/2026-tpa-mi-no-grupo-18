@@ -37,6 +37,7 @@
             <option value="ASIGNACION_REALIZADA" th:selected="${paramEstado == 'ASIGNACION_REALIZADA'}">Asignación Realizada</option>
             <option value="LISTA_PARA_ENTREGAR" th:selected="${paramEstado == 'LISTA_PARA_ENTREGAR'}">Lista para entregar</option>
             <option value="EN_TRASLADO" th:selected="${paramEstado == 'EN_TRASLADO'}">En Traslado</option>
+            <option value="ENTREGA_FALLIDA" th:selected="${paramEstado == 'ENTREGA_FALLIDA'}">Entrega Fallida</option>
             <option value="ENTREGADA" th:selected="${paramEstado == 'ENTREGADA'}">Entregada</option>
             <option value="VENCIDO" th:selected="${paramEstado == 'VENCIDO'}">Vencido</option>
           </select>
@@ -77,9 +78,10 @@
             <div class="encabezadoTarjeta">
               <h2 class="tituloDonacion" th:text="'Donación #' + ${donacion.id}">Donación #110</h2>
               <span th:if="${#strings.toString(donacion.estado) == 'VENCIDO'}" class="estadoDonacion estadoVencido">Vencido</span>
+              <span th:if="${#strings.toString(donacion.estado) == 'ENTREGA_FALLIDA'}" class="estadoDonacion estadoVencido">Entrega Fallida</span>
               <span th:if="${#strings.toString(donacion.estado) == 'ENTREGADA'}" class="estadoDonacion estadoEntregada">Entregada</span>
               <span th:if="${#strings.toString(donacion.estado) == 'DEPOSITO'}" class="estadoDonacion estadoPendiente">En Depósito</span>
-              <span th:if="${#strings.toString(donacion.estado) != 'VENCIDO' and #strings.toString(donacion.estado) != 'ENTREGADA' and #strings.toString(donacion.estado) != 'DEPOSITO'}" class="estadoDonacion estadoPendiente" th:text="${donacion.estado}">Pendiente</span>
+              <span th:if="${#strings.toString(donacion.estado) != 'VENCIDO' and #strings.toString(donacion.estado) != 'ENTREGA_FALLIDA' and #strings.toString(donacion.estado) != 'ENTREGADA' and #strings.toString(donacion.estado) != 'DEPOSITO'}" class="estadoDonacion estadoPendiente" th:text="${donacion.estado}">Pendiente</span>
             </div>
             
             <p class="datosDonanteTarjeta">
@@ -125,9 +127,16 @@
               <i class="fas fa-lock" style="font-size: 0.75rem;"></i> Asignar antes de pesar
             </span>
 
-            <!-- Botón vencer si está en depósito -->
-            <form th:if="${#strings.toString(donacion.estado) == 'DEPOSITO'}" th:action="@{/personaAdministradora/donaciones/{id}/vencer(id=${donacion.id})}" method="POST" style="display:inline;">
+            <!-- Botón vencer si está en depósito o con entrega fallida -->
+            <form th:if="${#strings.toString(donacion.estado) == 'DEPOSITO' or #strings.toString(donacion.estado) == 'ENTREGA_FALLIDA'}" th:action="@{/personaAdministradora/donaciones/{id}/vencer(id=${donacion.id})}" method="POST" style="display:inline;">
               <button type="submit" class="botonPeligroAccion" onclick="return confirm('¿Confirmás marcar la donación como vencida?');">Marcar Vencida</button>
+            </form>
+
+            <!-- Botón reingresar al depósito si está en ENTREGA_FALLIDA -->
+            <form th:if="${#strings.toString(donacion.estado) == 'ENTREGA_FALLIDA'}" th:action="@{/personaAdministradora/donaciones/{id}/reingresar(id=${donacion.id})}" method="POST" style="display:inline;">
+              <button type="submit" class="botonPrimario" onclick="return confirm('¿Confirmás reingresar la donación al depósito para poder reasignarla?');">
+                <i class="fas fa-warehouse" aria-hidden="true" style="margin-right: 6px;"></i>Reingresar al depósito
+              </button>
             </form>
 
             <!-- Botón seleccionar beneficiario si está en depósito -->
@@ -150,7 +159,7 @@
         </a>
       </header>
 
-      <th:block th:with="matcheoEncontrado=${matcheos != null ? matcheos.?[idDonacion == #root.donacion.id] : null}">
+      <th:block th:with="matcheoEncontrado=${matcheos != null ? matcheos.?[idDonacion == #root.donacion.id and (yaFueSeleccionadoPorElAdministrador == null or !yaFueSeleccionadoPorElAdministrador)] : null}">
         <div th:if="${matcheoEncontrado == null or #lists.isEmpty(matcheoEncontrado)}" class="cuerpoModal">
           <div class="resumenDonacionModal">
             <div class="filaResumen">

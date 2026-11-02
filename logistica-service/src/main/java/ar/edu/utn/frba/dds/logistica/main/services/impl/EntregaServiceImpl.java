@@ -111,16 +111,13 @@ public class EntregaServiceImpl implements EntregaService {
                             entidadRepository.guardar(entidad);
                         });
                     }
-                    // 2. Limpiar el ID en la donación
-                    dLocal.setEntidadId(null);
-                    donacionRepository.guardar(dLocal);
+                    // Eliminar la donación local para que quede lista para una futura re-asignación desde cero
+                    donacionRepository.eliminar(dLocal.getId());
                 });
             });
         } else if (nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO) {
+            // La donación permanece en ENTREGA_FALLIDA en donaciones-service hasta que el Administrador la reingrese manualmente al depósito
             entrega.getDonacionesAEntregar().forEach(donacion -> {
-                donacionesClient.actualizarEstado(donacion.getId(), "DEPOSITO", request.observaciones(),
-                        "Sistema Logistica");
-
                 // LIMPIEZA LOCAL EN LOGISTICA
                 donacionRepository.findById(donacion.getId()).ifPresent(dLocal -> {
                     // eliminar la donación de mi servicio para evitar duplicados en futuras
