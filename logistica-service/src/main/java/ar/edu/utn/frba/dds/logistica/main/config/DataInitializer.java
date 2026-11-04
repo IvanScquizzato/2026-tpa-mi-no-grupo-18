@@ -115,7 +115,7 @@ public class DataInitializer implements CommandLineRunner {
                         EntidadBeneficiaria comedorLosBajitos = new EntidadBeneficiaria();
                         comedorLosBajitos.setId(1L);
                         comedorLosBajitos.setIdEntidadDonacionesService(1L);
-                        comedorLosBajitos.setRazonSocial("Comedor Los Bajitos");
+                        comedorLosBajitos.setRazonSocial("Comedor El Sol");
                         Direccion direccionBajitos = new Direccion("Av. Paseo Colón", 850, ciudadCaba, -34.6175, -58.3675);
                         comedorLosBajitos.setDireccion(direccionBajitos);
                         comedorLosBajitos.agregarContacto(new MedioDeContacto("contacto@losbajitos.org", TipoDeContacto.EMAIL));
@@ -131,7 +131,7 @@ public class DataInitializer implements CommandLineRunner {
 
                         entidadBeneficiariaRepository.guardar(comedorLosBajitos);
                         entidadBeneficiariaRepository.guardar(merenderoSolNaciente);
-                        System.out.println("2 Entidades beneficiarias creadas (Comedor Los Bajitos y Merendero Sol Naciente).");
+                        System.out.println("2 Entidades beneficiarias creadas (Comedor El Sol y Merendero Sol Naciente).");
                 } else {
                         System.out.println("Entidades beneficiarias ya existentes.");
                 }

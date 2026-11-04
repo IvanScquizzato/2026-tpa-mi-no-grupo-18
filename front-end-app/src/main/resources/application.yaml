@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: front-end-app
+  jackson:
+    time-zone: America/Argentina/Buenos_Aires
   thymeleaf:
     cache: false
     encoding: UTF-8

@@ -376,7 +376,21 @@ public class PersonaAdministradoraController {
     }
 
     RankingResponseDto rankingResponse = incentivosApiService.obtenerRanking(mesConsulta, anioConsulta);
-    List<DonanteRankingItemDto> ranking = rankingResponse != null ? rankingResponse.getDonantesOEmpty() : List.of();
+    List<DonanteRankingItemDto> rankingOriginal = rankingResponse != null ? rankingResponse.getDonantesOEmpty() : List.of();
+    List<DonanteRankingItemDto> rankingAux = new ArrayList<>(rankingOriginal);
+    rankingAux.sort(java.util.Comparator.comparingInt((DonanteRankingItemDto d) -> d.cantidadDonaciones() != null ? d.cantidadDonaciones() : 0).reversed());
+    List<DonanteRankingItemDto> ranking = new ArrayList<>();
+    int puestoCalc = 1;
+    for (DonanteRankingItemDto item : rankingAux) {
+        ranking.add(new DonanteRankingItemDto(
+            puestoCalc++,
+            item.idDonante(),
+            item.idDonanteDonacionesService(),
+            item.nombreUsuario(),
+            item.cantidadDonaciones(),
+            item.misionesCompletadas()
+        ));
+    }
     int totalDonantes = rankingResponse != null ? rankingResponse.getTotal() : ranking.size();
 
     String periodoSeleccionado = String.format("%04d-%02d", anioConsulta, mesConsulta);

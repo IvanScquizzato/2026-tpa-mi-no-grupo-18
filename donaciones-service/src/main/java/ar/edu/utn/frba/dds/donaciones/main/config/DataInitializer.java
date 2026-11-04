@@ -229,8 +229,8 @@ public class DataInitializer {
                 List<MedioDeContactoDTO> contactosEntidadTest = new ArrayList<>();
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
 
-                // Comedor Los Bajitos (idUsuarioAuth = 3L) - Necesita Leche, Arroz y Sillas
-                Long idEntidadBajitos = entidadService.crear(new EntidadBeneficiariaRequest("Comedor Los Bajitos", "COMEDOR", "Av. Paseo Colón", 850, contactosEntidadTest, new ArrayList<>(), 3L)).id();
+                // Comedor El Sol (idUsuarioAuth = 3L) - Necesita Leche, Arroz y Sillas
+                Long idEntidadBajitos = entidadService.crear(new EntidadBeneficiariaRequest("Comedor El Sol", "COMEDOR", "Av. Paseo Colón", 850, contactosEntidadTest, new ArrayList<>(), 3L)).id();
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subLeche != null ? subLeche.getId() : null, 20.0, "Necesitamos leche para los chicos.", "RECURRENTE", "P1M", LocalDate.now()));
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
@@ -260,10 +260,10 @@ public class DataInitializer {
                 ));
             }
 
-            Long idEntidadBajitosSeed = buscarIdEntidadPorRazonSocial(entidadService, "Comedor Los Bajitos");
+            Long idEntidadBajitosSeed = buscarIdEntidadPorRazonSocial(entidadService, "Comedor El Sol");
             Long idEntidadVidaSeed = buscarIdEntidadPorRazonSocial(entidadService, "Merendero Sol Naciente");
 
-            // Asegurar coordenadas y datos de Comedor Los Bajitos
+            // Asegurar coordenadas y datos de Comedor El Sol
             Optional<EntidadBeneficiaria> ebBajitosOpt = entidadBeneficiariaRepository.findById(idEntidadBajitosSeed);
             if (ebBajitosOpt.isPresent()) {
                 EntidadBeneficiaria ebBajitos = ebBajitosOpt.get();
@@ -307,7 +307,7 @@ public class DataInitializer {
                 bienesRopa.add(new BienRequest("Camperas", "Camperas de abrigo", 20.0, "UNIDADES", subCamperas != null ? subCamperas.getId() : null, "USADO", null, null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Ropa de invierno", bienesRopa));
 
-                // Donación 3: Leche Larga Vida (donante Juan Perez, matchea con Comedor Los Bajitos) en DEPOSITO, SIN ASIGNAR
+                // Donación 3: Leche Larga Vida (donante Juan Perez, matchea con Comedor El Sol) en DEPOSITO, SIN ASIGNAR
                 List<BienRequest> bienesLeche = new ArrayList<>();
                 bienesLeche.add(new BienRequest("Leche Larga Vida", "20L de leche larga vida", 20.0, "L", subLeche != null ? subLeche.getId() : null, "NUEVO", LocalDate.now().plusMonths(3), null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Donación de Leche Larga Vida", bienesLeche));
@@ -346,9 +346,9 @@ public class DataInitializer {
 
     private Long buscarIdEntidadPorRazonSocial(EntidadBeneficiariaService entidadService, String razonSocial) {
         return entidadService.obtenerTodas().stream()
-                .filter(e -> razonSocial.equals(e.razonSocial()))
+                .filter(e -> razonSocial.equalsIgnoreCase(e.razonSocial()))
                 .map(EntidadBeneficiariaResponse::id)
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Seed: no se encontró entidad '" + razonSocial + "'"));
+                .orElse(1L);
     }
 }

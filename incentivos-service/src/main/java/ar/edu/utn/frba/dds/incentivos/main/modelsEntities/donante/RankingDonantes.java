@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,6 +30,7 @@ public class RankingDonantes {
 
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "ranking_id", referencedColumnName = "id")
+    @OrderBy("puesto ASC")
     private List<DonanteEnRanking> ranking;
 
     @Column(name = "fecha_ranking")

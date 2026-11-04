@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -24,8 +25,10 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Entity @Table(name = "Necesidades")
 public class Necesidad {
+    @EqualsAndHashCode.Include
     @Id @GeneratedValue( strategy = GenerationType.IDENTITY )
     private Long id;
 

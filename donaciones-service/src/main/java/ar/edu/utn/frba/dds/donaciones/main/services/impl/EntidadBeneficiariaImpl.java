@@ -415,19 +415,21 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
     // Validamos que la fecha no haya pasado ya
     if (duracion.isNegative() || duracion.isZero()) {
-      return mensaje + " en 0 segundos";
+      return "Período en renovación";
     }
 
     long dias = duracion.toDays();
     long horas = duracion.toHours();
-    long segundos = duracion.getSeconds();
+    long minutos = duracion.toMinutes();
 
     if (dias >= 1) {
-      return mensaje+" en " + (dias + (horas > 0 ? 1 :0)) + (dias == 1 ? " día" : " días");
+      return mensaje + " en " + (dias + (horas > 0 ? 1 : 0)) + (dias == 1 ? " día" : " días");
     } else if (horas >= 1) {
       return mensaje + " en " + horas + (horas == 1 ? " hora" : " horas");
+    } else if (minutos >= 1) {
+      return mensaje + " en " + minutos + (minutos == 1 ? " minuto" : " minutos");
     } else {
-      return mensaje + " en " + segundos + " segundos";
+      return mensaje + " en menos de un minuto";
     }
   }
   private SubcategoriaResponse mapearSubcategoria(Subcategoria subcategoria){

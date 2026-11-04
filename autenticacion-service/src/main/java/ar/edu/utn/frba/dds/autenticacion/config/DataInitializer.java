@@ -116,7 +116,7 @@ public class DataInitializer implements CommandLineRunner {
       log.info("Usuario inicial 'donante_juan' creado en MySQL con ID: {}", donante.getId());
     }
 
-    // 7. Usuario Entidad Beneficiaria 1 (user: "comedor_sol", pass: "1234")
+    // 7. Usuario Entidad Beneficiaria 1 (user: "comedor_sol", pass: "1234") -> Representa a Comedor El Sol
     if (usuariosRepository.findByNombreDeUsuario("comedor_sol").isEmpty()) {
       Usuario beneficiaria = new Usuario(null, rolBeneficiaria, "Comedor El Sol", "comedor_sol", passwordEncoder.encode("1234"));
       usuariosRepository.save(beneficiaria);

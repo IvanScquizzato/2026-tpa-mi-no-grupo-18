@@ -8,6 +8,19 @@
         <dt class="info-necesidad-termino">Tipo: </dt>
         <dd class="info-necesidad-dato" th:text="${necesidad.tipoNecesidad}">Recurrente</dd>
 
+        <dt class="info-necesidad-termino">Estado: </dt>
+        <dd class="info-necesidad-dato">
+            <span th:if="${necesidad.cantidadDonada != null and necesidad.cantidad != null and necesidad.cantidadDonada >= necesidad.cantidad}" style="color: #15803d; font-weight: 700;">
+                <i class="fas fa-check-circle"></i> Satisfecha
+            </span>
+            <span th:if="${necesidad.cantidadDonada != null and necesidad.cantidad != null and necesidad.cantidadDonada > 0 and necesidad.cantidadDonada < necesidad.cantidad}" style="color: #854d0e; font-weight: 700;">
+                <i class="fas fa-spinner"></i> En progreso (Restante: [[${necesidad.cantidad - necesidad.cantidadDonada}]])
+            </span>
+            <span th:if="${necesidad.cantidadDonada == null or necesidad.cantidadDonada == 0}" style="color: #64748b; font-weight: 700;">
+                <i class="fas fa-box-open"></i> Abierta
+            </span>
+        </dd>
+
         <dt class="info-necesidad-termino">Cantidad necesitada: </dt>
         <dd class="info-necesidad-dato" th:text="|${necesidad.cantidad} ${necesidad.subcategoria.unidadDeMedida}|">400Kg</dd>
         <th:block th:if="${necesidad.tipoNecesidad == 'Recurrente'}">

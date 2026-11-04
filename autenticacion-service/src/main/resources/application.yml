@@ -1,6 +1,8 @@
 spring:
   application:
     name: autenticacion-service
+  jackson:
+    time-zone: America/Argentina/Buenos_Aires
 
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/autenticacion_service?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true

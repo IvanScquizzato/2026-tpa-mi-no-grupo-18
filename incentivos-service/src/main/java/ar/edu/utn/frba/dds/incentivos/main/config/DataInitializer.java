@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
+@Transactional
 public class DataInitializer implements CommandLineRunner {
     private final DonanteRepository donanteRepository;
     private final DonacionRepository donacionRepository;
@@ -144,53 +146,45 @@ public class DataInitializer implements CommandLineRunner {
         donante2 = donanteRepository.save(donante2);
         donante3 = donanteRepository.save(donante3);
 
-        // 5. Crear y guardar Ranking
-        RankingDonantes ranking = new RankingDonantes();
-        ranking.setRanking(new ArrayList<>(List.of(
-            new DonanteEnRanking(donante3, 1),
-            new DonanteEnRanking(donante2, 2),
-            new DonanteEnRanking(donante1, 3)
-        )));
-        ranking.setFechaRanking(LocalDate.now());
+        // 5. Crear y guardar Ranking ordenado por mayor cantidad de donaciones
+        RankingDonantes ranking = new RankingDonantes(LocalDate.now(), List.of(donante1, donante2, donante3));
         rankingRepository.save(ranking);
 
         System.out.println("Incentivos: Datos iniciales cargados correctamente (3 Donantes, 4 Donaciones, 1 Ranking y Misiones).");
     }
 
     private void asegurarRankingInicial() {
-        if (rankingRepository.count() == 0) {
-            System.out.println("Incentivos: No se encontro ranking persistido. Asegurando ranking inicial...");
-            List<Donante> donantes = donanteRepository.findAll();
-            if (donantes.isEmpty()) {
-                // Si no hay ningun donante, creamos 3 donantes dummy con IDs reservados (9991L, 9992L, 9993L)
-                Donante d1 = new Donante();
-                d1.setIdDonanteDonacionesService(9991L);
-                d1.setNombreUsuario("Juan Pérez");
-                d1 = donanteRepository.save(d1);
+        try {
+            if (rankingRepository.count() == 0) {
+                System.out.println("Incentivos: No se encontro ranking persistido. Asegurando ranking inicial...");
+                List<Donante> donantes = donanteRepository.findAll();
+                if (donantes.isEmpty()) {
+                    Donante d1 = new Donante();
+                    d1.setIdDonanteDonacionesService(9991L);
+                    d1.setNombreUsuario("Juan Perez");
+                    d1 = donanteRepository.save(d1);
 
-                Donante d2 = new Donante();
-                d2.setIdDonanteDonacionesService(9992L);
-                d2.setNombreUsuario("María López");
-                d2 = donanteRepository.save(d2);
+                    Donante d2 = new Donante();
+                    d2.setIdDonanteDonacionesService(9992L);
+                    d2.setNombreUsuario("Maria Lopez");
+                    d2 = donanteRepository.save(d2);
 
-                Donante d3 = new Donante();
-                d3.setIdDonanteDonacionesService(9993L);
-                d3.setNombreUsuario("Carlos García");
-                d3 = donanteRepository.save(d3);
+                    Donante d3 = new Donante();
+                    d3.setIdDonanteDonacionesService(9993L);
+                    d3.setNombreUsuario("Carlos Garcia");
+                    d3 = donanteRepository.save(d3);
 
-                donantes = List.of(d1, d2, d3);
+                    donantes = List.of(d1, d2, d3);
+                }
+
+                RankingDonantes ranking = new RankingDonantes(LocalDate.now(), donantes);
+                rankingRepository.save(ranking);
+                System.out.println("Incentivos: Ranking inicial creado con " + donantes.size() + " donantes.");
+            } else {
+                System.out.println("Incentivos: Ranking ya existe en base de datos.");
             }
-
-            RankingDonantes ranking = new RankingDonantes();
-            List<DonanteEnRanking> items = new ArrayList<>();
-            int puesto = 1;
-            for (Donante d : donantes) {
-                items.add(new DonanteEnRanking(d, puesto++));
-            }
-            ranking.setRanking(items);
-            ranking.setFechaRanking(LocalDate.now());
-            rankingRepository.save(ranking);
-            System.out.println("Incentivos: Ranking inicial creado con " + items.size() + " donantes.");
+        } catch (Exception e) {
+            System.err.println("Incentivos: Advertencia al asegurar ranking inicial: " + e.getMessage());
         }
     }
 }

@@ -1,6 +1,8 @@
 spring:
   application:
     name: donaciones-service
+  jackson:
+    time-zone: America/Argentina/Buenos_Aires
   servlet:
     multipart:
       enabled: true

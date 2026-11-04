@@ -191,7 +191,7 @@
                 </div>
                 <div class="infoPrincipalBeneficiario">
                   <div class="filaTituloBeneficiario">
-                    <span class="nombreBeneficiario" th:text="${nec.razonSocialEntidad != null ? nec.razonSocialEntidad : (nec.subcategoria != null ? nec.subcategoria.nombre : 'Necesidad #' + nec.id)}">Comedor Los Bajitos</span>
+                    <span class="nombreBeneficiario" th:text="${(nec.razonSocialEntidad != null ? nec.razonSocialEntidad : 'Entidad') + (nec.subcategoria != null ? ' — ' + nec.subcategoria.nombre : '')}">Comedor Los Bajitos — Arroz</span>
                     <span class="etiquetaAlgoritmo"
                           th:classappend="${nec.algoritmoRecomendador != null and #strings.contains(nec.algoritmoRecomendador, 'Consenso')} ? 'badgeConsenso' : (${nec.algoritmoRecomendador != null and #strings.contains(nec.algoritmoRecomendador, 'Semántica')} ? 'badgeSemantica' : 'badgePrioridad')">
                       <i class="fas fa-microchip" aria-hidden="true"></i>

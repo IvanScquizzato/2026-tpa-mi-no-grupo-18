@@ -35,6 +35,8 @@ services:
       autenticacion-service:
         condition: service_started
     environment:
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
@@ -55,6 +57,7 @@ services:
     container_name: donatrack-mysql
     restart: always
     environment:
+      TZ: America/Argentina/Buenos_Aires
       MYSQL_ROOT_PASSWORD: "123456"
     ports:
       - "3307:3306"
@@ -79,6 +82,8 @@ services:
       mysql:
         condition: service_healthy
     environment:
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       MYSQL_HOST: mysql
       MYSQL_PORT: "3306"
       MYSQL_USERNAME: root
@@ -118,6 +123,8 @@ services:
       mysql:
         condition: service_healthy
     environment:
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
@@ -142,6 +149,8 @@ services:
       mysql:
         condition: service_healthy
     environment:
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
@@ -168,6 +177,8 @@ services:
       mongo:
         condition: service_healthy
     environment:
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
@@ -204,6 +215,8 @@ services:
       notificacion-service:
         condition: service_started
     environment:
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       AUTH_SERVICE_URL: http://autenticacion-service:8084/api
       DONACIONES_SERVICE_URL: http://donaciones-service:8080/donaciones-service
       INCENTIVOS_SERVICE_URL: http://incentivos-service:8081
