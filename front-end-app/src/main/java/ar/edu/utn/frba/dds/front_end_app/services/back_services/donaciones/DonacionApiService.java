@@ -92,6 +92,22 @@ public class DonacionApiService {
         webApiCaller.patch(url, request, Void.class);
     }
 
+    public void reingresarAlDeposito(Long donacionId) {
+        if (donacionId == null) {
+            throw new IllegalArgumentException("El id de la donación no puede ser nulo");
+        }
+        CambiarEstadoRequest request = new CambiarEstadoRequest(
+            "Reingresada al depósito por el administrador tras entrega fallida",
+            LocalDate.now(),
+            "DEPOSITO",
+            "Administrador",
+            null
+        );
+        String url = donacionesServiceUrl + "/donaciones/" + donacionId + "/estado";
+        log.info("Reingresando donación {} al depósito en: {}", donacionId, url);
+        webApiCaller.patch(url, request, Void.class);
+    }
+
     public List<SugerenciaMatchResponse> obtenerSugerenciasDeMatcheo() {
         try {
             String url = donacionesServiceUrl + "/donaciones/matcheador";

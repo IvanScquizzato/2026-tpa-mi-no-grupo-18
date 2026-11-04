@@ -211,7 +211,7 @@ public class DonacionServiceImpl implements DonacionService {
             donacion.setFotoEntrega(request.fotoEntrega());
         }
 
-        if (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA) {
+        if (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA || nuevoTipo == TipoDeEstado.DEPOSITO) {
             if (donacion.getNecesidad() != null) {
                 EntidadBeneficiaria entidad = donacion.getNecesidad().getEntidadBeneficiaria();
                 donacion.desasignar();
@@ -222,6 +222,11 @@ public class DonacionServiceImpl implements DonacionService {
         }
 
         this.donacionRepository.save(donacion);
+
+        if (nuevoTipo == TipoDeEstado.DEPOSITO) {
+            this.realizarMatcheoDonaciones();
+        }
+
         return this.mapearDonacionResponse(donacion);
     }
 

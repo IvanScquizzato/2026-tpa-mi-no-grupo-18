@@ -253,6 +253,19 @@ public class PersonaAdministradoraController {
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
   }
 
+  @PostMapping("/donaciones/{id}/reingresar")
+  @PreAuthorize("hasAuthority('CAMBIAR_ESTADO_DONACION')")
+  public String reingresarDonacionAlDeposito(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+    try {
+      donacionApiService.reingresarAlDeposito(id);
+      redirectAttributes.addFlashAttribute("exito", "Donación #" + id + " reingresada al depósito con éxito y disponible para ser asignada nuevamente.");
+    } catch (Exception e) {
+      log.error("Error al reingresar donación al depósito: {}", e.getMessage());
+      redirectAttributes.addFlashAttribute("error", "No se pudo reingresar la donación al depósito: " + e.getMessage());
+    }
+    return "redirect:/personaAdministradora/asignacionDeDonaciones";
+  }
+
   @PostMapping("/donaciones/{id}/pesaje")
   @PreAuthorize("hasAnyAuthority('CAMBIAR_ESTADO_DONACION', 'VER_TODAS_LAS_DONACIONES')")
   public String registrarPesaje(
