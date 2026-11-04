@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.incentivos.main.controllers;
 
 import ar.edu.utn.frba.dds.common.security.Usuario;
+import ar.edu.utn.frba.dds.incentivos.main.dtos.EstadoGeneralResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MisionResponse;
@@ -47,7 +48,13 @@ public class IncentivoController {
     }
 
     @GetMapping("{id}/estadoGeneral")
-    public void getEstadoGeneralSistema(@PathVariable Long id) {}
+    @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_INCENTIVOS')")
+    public EstadoGeneralResponse getEstadoGeneralSistema(@PathVariable Long id, Authentication authentication) {
+        if (!donanteService.validarUsuarioDeDonante(id, getIdUsuarioAuth(authentication))) {
+            throw new UnauthorizedException("Un donante puede ver solo sus incentivos");
+        }
+        return incentivoService.getEstadoGeneral(id);
+    }
 
     @GetMapping("/{id}/misiones")
     @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_INCENTIVOS')")

@@ -135,7 +135,7 @@ public class DonanteServiceImpl implements DonanteService {
             donante.getDonaciones() != null ? donante.getDonaciones().stream().map(this::mapDonacion).toList() : List.of(),
             mapCategoria(donante.getCategoria()),
             donante.getInsignias().stream().map(this::mapInsignia).toList(),
-            donante.getMisionesCompletadas() != null ? donante.getMisionesCompletadas().stream().map(m -> new MisionResponse(m.getInsigniaOtorgada(), m.getFechaDeComplecion())).toList() : List.of(),
+            donante.getMisionesCompletadas() != null ? donante.getMisionesCompletadas().stream().map(MisionResponse::from).toList() : List.of(),
             mapMision(donante.getMisionActual()),
             donante.getCategoriasCompletadas() != null ? donante.getCategoriasCompletadas().stream().map(this::mapCategoriaCompletada).toList() : List.of(),
             mapProgresoMision(donante.getProgresoMisionActual()),
@@ -165,7 +165,7 @@ public class DonanteServiceImpl implements DonanteService {
 
     private MisionDto mapMision(Mision m) {
         if (m == null) return null;
-        return new MisionDto(m.getNombre(), m.getInsignia());
+        return new MisionDto(m.getNombre(), m.getInsignia() != null ? InsigniaResponse.from(m.getInsignia()) : null);
     }
 
     private CategoriaCompletadaDto mapCategoriaCompletada(CategoriaCompletada cc) {

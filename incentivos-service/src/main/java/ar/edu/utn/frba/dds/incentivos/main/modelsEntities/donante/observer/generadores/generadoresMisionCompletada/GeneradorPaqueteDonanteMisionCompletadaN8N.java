@@ -19,7 +19,11 @@ public class GeneradorPaqueteDonanteMisionCompletadaN8N implements IGeneradorPaq
 
     body.put("nombreUsuario", misionCompletadaEvento.donante().getNombreUsuario());
     body.put("nombreInsignia", misionCompletadaEvento.insigniaOtorgada().getDescripcion());
-    body.put("tipoMision", misionCompletadaEvento.misionActual().getNombre());
+    String tipoMision = misionCompletadaEvento.misionAnterior() != null
+        && misionCompletadaEvento.misionAnterior().getMision() != null
+        ? misionCompletadaEvento.misionAnterior().getMision().getNombre()
+        : null;
+    body.put("tipoMision", tipoMision);
 
     return Optional.of(new PaqueteN8N(body));
   }

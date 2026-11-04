@@ -6,9 +6,11 @@ import ar.edu.utn.frba.dds.incentivos.main.repositories.PaqueteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.PaqueteService;
 import java.util.Comparator;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class PaqueteServiceImpl implements PaqueteService {
 
@@ -30,7 +32,12 @@ public class PaqueteServiceImpl implements PaqueteService {
         paquete.marcarComoEnviado();
         repository.save(paquete);
       }
-      catch (Exception ignored){}
+      catch (Exception e){
+        // El adapter ya registró el intento fallido; persistimos para que no se pierda
+        // y NO marcamos el paquete como enviado. Se reintenta en el próximo ciclo.
+        repository.save(paquete);
+        log.warn("No se pudo enviar el paquete {}: {}", paquete.getClass().getSimpleName(), e.getMessage());
+      }
     });
   }
 

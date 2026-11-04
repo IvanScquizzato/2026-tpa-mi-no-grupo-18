@@ -29,13 +29,13 @@ public class PaqueteN8NAdapter implements IPaqueteAdapter<PaqueteN8N> {
     try{
       System.out.println("Enviando insignia: " + paquete.getMensajeJson().get("nombreInsignia") + " a n8n.");
       restTemplate.postForObject(urlN8n, request, String.class);
-      paquete.marcarComoEnviado();
       System.out.println("Mensaje enviado exitosamente a n8n.");
     }
     catch (Exception e){
       paquete.avisarEnvioFallido();
       System.out.println("Error al enviar el mensaje. Intento número: " + paquete.getCantidadDeIntentos());
       System.out.println("Motivo del error: " + e.getMessage());
+      throw new RuntimeException("No se pudo enviar el paquete a n8n", e);
     }
   }
 
