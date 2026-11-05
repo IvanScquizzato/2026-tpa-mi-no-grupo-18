@@ -1,0 +1,108 @@
+{
+  "id": "JdN3DMwGXG1k56YC",
+  "name": "Difusion automatica del ranking",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ranking",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "578c889a-7952-4040-aed8-2b3ec544861f",
+      "name": "Webhook",
+      "webhookId": "8c7313a3-2056-45d6-869d-4ab2cebab3ef"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c7b5b5d7-74a0-4a41-80c0-ddfb9bf1a561",
+              "name": "url_imagen_final",
+              "value": "=https://res.cloudinary.com/dswyt6cje/image/upload/w_800,h_800,c_fill,bo_8px_solid_gold/l_text:Arial_36_bold:TOP%203%20DONANTES,co_white/fl_layer_apply,g_north_west,x_400,y_150/l_text:Arial_24_bold:PERIODO%20{{encodeURI($json.body.periodo)}},co_rgb:E0E0E0/fl_layer_apply,g_north_west,x_400,y_210/l_text:Arial_28_bold:1.%20{{encodeURI($json.body.ranking[0] ? $json.body.ranking[0].medioContacto[0].valor : '-')}},co_rgb:FFD700/fl_layer_apply,g_north_west,x_400,y_330/l_text:Arial_26_bold:2.%20{{encodeURI($json.body.ranking[1] ? $json.body.ranking[1].medioContacto[0].valor : '-')}},co_rgb:E0E0E0/fl_layer_apply,g_north_west,x_400,y_410/l_text:Arial_24_bold:3.%20{{encodeURI($json.body.ranking[2] ? $json.body.ranking[2].medioContacto[0].valor : '-')}},co_rgb:CD7F32/fl_layer_apply,g_north_west,x_400,y_490/bg_ranking",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "323eba81-bd98-4853-9ab6-f254325951ce",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "1130130903",
+        "file": "={{ $json.url_imagen_final }}",
+        "additionalFields": {
+          "caption": "=🏆 ¡Felicitaciones a los ganadores del ranking mensual del periodo {{ $('Webhook').item.json.body.periodo }}! 🏆\n  \n    🥇 1° Lugar: {{ $('Webhook').item.json.body.ranking[0] ? $('Webhook').item.json.body.ranking[0].medioContacto[0].valor : '-' }}\n    🥈 2° Lugar: {{ $('Webhook').item.json.body.ranking[1] ? $('Webhook').item.json.body.ranking[1].medioContacto[0].valor : '-' }}\n    🥉 3° Lugar: {{ $('Webhook').item.json.body.ranking[2] ? $('Webhook').item.json.body.ranking[2].medioContacto[0].valor : '-' }}\n"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "829908ff-158f-4184-bb48-8b08e1cda42d",
+      "name": "Send a photo message",
+      "webhookId": "942f649a-81df-40e4-912a-09c51a7240d0",
+      "credentials": {
+        "telegramApi": {
+          "id": "RDZXqphIcxIBrwIt",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "edb8bec3-6228-4aba-a85c-6f3d1ba059db",
+  "tags": []
+}
