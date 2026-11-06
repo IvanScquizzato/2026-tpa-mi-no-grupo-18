@@ -227,6 +227,7 @@ public class DataInitializer {
                 Subcategoria subLeche = subcategoriaRepository.findByNombre("LECHE LARGA VIDA").orElse(null);
 
                 List<MedioDeContactoDTO> contactosEntidadTest = new ArrayList<>();
+                contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "comedor.sol@example.com", true));
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
 
                 // Comedor El Sol (idUsuarioAuth = 3L) - Necesita Leche, Arroz y Sillas
@@ -235,8 +236,12 @@ public class DataInitializer {
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
 
+                List<MedioDeContactoDTO> contactosMerenderoTest = new ArrayList<>();
+                contactosMerenderoTest.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "merendero.sol@example.com", true));
+                contactosMerenderoTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393203"));
+
                 // Merendero Sol Naciente (idUsuarioAuth = 4L) - Necesita Camperas
-                Long idEntidadVida = entidadService.crear(new EntidadBeneficiariaRequest("Merendero Sol Naciente", "COMEDOR", "Av. San Martín", 2890, contactosEntidadTest, new ArrayList<>(), 4L)).id();
+                Long idEntidadVida = entidadService.crear(new EntidadBeneficiariaRequest("Merendero Sol Naciente", "COMEDOR", "Av. San Martín", 2890, contactosMerenderoTest, new ArrayList<>(), 4L)).id();
                 entidadService.agregarNecesidad(idEntidadVida, new NecesidadRequest(
                     subCamperas != null ? subCamperas.getId() : null,
                     20.0,
@@ -274,6 +279,10 @@ public class DataInitializer {
                     ebBajitos.getDireccion().setLongitud(-58.3675);
                 }
                 ebBajitos.setIdUsuarioAuth(3L);
+                if (ebBajitos.getContactos() != null && ebBajitos.getContactos().stream().noneMatch(c -> c.getTipoDeContacto() == TipoDeContacto.EMAIL)) {
+                    ebBajitos.getContactos().add(new MedioDeContacto(TipoDeContacto.EMAIL, "comedor.sol@example.com", true));
+                }
+                entidadBeneficiariaRepository.save(ebBajitos);
             }
 
             // Asegurar coordenadas y datos de Merendero Sol Naciente
@@ -288,6 +297,10 @@ public class DataInitializer {
                     ebVida.getDireccion().setLongitud(-58.4520);
                 }
                 ebVida.setIdUsuarioAuth(4L);
+                if (ebVida.getContactos() != null && ebVida.getContactos().stream().noneMatch(c -> c.getTipoDeContacto() == TipoDeContacto.EMAIL)) {
+                    ebVida.getContactos().add(new MedioDeContacto(TipoDeContacto.EMAIL, "merendero.sol@example.com", true));
+                }
+                entidadBeneficiariaRepository.save(ebVida);
             }
 
             // 3. Cargar Donaciones en Depósito

@@ -221,6 +221,57 @@ public class DonacionServiceImpl implements DonacionService {
             }
         }
 
+        if (nuevoTipo == TipoDeEstado.ENTREGADA) {
+            String razonSocial = (donacion.getNecesidad() != null && donacion.getNecesidad().getEntidadBeneficiaria() != null)
+                    ? donacion.getNecesidad().getEntidadBeneficiaria().getRazonSocial()
+                    : "Entidad Beneficiaria";
+            try {
+                incentivosClient.actualizarDonacion(donacion.getId(), razonSocial);
+            } catch (Exception e) {
+                Logger.getLogger(DonacionServiceImpl.class.getName()).warning("No se pudo notificar recepción a incentivos-service: " + e.getMessage());
+            }
+
+            try {
+                Donante donante = donanteService.obtenerDonante(donacion.getIdDonante());
+                if (donante != null) {
+                    List<MedioDeContactoDto> contactosDonante = (donante.getContactos() != null)
+                            ? donante.getContactos().stream()
+                            .map(c -> new MedioDeContactoDto(c.getValorDelContacto(), c.getTipoDeContacto().name()))
+                            .toList()
+                            : List.of();
+                    notificacionClient.notificarEntregaExitosa(
+                            donante.getIdUsuarioAuth(),
+                            obtenerTipoDestinatario(donante),
+                            obtenerNombreDonante(donante),
+                            contactosDonante,
+                            donacion.getDescripcionGeneral(),
+                            razonSocial,
+                            "Camión de Logística"
+                    );
+                }
+
+                if (donacion.getNecesidad() != null && donacion.getNecesidad().getEntidadBeneficiaria() != null) {
+                    EntidadBeneficiaria ent = donacion.getNecesidad().getEntidadBeneficiaria();
+                    List<MedioDeContactoDto> contactosEnt = (ent.getContactos() != null)
+                            ? ent.getContactos().stream()
+                            .map(c -> new MedioDeContactoDto(c.getValorDelContacto(), c.getTipoDeContacto().name()))
+                            .toList()
+                            : List.of();
+                    notificacionClient.notificarEntregaExitosa(
+                            ent.getIdUsuarioAuth(),
+                            "ENTIDAD",
+                            razonSocial,
+                            contactosEnt,
+                            donacion.getDescripcionGeneral(),
+                            razonSocial,
+                            "Camión de Logística"
+                    );
+                }
+            } catch (Exception e) {
+                Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al notificar entrega: " + e.getMessage());
+            }
+        }
+
         this.donacionRepository.save(donacion);
 
         if (nuevoTipo == TipoDeEstado.DEPOSITO) {
@@ -479,7 +530,8 @@ public class DonacionServiceImpl implements DonacionService {
 
             // Notificar a la entidad beneficiaria
             if (!contactosEntidad.isEmpty()) {
-                notificacionClient.notificarAsignacionEntidad(necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
+                Long idUsuarioAuthEntidad = necesidad.getEntidadBeneficiaria() != null ? necesidad.getEntidadBeneficiaria().getIdUsuarioAuth() : null;
+                notificacionClient.notificarAsignacionEntidad(idUsuarioAuthEntidad, necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
             }
 
             // Notificar al donante
@@ -492,7 +544,14 @@ public class DonacionServiceImpl implements DonacionService {
                             .collect(Collectors.toList());
 
                     if (!contactosDonante.isEmpty()) {
-                        notificacionClient.notificarAsignacionDonante(nombreDonante, contactosDonante, donacion.getDescripcionGeneral(), necesidad.getEntidadBeneficiaria().getRazonSocial());
+                        notificacionClient.notificarAsignacionDonante(
+                                donante.getIdUsuarioAuth(),
+                                obtenerTipoDestinatario(donante),
+                                nombreDonante,
+                                contactosDonante,
+                                donacion.getDescripcionGeneral(),
+                                necesidad.getEntidadBeneficiaria().getRazonSocial()
+                        );
                     }
                 }
             }
@@ -505,9 +564,65 @@ public class DonacionServiceImpl implements DonacionService {
     public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
         for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
             MedioDeContacto medio = dto.medioDeContacto();
+            List<MedioDeContactoDto> contactos = medio != null
+                    ? List.of(new MedioDeContactoDto(medio.getValorDelContacto(), medio.getTipoDeContacto().name()))
+                    : List.of();
             notificacionClient.enviarNotificacionGeneral(
-                    "",
-                    List.of(new MedioDeContactoDto(medio.getValorDelContacto(), medio.getTipoDeContacto().name())),
+                    dto.idUsuarioAuth(),
+                    dto.tipoDestinatario() != null ? dto.tipoDestinatario() : "PERSONA_FISICA",
+                    dto.nombre() != null ? dto.nombre() : "",
+                    contactos,
+                    dto.mensaje());
+        }
+    }
+
+    @Override
+    public void notificarInicioRuta(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
+        for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
+            MedioDeContacto medio = dto.medioDeContacto();
+            List<MedioDeContactoDto> contactos = medio != null
+                    ? List.of(new MedioDeContactoDto(medio.getValorDelContacto(), medio.getTipoDeContacto().name()))
+                    : List.of();
+            String tipoDest = dto.tipoDestinatario() != null ? dto.tipoDestinatario() : "PERSONA_FISICA";
+            String urlSeguimiento = "ENTIDAD".equalsIgnoreCase(tipoDest)
+                    ? "/entidadBeneficiaria/donacionesEnMovimiento"
+                    : "/personaDonante/mapaDonaciones";
+            notificacionClient.notificarInicioRuta(
+                    dto.idUsuarioAuth(),
+                    tipoDest,
+                    dto.nombre() != null ? dto.nombre() : "",
+                    contactos,
+                    urlSeguimiento,
+                    dto.mensaje());
+        }
+    }
+
+    @Override
+    public void notificarEntregaFallida(List<InicioRutaEventDtoSalida> eventoEntregaFallida) {
+        String nombreEntidadReal = eventoEntregaFallida.stream()
+                .filter(e -> "ENTIDAD".equalsIgnoreCase(e.tipoDestinatario()) && e.nombre() != null && !e.nombre().isBlank())
+                .map(InicioRutaEventDtoSalida::nombre)
+                .findFirst()
+                .orElse("Entidad Beneficiaria");
+
+        for (InicioRutaEventDtoSalida dto : eventoEntregaFallida) {
+            MedioDeContacto medio = dto.medioDeContacto();
+            List<MedioDeContactoDto> contactos = medio != null
+                    ? List.of(new MedioDeContactoDto(medio.getValorDelContacto(), medio.getTipoDeContacto().name()))
+                    : List.of();
+            String tipoDest = dto.tipoDestinatario() != null ? dto.tipoDestinatario() : "PERSONA_FISICA";
+            String nombre = dto.nombre() != null ? dto.nombre() : "";
+            String motivoLimpio = dto.mensaje();
+            if (motivoLimpio != null && motivoLimpio.contains(": ")) {
+                motivoLimpio = motivoLimpio.substring(motivoLimpio.indexOf(": ") + 2).trim();
+            }
+            notificacionClient.notificarEntregaFallida(
+                    dto.idUsuarioAuth(),
+                    tipoDest,
+                    nombre,
+                    contactos,
+                    "ENTIDAD".equalsIgnoreCase(tipoDest) ? nombre : nombreEntidadReal,
+                    motivoLimpio,
                     dto.mensaje());
         }
     }
@@ -521,16 +636,38 @@ public class DonacionServiceImpl implements DonacionService {
         return "Donante";
     }
 
+    private String obtenerTipoDestinatario(Donante donante) {
+        return (donante instanceof Juridica) ? "PERSONA_JURIDICA" : "PERSONA_FISICA";
+    }
+
     @Override
     public MedioDeContacto recuperarMedioContactoDonante(Long id) {
         Donante donante = donanteService.obtenerDonante(id);
-        return donante.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
+        if (donante == null || donante.getContactos() == null || donante.getContactos().isEmpty()) {
+            return null;
+        }
+        return donante.getContactos().stream()
+                .filter(c -> c.getTipoDeContacto() == ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.TipoDeContacto.EMAIL)
+                .findFirst()
+                .orElseGet(() -> donante.getContactos().stream()
+                        .filter(c -> Boolean.TRUE.equals(c.getEsPreferido()))
+                        .findFirst()
+                        .orElse(donante.getContactos().get(0)));
     }
 
     @Override
     public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial) {
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.findByRazonSocial(razonSocial);
-        return entidadBeneficiaria.getContactos().stream().filter(MedioDeContacto::getEsPreferido).toList().getFirst();
+        if (entidadBeneficiaria == null || entidadBeneficiaria.getContactos() == null || entidadBeneficiaria.getContactos().isEmpty()) {
+            return null;
+        }
+        return entidadBeneficiaria.getContactos().stream()
+                .filter(c -> c.getTipoDeContacto() == ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.TipoDeContacto.EMAIL)
+                .findFirst()
+                .orElseGet(() -> entidadBeneficiaria.getContactos().stream()
+                        .filter(c -> Boolean.TRUE.equals(c.getEsPreferido()))
+                        .findFirst()
+                        .orElse(entidadBeneficiaria.getContactos().get(0)));
     }
 
     @Override

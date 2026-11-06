@@ -11,6 +11,7 @@
 
 /* En Desktop, fijamos la altura del main para que quede perfectamente ordenado */
 @media (min-width: 1025px) {
+    .cuadriculaDiseno,
     .cuadriculaDiseño {
         display: grid;
         grid-template-columns: 280px 1fr;
@@ -95,6 +96,7 @@
     flex-shrink: 0;
 }
 
+.cajaImagenNoticiaCampana,
 .cajaImagenNoticiaCampaña {
     background-color: #ffe4e6;
     color: #f43f5e;
@@ -515,6 +517,7 @@
         height: auto;
     }
 
+    .cuadriculaDiseno,
     .cuadriculaDiseño {
         grid-template-columns: 1fr;
         gap: 32px;

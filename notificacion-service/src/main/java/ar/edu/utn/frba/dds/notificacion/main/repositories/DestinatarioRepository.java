@@ -5,10 +5,12 @@ import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDes
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface DestinatarioRepository extends JpaRepository<Destinatario, Long> {
     Optional<Destinatario> findByIdDestinatarioOrigenAndTipoDestinatario(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario);
     Optional<Destinatario> findByIdDestinatarioOrigen(Long idDestinatarioOrigen);
+    List<Destinatario> findByTipoDestinatario(TipoDestinatario tipoDestinatario);
 }

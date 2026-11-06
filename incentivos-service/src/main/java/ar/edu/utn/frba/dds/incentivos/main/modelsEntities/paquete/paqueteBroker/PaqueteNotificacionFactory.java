@@ -33,8 +33,27 @@ public class PaqueteNotificacionFactory {
     }
 
     UUID eventId = UUID.randomUUID();
-    NotificationDto dto = new NotificationDto(eventId, tipo, ORIGEN, LocalDateTime.now(),
-        donante.getNombreUsuario(), contactos, null, null, null, extraData);
+    String mision = extraData != null ? extraData.get("mision") : null;
+    String categoria = extraData != null ? extraData.get("categoria") : null;
+
+    NotificationDto dto = new NotificationDto(
+        eventId,
+        tipo,
+        ORIGEN,
+        LocalDateTime.now(),
+        donante.getIdUsuarioAuth(),
+        "PERSONA_FISICA",
+        donante.getNombreUsuario(),
+        contactos,
+        null,
+        null,
+        mision,
+        categoria,
+        null,
+        null,
+        null,
+        extraData
+    );
 
     PropertiesBroker propiedades = new PropertiesBroker("application/json", eventId.toString(), 1, null);
     Map<String, String> headers = Map.of("sistema-origen", ORIGEN, "version-evento", "1.0");

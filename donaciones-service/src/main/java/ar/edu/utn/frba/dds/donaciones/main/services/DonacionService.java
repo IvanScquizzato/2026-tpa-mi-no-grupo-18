@@ -29,6 +29,8 @@ public interface DonacionService {
   public void realizarMatcheoDonaciones();
   public void seleccionarNecesidad(Long idMatcheo,Long idNecesidadRecibidora, AdministradorRequest request);
   public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta);
+  public void notificarInicioRuta(List<InicioRutaEventDtoSalida> eventoInicioDeRuta);
+  public void notificarEntregaFallida(List<InicioRutaEventDtoSalida> eventoEntregaFallida);
   public MedioDeContacto recuperarMedioContactoDonante(Long id);
   public MedioDeContacto recuperarMedioContactoEntidadBeneficiaria(String razonSocial);
   public DonacionResponse mapearDonacionResponse(Donacion donacion);
