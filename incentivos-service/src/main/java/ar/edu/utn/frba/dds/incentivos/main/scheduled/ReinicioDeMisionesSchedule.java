@@ -12,7 +12,7 @@ public class ReinicioDeMisionesSchedule {
     this.incentivoService = incentivoService;
   }
 
-  @Scheduled(cron = "* * * 1 * ?") // corresponde al 1 a las 00:00
+  @Scheduled(cron = "0 0 3 1 * ?", zone = "America/Argentina/Buenos_Aires") // 03:00 del día 1, hora Argentina
   public void reiniciarMisionesMensuales(){
     incentivoService.reiniciarMisionesMensuales();
   }

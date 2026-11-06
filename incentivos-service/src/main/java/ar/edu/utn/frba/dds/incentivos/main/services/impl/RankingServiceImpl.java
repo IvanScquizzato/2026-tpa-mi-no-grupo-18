@@ -7,12 +7,16 @@ import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RankingServiceImpl implements RankingService {
+    private static final String ZONA = "America/Argentina/Buenos_Aires";
+
     private final RankingRepository rankingRepository;
     private final DonanteService donanteService;
 
@@ -23,7 +27,11 @@ public class RankingServiceImpl implements RankingService {
 
     @Override
     @Transactional
-    public RankingDonantes generarRanking() {
+    public RankingDonantes generarRanking(YearMonth periodo) {
+        List<RankingDonantes> existentes =
+                rankingRepository.findByAnioAndMes(periodo.getYear(), periodo.getMonthValue());
+        existentes.forEach(rankingRepository::delete);
+
         List<Donante> donantes = donanteService.findAll();
         RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), donantes);
         rankingRepository.save(ranking);
@@ -32,9 +40,16 @@ public class RankingServiceImpl implements RankingService {
 
     @Override
     @Transactional
+    public RankingDonantes generarRanking() {
+        return generarRanking(YearMonth.now(ZoneId.of(ZONA)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Number buscarPosicionDonanteEnRanking(Long id) {
-        RankingDonantes ranking = this.generarRanking();
-        return ranking.obtenerPosicion(id);
+        RankingDonantes ranking = rankingRepository.findFirstByOrderByFechaRankingDesc()
+                .orElse(null);
+        return ranking != null ? ranking.obtenerPosicion(id) : 0;
     }
 
     @Override
@@ -51,7 +66,11 @@ public class RankingServiceImpl implements RankingService {
             return rankingRepository.findFirstByOrderByFechaRankingDesc().orElse(null);
         }
 
+<<<<<<< HEAD
         LocalDate hoy = AppClock.now().toLocalDate();
+=======
+        LocalDate hoy = LocalDate.now(ZoneId.of(ZONA));
+>>>>>>> 8cd3eac (fix(incentivos): corrijo el scheduler de ranking + agrego ranking a demanda)
         int mesFinal = (mes != null && mes >= 1 && mes <= 12) ? mes : hoy.getMonthValue();
         int anioFinal = (anio != null && anio >= 2000) ? anio : hoy.getYear();
 
