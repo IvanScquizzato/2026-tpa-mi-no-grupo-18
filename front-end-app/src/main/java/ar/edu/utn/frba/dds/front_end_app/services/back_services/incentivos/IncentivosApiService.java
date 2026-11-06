@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.ranking.RankingResponseDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.ranking.GenerarRankingRequestDto;
+import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import ar.edu.utn.frba.dds.front_end_app.dto.EstadoGeneralResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsigniaResponse;
@@ -111,6 +114,50 @@ public class IncentivosApiService {
         e.getMessage()
       );
       return null;
+    }
+    public RankingResponseDto generarRanking(Integer mes, Integer anio) {
+        try {
+            String url = incentivosServiceUrl + "/ranking/generar";
+            log.info("Generando ranking en incentivos-service: mes={}, anio={}", mes, anio);
+            return webApiCaller.post(
+                url,
+                new GenerarRankingRequestDto(mes, anio),
+                RankingResponseDto.class
+            );
+        } catch (Exception e) {
+            log.error("Error al generar ranking en incentivos-service {}: {}", incentivosServiceUrl, e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * {@code incentivos-service} solo expone misiones completadas e insignias obtenidas
+     * (sin prefijo de path, puerto propio). El resto de la vista (categorias, progreso,
+     * catalogo de insignias bloqueadas) lo completa {@link IncentivosMapper} con fallback.
+     */
+    public IncentivosVistaDto obtenerIncentivos(Long donanteId) {
+        try {
+            List<MisionResponse> misiones = webApiCaller.getList(
+                incentivosServiceUrl + "/incentivos/" + donanteId + "/misiones",
+                MisionResponse.class
+            );
+
+            List<InsigniaResponse> insignias = webApiCaller.getList(
+                incentivosServiceUrl + "/incentivos/" + donanteId + "/insignias",
+                InsigniaResponse.class
+            );
+
+            EstadoGeneralResponse estadoGeneral = obtenerEstadoGeneral(donanteId);
+
+            return IncentivosMapper.combinar(
+                misiones != null ? misiones : List.<MisionResponse>of(),
+                insignias != null ? insignias : List.<InsigniaResponse>of(),
+                estadoGeneral
+            );
+        } catch (Exception e) {
+            log.error("Error al obtener incentivos de {} para donante {}: {}", incentivosServiceUrl, donanteId, e.getMessage());
+            throw new BackendNoDisponibleException("incentivos-service", e);
+        }
     }
   }
 }

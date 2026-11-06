@@ -493,6 +493,33 @@ public class PersonaAdministradoraController {
     return "personaAdministradora/ranking";
   }
 
+  @PostMapping("/ranking/generar")
+  @PreAuthorize("hasAuthority('VER_RANKING')")
+  public String generarRanking(
+      @RequestParam String periodo,
+      RedirectAttributes redirectAttributes) {
+    Integer mes = null;
+    Integer anio = null;
+    if (periodo != null && periodo.matches("^\\d{4}-\\d{1,2}$")) {
+      String[] partes = periodo.split("-");
+      anio = Integer.parseInt(partes[0]);
+      mes = Integer.parseInt(partes[1]);
+    }
+
+    if (mes == null || mes < 1 || mes > 12 || anio == null || anio < 2000) {
+      redirectAttributes.addFlashAttribute("error", "El período seleccionado no es válido.");
+      return "redirect:/personaAdministradora/ranking";
+    }
+
+    RankingResponseDto response = incentivosApiService.generarRanking(mes, anio);
+    if (response == null) {
+      redirectAttributes.addFlashAttribute("error", "No se pudo generar el ranking. Intentá de nuevo.");
+    } else {
+      redirectAttributes.addFlashAttribute("exito", "Ranking generado correctamente para " + periodo + ".");
+    }
+    return "redirect:/personaAdministradora/ranking?periodo=" + periodo;
+  }
+
   public record PeriodoOpcion(String valor, String etiqueta) {}
 
   @GetMapping("/registrarDonante")
