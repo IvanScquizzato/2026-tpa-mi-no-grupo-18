@@ -138,6 +138,16 @@ services:
     networks:
       - donatrack
 
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: donatrack-mailpit
+    restart: always
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - donatrack
+
   notificacion-service:
     build:
       context: .
@@ -148,6 +158,8 @@ services:
         condition: service_healthy
       mysql:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     environment:
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
@@ -159,6 +171,9 @@ services:
       MYSQL_PORT: "3306"
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: "123456"
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8085}
     env_file:
       - .env.twilio.local
     ports:

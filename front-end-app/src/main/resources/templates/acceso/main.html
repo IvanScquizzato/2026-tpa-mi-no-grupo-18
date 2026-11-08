@@ -1,6 +1,6 @@
 <html th:replace="~{layout/baseAcceso :: html}">
     <main th:fragment="contenido" class="seccionPrincipal">
-        <div class="cuadriculaDiseño">
+        <div class="cuadriculaDiseno cuadriculaDiseño">
 
             <!-- Lateral izquierdo: Últimas Noticias -->
             <aside class="columnaNoticias" aria-labelledby="tituloSeccionNoticias">
@@ -11,7 +11,7 @@
                 <div class="listaNoticias">
                     <a href="#" class="tarjetaNoticia" aria-label="Leer más sobre Campaña Alimentos de Invierno">
                         <div class="contenedorImagenNoticia">
-                            <div class="cajaImagenNoticiaCampaña">
+                            <div class="cajaImagenNoticiaCampana cajaImagenNoticiaCampaña">
                                 <i class="fas fa-bowl-rice"></i>
                             </div>
                         </div>
@@ -151,6 +151,6 @@
         </div>
     </main>
     <th:block th:fragment="estilosExtra">
-        <link rel="stylesheet" href="/css/acceso/main.css">
+        <link rel="stylesheet" th:href="@{/css/acceso/main.css(v=2)}">
     </th:block>
 </html>

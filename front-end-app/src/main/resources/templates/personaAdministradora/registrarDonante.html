@@ -4,9 +4,9 @@
 
   <!-- Migas de pan: máximo 3 niveles de profundidad -->
   <nav class="migasPan" aria-label="Ruta de navegación">
-    <a href="/acceso/main">Inicio</a>
+    <a th:href="@{/personaAdministradora/gestionDeDonantes}">Inicio</a>
     <i class="fas fa-chevron-right" aria-hidden="true"></i>
-    <a href="gestionDeDonantes.html">Gestión de donantes</a>
+    <a th:href="@{/personaAdministradora/gestionDeDonantes}">Gestión de donantes</a>
     <i class="fas fa-chevron-right" aria-hidden="true"></i>
     <span class="migaActual" aria-current="page">Registrar donante</span>
   </nav>
@@ -129,7 +129,7 @@
         <div class="pieFormulario">
           <span class="textoObligatorio">Los campos marcados con * son obligatorios.</span>
           <div class="accionesFormulario">
-            <a href="/acceso/main" class="botonOpcion">Cancelar</a>
+            <a th:href="@{/personaAdministradora/gestionDeDonantes}" class="botonOpcion">Cancelar</a>
             <button type="submit" class="botonPrimario">
               <i class="fas fa-circle-check" aria-hidden="true"></i> Registrar donante
             </button>
@@ -235,7 +235,7 @@
 
             <!-- Botones de Acción -->
             <div class="accionesImportacion">
-              <a href="/acceso/main" class="botonOpcion">Cancelar</a>
+              <a th:href="@{/personaAdministradora/gestionDeDonantes}" class="botonOpcion">Cancelar</a>
               <button type="submit" class="botonPrimario">
                 <i class="fas fa-file-import" aria-hidden="true"></i> Iniciar importación
               </button>

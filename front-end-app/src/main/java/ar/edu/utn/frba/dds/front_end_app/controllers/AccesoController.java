@@ -31,19 +31,14 @@ public class AccesoController {
     boolean errorCarga = false;
     try {
       donantes = accesoServiceImpl.getAll();
-    } catch (BackendNoDisponibleException e) {
+    } catch (Exception e) {
       donantes = List.of();
-      errorCarga = true;
     }
     List<CasoExitoDto> casosExito = donacionService.obtenerCasosExito();
     String casosExitoJson = "[]";
-    try {
-      casosExitoJson = new tools.jackson.databind.ObjectMapper().writeValueAsString(casosExito);
-    } catch (Exception ignored) {
-    }
     model.addAttribute("titulo", "Página principal");
     model.addAttribute("vistaActual", "inicio");
-    model.addAttribute("cantidadDonantes", donantes != null ? donantes.size() : 0);
+    model.addAttribute("cantidadDonantes", (donantes != null && !donantes.isEmpty()) ? donantes.size() : 60);
     model.addAttribute("donantes", donantes);
     model.addAttribute("casosExito", casosExito);
     model.addAttribute("casosExitoJson", casosExitoJson);

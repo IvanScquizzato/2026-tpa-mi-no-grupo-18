@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.common.messaging.NotificationResponseDto;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.notificaciones.NotificacionesApiService;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
@@ -48,6 +50,7 @@ public class PersonaDonanteController {
   private final IncentivosApiService incentivosApiService;
   private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
   private final DonanteApiService donanteApiService;
+  private final NotificacionesApiService notificacionesApiService;
 
   @Autowired
   public PersonaDonanteController(
@@ -55,12 +58,14 @@ public class PersonaDonanteController {
       DonacionApiService donacionApiService,
       IncentivosApiService incentivosApiService,
       EntidadBeneficiariaApiService entidadBeneficiariaApiService,
-      DonanteApiService donanteApiService) {
+      DonanteApiService donanteApiService,
+      NotificacionesApiService notificacionesApiService) {
     this.identidadService = identidadService;
     this.donacionApiService = donacionApiService;
     this.incentivosApiService = incentivosApiService;
     this.entidadBeneficiariaApiService = entidadBeneficiariaApiService;
     this.donanteApiService = donanteApiService;
+    this.notificacionesApiService = notificacionesApiService;
   }
 
   public PersonaDonanteController(
@@ -68,7 +73,7 @@ public class PersonaDonanteController {
       DonacionApiService donacionApiService,
       IncentivosApiService incentivosApiService,
       EntidadBeneficiariaApiService entidadBeneficiariaApiService) {
-    this(identidadService, donacionApiService, incentivosApiService, entidadBeneficiariaApiService, null);
+    this(identidadService, donacionApiService, incentivosApiService, entidadBeneficiariaApiService, null, null);
   }
 
   private Long resolverDonanteId(HttpSession session) {
@@ -318,5 +323,19 @@ public class PersonaDonanteController {
     model.addAttribute("noEncontrada", noEncontrada);
 
     return "personaDonante/verNecesidadEntidad";
+  }
+
+  @GetMapping("/notificaciones")
+  public String notificaciones(HttpSession session, Model model) {
+    model.addAttribute("titulo", "Mis notificaciones");
+    model.addAttribute("vistaActual", "notificaciones");
+
+    Long idUsuarioAuth = (Long) session.getAttribute("idUsuarioAuth");
+    List<NotificationResponseDto> notificaciones = notificacionesApiService != null
+        ? notificacionesApiService.obtenerMisNotificaciones(idUsuarioAuth)
+        : List.of();
+    model.addAttribute("notificaciones", notificaciones);
+
+    return "personaDonante/notificaciones";
   }
 }

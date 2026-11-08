@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.common.messaging.NotificationResponseDto;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.notificaciones.NotificacionesApiService;
+import jakarta.servlet.http.HttpSession;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
@@ -62,6 +65,7 @@ public class PersonaAdministradoraController {
   private final AuthApiService authApiService;
   private final DonacionApiService donacionApiService;
   private final AlmacenamientoFotosService almacenamientoFotosService;
+  private final NotificacionesApiService notificacionesApiService;
 
   public PersonaAdministradoraController(
       DonanteApiService donanteApiService,
@@ -70,7 +74,8 @@ public class PersonaAdministradoraController {
       EntidadBeneficiariaApiService entidadBeneficiariaApiService,
       AuthApiService authApiService,
       DonacionApiService donacionApiService,
-      AlmacenamientoFotosService almacenamientoFotosService) {
+      AlmacenamientoFotosService almacenamientoFotosService,
+      NotificacionesApiService notificacionesApiService) {
     this.donanteApiService = donanteApiService;
     this.logisticaApiService = logisticaApiService;
     this.incentivosApiService = incentivosApiService;
@@ -78,6 +83,7 @@ public class PersonaAdministradoraController {
     this.authApiService = authApiService;
     this.donacionApiService = donacionApiService;
     this.almacenamientoFotosService = almacenamientoFotosService;
+    this.notificacionesApiService = notificacionesApiService;
   }
 
   @GetMapping("/")
@@ -631,5 +637,22 @@ public class PersonaAdministradoraController {
         .collect(Collectors.joining("<br>"));
 
     return "Corrija los siguientes errores antes de volver a enviar:<br>" + detalles + "<br>";
+  }
+
+  @GetMapping("/notificaciones")
+  public String notificaciones(HttpSession session, Model model) {
+    model.addAttribute("titulo", "Notificaciones de Administración");
+    model.addAttribute("vistaActual", "notificaciones");
+
+    Long idUsuarioAuth = (Long) session.getAttribute("idUsuarioAuth");
+    if (idUsuarioAuth == null) {
+      idUsuarioAuth = 1L; // Fallback al admin general
+    }
+    List<NotificationResponseDto> notificaciones = notificacionesApiService != null
+        ? notificacionesApiService.obtenerMisNotificaciones(idUsuarioAuth)
+        : List.of();
+    model.addAttribute("notificaciones", notificaciones);
+
+    return "personaAdministradora/notificaciones";
   }
 }

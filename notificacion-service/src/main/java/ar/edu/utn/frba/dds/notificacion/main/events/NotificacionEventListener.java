@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.notificacion.main.events;
 import ar.edu.utn.frba.dds.common.messaging.ContactMethodDto;
 import ar.edu.utn.frba.dds.common.messaging.EventsTypeEnum;
 import ar.edu.utn.frba.dds.common.messaging.NotificationDto;
+import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
+import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionMessageBuilder;
 import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionService;
 import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
 import org.slf4j.Logger;
@@ -21,9 +23,11 @@ public class NotificacionEventListener {
 
     private static final Logger log = LoggerFactory.getLogger(NotificacionEventListener.class);
     private final NotificacionService notificacionService;
+    private final NotificacionMessageBuilder messageBuilder;
 
-    public NotificacionEventListener(NotificacionService notificacionService) {
+    public NotificacionEventListener(NotificacionService notificacionService, NotificacionMessageBuilder messageBuilder) {
         this.notificacionService = notificacionService;
+        this.messageBuilder = messageBuilder;
     }
 
     @RabbitListener(queues = {"${donatrack.events.queues.notificacion.critica}", "${donatrack.events.queues.notificacion.general}", "${donatrack.events.queues.notificacion.bulk}"})
@@ -37,42 +41,57 @@ public class NotificacionEventListener {
         try {
             dispatchNotificacion(notificationDto);
         } catch (Exception e) {
-            // se puede mover el transactional outbox aquí
             log.error("Error enviando la notificación con id: {} de tipo {} en la cola {}", notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e);
-            // sin DLQ configurada, reencolar generaría un loop de reentregas
             throw new AmqpRejectAndDontRequeueException("Falló el envío de la notificación " + notificationDto.eventId(), e);
         }
     }
 
     public void dispatchNotificacion(NotificationDto request) {
+        String mensaje = messageBuilder.construirMensaje(request);
+        TipoDestinatario tipo = parseTipoDestinatario(request.tipoDestinatario());
+        Long idDestinatario = request.idDestinatarioOrigen();
+
         switch (request.eventsTypeEnum()) {
-            case EventsTypeEnum.ENTREGA_EXITO:
-            case EventsTypeEnum.ENTREGA_FALLIDA:
-            case EventsTypeEnum.INICIO_RUTA:
-                notificacionService.notifyTruckRoute(request.name(), mapContactsMethod(request.contacts()), request.eventsTypeEnum());
-                break;
-            case EventsTypeEnum.CATEGORIA_COMPLETADA:
-            case EventsTypeEnum.MISION_COMPLETADA:
-                String message = (request.eventsTypeEnum() == EventsTypeEnum.MISION_COMPLETADA) ? "misión" : "categoría";
-                notificacionService.enviarNotificacionGeneral(request.name(), mapContactsMethod(request.contacts()), "Felicitaciones, " + request.name() + ", por haber completado la " + message);
-                break;
             case EventsTypeEnum.INACTIVIDAD:
-                notificacionService.notificarInactividad(request.name(), mapContactsMethod(request.contacts()));
+                notificacionService.notificarInactividad(idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()));
                 break;
             case EventsTypeEnum.ASIGNACION_ENTIDAD:
                 notificacionService.notificarAsignacionEntidad(
-                    request.name(), mapContactsMethod(request.contacts()), request.donationDetail());
+                    idDestinatario, request.name(), mapContactsMethod(request.contacts()), request.donationDetail());
                 break;
             case EventsTypeEnum.ASIGNACION_DONANTE:
                 notificacionService.notificarAsignacionDonante(
-                    request.name(), mapContactsMethod(request.contacts()), request.donationDetail(), request.entityName());
+                    idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), request.donationDetail(), request.entityName());
                 break;
-            case EventsTypeEnum.GENERAL:
+            case EventsTypeEnum.ENTREGA_FALLIDA:
+                // Notificar al destinatario afectado (Donante o Entidad)
                 notificacionService.enviarNotificacionGeneral(
-                    request.name(), mapContactsMethod(request.contacts()), request.message());
+                    idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), mensaje);
+                // Generar una única alerta a todos los Administradores cuando se procesa el evento de la Entidad
+                if (tipo == TipoDestinatario.ENTIDAD) {
+                    notificacionService.notificarAdministradores("ALERTA ADMIN: " + mensaje);
+                }
                 break;
+            case EventsTypeEnum.CATEGORIA_COMPLETADA:
+            case EventsTypeEnum.MISION_COMPLETADA:
+            case EventsTypeEnum.INICIO_RUTA:
+            case EventsTypeEnum.ENTREGA_EXITO:
+            case EventsTypeEnum.GENERAL:
             default:
-                log.warn("Tipo de evento desconocido: {}", request.eventsTypeEnum());
+                notificacionService.enviarNotificacionGeneral(
+                    idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), mensaje);
+                break;
+        }
+    }
+
+    private TipoDestinatario parseTipoDestinatario(String tipoStr) {
+        if (tipoStr == null || tipoStr.isBlank()) {
+            return TipoDestinatario.PERSONA_FISICA;
+        }
+        try {
+            return TipoDestinatario.valueOf(tipoStr.toUpperCase());
+        } catch (Exception e) {
+            return TipoDestinatario.PERSONA_FISICA;
         }
     }
 

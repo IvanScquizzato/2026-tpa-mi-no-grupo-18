@@ -209,6 +209,34 @@ body {
     flex-shrink: 0;
 }
 
+/* notificacionesDesplegable */
+.notificacionesContenedor {
+    position: relative;
+}
+
+.botonNotificaciones {
+    background: none;
+    border: 1px solid var(--colorTextoClaro);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: var(--transicionSuave);
+    color: var(--colorTextoMedio);
+}
+
+.botonNotificaciones:hover,
+.botonNotificaciones[aria-expanded="true"] {
+    border-color: var(--colorPrimario);
+    color: var(--colorPrimario);
+    background-color: var(--colorPrimarioClaro);
+    box-shadow: 0 0 0 3px var(--colorPrimarioBorde);
+}
+
 /* perfilDesplegable */
 .perfilContenedor {
     position: relative;

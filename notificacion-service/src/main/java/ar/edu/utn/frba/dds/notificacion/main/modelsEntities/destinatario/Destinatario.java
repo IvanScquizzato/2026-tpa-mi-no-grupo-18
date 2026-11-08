@@ -37,7 +37,7 @@ public class Destinatario {
   private Long idDestinatarioOrigen;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "tipo_destinatario")
+  @Column(name = "tipo_destinatario", columnDefinition = "VARCHAR(50)")
   private TipoDestinatario tipoDestinatario;
 
   @Column(name = "nombreCompleto")
