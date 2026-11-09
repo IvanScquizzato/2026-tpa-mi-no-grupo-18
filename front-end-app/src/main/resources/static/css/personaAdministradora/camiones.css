@@ -113,13 +113,67 @@
 }
 .tarjetaCamion:hover { transform: translateY(-2px); box-shadow: var(--sombraMedia); }
 
+.contenedorIconoCamion,
 .contenedorImagenCamion {
     width: 100%;
     height: 130px;
     border-radius: 12px;
     overflow: hidden;
-    background-color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transicionSuave);
+    position: relative;
+    border: 1px solid rgba(0, 0, 0, 0.05);
 }
+
+.iconoCamionDeposito {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    color: #16a34a;
+    border-color: #bbf7d0;
+}
+
+.iconoCamionViaje {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    color: #2563eb;
+    border-color: #bfdbfe;
+}
+
+.circuloIconoCamion {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
+    transition: transform 0.2s ease;
+}
+
+.tarjetaCamion:hover .circuloIconoCamion {
+    transform: scale(1.08);
+}
+
+.iconoCamionViaje .circuloIconoCamion i {
+    animation: camionMoviendose 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes camionMoviendose {
+    0% { transform: translateX(-2px); }
+    100% { transform: translateX(3px); }
+}
+
+.etiquetaEstadoVisual {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
 .imagenCamion { width: 100%; height: 100%; object-fit: cover; }
 
 .contenidoCamion { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -347,4 +401,130 @@
 
     .detallesCamion { flex-direction: column; gap: 8px; }
     .gridDosColumnas, .gridTresColumnas { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   ================= MAPA DE SEGUIMIENTO EN MODAL DE RUTA ===================
+   ========================================================================== */
+div[id^="modalRutaActiva-"] .contenidoModal {
+    max-width: 680px;
+}
+
+.contenedorMapaRutaActiva {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cabeceraTelemetriaModal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.badgeEstadoViajeModal {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.badgeEstadoViajeModal.enViaje {
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.badgeEstadoViajeModal.enDeposito {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.badgeEstadoViajeModal.completado {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+.puntoPulsoModal {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.badgeEstadoViajeModal.enViaje .puntoPulsoModal {
+    animation: pulsoModalVivo 1.5s infinite;
+}
+
+@keyframes pulsoModalVivo {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.5; }
+}
+
+.metricasRapidasModal {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+.metricasRapidasModal i {
+    color: var(--colorPrimario);
+    margin-right: 3px;
+}
+
+.lienzoMapaCamion {
+    width: 100%;
+    height: 230px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.barraProgresoRutaModal {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.infoProgresoModal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.valorProgresoModal {
+    color: var(--colorPrimario);
+    font-weight: 700;
+}
+
+.pistaProgresoModal {
+    width: 100%;
+    height: 8px;
+    background-color: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.rellenoProgresoModal {
+    height: 100%;
+    background: linear-gradient(90deg, #0d9488, #10b981);
+    border-radius: 999px;
+    transition: width 0.4s ease;
 }

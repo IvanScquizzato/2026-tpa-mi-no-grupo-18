@@ -9,6 +9,18 @@ public record EntidadBeneficiariaRequest(
     Integer altura,
     List<MedioDeContactoDTO> contactos,
     List<RepresentanteDTO> representantes,
-    Long idUsuarioAuth
+    Long idUsuarioAuth,
+    Double latitud,
+    Double longitud
 ) {
+  public EntidadBeneficiariaRequest(
+      String razonSocial,
+      String tipoEntidad,
+      String calle,
+      Integer altura,
+      List<MedioDeContactoDTO> contactos,
+      List<RepresentanteDTO> representantes,
+      Long idUsuarioAuth) {
+    this(razonSocial, tipoEntidad, calle, altura, contactos, representantes, idUsuarioAuth, null, null);
+  }
 }

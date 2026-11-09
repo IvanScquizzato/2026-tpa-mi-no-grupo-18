@@ -297,9 +297,15 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       entidadBeneficiaria.setTipo(tipoEntidad);
     }
     
-    Direccion dir = new Direccion();
+    Direccion dir = entidadBeneficiaria.getDireccion() != null ? entidadBeneficiaria.getDireccion() : new Direccion();
     dir.setCalle(request.calle());
     dir.setAltura(request.altura());
+    if (request.latitud() != null) {
+      dir.setLatitud(request.latitud());
+    }
+    if (request.longitud() != null) {
+      dir.setLongitud(request.longitud());
+    }
     entidadBeneficiaria.setDireccion(dir);
 
         if (request.contactos() != null) {

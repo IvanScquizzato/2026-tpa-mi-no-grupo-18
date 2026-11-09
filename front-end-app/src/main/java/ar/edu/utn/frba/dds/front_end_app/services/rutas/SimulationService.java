@@ -255,11 +255,21 @@ public class SimulationService {
     }
 
     public synchronized TruckPositionDto getPosicionActual() {
-        return getPosicionActual(null, null);
+        return getPosicionActual(null, null, null);
     }
 
     public synchronized TruckPositionDto getPosicionActual(Double destinoLat, Double destinoLng) {
-        SimulacionCamion sim = buscarSimulacionPorDestino(destinoLat, destinoLng);
+        return getPosicionActual(null, destinoLat, destinoLng);
+    }
+
+    public synchronized TruckPositionDto getPosicionActual(String camionKey, Double destinoLat, Double destinoLng) {
+        SimulacionCamion sim = null;
+        if (camionKey != null && !camionKey.isBlank() && simulaciones.containsKey(camionKey)) {
+            sim = simulaciones.get(camionKey);
+        }
+        if (sim == null) {
+            sim = buscarSimulacionPorDestino(destinoLat, destinoLng);
+        }
         if (sim == null || sim.currentGeometry.isEmpty()) {
             return null;
         }

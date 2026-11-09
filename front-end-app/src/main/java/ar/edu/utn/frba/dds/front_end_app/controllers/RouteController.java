@@ -40,9 +40,10 @@ public class RouteController {
 
     @GetMapping("/posicion-actual")
     public ResponseEntity<TruckPositionDto> obtenerPosicionActual(
+            @RequestParam(required = false) String camionId,
             @RequestParam(required = false) Double destinoLat,
             @RequestParam(required = false) Double destinoLng) {
-        TruckPositionDto pos = simulationService.getPosicionActual(destinoLat, destinoLng);
+        TruckPositionDto pos = simulationService.getPosicionActual(camionId, destinoLat, destinoLng);
         return pos != null ? ResponseEntity.ok(pos) : ResponseEntity.noContent().build();
     }
 }

@@ -7,6 +7,8 @@ public record RegistroEntidadBeneficiariaForm(
     String tipoEntidad,
     String calle,
     Integer altura,
+    Double latitud,
+    Double longitud,
     String telefono,
     String nombreRepresentante,
     String emailRepresentante,
@@ -25,7 +27,9 @@ public record RegistroEntidadBeneficiariaForm(
         List.of(new RepresentanteDTO(
             nombreRepresentante,
             new MedioDeContactoDTO(TipoDeContacto.EMAIL, emailRepresentante))),
-        idUsuarioAuth
+        idUsuarioAuth,
+        latitud,
+        longitud
     );
   }
 }

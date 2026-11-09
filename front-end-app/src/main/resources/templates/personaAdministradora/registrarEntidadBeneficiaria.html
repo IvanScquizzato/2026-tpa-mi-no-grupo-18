@@ -82,6 +82,23 @@
           </div>
         </div>
       </div>
+
+      <!-- Coordenadas obtenidas y mapa interactivo -->
+      <input type="hidden" id="latitud" name="latitud" th:value="${form?.latitud()}">
+      <input type="hidden" id="longitud" name="longitud" th:value="${form?.longitud()}">
+
+      <div id="contenedorGeocodificacion" class="contenedorGeocodificacion" style="display: none;">
+        <div id="geocodificacionEstado" class="geocodificacionEstado geoCargando">
+          <i id="geocodificacionIcono" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+          <span id="geocodificacionTexto">Buscando ubicación en el mapa...</span>
+        </div>
+        <div id="mapaEntidadContenedor" class="mapaEntidadContenedor">
+          <div id="mapaEntidad" class="mapaEntidad"></div>
+          <div class="ayudaMapa">
+            <i class="fas fa-hand-pointer" aria-hidden="true"></i> Podés arrastrar el marcador para ajustar la posición
+          </div>
+        </div>
+      </div>
     </fieldset>
 
     <hr class="divisorFormulario">
@@ -153,9 +170,12 @@
 
 </main>
 <th:block th:fragment="estilosExtra">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   <link rel="stylesheet" href="/css/personaAdministradora/global.css">
   <link rel="stylesheet" href="/css/personaAdministradora/registrarRepresentante.css">
   <link rel="stylesheet" href="/css/personaAdministradora/registrarEntidadBeneficiaria.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/js/personaAdministradora/registrarEntidad.js" defer></script>
 </th:block>
 
 </html>
