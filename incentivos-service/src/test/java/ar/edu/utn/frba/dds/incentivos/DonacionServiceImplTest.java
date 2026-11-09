@@ -1,5 +1,21 @@
 package ar.edu.utn.frba.dds.incentivos;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.argThat;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.ActualizarDonacionRequest;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
@@ -10,13 +26,15 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.Donan
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteCategoriaCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteMisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.EstadoMision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionHabilDonador;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService; // Cambiado a interfaz
 import ar.edu.utn.frba.dds.incentivos.main.services.impl.DonacionServiceImpl;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,14 +43,6 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class DonacionServiceImplTest {
@@ -83,7 +93,7 @@ public class DonacionServiceImplTest {
     @Test
     void agregarDonacion_noCompletaMision_guardarDonacionSinGenerarPaquetes() {
         // Arrange
-        req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 3.0, "Ropa", "Indumentaria", null);
+        req = new CrearDonacionRequest(null, 1L, AppClock.now().toLocalDate(), 3.0, "Ropa", "Indumentaria", null);
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
 
         // Act
@@ -105,7 +115,7 @@ public class DonacionServiceImplTest {
     @Test
     void agregarDonacion_completaMision_guardaDonacionYGeneraPaquetes() {
         // Arrange
-        req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 5.0, "Ropa", "Indumentaria", null);
+        req = new CrearDonacionRequest(null, 1L, AppClock.now().toLocalDate(), 5.0, "Ropa", "Indumentaria", null);
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
 
         // Simulamos que el generador crea un paquete exitosamente
@@ -130,7 +140,7 @@ public class DonacionServiceImplTest {
     @Test
     void agregarDonacion_generadorRecibeDatosCorrectos() {
         // Arrange
-        req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 5.0, "Ropa", "Indumentaria", null);
+        req = new CrearDonacionRequest(null, 1L, AppClock.now().toLocalDate(), 5.0, "Ropa", "Indumentaria", null);
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
 
         when(generadorMision.generarPaqueteSiCorresponde(any()))
@@ -159,7 +169,7 @@ public class DonacionServiceImplTest {
     @Test
     void agregarDonacion_donanteNoExistente_lanzaExcepcion() {
         // Arrange
-        req = new CrearDonacionRequest(null, 999L, LocalDate.now(), 5.0, "Ropa", "Indumentaria", null);
+        req = new CrearDonacionRequest(null, 999L, AppClock.now().toLocalDate(), 5.0, "Ropa", "Indumentaria", null);
         when(donanteService.findById(999L)).thenReturn(Optional.empty());
 
         // Act
@@ -172,7 +182,7 @@ public class DonacionServiceImplTest {
     @Test
     void agregarDonacion_consecutivas_completaMisionYNoSubeDeCategoria() {
         // Arrange
-        req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 3.0, "Ropa", "Indumentaria", null);
+        req = new CrearDonacionRequest(null, 1L, AppClock.now().toLocalDate(), 3.0, "Ropa", "Indumentaria", null);
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
 
         // Act
@@ -182,7 +192,7 @@ public class DonacionServiceImplTest {
         assertEquals("COLABORADOR", donante.getCategoria().getNombre());
 
         // Arrange
-        req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 2.0, "Ropa", "Indumentaria", null);
+        req = new CrearDonacionRequest(null, 1L, AppClock.now().toLocalDate(), 2.0, "Ropa", "Indumentaria", null);
 
         // Act
         service.agregarDonacion(req);
@@ -234,7 +244,7 @@ public class DonacionServiceImplTest {
         donante.setProgresoMisionActual(m1.calcularProgreso(donante));
 
         when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
-        req = new CrearDonacionRequest(null, 1L, LocalDate.now(), 5.0, "Ropa", "Indumentaria", null);
+        req = new CrearDonacionRequest(null, 1L, AppClock.now().toLocalDate(), 5.0, "Ropa", "Indumentaria", null);
 
         // Act
         service.agregarDonacion(req);

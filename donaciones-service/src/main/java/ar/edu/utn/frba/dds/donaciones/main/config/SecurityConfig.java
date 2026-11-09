@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.donaciones.main.config;
 
 import ar.edu.utn.frba.dds.common.security.JwtAuthenticationFilter;
 import ar.edu.utn.frba.dds.common.security.JwtUtil;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;

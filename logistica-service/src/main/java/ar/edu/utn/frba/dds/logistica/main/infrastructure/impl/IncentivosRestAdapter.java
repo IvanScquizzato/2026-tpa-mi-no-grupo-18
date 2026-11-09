@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.IncentivosClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 
 @Component
 public class IncentivosRestAdapter implements IncentivosClient {

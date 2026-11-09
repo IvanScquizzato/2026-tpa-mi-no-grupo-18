@@ -2,9 +2,8 @@ package ar.edu.utn.frba.dds.autenticacion.dto;
 
 import ar.edu.utn.frba.dds.autenticacion.modelEntities.Permisos;
 import ar.edu.utn.frba.dds.autenticacion.modelEntities.TipoRol;
-import lombok.Builder;
-
 import java.util.List;
+import lombok.Builder;
 
 @Builder
 public record UserRolesPermissionsDTO(

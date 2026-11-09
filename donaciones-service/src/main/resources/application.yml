@@ -24,7 +24,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: ${DATABASE_MODE}
     show-sql: true
     properties:
       hibernate:

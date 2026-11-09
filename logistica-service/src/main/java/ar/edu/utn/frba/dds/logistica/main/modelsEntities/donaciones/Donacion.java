@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.Id;
-import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -61,6 +62,6 @@ public class Donacion {
     }
 
     public boolean noEstaVencida() {
-        return fechaVencimiento == null || fechaVencimiento.isAfter(LocalDate.now());
+        return fechaVencimiento == null || fechaVencimiento.isAfter(AppClock.now().toLocalDate());
     }
 }

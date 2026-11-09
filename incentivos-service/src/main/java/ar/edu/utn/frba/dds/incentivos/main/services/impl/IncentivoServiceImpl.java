@@ -1,28 +1,22 @@
 package ar.edu.utn.frba.dds.incentivos.main.services.impl;
 
 import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
-import ar.edu.utn.frba.dds.incentivos.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionRacha;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonacionService;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.IncentivoService;
 import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class IncentivoServiceImpl implements IncentivoService {

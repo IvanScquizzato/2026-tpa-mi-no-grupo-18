@@ -1,10 +1,22 @@
 package ar.edu.utn.frba.dds.logistica.main.infrastructure.impl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.PollingRoutingResult;
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.Delivery;
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.RequestApiRutas;
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.TimeWindow;
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.Warehouse;
+import java.util.Collections;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,13 +32,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
-
-import java.util.Collections;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class OptimizadorRutasRestAdapterTest {

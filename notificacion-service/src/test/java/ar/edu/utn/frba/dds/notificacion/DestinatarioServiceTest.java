@@ -1,28 +1,7 @@
 package ar.edu.utn.frba.dds.notificacion;
 
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.Destinatario;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Notificacion;
-import ar.edu.utn.frba.dds.notificacion.main.repositories.DestinatarioRepository;
-import ar.edu.utn.frba.dds.notificacion.main.repositories.NotificacionRepository;
-import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
-import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionServiceImpl;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.Notificador;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class DestinatarioServiceTest {

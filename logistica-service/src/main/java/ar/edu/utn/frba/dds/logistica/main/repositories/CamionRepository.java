@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
-import org.bson.types.ObjectId;
-
 import java.util.List;
 import java.util.Optional;
+import org.bson.types.ObjectId;
 
 public interface CamionRepository {
     List<Camion> findAll();

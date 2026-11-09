@@ -4,8 +4,8 @@ import ar.edu.utn.frba.dds.front_end_app.dto.AuthResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.RefreshTokenDTO;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ExpiredTokenException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
-import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,8 +14,6 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
-
-import java.net.URI;
 
 /**
  * Servicio genérico para hacer llamadas HTTP con manejo automático de tokens

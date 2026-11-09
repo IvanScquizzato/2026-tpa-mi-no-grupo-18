@@ -3,12 +3,16 @@ package ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
-import java.util.Optional;
-import lombok.*;
-import org.bson.types.ObjectId;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import org.bson.types.ObjectId;
 
 @Getter
 @Setter

@@ -5,8 +5,6 @@ import ar.edu.utn.frba.dds.front_end_app.dto.DonacionResponseDonante;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.TipoDeEstado;
-
-import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;

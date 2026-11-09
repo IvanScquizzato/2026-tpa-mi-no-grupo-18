@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.dds.front_end_app.services;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.front_end_app.dto.CasoExitoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
-import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +26,7 @@ public class DonacionService {
   }
 
   public void confirmarDonacion(Long id, String motivo, String autor, String fotoEntrega) {
-    CambiarEstadoRequest request = new CambiarEstadoRequest(motivo, LocalDate.now(), "ENTREGADA", autor, fotoEntrega);
+    CambiarEstadoRequest request = new CambiarEstadoRequest(motivo, AppClock.now().toLocalDate(), "ENTREGADA", autor, fotoEntrega);
     donacionApiService.confirmarDonacion(id, request);
   }
 

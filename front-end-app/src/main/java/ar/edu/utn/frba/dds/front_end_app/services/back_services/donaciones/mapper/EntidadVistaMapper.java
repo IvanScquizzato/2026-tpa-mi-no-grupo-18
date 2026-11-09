@@ -5,12 +5,12 @@ import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donacione
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.componerUbicacion;
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.esCritica;
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.porcentaje;
+
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.MetricaVistaDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResumenDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResponse;
-
+import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResumenDto;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteN8N;
 
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import jakarta.persistence.Column;
-import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,10 +9,9 @@ import jakarta.persistence.Enumerated;
 import java.time.LocalDateTime;
 import java.util.Map;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
-import lombok.NoArgsConstructor;
 
 @Entity @DiscriminatorValue("N8N")
 @NoArgsConstructor

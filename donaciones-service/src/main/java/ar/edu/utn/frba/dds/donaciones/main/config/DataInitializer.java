@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.config;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
@@ -14,28 +15,26 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.TipoDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.TipoPersona;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadRecurrente;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.*;
-import ar.edu.utn.frba.dds.donaciones.main.services.*;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.CategoriaRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.SubcategoriaRepository;
+import ar.edu.utn.frba.dds.donaciones.main.services.CategoriaService;
+import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
+import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
+import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.time.LocalDate;
-import java.time.Period;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 @Configuration
 public class DataInitializer {
@@ -232,8 +231,8 @@ public class DataInitializer {
 
                 // Comedor El Sol (idUsuarioAuth = 3L) - Necesita Leche, Arroz y Sillas
                 Long idEntidadBajitos = entidadService.crear(new EntidadBeneficiariaRequest("Comedor El Sol", "COMEDOR", "Av. Paseo Colón", 850, contactosEntidadTest, new ArrayList<>(), 3L)).id();
-                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subLeche != null ? subLeche.getId() : null, 20.0, "Necesitamos leche para los chicos.", "RECURRENTE", "P1M", LocalDate.now()));
-                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", LocalDate.now()));
+                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subLeche != null ? subLeche.getId() : null, 20.0, "Necesitamos leche para los chicos.", "RECURRENTE", "P1M", AppClock.now().toLocalDate()));
+                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", AppClock.now().toLocalDate()));
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
 
                 List<MedioDeContactoDTO> contactosMerenderoTest = new ArrayList<>();
@@ -312,7 +311,7 @@ public class DataInitializer {
 
                 // Donación 1: Arroz Blanco (donante Facundo, matchea con entidad Postman)
                 List<BienRequest> bienesArroz = new ArrayList<>();
-                bienesArroz.add(new BienRequest("Arroz Blanco", "5kg de arroz", 5.0, "KG", subArrozBlanco != null ? subArrozBlanco.getId() : null, "NUEVO", LocalDate.now().plusMonths(6), null));
+                bienesArroz.add(new BienRequest("Arroz Blanco", "5kg de arroz", 5.0, "KG", subArrozBlanco != null ? subArrozBlanco.getId() : null, "NUEVO", AppClock.now().toLocalDate().plusMonths(6), null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteFacundo, "Donación de Facundo para pruebas", bienesArroz));
 
                 // Donación 2: Camperas (donante Juan Perez, matchea con Merendero Sol Naciente) en DEPOSITO, SIN ASIGNAR
@@ -322,12 +321,12 @@ public class DataInitializer {
 
                 // Donación 3: Leche Larga Vida (donante Juan Perez, matchea con Comedor El Sol) en DEPOSITO, SIN ASIGNAR
                 List<BienRequest> bienesLeche = new ArrayList<>();
-                bienesLeche.add(new BienRequest("Leche Larga Vida", "20L de leche larga vida", 20.0, "L", subLeche != null ? subLeche.getId() : null, "NUEVO", LocalDate.now().plusMonths(3), null));
+                bienesLeche.add(new BienRequest("Leche Larga Vida", "20L de leche larga vida", 20.0, "L", subLeche != null ? subLeche.getId() : null, "NUEVO", AppClock.now().toLocalDate().plusMonths(3), null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Donación de Leche Larga Vida", bienesLeche));
 
                 // Donación 4: Arroz para el Comedor (donante Juan Perez, en DEPOSITO, SIN ASIGNAR)
                 List<BienRequest> bienesArrozComedor = new ArrayList<>();
-                bienesArrozComedor.add(new BienRequest("Arroz", "30kg de arroz largo fino", 30.0, "KG", subArroz != null ? subArroz.getId() : null, "NUEVO", LocalDate.now().plusMonths(6), null));
+                bienesArrozComedor.add(new BienRequest("Arroz", "30kg de arroz largo fino", 30.0, "KG", subArroz != null ? subArroz.getId() : null, "NUEVO", AppClock.now().toLocalDate().plusMonths(6), null));
                 donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Donación de Arroz para Comedor", bienesArrozComedor));
             } else {
                 // Si ya existen donaciones pero falta la de Arroz en DEPOSITO para el admin
@@ -336,7 +335,7 @@ public class DataInitializer {
                 if (!existeArrozEnDeposito) {
                     Subcategoria subArroz = subcategoriaRepository.findByNombre("ARROZ").orElse(null);
                     List<BienRequest> bienesArrozComedor = new ArrayList<>();
-                    bienesArrozComedor.add(new BienRequest("Arroz", "30kg de arroz largo fino", 30.0, "KG", subArroz != null ? subArroz.getId() : null, "NUEVO", LocalDate.now().plusMonths(6), null));
+                    bienesArrozComedor.add(new BienRequest("Arroz", "30kg de arroz largo fino", 30.0, "KG", subArroz != null ? subArroz.getId() : null, "NUEVO", AppClock.now().toLocalDate().plusMonths(6), null));
                     donacionService.crearDonacion(new CrearDonacionRequest(idDonanteJuan != null ? idDonanteJuan : 1L, "Donación de Arroz para Comedor", bienesArrozComedor));
                 }
             }

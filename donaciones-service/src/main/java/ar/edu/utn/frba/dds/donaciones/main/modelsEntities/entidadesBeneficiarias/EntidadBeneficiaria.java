@@ -1,17 +1,30 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Representante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeograficaDeEntidades.Direccion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
-import jakarta.persistence.*;
-import lombok.*;
-
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -108,7 +121,7 @@ public class EntidadBeneficiaria {
     public List<Donacion> ultimasDonacionesDelTrimestre() {
         if (this.getDonacionesAsignadas() == null) return Collections.emptyList();
 
-        LocalDate fechaLimite = LocalDate.now().minusMonths(3);
+        LocalDate fechaLimite = AppClock.now().toLocalDate().minusMonths(3);
         return getDonacionesAsignadas().stream().filter(donacion -> donacion.fechaUltimoEstado().isAfter(fechaLimite)).toList();
 
     }

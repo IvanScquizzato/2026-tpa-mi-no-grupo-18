@@ -1,20 +1,19 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import ar.edu.utn.frba.dds.front_end_app.dto.DireccionDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaDto;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EntidadVistaMapperTest {
 

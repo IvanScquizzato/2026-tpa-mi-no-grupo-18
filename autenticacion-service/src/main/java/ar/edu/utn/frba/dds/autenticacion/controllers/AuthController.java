@@ -7,24 +7,21 @@ import ar.edu.utn.frba.dds.autenticacion.dto.TokenResponse;
 import ar.edu.utn.frba.dds.autenticacion.dto.UsuarioResponseDTO;
 import ar.edu.utn.frba.dds.autenticacion.modelEntities.Usuario;
 import ar.edu.utn.frba.dds.autenticacion.services.LoginService;
-import ar.edu.utn.frba.dds.common.security.JwtUtil;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.common.security.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.Jwts;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")

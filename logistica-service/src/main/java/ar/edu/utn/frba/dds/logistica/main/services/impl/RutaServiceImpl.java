@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
@@ -8,7 +9,6 @@ import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ParadaResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.RutaResponse;
 import ar.edu.utn.frba.dds.logistica.main.events.InicioRutaEventPublisher;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
@@ -16,16 +16,12 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.EstadoDeLaRu
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
-import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
-import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
 import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
 
 @Service
 public class RutaServiceImpl implements RutaService {
@@ -72,7 +68,7 @@ public class RutaServiceImpl implements RutaService {
         });
 
         TipoDeEstadoRuta nuevoTipo = TipoDeEstadoRuta.valueOf(request.nuevoEstado().toUpperCase());
-        EstadoDeLaRuta nuevoEstado = new EstadoDeLaRuta(LocalDate.now(), nuevoTipo);
+        EstadoDeLaRuta nuevoEstado = new EstadoDeLaRuta(AppClock.now().toLocalDate(), nuevoTipo);
         ruta.agregarEstado(nuevoEstado);
 
         // Cuando la ruta comienza
@@ -83,7 +79,7 @@ public class RutaServiceImpl implements RutaService {
                     ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                             "EN_CAMINO",
                             request.responsableDelCambio() + " inició la ruta.",
-                            LocalDate.now());
+                            AppClock.now().toLocalDate());
                     entregaService.actualizarEstado(entrega.getId(), entregaRequest);
                 }
             });
@@ -107,14 +103,14 @@ public class RutaServiceImpl implements RutaService {
                         ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                                 "PENDIENTE",
                                 "El chofer no pudo terminar la ruta. Vuelve a estar pendiente para planificación.",
-                                LocalDate.now());
+                                AppClock.now().toLocalDate());
                         entregaService.actualizarEstado(entrega.getId(), entregaRequest);
                     } else if (estadoActual == TipoDeEstadoEntrega.NO_RECIBIDA) {
                         // El intento de entrega falló (no recibida), por lo que vuelven al depósito
                         ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                                 "EN_DEPOSITO",
                                 "Devolución automática al depósito tras intento fallido de entrega.",
-                                LocalDate.now());
+                                AppClock.now().toLocalDate());
                         entregaService.actualizarEstado(entrega.getId(), entregaRequest);
                     }
                 }

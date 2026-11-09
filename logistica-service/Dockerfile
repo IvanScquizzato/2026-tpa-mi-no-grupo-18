@@ -16,7 +16,7 @@ COPY logistica-service/src logistica-service/src
 RUN mvn -pl logistica-service -am -DskipTests package
 
 FROM eclipse-temurin:21-jre
-
+RUN apt-get update && apt-get install -y libfaketime
 WORKDIR /app
 
 COPY --from=build /workspace/logistica-service/target/*.jar app.jar

@@ -3,18 +3,9 @@ package ar.edu.utn.frba.dds.logistica.main.services.impl;
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.DonacionAsignadaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.PesajeDonacionRequest;
-import ar.edu.utn.frba.dds.logistica.main.exceptions.BusinessException;
-import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.EstadoDeLaRuta;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Ciudad;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Pais;
@@ -25,9 +16,6 @@ import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.RecepcionDonacionService;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Service
 public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
@@ -88,7 +76,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
         entrega.setLongitud(request.getLongitudDestino());
         entrega.setFueRecibidoPorLaEntidad(false);
         entrega.agregarDonacion(donacion);
-        entrega.agregarEstado(new EstadoEntrega("Entrega creada por asignación de donación", LocalDate.now(), TipoDeEstadoEntrega.PENDIENTE));
+        entrega.agregarEstado(new EstadoEntrega("Entrega creada por asignación de donación", AppClock.now().toLocalDate(), TipoDeEstadoEntrega.PENDIENTE));
 
         Long idEntrega = entregaRepository.guardar(entrega);
 
@@ -98,7 +86,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
         rutaFicticia.setDistanciaARecorrer(10.0);
         rutaFicticia.setFechaDeComienzoDeViaje(LocalDateTime.now().plusHours(1));
         rutaFicticia.setFechaFinDeViaje(LocalDateTime.now().plusHours(3));
-        rutaFicticia.agregarEstado(new EstadoDeLaRuta(LocalDate.now(), TipoDeEstadoRuta.RUTA_ASIGNADA));
+        rutaFicticia.agregarEstado(new EstadoDeLaRuta(AppClock.now().toLocalDate(), TipoDeEstadoRuta.RUTA_ASIGNADA));
 
         Parada paradaUnica = new Parada();
         paradaUnica.setNumeroDeParada(1);

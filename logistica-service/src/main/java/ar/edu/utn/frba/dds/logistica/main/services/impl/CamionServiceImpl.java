@@ -1,32 +1,30 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
-import ar.edu.utn.frba.dds.logistica.main.exception.UnauthorizedException;
-import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionResponse;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ActualizarEstadoRutaRequest;
+import ar.edu.utn.frba.dds.logistica.main.exception.UnauthorizedException;
+import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
 import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
-import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
-import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
+import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class CamionServiceImpl implements CamionService {
@@ -115,7 +113,7 @@ public class CamionServiceImpl implements CamionService {
                                             && estadoActual != TipoDeEstadoEntrega.CANCELADA) {
                                         try {
                                             entregaService.actualizarEstado(entrega.getId(),
-                                                    new ActualizarEstadoEntregaRequest("NO_RECIBIDA", "Falta de tiempo", LocalDate.now()));
+                                                    new ActualizarEstadoEntregaRequest("NO_RECIBIDA", "Falta de tiempo", AppClock.now().toLocalDate()));
                                         } catch (Exception ex) {
                                             // continuar
                                         }
@@ -224,7 +222,7 @@ public class CamionServiceImpl implements CamionService {
                 camion.getLongitud(),
                 camion.getIdUsuario(),
                 rutasIds,
-                rutaActiva != null? rutaService.mapearRutaResponse(rutaActiva):null
+                rutaActiva != null ? rutaService.mapearRutaResponse(rutaActiva) : null
         );
     }
 }

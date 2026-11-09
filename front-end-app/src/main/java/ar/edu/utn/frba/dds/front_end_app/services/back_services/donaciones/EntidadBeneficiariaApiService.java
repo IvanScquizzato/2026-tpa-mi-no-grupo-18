@@ -1,28 +1,27 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
-import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
-import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
-import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadDetalleMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadVistaMapper;
+import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
+import java.net.URI;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
-
-import java.net.URI;
-import java.util.List;
 
 @Service
 public class EntidadBeneficiariaApiService {

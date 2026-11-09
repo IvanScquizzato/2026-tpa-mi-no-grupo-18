@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.donaciones.main.repositories;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 

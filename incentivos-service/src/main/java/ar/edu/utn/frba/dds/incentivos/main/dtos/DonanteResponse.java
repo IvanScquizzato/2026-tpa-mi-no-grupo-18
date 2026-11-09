@@ -1,8 +1,5 @@
 package ar.edu.utn.frba.dds.incentivos.main.dtos;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
-
 import java.time.LocalDate;
 import java.util.List;
 

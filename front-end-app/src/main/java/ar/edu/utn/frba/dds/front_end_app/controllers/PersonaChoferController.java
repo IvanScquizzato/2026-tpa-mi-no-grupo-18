@@ -7,6 +7,8 @@ import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.Logist
 import ar.edu.utn.frba.dds.front_end_app.services.rutas.OsrmService;
 import ar.edu.utn.frba.dds.front_end_app.services.rutas.SimulationService;
 import jakarta.servlet.http.HttpSession;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,9 +20,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Controller
 @RequestMapping("/personaChofer")

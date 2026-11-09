@@ -1,23 +1,25 @@
 package ar.edu.utn.frba.dds.incentivos.main.config;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.*;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.MedioDeContacto;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.RankingDonantes;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.TipoDeContacto;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionDonacionesExitosas;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.CategoriaDonanteRepository;
-import ar.edu.utn.frba.dds.incentivos.main.repositories.MisionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
+import ar.edu.utn.frba.dds.incentivos.main.repositories.MisionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.List;
 
 @Component
 @Transactional
@@ -84,7 +86,7 @@ public class DataInitializer implements CommandLineRunner {
         donante1.setNombreUsuario("Juan Pérez");
         donante1.setCategoria(catActivo);
         donante1.setMisionActual(mision1);
-        donante1.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
+        donante1.setFechaInicioMisionActual(AppClock.now().toLocalDate().minusDays(10));
         donante1.setMedioContacto(new ArrayList<>(List.of(
             new MedioDeContacto(TipoDeContacto.EMAIL, "juan.perez@test.com"),
             new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491122334455")
@@ -95,7 +97,7 @@ public class DataInitializer implements CommandLineRunner {
         donante2.setNombreUsuario("María López");
         donante2.setCategoria(catInicial);
         donante2.setMisionActual(mision1);
-        donante2.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
+        donante2.setFechaInicioMisionActual(AppClock.now().toLocalDate().minusDays(10));
         donante2.setMedioContacto(new ArrayList<>(List.of(
             new MedioDeContacto(TipoDeContacto.EMAIL, "maria.lopez@test.com")
         )));
@@ -105,26 +107,26 @@ public class DataInitializer implements CommandLineRunner {
         donante3.setNombreUsuario("Carlos García");
         donante3.setCategoria(catLeyenda);
         donante3.setMisionActual(mision1);
-        donante3.setFechaInicioMisionActual(LocalDate.now().minusDays(10));
+        donante3.setFechaInicioMisionActual(AppClock.now().toLocalDate().minusDays(10));
         donante3.setMedioContacto(new ArrayList<>(List.of(
             new MedioDeContacto(TipoDeContacto.SMS, "+5491166778899")
         )));
  
         // 4. Crear Donaciones iniciales con IDs de prueba
-        Donacion donacion1 = new Donacion(LocalDate.now().minusDays(5), 3.0, "ALIMENTOS", 901L, donante1, "Catedral");
+        Donacion donacion1 = new Donacion(AppClock.now().toLocalDate().minusDays(5), 3.0, "ALIMENTOS", 901L, donante1, "Catedral");
         donacion1.setFueRecibida(true);
-        donacion1.setFechaDeRecepcion(LocalDate.now().minusDays(5));
+        donacion1.setFechaDeRecepcion(AppClock.now().toLocalDate().minusDays(5));
 
-        Donacion donacion2 = new Donacion(LocalDate.now().minusDays(2), 2.0, "ROPA", 902L, donante1, null);
+        Donacion donacion2 = new Donacion(AppClock.now().toLocalDate().minusDays(2), 2.0, "ROPA", 902L, donante1, null);
         donacion2.setFueRecibida(false);
         
-        Donacion donacion3 = new Donacion(LocalDate.now().minusDays(12), 10.0, "ALIMENTOS", 903L, donante2, "Hogar de Dia");
+        Donacion donacion3 = new Donacion(AppClock.now().toLocalDate().minusDays(12), 10.0, "ALIMENTOS", 903L, donante2, "Hogar de Dia");
         donacion3.setFueRecibida(true);
-        donacion3.setFechaDeRecepcion(LocalDate.now().minusDays(12));
+        donacion3.setFechaDeRecepcion(AppClock.now().toLocalDate().minusDays(12));
 
-        Donacion donacion4 = new Donacion(LocalDate.now().minusDays(15), 25.0, "ROPA", 904L, donante3, "Catedral");
+        Donacion donacion4 = new Donacion(AppClock.now().toLocalDate().minusDays(15), 25.0, "ROPA", 904L, donante3, "Catedral");
         donacion4.setFueRecibida(true);
-        donacion4.setFechaDeRecepcion(LocalDate.now().minusDays(15));
+        donacion4.setFechaDeRecepcion(AppClock.now().toLocalDate().minusDays(15));
 
         // Asociar donaciones a donantes
         donante1.registrarDonacion(donacion1);
@@ -147,7 +149,7 @@ public class DataInitializer implements CommandLineRunner {
         donante3 = donanteRepository.save(donante3);
 
         // 5. Crear y guardar Ranking ordenado por mayor cantidad de donaciones
-        RankingDonantes ranking = new RankingDonantes(LocalDate.now(), List.of(donante1, donante2, donante3));
+        RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), List.of(donante1, donante2, donante3));
         rankingRepository.save(ranking);
 
         System.out.println("Incentivos: Datos iniciales cargados correctamente (3 Donantes, 4 Donaciones, 1 Ranking y Misiones).");
@@ -177,7 +179,7 @@ public class DataInitializer implements CommandLineRunner {
                     donantes = List.of(d1, d2, d3);
                 }
 
-                RankingDonantes ranking = new RankingDonantes(LocalDate.now(), donantes);
+                RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), donantes);
                 rankingRepository.save(ranking);
                 System.out.println("Incentivos: Ranking inicial creado con " + donantes.size() + " donantes.");
             } else {

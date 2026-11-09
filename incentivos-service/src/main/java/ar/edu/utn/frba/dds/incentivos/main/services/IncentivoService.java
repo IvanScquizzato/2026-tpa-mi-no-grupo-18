@@ -1,11 +1,9 @@
 package ar.edu.utn.frba.dds.incentivos.main.services;
 
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
-
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;

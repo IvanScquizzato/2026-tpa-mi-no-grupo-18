@@ -6,11 +6,10 @@ import ar.edu.utn.frba.dds.common.messaging.MessagePublisher;
 import ar.edu.utn.frba.dds.common.messaging.NotificationDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
-import org.springframework.stereotype.Component;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 
 @Component
 public class NotificacionRabbitAdapter implements NotificacionClient {

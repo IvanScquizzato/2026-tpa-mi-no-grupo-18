@@ -1,18 +1,16 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import lombok.Getter;
-import lombok.Setter;
 import java.time.LocalDate;
 import java.util.List;
-
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter

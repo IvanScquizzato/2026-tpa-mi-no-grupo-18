@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.dds.front_end_app.dto;
 
-import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 
 public record RegistroDonanteForm(
     String nombre,

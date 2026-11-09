@@ -6,7 +6,12 @@ import ar.edu.utn.frba.dds.front_end_app.dto.rutas.TruckPositionDto;
 import ar.edu.utn.frba.dds.front_end_app.services.rutas.OsrmService;
 import ar.edu.utn.frba.dds.front_end_app.services.rutas.SimulationService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/rutas")

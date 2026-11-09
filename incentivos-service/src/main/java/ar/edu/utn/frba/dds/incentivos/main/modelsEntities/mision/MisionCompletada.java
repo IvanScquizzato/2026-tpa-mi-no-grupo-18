@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import jakarta.persistence.Column;
@@ -11,10 +12,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
@@ -44,6 +45,6 @@ public class MisionCompletada {
         this.insigniaOtorgada = insigniaOtorgada;
         this.mision = mision;
         this.categoria = mision.getCategoria();
-        this.fechaDeComplecion = LocalDate.now();
+        this.fechaDeComplecion = AppClock.now().toLocalDate();
     }
 }

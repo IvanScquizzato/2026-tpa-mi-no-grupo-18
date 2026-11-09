@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.incentivos.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.RankingDonantes;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
@@ -24,7 +25,7 @@ public class RankingServiceImpl implements RankingService {
     @Transactional
     public RankingDonantes generarRanking() {
         List<Donante> donantes = donanteService.findAll();
-        RankingDonantes ranking = new RankingDonantes(LocalDate.now(), donantes);
+        RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), donantes);
         rankingRepository.save(ranking);
         return ranking;
     }
@@ -50,7 +51,7 @@ public class RankingServiceImpl implements RankingService {
             return rankingRepository.findFirstByOrderByFechaRankingDesc().orElse(null);
         }
 
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = AppClock.now().toLocalDate();
         int mesFinal = (mes != null && mes >= 1 && mes <= 12) ? mes : hoy.getMonthValue();
         int anioFinal = (anio != null && anio >= 2000) ? anio : hoy.getYear();
 

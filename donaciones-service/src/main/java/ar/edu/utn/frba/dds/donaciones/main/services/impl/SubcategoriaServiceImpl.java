@@ -8,11 +8,10 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategori
 import ar.edu.utn.frba.dds.donaciones.main.repositories.CategoriaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
