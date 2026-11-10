@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.bson.types.ObjectId;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -138,6 +139,18 @@ public class CamionServiceImpl implements CamionService {
     @Override
     public CamionResponse iniciarViaje(String id) {
         return modificarEstado(id, false);
+    }
+
+    @Override
+    public void cambiarEstadoSiTerminoRuta(Camion camion) {
+        if(camion.terminoRutaActiva()){
+            modificarEstado(camion.getId().toString(),true);
+        }
+    }
+
+    @Override
+    public Camion getCamionDeEntrega(Entrega entrega) {
+        return repository.findByEntrega(entrega).orElseThrow(()->new ResourceNotFoundException("No se encontró el camión de la entrega " + entrega.getId().toString()));
     }
 
     @Override

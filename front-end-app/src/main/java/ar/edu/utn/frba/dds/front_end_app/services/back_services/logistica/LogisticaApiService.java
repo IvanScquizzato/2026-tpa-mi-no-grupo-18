@@ -180,7 +180,7 @@ public class LogisticaApiService {
         String url = logisticaServiceUrl + "/entregas/" + entregaId + "/estado";
         log.info("Cancelando entrega {} con motivo: {}", entregaId, motivo);
         ActualizarEstadoEntregaRequest request = new ActualizarEstadoEntregaRequest(
-                "NO_RECIBIDA",
+                "CANCELADA",
                 motivo,
                 AppClock.now().toLocalDate()
         );

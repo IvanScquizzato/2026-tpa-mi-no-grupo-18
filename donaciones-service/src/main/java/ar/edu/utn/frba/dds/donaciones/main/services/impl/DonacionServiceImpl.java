@@ -517,6 +517,7 @@ public class DonacionServiceImpl implements DonacionService {
                     donacion.fechaMasProximaDeVencimiento(),
                     necesidad.getEntidadBeneficiaria().getRazonSocial(),
                     necesidad.getEntidadBeneficiaria().getId(),
+                    necesidad.getEntidadBeneficiaria().getIdUsuarioAuth(),
                     necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
                     necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
                     necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null

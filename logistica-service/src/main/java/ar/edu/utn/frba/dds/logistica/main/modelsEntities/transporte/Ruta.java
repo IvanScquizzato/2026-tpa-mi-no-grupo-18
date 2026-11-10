@@ -54,4 +54,7 @@ public class Ruta {
     public Boolean esActiva(){
         return getUltimoEstado().toString().equals(TipoDeEstadoRuta.RUTA_ASIGNADA.toString()) || getUltimoEstado().toString().equals(TipoDeEstadoRuta.VIAJE_COMENZADO.toString());
     }
+    public Boolean estaCompletada(){
+        return getParadas().stream().allMatch(p->p.estaCompletada());
+    }
 }

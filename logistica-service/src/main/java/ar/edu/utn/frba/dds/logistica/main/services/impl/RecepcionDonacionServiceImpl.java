@@ -42,6 +42,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
         .orElseGet(() -> {
           EntidadBeneficiaria nueva = new EntidadBeneficiaria();
           nueva.setId(request.getEntidadId());
+          nueva.setIdUsuario(request.getEntidadIdUsuario());
           nueva.setIdEntidadDonacionesService(request.getEntidadId());
           nueva.setRazonSocial(request.getRazonSocialEntidad());
           Double lat = request.getLatitudDestino() != null ? request.getLatitudDestino() : -34.6175;
