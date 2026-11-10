@@ -55,7 +55,8 @@ public class PersonaChoferController {
 
         CamionResponse camion = null;
         List<ParadaResponse> paradas = List.of();
-        boolean rutaFinalizada = false;
+        boolean rutaEnLogisticaFinalizada = false;
+        boolean todasParadasCompletas = false;
         if (idUsuario != null) {
             camion = logisticaApiService.obtenerCamionPorUsuario(idUsuario);
         }
@@ -71,8 +72,8 @@ public class PersonaChoferController {
         }
         if (camion != null) {
             paradas = logisticaApiService.obtenerParadasDelCamion(camion);
-            boolean rutaEnLogisticaFinalizada = logisticaApiService.tieneRutaFinalizada(camion);
-            boolean todasParadasCompletas = !paradas.isEmpty() && paradas.stream().allMatch(p ->
+             rutaEnLogisticaFinalizada = logisticaApiService.tieneRutaFinalizada(camion);
+             todasParadasCompletas = !paradas.isEmpty() && paradas.stream().allMatch(p ->
                     p.getEntrega() != null && (
                             "EXITOSA".equalsIgnoreCase(p.getEntrega().getEstadoActual()) ||
                             "NO_RECIBIDA".equalsIgnoreCase(p.getEntrega().getEstadoActual()) ||
@@ -80,13 +81,13 @@ public class PersonaChoferController {
                             "EN_DEPOSITO".equalsIgnoreCase(p.getEntrega().getEstadoActual())
                     )
             );
-            rutaFinalizada = rutaEnLogisticaFinalizada || todasParadasCompletas;
         }
 
         model.addAttribute("titulo", "Panel del Chofer - Mi Ruta");
         model.addAttribute("camion", camion);
         model.addAttribute("paradas", paradas);
-        model.addAttribute("rutaFinalizada", rutaFinalizada);
+        model.addAttribute("rutaEnLogisticaFinalizada", rutaEnLogisticaFinalizada);
+        model.addAttribute("todasParadasCompletas", todasParadasCompletas);
         model.addAttribute("idUsuario", idUsuario);
         return "personaChofer/miRuta";
     }
