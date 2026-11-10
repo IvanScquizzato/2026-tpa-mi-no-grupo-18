@@ -2,13 +2,10 @@ package ar.edu.utn.frba.dds.donaciones.main.infrastructure.impl;
 
 import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.AuthClient;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
-
-import java.util.Map;
 
 @Slf4j
 @Component

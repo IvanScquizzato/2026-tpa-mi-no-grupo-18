@@ -4,10 +4,9 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.A
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadEnum;
-import org.apache.commons.text.similarity.LevenshteinDistance;
-
 import java.util.Comparator;
 import java.util.List;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 
 public class CompatibilidadSemantica implements AlgoritmoDeSeleccion {
     @Override

@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaCompletada;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.DonanteEventoObserver;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.DonanteObserverFactory;
@@ -25,20 +26,17 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
 import lombok.ToString;
 
 @Entity @Table(name = "donante")
@@ -99,7 +97,7 @@ public class Donante {
     private List<MedioDeContacto> medioContacto = new ArrayList<>();
 
     @Column(name = "fecha_inicio_mision_actual")
-    private LocalDate fechaInicioMisionActual = LocalDate.now();
+    private LocalDate fechaInicioMisionActual = AppClock.now().toLocalDate();
 
     public Donante(DonanteObserverFactory observerFactory, Long idDonanteDonacionesService, Mision misionActual, List<MedioDeContacto> medioContacto, String nombreUsuario, Long idUsuarioAuth) {
         this.observer = observerFactory != null ? observerFactory.generar(this) : null;
@@ -113,7 +111,7 @@ public class Donante {
         this.categoriasCompletadas = new ArrayList<>();
         this.progresoMisionActual = null;
         this.medioContacto = medioContacto != null ? medioContacto : new ArrayList<>();
-        this.fechaInicioMisionActual = LocalDate.now();
+        this.fechaInicioMisionActual = AppClock.now().toLocalDate();
         this.nombreUsuario = nombreUsuario;
         this.idUsuarioAuth = idUsuarioAuth;
     }
@@ -184,7 +182,7 @@ public class Donante {
 
         Mision misionAnterior = this.misionActual;
         this.misionActual = nuevaMision;
-        this.fechaInicioMisionActual = LocalDate.now();
+        this.fechaInicioMisionActual = AppClock.now().toLocalDate();
 
         if (nuevaMision != null) {
             this.progresoMisionActual = nuevaMision.calcularProgreso(this);
@@ -226,7 +224,7 @@ public class Donante {
         }
     }
     public void reiniciarMision(){
-        this.setFechaInicioMisionActual(LocalDate.now());
+        this.setFechaInicioMisionActual(AppClock.now().toLocalDate());
         this.recalcularProgreso();
     }
     public Boolean donoEnMes(YearMonth mes){

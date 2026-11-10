@@ -1,26 +1,23 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Lob;
-import java.time.LocalDateTime;
 import java.util.Map;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @DiscriminatorValue("Broker")
 @NoArgsConstructor
 @Getter
 public class PaqueteBroker extends Paquete {
-
   @Column(name = "routing_key")
   String routingKey;
 
@@ -35,8 +32,8 @@ public class PaqueteBroker extends Paquete {
   @JdbcTypeCode(SqlTypes.JSON)
   Map<String, String> headers;
 
-  public PaqueteBroker( String routingKey, byte[] payload, PropertiesBroker properties, Map<String, String> headers) {
-    this.fechaDeCreacion = LocalDateTime.now();
+  public PaqueteBroker(String routingKey, byte[] payload, PropertiesBroker properties, Map<String, String> headers) {
+    this.fechaDeCreacion = AppClock.now();
     this.routingKey = routingKey;
     this.payload = payload;
     this.properties = properties;

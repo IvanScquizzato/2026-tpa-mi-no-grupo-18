@@ -1,10 +1,9 @@
 package ar.edu.utn.frba.dds.notificacion.main.services;
 
 import ar.edu.utn.frba.dds.common.messaging.NotificationDto;
+import java.time.format.DateTimeFormatter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import java.time.format.DateTimeFormatter;
 
 @Component
 public class NotificacionMessageBuilder {

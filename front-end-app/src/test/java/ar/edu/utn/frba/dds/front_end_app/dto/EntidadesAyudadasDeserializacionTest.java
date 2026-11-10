@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.front_end_app.dto;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import tools.jackson.databind.ObjectMapper;
 
 class EntidadesAyudadasDeserializacionTest {
 

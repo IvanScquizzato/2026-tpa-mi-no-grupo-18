@@ -1,12 +1,9 @@
 package ar.edu.utn.frba.dds.donaciones.main.repositories.impl;
 
 
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

@@ -1,20 +1,22 @@
 package ar.edu.utn.frba.dds.incentivos;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletitud;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionHabilDonador;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionRacha;
+import java.util.ArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 public class IncentivosDominioTest {
 
@@ -74,7 +76,7 @@ public class IncentivosDominioTest {
         // Arrange
         Donacion donacionParcial = new Donacion();
         donacionParcial.setCantidadDeBien(3.0); // 3 de 5 requeridos
-        donacionParcial.setFechaDeCreacion(java.time.LocalDate.now());
+        donacionParcial.setFechaDeCreacion(AppClock.now().toLocalDate());
 
         // Act
         donante.registrarDonacion(donacionParcial);
@@ -98,7 +100,7 @@ public class IncentivosDominioTest {
         // Arrange
         Donacion donacionSuficiente = new Donacion();
         donacionSuficiente.setCantidadDeBien(5.0); // 5 de 5 -> Completa la misión única de Colaborador
-        donacionSuficiente.setFechaDeCreacion(java.time.LocalDate.now());
+        donacionSuficiente.setFechaDeCreacion(AppClock.now().toLocalDate());
 
         CategoriaDonante categoriaAntesDelRegistro = donante.getCategoria();
 

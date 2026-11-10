@@ -1,19 +1,12 @@
 package ar.edu.utn.frba.dds.donaciones.main.config;
 
-import ar.edu.utn.frba.dds.common.security.JwtUtil;
-import ar.edu.utn.frba.dds.common.security.RabbitJwtSecurityInterceptor;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
-import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
-import org.springframework.amqp.rabbit.connection.ConnectionFactory;
-import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
-import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import tools.jackson.databind.ObjectMapper;
 
 @Configuration("donacionesRabbitMQConfig")
 public class RabbitMQConfig {

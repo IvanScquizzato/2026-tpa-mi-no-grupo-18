@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
-import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.*;
-import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.*;
+import ar.edu.utn.frba.dds.common.config.AppClock;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.PollingRoutingResult;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.UnassignedDelivery;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.OptimizadorRutasAdapter;
@@ -17,18 +19,21 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.PlanificadorDeRutasDeEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
-import ar.edu.utn.frba.dds.logistica.main.repositories.*;
+import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.PlanificadorRutasRepository;
+import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.PlanificadorDeRutasService;
-import lombok.Getter;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import lombok.Getter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
 @Service
 public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasService {
@@ -122,7 +127,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                     String razonSocial = (entidadBeneficiariaRepository.findById(deliveryActual.getDonaciones().getFirst().getEntidadId()).orElseThrow(() -> new ResourceNotFoundException("No se encontró la entidad de la parada"))).getRazonSocial();
                     Entrega entrega = planificadorDominio.crearEntrega(deliveryActual.getDelivery(),
                             deliveryActual.getDonaciones(), razonSocial);
-                    entrega.agregarEstado(new EstadoEntrega("Asignada a ruta", LocalDate.now(), TipoDeEstadoEntrega.PENDIENTE));
+                    entrega.agregarEstado(new EstadoEntrega("Asignada a ruta", AppClock.now().toLocalDate(), TipoDeEstadoEntrega.PENDIENTE));
                     entregaRepository.guardar(entrega);
 
                     Parada parada = planificadorDominio.crearParada(stop, entrega);

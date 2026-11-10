@@ -1,30 +1,5 @@
 package ar.edu.utn.frba.dds.notificacion;
 
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.canales.EmailCanal;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.canales.MensajeCanal;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.Notificador;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.canales.WhatsappCanal;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.Destinatario;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.estadosNotificacion.TipoDeEstado;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.gestorNotificacion.GestorNotificaciones;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.MedioDeContacto;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.TipoDeContacto;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Notificacion;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.PlantillaCanal;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 public class NotificacionTest {
 /*
   private GestorNotificaciones gestor;

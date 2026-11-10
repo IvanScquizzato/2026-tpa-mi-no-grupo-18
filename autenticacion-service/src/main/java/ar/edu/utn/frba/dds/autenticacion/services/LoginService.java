@@ -12,11 +12,10 @@ import ar.edu.utn.frba.dds.autenticacion.repositories.RolRepository;
 import ar.edu.utn.frba.dds.autenticacion.repositories.UsuariosRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.common.security.JwtUtil;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
 
 @Service
 public class LoginService {

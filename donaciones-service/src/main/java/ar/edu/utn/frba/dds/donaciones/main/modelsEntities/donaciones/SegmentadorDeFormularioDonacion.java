@@ -1,9 +1,8 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.EstadoDeUnaDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -24,7 +23,7 @@ public class SegmentadorDeFormularioDonacion {
     return bienesAgrupados.values().stream()
         .map(bienes -> {
           Donacion donacion = new Donacion();
-          donacion.setFechaDeCreacion(LocalDate.now());
+          donacion.setFechaDeCreacion(AppClock.now().toLocalDate());
           
           // La subcategoría de la donación es la del primer bien del grupo
           if (bienes.getFirst().getSubcategoria() != null) {
@@ -35,7 +34,7 @@ public class SegmentadorDeFormularioDonacion {
 
           donacion.agregarEstado(new EstadoDeUnaDonacion(
               TipoDeEstado.DEPOSITO,
-              LocalDate.now(),
+              AppClock.now().toLocalDate(),
               "Segmentación automática por subcategoría, estado y vencimiento",
               "SEGMENTADOR DE DONACIONES"
           ));

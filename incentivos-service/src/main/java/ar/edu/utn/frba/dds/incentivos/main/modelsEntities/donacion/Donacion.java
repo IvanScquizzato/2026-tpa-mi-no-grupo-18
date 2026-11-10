@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion;
 
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,15 +11,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PostLoad;
-import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import java.time.LocalDate;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Persistable;
-import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
@@ -70,7 +67,7 @@ public class Donacion {
     }
 
     public void marcarComoRecibida(String entidadQUeLaRecibioId){
-        this.fechaDeRecepcion = LocalDate.now();
+        this.fechaDeRecepcion = AppClock.now().toLocalDate();
         this.fueRecibida = true;
         this.entidadBeneficiariaId = entidadQUeLaRecibioId;
     }

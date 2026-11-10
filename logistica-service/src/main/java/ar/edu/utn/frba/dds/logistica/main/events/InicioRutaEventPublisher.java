@@ -4,19 +4,13 @@ import ar.edu.utn.frba.dds.common.messaging.RabbitMessagePublisher;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.InicioRutaEventDto;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.MensajeDonanteDto;
 import ar.edu.utn.frba.dds.logistica.main.events.dto.MensajeEntidadBeneficiariaDto;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
+import java.util.List;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Component
 public class InicioRutaEventPublisher {

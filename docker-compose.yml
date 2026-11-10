@@ -1,3 +1,7 @@
+x-variables-comunes: &vars-comunes
+  APP_TIEMPO_FALSO: ${TIEMPO_FALSO_GLOBAL}
+  SPRING_PROFILES_ACTIVE: ${ACTIVE_PROFILE}
+  DATABASE_MODE: ${DATABASE_MODE}
 services:
   rabbitmq:
     image: rabbitmq:3.13-management
@@ -35,6 +39,7 @@ services:
       autenticacion-service:
         condition: service_started
     environment:
+      <<: *vars-comunes
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       SPRING_RABBITMQ_HOST: rabbitmq
@@ -47,6 +52,8 @@ services:
       MYSQL_PASSWORD: "123456"
       SERVICES_INCENTIVOS_URL: http://incentivos-service:8081
       SERVICES_LOGISTICA_URL: http://logistica-service:8083
+      
+    
     ports:
       - "8080:8080"
     networks:
@@ -82,6 +89,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
+      <<: *vars-comunes
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       MYSQL_HOST: mysql
@@ -89,6 +97,8 @@ services:
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: "123456"
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+      
+    
     ports:
       - "8084:8084"
     networks:
@@ -99,8 +109,8 @@ services:
     container_name: donatrack-mongo
     restart: always
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-donatrack}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-donatrack}
     ports:
       - "27018:27017"
     healthcheck:
@@ -123,6 +133,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
+      <<: *vars-comunes
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       SPRING_RABBITMQ_HOST: rabbitmq
@@ -133,6 +144,8 @@ services:
       MYSQL_PORT: "3306"
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: "123456"
+      
+    
     ports:
       - "8081:8081"
     networks:
@@ -161,6 +174,7 @@ services:
       mailpit:
         condition: service_started
     environment:
+      <<: *vars-comunes
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       SPRING_RABBITMQ_HOST: rabbitmq
@@ -174,6 +188,9 @@ services:
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: "1025"
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8085}
+      
+      
+    
     env_file:
       - .env.twilio.local
     ports:
@@ -192,8 +209,9 @@ services:
       mongo:
         condition: service_healthy
     environment:
+      <<: *vars-comunes
       TZ: America/Argentina/Buenos_Aires
-      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: "5672"
       SPRING_RABBITMQ_USER: guest
@@ -207,8 +225,11 @@ services:
       MONGO_USERNAME: ${MONGO_ROOT_USER:-donatrack}
       MONGO_PASSWORD: ${MONGO_ROOT_PASSWORD:-donatrack}
       MONGO_DATABASE: logistica
+      
+    
     ports:
       - "8083:8083"
+      - "5005:5005"
     networks:
       - donatrack
 
@@ -230,6 +251,7 @@ services:
       notificacion-service:
         condition: service_started
     environment:
+      <<: *vars-comunes
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       AUTH_SERVICE_URL: http://autenticacion-service:8084/api
@@ -239,6 +261,8 @@ services:
       NOTIFICACIONES_SERVICE_URL: http://notificacion-service:8082
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
       DONANTE_DEMO_ID: ${DONANTE_DEMO_ID:-1}
+      
+    
     ports:
       - "8085:8085"
     networks:

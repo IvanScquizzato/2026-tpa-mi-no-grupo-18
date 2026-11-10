@@ -1,22 +1,21 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper;
 
-import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
-import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.InsumoNecesidadDto;
-import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResponse;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.DESCRIPCION_PENDIENTE;
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.aInt;
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.componerUbicacion;
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.esCritica;
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.esExtraordinaria;
 import static ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadMapperSupport.porcentaje;
+
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.InsumoNecesidadDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Mapper del detalle de entidad: cabecera + categorias de necesidades agrupadas

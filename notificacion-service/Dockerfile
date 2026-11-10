@@ -16,7 +16,7 @@ COPY notificacion-service/src notificacion-service/src
 RUN mvn -pl notificacion-service -am -DskipTests package
 
 FROM eclipse-temurin:21-jre
-
+RUN apt-get update && apt-get install -y libfaketime
 WORKDIR /app
 
 COPY --from=build /workspace/notificacion-service/target/*.jar app.jar

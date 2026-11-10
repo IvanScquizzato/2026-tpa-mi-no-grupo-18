@@ -19,7 +19,7 @@ public class GeneradorNotificacionesTest {
     Assertions.assertEquals(1, resultado.getIdUsuario());
     Assertions.assertEquals("Motivo de prueba", resultado.getMotivo());
     Assertions.assertEquals("Notificación de prueba", resultado.getMensaje());
-    Assertions.assertEquals(LocalDate.now(), resultado.getFechaEmision());
+    Assertions.assertEquals(AppClock.now().toLocalDate(), resultado.getFechaEmision());
     Assertions.assertFalse(resultado.isLeida());
   }
 
@@ -36,7 +36,7 @@ public class GeneradorNotificacionesTest {
     Assertions.assertEquals(1, resultado.getIdUsuario());
     Assertions.assertEquals("Motivo de prueba", resultado.getMotivo());
     Assertions.assertEquals("Notificación de prueba", resultado.getMensaje());
-    Assertions.assertEquals(LocalDate.now(), resultado.getFechaEmision());
+    Assertions.assertEquals(AppClock.now().toLocalDate(), resultado.getFechaEmision());
     Assertions.assertFalse(resultado.isLeida());
   }
   */

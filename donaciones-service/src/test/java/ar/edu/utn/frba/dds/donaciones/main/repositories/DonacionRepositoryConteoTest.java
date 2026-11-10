@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dds.donaciones.main.repositories;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
@@ -15,6 +18,8 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import java.time.LocalDate;
+import java.util.function.Consumer;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -24,11 +29,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
-
-import java.time.LocalDate;
-import java.util.function.Consumer;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Test de repositorio real (H2 + Hibernate, sin Spring Context): ejecuta el
@@ -113,7 +113,7 @@ class DonacionRepositoryConteoTest {
     @Test
     @DisplayName("Cuenta distintas del mes: 2 entidades + duplicada + sin necesidad + mes anterior + otro donante = 2")
     void testContarEntidadesDistintasAyudadas() {
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = AppClock.now().toLocalDate();
         LocalDate inicio = hoy.withDayOfMonth(1);
         LocalDate fin = hoy.withDayOfMonth(hoy.lengthOfMonth());
 

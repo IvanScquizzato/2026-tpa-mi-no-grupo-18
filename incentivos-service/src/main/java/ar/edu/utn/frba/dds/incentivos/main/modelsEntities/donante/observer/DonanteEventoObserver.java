@@ -1,18 +1,11 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaCompletada;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.CategoriaCompletadaEvento;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteCategoriaCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.IGeneradorPaqueteDonanteMisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.observer.generadores.MisionCompletadaEvento;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
-import java.util.ArrayList;
 import java.util.List;
-import lombok.Getter;
 
 
 public class DonanteEventoObserver {
