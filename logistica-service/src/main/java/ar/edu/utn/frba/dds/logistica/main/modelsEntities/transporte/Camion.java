@@ -52,12 +52,12 @@ public class Camion {
         this.rutas.add(ruta);
     }
     public Optional<Ruta> getRutaActiva(){
-        return getRutas().stream().filter(Ruta::esActiva).findFirst();
+        return getRutas().stream().filter(Ruta::esActiva).reduce((first, second) -> second);
     }
     public Boolean tieneRutaActiva(){
         return getRutaActiva().isPresent();
     }
     public Boolean terminoRutaActiva(){
-        return getRutaActiva().get().estaCompletada();
+        return getRutaActiva().map(Ruta::estaCompletada).orElse(false);
     }
 }

@@ -28,6 +28,6 @@ public class ResetDatabase {
         System.out.println("✅ Base de datos MongoDB limpiada exitosamente (Drop completo)");
       };
     }
-    return null;
+    return args -> {};
   }
 }

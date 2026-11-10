@@ -86,9 +86,10 @@ public class CamionServiceImpl implements CamionService {
 
         if (Boolean.FALSE.equals(estaEnDeposito)) {
             // Salida del depósito / Iniciar viaje:
+            // Solo debe iniciar la ÚNICA ruta asignada pendiente (RUTA_ASIGNADA), nunca revivir rutas ya finalizadas
             if (camion.getRutas() != null) {
                 for (Ruta ruta : camion.getRutas()) {
-                    if (ruta != null && ruta.getId() != null) {
+                    if (ruta != null && ruta.getId() != null && ruta.getUltimoEstado() == TipoDeEstadoRuta.RUTA_ASIGNADA) {
                         try {
                             rutaService.actualizarEstado(ruta.getId(), new ActualizarEstadoRutaRequest("VIAJE_COMENZADO", "Chofer"));
                         } catch (Exception e) {
@@ -99,9 +100,10 @@ public class CamionServiceImpl implements CamionService {
             }
         } else if (Boolean.TRUE.equals(estaEnDeposito)) {
             // Regreso al depósito / Finalizar viaje:
+            // Solo finaliza rutas que estén activamente en viaje (VIAJE_COMENZADO)
             if (camion.getRutas() != null) {
                 for (Ruta ruta : camion.getRutas()) {
-                    if (ruta != null && ruta.getId() != null) {
+                    if (ruta != null && ruta.getId() != null && ruta.getUltimoEstado() == TipoDeEstadoRuta.VIAJE_COMENZADO) {
                         // Cancelar las paradas que hayan quedado pendientes por falta de tiempo
                         if (ruta.getParadas() != null) {
                             for (Parada parada : ruta.getParadas()) {
