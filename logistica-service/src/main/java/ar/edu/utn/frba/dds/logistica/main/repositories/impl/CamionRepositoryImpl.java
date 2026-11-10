@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
 import com.mongodb.client.MongoCollection;
 import dev.morphia.Datastore;
@@ -75,6 +77,23 @@ public class CamionRepositoryImpl implements CamionRepository {
             return Optional.empty();
         }
         return Optional.ofNullable(datastore.find(Camion.class).filter(Filters.eq("idUsuario", idUsuario)).first());
+    }
+
+    @Override
+    public Optional<Camion> findByEntrega(Entrega entrega) {
+        Ruta ruta = datastore.find(Ruta.class)
+            .filter(Filters.eq("paradas.entrega", entrega))
+            .first();
+
+        if (ruta == null) {
+            return Optional.empty();
+        }
+
+        return Optional.ofNullable(
+            datastore.find(Camion.class)
+                .filter(Filters.eq("rutas", ruta))
+                .first()
+        );
     }
 
     @Override

@@ -24,6 +24,7 @@ public class EntidadBeneficiaria {
     @Id
     private Long id;
     private Long idEntidadDonacionesService;
+    private Long idUsuario;
     private String razonSocial;
     private Direccion direccion;
 

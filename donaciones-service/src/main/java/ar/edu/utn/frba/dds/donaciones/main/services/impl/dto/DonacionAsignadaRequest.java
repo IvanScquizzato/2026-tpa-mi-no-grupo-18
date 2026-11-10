@@ -19,6 +19,7 @@ public class DonacionAsignadaRequest {
     
     // Datos de la Entidad (Destino)
     private Long entidadId;
+    private Long entidadIdUsuario;
     private String razonSocialEntidad;
     private String direccionEntidad;
     private Double latitudDestino;

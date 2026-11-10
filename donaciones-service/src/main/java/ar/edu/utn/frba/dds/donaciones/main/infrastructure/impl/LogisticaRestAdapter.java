@@ -23,7 +23,7 @@ public class LogisticaRestAdapter implements LogisticaClient {
   }
 
   @Override
-  public void donacionAsignada(Long idDonacion, Long idDonante, String subcategoriaDonacion, Double cantidad, LocalDate fechaVencimiento, String razonSocialEntidad, Long idEntidad, String direccionEntidad, Double latitud, Double longitud) {
+  public void donacionAsignada(Long idDonacion, Long idDonante, String subcategoriaDonacion, Double cantidad, LocalDate fechaVencimiento, String razonSocialEntidad, Long idEntidad,Long idEntidadUsuario, String direccionEntidad, Double latitud, Double longitud) {
     String crearDonacionAsignada = "/logistica-service/recepcion/asignacion";
     String uri = this.logisticaServiceUri + crearDonacionAsignada;
     log.info("[LogisticaAdapter] Enviando donacion asignada a Logistica: idDonacion={}, idDonante={}, subcat={}, cantidad={}, entidad={}, uri={}",
@@ -41,6 +41,7 @@ public class LogisticaRestAdapter implements LogisticaClient {
                 cantidad,
                 fechaVencimiento,
                 idEntidad,
+                idEntidadUsuario,
                 razonSocialEntidad,
                 direccionEntidad,
                 latitud,

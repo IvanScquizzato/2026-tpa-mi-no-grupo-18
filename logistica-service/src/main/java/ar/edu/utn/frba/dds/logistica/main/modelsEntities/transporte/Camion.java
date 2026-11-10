@@ -57,4 +57,7 @@ public class Camion {
     public Boolean tieneRutaActiva(){
         return getRutaActiva().isPresent();
     }
+    public Boolean terminoRutaActiva(){
+        return getRutaActiva().get().estaCompletada();
+    }
 }

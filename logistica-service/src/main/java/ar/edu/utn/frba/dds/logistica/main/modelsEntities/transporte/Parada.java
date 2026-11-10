@@ -23,4 +23,8 @@ public class Parada {
 
     @Reference(lazy = true, ignoreMissing = true)
     private Entrega entrega;
+
+    public Boolean estaCompletada(){
+        return entrega.fueResuelta();
+    }
 }

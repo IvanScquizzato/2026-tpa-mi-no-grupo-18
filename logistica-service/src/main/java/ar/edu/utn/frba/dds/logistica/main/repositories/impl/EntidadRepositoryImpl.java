@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
@@ -19,6 +20,14 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     @Override
     public List<EntidadBeneficiaria> findAll() {
         return datastore.find(EntidadBeneficiaria.class).iterator().toList();
+    }
+
+    @Override
+    public Optional<EntidadBeneficiaria> findByIdUsuario(Long idUsuario) {
+        if (idUsuario == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(datastore.find(EntidadBeneficiaria.class).filter(Filters.eq("idUsuario", idUsuario)).first());
     }
 
     @Override

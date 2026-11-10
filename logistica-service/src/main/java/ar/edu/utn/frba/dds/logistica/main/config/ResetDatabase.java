@@ -18,7 +18,6 @@ public class ResetDatabase {
   }
 
   @Bean
-  @Profile("dev")
   @Order(1)
   public CommandLineRunner resetearBaseDeDatos(Datastore datastore) {
     if(databaseMode != null && databaseMode.equals("create")) {

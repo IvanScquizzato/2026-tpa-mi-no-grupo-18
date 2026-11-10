@@ -52,4 +52,10 @@ public class Entrega {
     public void agregarEstado(EstadoEntrega estado) {
         this.estadosEntrega.add(estado);
     }
+    public Boolean fueResuelta(){
+        TipoDeEstadoEntrega ultimoEstado = getEstadosEntrega().getLast().getTipoEstadoEntrega();
+        return ultimoEstado.equals(TipoDeEstadoEntrega.EXITOSA)
+            || ultimoEstado.equals(TipoDeEstadoEntrega.CANCELADA)
+            || ultimoEstado.equals(TipoDeEstadoEntrega.NO_RECIBIDA);
+    }
 }

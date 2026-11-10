@@ -99,6 +99,7 @@ public class DataInitializer implements CommandLineRunner {
 
                         EntidadBeneficiaria comedorLosBajitos = new EntidadBeneficiaria();
                         comedorLosBajitos.setId(1L);
+                        comedorLosBajitos.setIdUsuario(3L);
                         comedorLosBajitos.setIdEntidadDonacionesService(1L);
                         comedorLosBajitos.setRazonSocial("Comedor El Sol");
                         Direccion direccionBajitos = new Direccion("Av. Paseo Colón", 850, ciudadCaba, -34.6175, -58.3675);
@@ -108,6 +109,7 @@ public class DataInitializer implements CommandLineRunner {
 
                         EntidadBeneficiaria merenderoSolNaciente = new EntidadBeneficiaria();
                         merenderoSolNaciente.setId(2L);
+                        merenderoSolNaciente.setIdUsuario(4L);
                         merenderoSolNaciente.setIdEntidadDonacionesService(2L);
                         merenderoSolNaciente.setRazonSocial("Merendero Sol Naciente");
                         Direccion direccionSolNaciente = new Direccion("Av. San Martín", 2890, ciudadCaba, -34.6015, -58.4520);
