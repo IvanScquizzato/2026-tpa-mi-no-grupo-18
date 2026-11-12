@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.PaginaDonantesDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.RegistroDonanteAdminForm;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
@@ -107,25 +108,21 @@ public class PersonaAdministradoraController {
         throw new UnauthorizedException("No tiene permiso para ver donantes inactivos");
       }
     }
-    List<DonanteDto> todosDonantes = donanteApiService.getAll(buscar, tipo, estado);
-    int totalDonantes = todosDonantes.size();
     int tamanoPagina = 20;
+    int paginaSolicitada = Math.max(1, pagina);
+    PaginaDonantesDto paginaDto = donanteApiService.getPaginados(buscar, tipo, estado, paginaSolicitada, tamanoPagina);
 
-    int totalPaginas = (int) Math.ceil((double) totalDonantes / tamanoPagina);
-    if (totalPaginas == 0) {
-      totalPaginas = 1;
+    int totalDonantes = (int) paginaDto.totalElements();
+    int totalPaginas = Math.max(1, paginaDto.totalPages());
+    int paginaActual = Math.max(1, Math.min(paginaSolicitada, totalPaginas));
+
+    if (paginaActual != paginaSolicitada && totalDonantes > 0) {
+      paginaDto = donanteApiService.getPaginados(buscar, tipo, estado, paginaActual, tamanoPagina);
     }
 
-    int paginaActual = Math.max(1, Math.min(pagina, totalPaginas));
+    List<DonanteDto> donantesPaginados = paginaDto.content() != null ? paginaDto.content() : List.of();
     int indiceInicio = (paginaActual - 1) * tamanoPagina;
-    int indiceFin = Math.min(indiceInicio + tamanoPagina, totalDonantes);
-
-    List<DonanteDto> donantesPaginados;
-    if (totalDonantes > 0 && indiceInicio < totalDonantes) {
-      donantesPaginados = todosDonantes.subList(indiceInicio, indiceFin);
-    } else {
-      donantesPaginados = List.of();
-    }
+    int indiceFin = Math.min(indiceInicio + donantesPaginados.size(), totalDonantes);
 
     int registroDesde = totalDonantes > 0 ? (indiceInicio + 1) : 0;
     int registroHasta = indiceFin;

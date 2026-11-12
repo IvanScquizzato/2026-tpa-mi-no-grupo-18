@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.HumanoCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.JuridicoCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.PaginaDonantesResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
@@ -31,6 +32,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -100,6 +103,50 @@ public class DonanteServiceImpl implements DonanteService {
                 })
                 .map(this::mapear)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public PaginaDonantesResponse obtenerPaginados(String buscar, String tipo, String estado, int pagina, int tamano) {
+        String filtroBuscar = (buscar != null && !buscar.trim().isEmpty()) ? buscar.trim() : null;
+
+        String filtroTipo = null;
+        if (tipo != null && !tipo.isEmpty() && !tipo.equalsIgnoreCase("todos")) {
+            if (tipo.equalsIgnoreCase("humana")) {
+                filtroTipo = "HUMANA";
+            } else if (tipo.equalsIgnoreCase("juridica")) {
+                filtroTipo = "JURIDICA";
+            }
+        }
+
+        Boolean filtroActivo = null;
+        if (estado != null && !estado.isEmpty() && !estado.equalsIgnoreCase("todos")) {
+            if (estado.equalsIgnoreCase("alta")) {
+                filtroActivo = true;
+            } else if (estado.equalsIgnoreCase("baja")) {
+                filtroActivo = false;
+            }
+        }
+
+        int pageIndex = Math.max(0, pagina - 1);
+        int size = Math.max(1, tamano);
+        Page<Donante> page = donanteRepository.buscarPaginados(
+            filtroBuscar,
+            filtroTipo,
+            filtroActivo,
+            PageRequest.of(pageIndex, size)
+        );
+
+        List<DonanteResponse> content = page.getContent().stream()
+            .map(this::mapear)
+            .toList();
+
+        return new PaginaDonantesResponse(
+            content,
+            page.getTotalElements(),
+            Math.max(1, page.getTotalPages()),
+            pagina,
+            size
+        );
     }
 
     private DonanteResponse mapear(Donante donante) {

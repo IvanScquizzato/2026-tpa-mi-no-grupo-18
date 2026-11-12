@@ -145,9 +145,10 @@
 
 /* ================= PAGINACIÓN ================= */
 .barraPaginacion { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-top: 1px solid #f1f5f9; background-color: var(--colorFondo); flex-wrap: wrap; }
+.barraPaginacion nav { max-width: 100%; overflow: hidden; }
 .textoPaginacion { font-size: 0.85rem; color: var(--colorTextoMedio); }
 .textoPaginacion strong { color: var(--colorTextoOscuro); }
-.listaPaginacion { list-style: none; display: flex; align-items: center; gap: 6px; }
+.listaPaginacion { list-style: none; display: flex; align-items: center; gap: 6px; max-width: 100%; overflow-x: auto; padding-bottom: 6px; }
 .enlacePagina { min-width: 40px; height: 40px; padding: 0 12px; border: 1.5px solid #e2e8f0; border-radius: 8px; background-color: var(--colorSuperficie); color: var(--colorTextoMedio); font-weight: 600; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: var(--transicionSuave); }
 .enlacePagina:hover { border-color: var(--colorPrimario); color: var(--colorPrimario); background-color: var(--colorPrimarioClaro); }
 .enlacePaginaActiva { background-color: var(--colorPrimario); border-color: var(--colorPrimario); color: white; }
