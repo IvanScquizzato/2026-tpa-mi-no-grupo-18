@@ -493,7 +493,14 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     );
   }
   private List<BienResponse> mapearBienes(List<Bien> bienes) {
-    return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad(), bien.getDescripcion())).collect(Collectors.toList());
+    return bienes.stream()
+        .map(bien -> new BienResponse(
+            bien.getNombre(),
+            bien.getCantidad(),
+            bien.getDescripcion(),
+            bien.getFoto() != null ? bien.getFoto().getUrlFoto() : null
+        ))
+        .collect(Collectors.toList());
   }
 
 }

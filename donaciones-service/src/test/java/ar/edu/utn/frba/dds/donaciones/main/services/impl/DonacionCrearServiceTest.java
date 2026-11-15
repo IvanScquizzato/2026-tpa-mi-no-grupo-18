@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -16,11 +17,13 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
+import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,6 +40,7 @@ class DonacionCrearServiceTest {
 
     private DonacionRepository donacionRepository;
     private DonanteService donanteService;
+    private SubcategoriaService subcategoriaService;
     private IncentivosClient incentivosClient;
     private DonacionServiceImpl donacionService;
 
@@ -44,15 +48,21 @@ class DonacionCrearServiceTest {
     void setUp() {
         donacionRepository = Mockito.mock(DonacionRepository.class);
         donanteService = Mockito.mock(DonanteService.class);
+        subcategoriaService = Mockito.mock(SubcategoriaService.class);
         incentivosClient = Mockito.mock(IncentivosClient.class);
         //15 de octubre de 2026 en la zona del negocio
         Clock clockFijo = Clock.fixed(Instant.parse("2026-10-15T12:00:00Z"), ZoneId.of("America/Argentina/Buenos_Aires"));
+
+        Subcategoria subcategoria = new Subcategoria();
+        subcategoria.setNombre("Lácteos");
+        subcategoria.setUnidadDeMedida("UNIDADES");
+        when(subcategoriaService.buscarEntidadPorId(anyLong())).thenReturn(subcategoria);
 
         when(donanteService.obtenerDonante(ID_DONANTE)).thenReturn(new Humana());
         when(donacionRepository.save(any(Donacion.class))).thenAnswer(inv -> inv.getArgument(0));
 
         donacionService = new DonacionServiceImpl(
-                donacionRepository, donanteService, null, null, null, incentivosClient, null, null, clockFijo);
+                donacionRepository, donanteService, null, subcategoriaService, null, incentivosClient, null, null, clockFijo);
     }
 
     @Test
@@ -99,6 +109,6 @@ class DonacionCrearServiceTest {
     }
 
     private BienRequest bien(String nombre, LocalDate vencimiento) {
-        return new BienRequest(nombre, null, 1.0, "UNIDADES", null, "NUEVO", vencimiento, null);
+        return new BienRequest(nombre, null, 1.0, "UNIDADES", 1L, "NUEVO", vencimiento, null);
     }
 }

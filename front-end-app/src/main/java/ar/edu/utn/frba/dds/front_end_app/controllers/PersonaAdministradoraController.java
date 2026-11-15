@@ -144,15 +144,24 @@ public class PersonaAdministradoraController {
   @GetMapping("/registroDeDonaciones")
   @PreAuthorize("hasAuthority('VER_DONANTES') and hasAuthority('REGISTRAR_DONANTE')")
   public String registroDeDonaciones(Model model) {
-    List<DonanteDto> donantes = donanteApiService.getAll();
     List<SubcategoriaResponse> subcategorias = donacionApiService.obtenerSubcategorias();
     List<CategoriaResponseSinSubcategoria> categorias = donacionApiService.obtenerCategorias();
-    model.addAttribute("donantes", donantes);
+    model.addAttribute("donantes", List.of());
     model.addAttribute("subcategorias", subcategorias);
     model.addAttribute("categorias", categorias);
     model.addAttribute("titulo", "Registro de donaciones");
     model.addAttribute("vistaActual", "registroDeDonaciones");
     return "personaAdministradora/registroDeDonaciones";
+  }
+
+  @GetMapping("/donantes/buscar")
+  @ResponseBody
+  @PreAuthorize("hasAuthority('VER_DONANTES')")
+  public List<DonanteDto> buscarDonantesParaRegistro(@RequestParam(name = "q", required = false) String query) {
+    if (query == null || query.isBlank()) {
+      return List.of();
+    }
+    return donanteApiService.getPaginados(query.trim(), null, null, 1, 10).content();
   }
 
   @PostMapping("/subcategorias")

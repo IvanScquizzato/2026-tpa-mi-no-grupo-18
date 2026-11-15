@@ -359,10 +359,8 @@
 <th:block th:fragment="estilosExtra">
   <link rel="stylesheet" href="/css/personaAdministradora/global.css">
   <link rel="stylesheet" href="/css/personaAdministradora/registroDeDonaciones.css">
-  <script th:inline="javascript">
-    /*<![CDATA[*/
-    window.listaDonantesGlobal = /*[[${donantes}]]*/ [];
-    /*]]>*/
+  <script>
+    window.listaDonantesGlobal = [];
   </script>
   <script src="/js/personaAdministradora/registroDeDonaciones.js" defer></script>
 </th:block>

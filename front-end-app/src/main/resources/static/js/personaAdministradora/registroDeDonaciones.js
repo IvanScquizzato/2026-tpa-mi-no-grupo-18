@@ -73,53 +73,60 @@ document.addEventListener('DOMContentLoaded', function () {
     btnCambiarDonante.addEventListener('click', deseleccionarDonante);
   }
 
+  function renderizarResultados(lista, query) {
+    ulResultados.innerHTML = '';
+    if (!lista || lista.length === 0) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="textoAyuda" style="padding: 12px; display: block; text-align: center;">No se encontraron donantes con "' + (query || '') + '".</span>';
+      ulResultados.appendChild(li);
+    } else {
+      lista.slice(0, 10).forEach(d => {
+        const li = document.createElement('li');
+        const iniciales = obtenerIniciales(d.nombre);
+        const contacto = obtenerContactoTexto(d);
+        const esEmpresa = d.tipo === 'JURIDICA';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'resultadoDonante';
+        btn.innerHTML = `
+          <span class="avatarResultado" aria-hidden="true">${iniciales}</span>
+          <span class="textoResultado">
+            <span class="nombreResultado">${d.nombre || ('Donante #' + d.id)}</span>
+            <span class="metaResultado">${d.documento ? ('Doc: ' + d.documento + ' · ') : ''}${contacto ? (contacto + ' · ') : ''}ID: ${d.id}</span>
+          </span>
+          <span class="insigniaRecurrente">${esEmpresa ? 'Empresa' : 'Persona'}</span>
+        `;
+        btn.addEventListener('click', function () {
+          seleccionarDonante(d);
+        });
+        li.appendChild(btn);
+        ulResultados.appendChild(li);
+      });
+    }
+    contenedorResultados.style.display = 'block';
+  }
+
+  let timerBusqueda = null;
   if (campoBuscar) {
     campoBuscar.addEventListener('input', function () {
-      const query = this.value.trim().toLowerCase();
+      const query = this.value.trim();
+      clearTimeout(timerBusqueda);
       if (query.length === 0) {
         contenedorResultados.style.display = 'none';
         ulResultados.innerHTML = '';
         return;
       }
 
-      const filtrados = donantes.filter(d => {
-        const nom = (d.nombre || '').toLowerCase();
-        const doc = (d.documento || '').toLowerCase();
-        const idStr = String(d.id || '');
-        const contactosStr = (d.contactos || []).map(c => (c.valorDelContacto || '').toLowerCase()).join(' ');
-        return nom.includes(query) || doc.includes(query) || idStr.includes(query) || contactosStr.includes(query);
-      });
-
-      ulResultados.innerHTML = '';
-      if (filtrados.length === 0) {
-        const li = document.createElement('li');
-        li.innerHTML = '<span class="textoAyuda" style="padding: 12px; display: block; text-align: center;">No se encontraron donantes con "' + query + '".</span>';
-        ulResultados.appendChild(li);
-      } else {
-        filtrados.slice(0, 6).forEach(d => {
-          const li = document.createElement('li');
-          const iniciales = obtenerIniciales(d.nombre);
-          const contacto = obtenerContactoTexto(d);
-          const esEmpresa = d.tipo === 'JURIDICA';
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'resultadoDonante';
-          btn.innerHTML = `
-            <span class="avatarResultado" aria-hidden="true">${iniciales}</span>
-            <span class="textoResultado">
-              <span class="nombreResultado">${d.nombre || ('Donante #' + d.id)}</span>
-              <span class="metaResultado">${d.documento ? ('Doc: ' + d.documento + ' · ') : ''}${contacto ? (contacto + ' · ') : ''}ID: ${d.id}</span>
-            </span>
-            <span class="insigniaRecurrente">${esEmpresa ? 'Empresa' : 'Persona'}</span>
-          `;
-          btn.addEventListener('click', function () {
-            seleccionarDonante(d);
-          });
-          li.appendChild(btn);
-          ulResultados.appendChild(li);
-        });
-      }
-      contenedorResultados.style.display = 'block';
+      timerBusqueda = setTimeout(async function () {
+        try {
+          const res = await fetch('/personaAdministradora/donantes/buscar?q=' + encodeURIComponent(query));
+          if (!res.ok) throw new Error('Error en búsqueda');
+          const data = await res.json();
+          renderizarResultados(data, query);
+        } catch (e) {
+          console.warn('Error al buscar donantes:', e);
+        }
+      }, 250);
     });
 
     // Ocultar resultados si hace clic fuera

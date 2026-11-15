@@ -90,6 +90,32 @@ class DonacionMapperTest {
   }
 
   @Test
+  void imagenUrlUsaUrlFotoDelBienCuandoEstaDisponible() {
+    DonacionResponseDonante response = new DonacionResponseDonante(
+        1L,
+        List.of(new BienResponse("camperas de abrigo", 3.0, null, "/uploads/bienes/campera.jpg")),
+        "descripcion general",
+        TipoDeEstado.DEPOSITO,
+        SUBCATEGORIA,
+        "/uploads/entregas/entrega.jpg");
+
+    assertEquals("/uploads/bienes/campera.jpg", DonacionMapper.aVista(response).imagenUrl());
+  }
+
+  @Test
+  void imagenUrlUsaFotoEntregaSiBienNoTieneFoto() {
+    DonacionResponseDonante response = new DonacionResponseDonante(
+        1L,
+        List.of(new BienResponse("camperas de abrigo", 3.0, null, null)),
+        "descripcion general",
+        TipoDeEstado.ENTREGADA,
+        SUBCATEGORIA,
+        "/uploads/entregas/entrega.jpg");
+
+    assertEquals("/uploads/entregas/entrega.jpg", DonacionMapper.aVista(response).imagenUrl());
+  }
+
+  @Test
   void estadosDisponiblesTieneLosSietesLabelsEnOrden() {
     assertEquals(7, DonacionMapper.ESTADOS_DISPONIBLES.size());
     assertTrue(DonacionMapper.ESTADOS_DISPONIBLES.contains("En transporte"));
