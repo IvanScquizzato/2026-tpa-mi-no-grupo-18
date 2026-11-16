@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -93,6 +94,46 @@ class NecesidadTest {
       verify(entidadBeneficiariaMock, times(1)).removerDonacion(donacionMock);
       assertEquals(100.0, necesidad.getCantidadDonadaTotal(), "Se debió restar 50 al total de 150");
     }
+
+    @Test
+    @DisplayName("Al crear una necesidad se encuentra como no satisfecha, y con % de completitud en 0%")
+    void nuevaNecesidadNoTieneProgreso() {
+      necesidad.setCantidad(30.0);
+      assertEquals(0.0, necesidad.porcentajeCobertura(), 0.1);
+      assertFalse(necesidad.estaSatisfecha());
+      assertEquals(30.0, necesidad.cantidadRestante(), 0.1);
+    }
+
+    @Test
+    @DisplayName("Asignar una donacion menor a la requerida calcula el % de completitud, conoce cuanto le falta y sabe que sigue sin satisfacer")
+    void necesidadEnCursoCalculaSuCompletitud() {
+      necesidad.setCantidad(30.0);
+      necesidad.agregarDonacion(crearDonacionMockeada(12.0));
+      assertEquals(40.0, necesidad.porcentajeCobertura(), 0.1);
+      assertFalse(necesidad.estaSatisfecha());
+      assertEquals(18.0, necesidad.cantidadRestante(), 0.1);
+    }
+
+    @Test
+    @DisplayName("Asignar exactamente lo requerido marca el 100% de la completitud, se encuentra satisfecha y no le quedan restantes")
+    void necesidadConDonacionqueSatisfaceExactamenteLaCompletitud() {
+      necesidad.setCantidad(30.0);
+      necesidad.agregarDonacion(crearDonacionMockeada(30.0));
+      assertEquals(100.0, necesidad.porcentajeCobertura(), 0.1);
+      assertTrue(necesidad.estaSatisfecha());
+      assertEquals(0.0, necesidad.cantidadRestante(), 0.1);
+    }
+
+    @Test
+    @DisplayName("Asignar donaciones que superan lo requerido marca el 100% de la completitud, se encuentra satisfecha y no le quedan restantes")
+    void necesidadConDonacionesQueSuperanLaCompletitud() {
+      necesidad.setCantidad(30.0);
+      necesidad.agregarDonacion(crearDonacionMockeada(15.0));
+      necesidad.agregarDonacion(crearDonacionMockeada(25.0));
+      assertEquals(100.0, necesidad.porcentajeCobertura(), 0.1);
+      assertTrue(necesidad.estaSatisfecha());
+      assertEquals(0.0, necesidad.cantidadRestante(), 0.1);
+    }
   }
 
   @Nested
@@ -174,6 +215,33 @@ class NecesidadTest {
       verify(entidadBeneficiariaMock, times(1)).removerDonacion(donacionMock);
       assertEquals(150.0, periodoActual.getCantidadDonada(), "Se debió restar 50 al periodo que tenía 200");
     }
+
+    @Test
+    @DisplayName("Nuevo periodo marca la completitud de la necesidad en 0% y la cantidad restante es la definida por su cantidad")
+    void reseteoDeCompletitudAlIniciarNuevoPeriodo() {
+      LocalDate inicio = LocalDate.now().minusDays(15);
+      necesidad.setInicioRecurrencia(inicio);
+      necesidad.setCantidad(30.0);
+      necesidad.getHistorialPeriodos().getFirst().setCantidadDonada(30.0);
+      assertEquals(2, necesidad.getHistorialPeriodos().size());
+      assertFalse(necesidad.estaSatisfecha());
+      assertEquals(0.0, necesidad.porcentajeCobertura(), 0.1);
+      assertEquals(30.0, necesidad.cantidadRestante(), 0.1);
+    }
+
+    @Test
+    @DisplayName("Nuevo periodo calcula la completitud sobre el periodo actual y la cantidad restante")
+    void calculoDeCompletitudSobreNuevoPeriodo() {
+      LocalDate inicio = LocalDate.now().minusDays(15);
+      necesidad.setInicioRecurrencia(inicio);
+      assertEquals(2, necesidad.getHistorialPeriodos().size());
+
+      necesidad.setCantidad(30.0);
+      necesidad.getHistorialPeriodos().getLast().setCantidadDonada(12.0);
+      assertFalse(necesidad.estaSatisfecha());
+      assertEquals(40.0, necesidad.porcentajeCobertura(), 0.1);
+      assertEquals(18.0, necesidad.cantidadRestante(), 0.1);
+    }
   }
 
   @Nested
@@ -183,8 +251,10 @@ class NecesidadTest {
     @Test
     @DisplayName("Donacion.desasignar() limpia las referencias y delega a la necesidad")
     void donacionLimpiaReferenciasAlDesasignar() {
-      // ¡CORRECCIÓN ACÁ! Le asignamos un mock del tipo de necesidad para evitar el NullPointerException.
-      // Usamos un mock porque en este test específico no nos importa la lógica de suma/resta,
+      // ¡CORRECCIÓN ACÁ! Le asignamos un mock del tipo de necesidad para evitar el
+      // NullPointerException.
+      // Usamos un mock porque en este test específico no nos importa la lógica de
+      // suma/resta,
       // solo queremos verificar que Donacion delegue correctamente a Necesidad.
       necesidad.setTipoDeNecesidad(mock(TipoNecesidad.class));
 
@@ -192,7 +262,8 @@ class NecesidadTest {
       Donacion donacion = new Donacion();
       donacion.setPeriodo(new Periodo(Period.ofDays(10), LocalDate.now(), 0.0, necesidad));
 
-      // Espiamos la necesidad (usamos un spy en vez de mock para poder verificar llamadas sin perder el estado real)
+      // Espiamos la necesidad (usamos un spy en vez de mock para poder verificar
+      // llamadas sin perder el estado real)
       Necesidad necesidadSpy = spy(necesidad);
       donacion.setNecesidad(necesidadSpy);
 
