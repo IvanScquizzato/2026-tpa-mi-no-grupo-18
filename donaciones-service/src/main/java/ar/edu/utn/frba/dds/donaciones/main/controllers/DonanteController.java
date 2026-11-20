@@ -4,6 +4,7 @@ package ar.edu.utn.frba.dds.donaciones.main.controllers;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteUpdateRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.PaginaDonantesResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
@@ -49,6 +50,17 @@ public class DonanteController {
           @RequestParam(required = false) String tipo,
           @RequestParam(required = false) String estado){
     return this.donanteService.obtenerTodosIncluyendoInactivos(buscar, tipo, estado);
+  }
+
+  @GetMapping("/paginados")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES', 'VER_DONANTES_INACTIVOS')")
+  public PaginaDonantesResponse obtenerDonantesPaginados(
+      @RequestParam(required = false) String buscar,
+      @RequestParam(required = false) String tipo,
+      @RequestParam(required = false) String estado,
+      @RequestParam(defaultValue = "1") int pagina,
+      @RequestParam(defaultValue = "20") int tamano) {
+    return this.donanteService.obtenerPaginados(buscar, tipo, estado, pagina, tamano);
   }
 
 

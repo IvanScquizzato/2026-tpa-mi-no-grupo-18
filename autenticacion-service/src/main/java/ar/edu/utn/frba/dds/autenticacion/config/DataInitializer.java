@@ -24,7 +24,7 @@ public class DataInitializer implements CommandLineRunner {
   private final UsuariosRepository usuariosRepository;
   private final RolRepository rolRepository;
   private final PermisosRepository permisosRepository;
-  private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+  private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(4);
 
   public DataInitializer(
       UsuariosRepository usuariosRepository,
