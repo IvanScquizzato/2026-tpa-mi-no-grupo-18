@@ -52,9 +52,20 @@ public final class DonacionMapper {
         response.descripcionGeneral(),
         LABELS_ESTADO.get(estado),
         claseEstado(estado),
-        response.fotoEntrega(),
+        resolverFoto(response),
         estado == TipoDeEstado.EN_TRASLADO
     );
+  }
+
+  private static String resolverFoto(DonacionResponseDonante response) {
+    if (response.bienes() != null && !response.bienes().isEmpty()) {
+      for (BienResponse bien : response.bienes()) {
+        if (bien.urlFoto() != null && !bien.urlFoto().isBlank()) {
+          return bien.urlFoto();
+        }
+      }
+    }
+    return response.fotoEntrega();
   }
 
   private static String titulo(DonacionResponseDonante response) {

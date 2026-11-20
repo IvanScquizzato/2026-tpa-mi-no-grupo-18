@@ -114,7 +114,14 @@ public class DonacionServiceImpl implements DonacionService {
     }
 
     private List<BienResponse> mapearBienes(List<Bien> bienes) {
-        return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad(), bien.getDescripcion())).collect(Collectors.toList());
+        return bienes.stream()
+            .map(bien -> new BienResponse(
+                bien.getNombre(),
+                bien.getCantidad(),
+                bien.getDescripcion(),
+                bien.getFoto() != null ? bien.getFoto().getUrlFoto() : null
+            ))
+            .collect(Collectors.toList());
     }
 
     private SubcategoriaResponse mapearSubcategoria(Subcategoria subcategoria) {
@@ -289,7 +296,7 @@ public class DonacionServiceImpl implements DonacionService {
     }
 
     private Bien mapearBien(BienRequest request) {
-        LocalDate hoy = AppClock.now().toLocalDate();
+        LocalDate hoy = this.clock != null ? LocalDate.now(this.clock) : AppClock.now().toLocalDate();
         if (request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(hoy)) {
             throw new BusinessException("El bien '" + request.nombre() + "' tiene fecha de vencimiento "
                     + request.fechaVencimiento() + ", anterior a la fecha actual (" + hoy
@@ -319,7 +326,7 @@ public class DonacionServiceImpl implements DonacionService {
         else{
             throw new BusinessException("El bien tiene que tener estado Nuevo o Usado");
         }
-        if(request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(AppClock.now().toLocalDate())){
+        if(request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(hoy)){
             throw new BusinessException("El bien tiene que tener fecha de vencimiento en el futuro");
         }
         bien.setNombre(request.nombre());

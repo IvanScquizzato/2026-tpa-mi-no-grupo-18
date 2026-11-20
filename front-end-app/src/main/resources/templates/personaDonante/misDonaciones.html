@@ -47,8 +47,11 @@
     <div class="listaDonacionesContenedor">
         <article class="tarjetaDonacion" th:each="donacion : ${donaciones}">
             <div class="contenedorImagenDonacion">
-                <img class="imagenDonacion" th:if="${donacion.imagenUrl != null}"
+                <img class="imagenDonacion" th:if="${donacion.imagenUrl != null and !#strings.isEmpty(donacion.imagenUrl)}"
                      th:src="${donacion.imagenUrl}" th:alt="${donacion.titulo}">
+                <div th:unless="${donacion.imagenUrl != null and !#strings.isEmpty(donacion.imagenUrl)}" style="display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 2.2rem;">
+                    <i class="fas fa-box" aria-hidden="true"></i>
+                </div>
             </div>
 
             <div class="contenidoDonacion">
