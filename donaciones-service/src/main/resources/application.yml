@@ -34,6 +34,11 @@ spring:
         order_updates: true
         format_sql: false
 
+  graphql:
+    path: /donaciones-service/graphql
+    graphiql:
+      enabled: false
+
 server:
   port: 8080
   tomcat:

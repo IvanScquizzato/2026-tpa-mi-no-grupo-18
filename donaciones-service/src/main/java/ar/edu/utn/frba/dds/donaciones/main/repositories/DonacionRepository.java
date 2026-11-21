@@ -4,12 +4,13 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface DonacionRepository extends JpaRepository<Donacion, Long> {
+public interface DonacionRepository extends JpaRepository<Donacion, Long>, JpaSpecificationExecutor<Donacion> {
     public List<Donacion> findByIdDonante(Long idDonante);
     public List<Donacion> getByNecesidad_id(Long idNecesidad);
 

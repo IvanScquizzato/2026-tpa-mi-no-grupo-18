@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CasoExitoResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionFiltro;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
@@ -15,6 +16,7 @@ import java.util.List;
 public interface DonacionService {
 
   public List<DonacionResponse> obtenerTodas();
+  public List<DonacionResponse> obtenerDonacionesFiltradas(DonacionFiltro filtro);
   public List<DonacionResponse> obtenerDonaciones(Long id);
   public EntidadesAyudadasResponse contarEntidadesAyudadasEsteMes(Long idDonante);
   public List<DonacionResponse> obtenerPorIdNecesidad(Long idNecesidad);
