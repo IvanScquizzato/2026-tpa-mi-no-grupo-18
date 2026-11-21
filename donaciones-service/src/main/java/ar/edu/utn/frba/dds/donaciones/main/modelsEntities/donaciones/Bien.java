@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -14,12 +15,11 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDate;
 
 /**
  * Bloque 3 del DER - donaciones y trazabilidad.
@@ -104,6 +104,6 @@ public class Bien {
       return true;
     }
 
-    return this.fechaVencimiento.isAfter(LocalDate.now());
+    return this.fechaVencimiento.isAfter(AppClock.now().toLocalDate());
   }
 }

@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDes
 import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionMessageBuilder;
 import ar.edu.utn.frba.dds.notificacion.main.services.NotificacionService;
 import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
@@ -15,8 +16,6 @@ import org.springframework.amqp.support.AmqpHeaders;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 public class NotificacionEventListener {

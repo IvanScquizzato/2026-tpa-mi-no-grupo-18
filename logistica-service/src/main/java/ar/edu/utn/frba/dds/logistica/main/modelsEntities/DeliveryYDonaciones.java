@@ -2,13 +2,12 @@ package ar.edu.utn.frba.dds.logistica.main.modelsEntities;
 
 import ar.edu.utn.frba.dds.logistica.main.dtos.requestApiRutas.Delivery;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
+import dev.morphia.annotations.Entity;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import dev.morphia.annotations.Entity;
-
-import java.util.List;
 
 @Getter
 @AllArgsConstructor

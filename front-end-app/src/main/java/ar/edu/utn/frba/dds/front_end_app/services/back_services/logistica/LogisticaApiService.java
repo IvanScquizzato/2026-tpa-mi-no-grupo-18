@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ActualizarEstadoEntregaRequest;
-import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.EntregaResponse;
@@ -10,14 +10,11 @@ import ar.edu.utn.frba.dds.front_end_app.dto.logistica.PesajeDonacionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.RutaResponse;
 import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class LogisticaApiService {
@@ -183,9 +180,9 @@ public class LogisticaApiService {
         String url = logisticaServiceUrl + "/entregas/" + entregaId + "/estado";
         log.info("Cancelando entrega {} con motivo: {}", entregaId, motivo);
         ActualizarEstadoEntregaRequest request = new ActualizarEstadoEntregaRequest(
-                "NO_RECIBIDA",
+                "CANCELADA",
                 motivo,
-                LocalDate.now()
+                AppClock.now().toLocalDate()
         );
         webApiCallerService.patch(url, request, EntregaResponse.class);
     }
@@ -198,7 +195,7 @@ public class LogisticaApiService {
             ActualizarEstadoEntregaRequest request = new ActualizarEstadoEntregaRequest(
                     "EXITOSA",
                     "Entrega confirmada y recibida por la entidad con foto de constancia",
-                    LocalDate.now()
+                    AppClock.now().toLocalDate()
             );
             webApiCallerService.patch(url, request, EntregaResponse.class);
         } catch (Exception e) {

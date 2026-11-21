@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.services;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
@@ -10,7 +11,6 @@ import ar.edu.utn.frba.dds.front_end_app.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -102,7 +102,7 @@ public class EntidadBeneficiariaServiceImpl {
             validationException.addFieldError("inicioRecurrencia", "El inicio de recurrencia es obligatorio");
           }
           else{
-            if (necesidad.getInicioRecurrencia().isBefore(LocalDate.now())){
+            if (necesidad.getInicioRecurrencia().isBefore(AppClock.now().toLocalDate())){
               validationException.addFieldError("inicioRecurrencia", "  El inicio de recurrencia debe ser hoy o en el futuro");
             }
           }

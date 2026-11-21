@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.dds.logistica.main.dtos.donacion;
 
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -19,6 +19,7 @@ public class DonacionAsignadaRequest {
     
     // Datos de la Entidad (Destino)
     private Long entidadId;
+    private Long entidadIdUsuario;
     private String razonSocialEntidad;
     private String direccionEntidad;
     private Double latitudDestino;

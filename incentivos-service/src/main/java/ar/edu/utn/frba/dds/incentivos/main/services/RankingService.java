@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.dds.incentivos.main.services;
 
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.RankingDonantes;
-
-import java.util.List;
 
 public interface RankingService {
     RankingDonantes generarRanking();

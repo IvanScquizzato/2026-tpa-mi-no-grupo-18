@@ -3,14 +3,12 @@ package ar.edu.utn.frba.dds.donaciones.main.infrastructure.impl;
 import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.services.impl.dto.DonacionAsignadaRequest;
+import java.time.LocalDate;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.RestTemplate;
-
-import java.time.LocalDate;
 
 @Slf4j
 @Component
@@ -25,7 +23,7 @@ public class LogisticaRestAdapter implements LogisticaClient {
   }
 
   @Override
-  public void donacionAsignada(Long idDonacion, Long idDonante, String subcategoriaDonacion, Double cantidad, LocalDate fechaVencimiento, String razonSocialEntidad, Long idEntidad, String direccionEntidad, Double latitud, Double longitud) {
+  public void donacionAsignada(Long idDonacion, Long idDonante, String subcategoriaDonacion, Double cantidad, LocalDate fechaVencimiento, String razonSocialEntidad, Long idEntidad,Long idEntidadUsuario, String direccionEntidad, Double latitud, Double longitud) {
     String crearDonacionAsignada = "/logistica-service/recepcion/asignacion";
     String uri = this.logisticaServiceUri + crearDonacionAsignada;
     log.info("[LogisticaAdapter] Enviando donacion asignada a Logistica: idDonacion={}, idDonante={}, subcat={}, cantidad={}, entidad={}, uri={}",
@@ -43,6 +41,7 @@ public class LogisticaRestAdapter implements LogisticaClient {
                 cantidad,
                 fechaVencimiento,
                 idEntidad,
+                idEntidadUsuario,
                 razonSocialEntidad,
                 direccionEntidad,
                 latitud,

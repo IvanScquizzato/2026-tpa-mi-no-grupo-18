@@ -1,22 +1,24 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
+import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
+import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
-import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
-import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaSimpleResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.*;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.DireccionDto;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
-import ar.edu.utn.frba.dds.donaciones.main.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Representante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.TipoEntidad;
@@ -26,30 +28,23 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.localizacionGeografica
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidad;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.TipoNecesidadEnum;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.NecesidadRepository;
-import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Map;
-import java.util.Objects;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.text.Normalizer;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
@@ -240,7 +235,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         }
         necesidad.setCantidad(request.cantidad());
         necesidad.setDescripcion(request.descripcion());
-        necesidad.setFechaCreacion(LocalDate.now());
+        necesidad.setFechaCreacion(AppClock.now().toLocalDate());
         necesidad.setEntidadBeneficiaria(entidad);
 
     Subcategoria sub = null;
@@ -297,9 +292,15 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       entidadBeneficiaria.setTipo(tipoEntidad);
     }
     
-    Direccion dir = new Direccion();
+    Direccion dir = entidadBeneficiaria.getDireccion() != null ? entidadBeneficiaria.getDireccion() : new Direccion();
     dir.setCalle(request.calle());
     dir.setAltura(request.altura());
+    if (request.latitud() != null) {
+      dir.setLatitud(request.latitud());
+    }
+    if (request.longitud() != null) {
+      dir.setLongitud(request.longitud());
+    }
     entidadBeneficiaria.setDireccion(dir);
 
         if (request.contactos() != null) {
@@ -397,7 +398,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     LocalDate fechaFutura = periodo.getFechaFin();
 
     if(periodo.getFechaInicio().equals(necesidad.getInicioRecurrencia())
-    && !periodo.getFechaInicio().equals(LocalDate.now())){
+    && !periodo.getFechaInicio().equals(AppClock.now().toLocalDate())){
       fechaFutura = periodo.getFechaInicio();
       mensaje = "Empieza";
     }
@@ -406,7 +407,7 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
       return null;
     }
     // Obtenemos el momento actual (fecha y hora)
-    LocalDateTime ahora = LocalDateTime.now();
+    LocalDateTime ahora = AppClock.now();
 
     // Convertimos el LocalDate a LocalDateTime asumiendo que es a las 00:00 de ese día
     LocalDateTime fechaFuturaConHora = fechaFutura.atStartOfDay();
@@ -492,7 +493,14 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     );
   }
   private List<BienResponse> mapearBienes(List<Bien> bienes) {
-    return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad(), bien.getDescripcion())).collect(Collectors.toList());
+    return bienes.stream()
+        .map(bien -> new BienResponse(
+            bien.getNombre(),
+            bien.getCantidad(),
+            bien.getDescripcion(),
+            bien.getFoto() != null ? bien.getFoto().getUrlFoto() : null
+        ))
+        .collect(Collectors.toList());
   }
 
 }

@@ -1,14 +1,16 @@
 package ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte;
 
-import java.util.Comparator;
-import lombok.*;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
@@ -51,5 +53,8 @@ public class Ruta {
     }
     public Boolean esActiva(){
         return getUltimoEstado().toString().equals(TipoDeEstadoRuta.RUTA_ASIGNADA.toString()) || getUltimoEstado().toString().equals(TipoDeEstadoRuta.VIAJE_COMENZADO.toString());
+    }
+    public Boolean estaCompletada(){
+        return getParadas().stream().allMatch(p->p.estaCompletada());
     }
 }

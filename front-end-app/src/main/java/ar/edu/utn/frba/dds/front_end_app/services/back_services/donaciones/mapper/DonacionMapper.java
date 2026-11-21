@@ -5,8 +5,6 @@ import ar.edu.utn.frba.dds.front_end_app.dto.DonacionResponseDonante;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.TipoDeEstado;
-
-import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -54,9 +52,20 @@ public final class DonacionMapper {
         response.descripcionGeneral(),
         LABELS_ESTADO.get(estado),
         claseEstado(estado),
-        response.fotoEntrega(),
+        resolverFoto(response),
         estado == TipoDeEstado.EN_TRASLADO
     );
+  }
+
+  private static String resolverFoto(DonacionResponseDonante response) {
+    if (response.bienes() != null && !response.bienes().isEmpty()) {
+      for (BienResponse bien : response.bienes()) {
+        if (bien.urlFoto() != null && !bien.urlFoto().isBlank()) {
+          return bien.urlFoto();
+        }
+      }
+    }
+    return response.fotoEntrega();
   }
 
   private static String titulo(DonacionResponseDonante response) {

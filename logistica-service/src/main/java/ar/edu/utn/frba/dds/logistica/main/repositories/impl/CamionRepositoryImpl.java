@@ -1,17 +1,18 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
 import com.mongodb.client.MongoCollection;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
-import org.bson.Document;
-import org.bson.types.ObjectId;
-import org.springframework.stereotype.Repository;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.bson.Document;
+import org.bson.types.ObjectId;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class CamionRepositoryImpl implements CamionRepository {
@@ -76,6 +77,23 @@ public class CamionRepositoryImpl implements CamionRepository {
             return Optional.empty();
         }
         return Optional.ofNullable(datastore.find(Camion.class).filter(Filters.eq("idUsuario", idUsuario)).first());
+    }
+
+    @Override
+    public Optional<Camion> findByEntrega(Entrega entrega) {
+        Ruta ruta = datastore.find(Ruta.class)
+            .filter(Filters.eq("paradas.entrega", entrega))
+            .first();
+
+        if (ruta == null) {
+            return Optional.empty();
+        }
+
+        return Optional.ofNullable(
+            datastore.find(Camion.class)
+                .filter(Filters.eq("rutas", ruta))
+                .first()
+        );
     }
 
     @Override

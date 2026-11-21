@@ -1,9 +1,7 @@
 package ar.edu.utn.frba.dds.donaciones.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
-import ar.edu.utn.frba.dds.donaciones.main.repositories.SubcategoriaRepository;
 import ar.edu.utn.frba.dds.donaciones.main.utils.GeneradorIdSecuencial;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

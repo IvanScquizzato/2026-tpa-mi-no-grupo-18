@@ -4,17 +4,7 @@ import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.MedioDeContacto;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.TipoDeContacto;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.EstadoDeLaRuta;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Ciudad;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Pais;
@@ -25,15 +15,10 @@ import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaReposi
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
+import java.util.List;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-
-import java.util.ArrayList;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Component
 @Order(2)
@@ -114,6 +99,7 @@ public class DataInitializer implements CommandLineRunner {
 
                         EntidadBeneficiaria comedorLosBajitos = new EntidadBeneficiaria();
                         comedorLosBajitos.setId(1L);
+                        comedorLosBajitos.setIdUsuario(3L);
                         comedorLosBajitos.setIdEntidadDonacionesService(1L);
                         comedorLosBajitos.setRazonSocial("Comedor El Sol");
                         Direccion direccionBajitos = new Direccion("Av. Paseo Colón", 850, ciudadCaba, -34.6175, -58.3675);
@@ -123,6 +109,7 @@ public class DataInitializer implements CommandLineRunner {
 
                         EntidadBeneficiaria merenderoSolNaciente = new EntidadBeneficiaria();
                         merenderoSolNaciente.setId(2L);
+                        merenderoSolNaciente.setIdUsuario(4L);
                         merenderoSolNaciente.setIdEntidadDonacionesService(2L);
                         merenderoSolNaciente.setRazonSocial("Merendero Sol Naciente");
                         Direccion direccionSolNaciente = new Direccion("Av. San Martín", 2890, ciudadCaba, -34.6015, -58.4520);

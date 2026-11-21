@@ -1,7 +1,19 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -11,12 +23,6 @@ import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDate;
-import java.time.Period;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class NecesidadTest {
@@ -155,7 +161,7 @@ class NecesidadTest {
     @Test
     @DisplayName("Si no tiene historial, genera el primer periodo al consultarlo")
     void generacionDePrimerPeriodo() {
-      LocalDate inicio = LocalDate.now();
+      LocalDate inicio = AppClock.now().toLocalDate();
       necesidad.setInicioRecurrencia(inicio);
 
       Optional<Periodo> ultimoPeriodoOpt = necesidad.getUltimoPeriodo();
@@ -171,20 +177,20 @@ class NecesidadTest {
     @Test
     @DisplayName("Genera múltiples periodos pasados hasta alcanzar la fecha actual")
     void generacionDeMultiplesPeriodos() {
-      LocalDate inicioHistorico = LocalDate.now().minusDays(25);
+      LocalDate inicioHistorico = AppClock.now().toLocalDate().minusDays(25);
       necesidad.setInicioRecurrencia(inicioHistorico);
 
       Optional<Periodo> ultimoPeriodo = necesidad.getUltimoPeriodo();
 
       assertEquals(3, necesidad.getHistorialPeriodos().size(), "Debería haber generado 3 periodos históricos");
       assertTrue(ultimoPeriodo.isPresent());
-      assertEquals(LocalDate.now().plusDays(5), ultimoPeriodo.get().getFechaFin());
+      assertEquals(AppClock.now().toLocalDate().plusDays(5), ultimoPeriodo.get().getFechaFin());
     }
 
     @Test
     @DisplayName("Al agregar una donación, avisa a la entidad y aumenta el periodo activo")
     void agregarDonacionAfectaAlPeriodo() {
-      necesidad.setInicioRecurrencia(LocalDate.now());
+      necesidad.setInicioRecurrencia(AppClock.now().toLocalDate());
       when(donacionMock.getCantidad()).thenReturn(75.0);
 
       necesidad.agregarDonacion(donacionMock);
@@ -197,7 +203,7 @@ class NecesidadTest {
     @Test
     @DisplayName("Al desasignar, avisa a la entidad y resta la cantidad del periodo específico de la donación")
     void desasignarDonacionRecurrente() {
-      necesidad.setInicioRecurrencia(LocalDate.now());
+      necesidad.setInicioRecurrencia(AppClock.now().toLocalDate());
 
       // 1. Forzamos la creación del periodo actual llamando a getUltimoPeriodo
       assertTrue(necesidad.getUltimoPeriodo().isPresent());
@@ -260,7 +266,7 @@ class NecesidadTest {
 
       // Este test prueba la lógica desde la clase Donacion
       Donacion donacion = new Donacion();
-      donacion.setPeriodo(new Periodo(Period.ofDays(10), LocalDate.now(), 0.0, necesidad));
+      donacion.setPeriodo(new Periodo(Period.ofDays(10), AppClock.now().toLocalDate(), 0.0, necesidad));
 
       // Espiamos la necesidad (usamos un spy en vez de mock para poder verificar
       // llamadas sin perder el estado real)

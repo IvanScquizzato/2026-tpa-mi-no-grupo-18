@@ -12,11 +12,13 @@ import ar.edu.utn.frba.dds.autenticacion.repositories.RolRepository;
 import ar.edu.utn.frba.dds.autenticacion.repositories.UsuariosRepository;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.common.security.JwtUtil;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LoginService {
@@ -35,7 +37,7 @@ public class LoginService {
     this.rolRepository = rolRepository;
     this.permisosRepository = permisosRepository;
     this.jwtUtil = jwtUtil;
-    this.passwordEncoder = new BCryptPasswordEncoder();
+    this.passwordEncoder = new BCryptPasswordEncoder(4);
   }
 
   public Usuario autenticarUsuario(String username, String password) {
@@ -176,5 +178,46 @@ public class LoginService {
     usuariosRepository.guardar(nuevoUsuario);
 
     return new UsuarioResponseDTO(nuevoUsuario.getId(), nuevoUsuario.getNombreDeUsuario(), tipoRol.name());
+  }
+
+  @Transactional
+  public List<UsuarioResponseDTO> registrarUsuariosBatch(List<RegistroUsuarioDTO> dtos) {
+    if (dtos == null || dtos.isEmpty()) {
+      return List.of();
+    }
+
+    Rol rolDonante = rolRepository.findByTipoRol(TipoRol.DONANTE)
+        .orElseThrow(() -> new ResourceNotFoundException("Rol DONANTE no encontrado"));
+
+    List<String> usernames = dtos.stream().map(RegistroUsuarioDTO::username).toList();
+    Map<String, Usuario> existentes = usuariosRepository.findAllByNombreDeUsuarioIn(usernames)
+        .stream()
+        .collect(Collectors.toMap(Usuario::getNombreDeUsuario, u -> u, (a, b) -> a));
+
+    List<Usuario> nuevos = new ArrayList<>();
+    for (RegistroUsuarioDTO dto : dtos) {
+      if (!existentes.containsKey(dto.username())) {
+        String nombre = (dto.nombre() != null && !dto.nombre().isBlank()) ? dto.nombre() : dto.username();
+        Usuario nuevoUsuario = new Usuario(null, rolDonante, nombre, dto.username(), passwordEncoder.encode(dto.password()));
+        nuevos.add(nuevoUsuario);
+        existentes.put(dto.username(), nuevoUsuario);
+      }
+    }
+
+    if (!nuevos.isEmpty()) {
+      for (Usuario guardado : usuariosRepository.saveAll(nuevos)) {
+        existentes.put(guardado.getNombreDeUsuario(), guardado);
+      }
+    }
+
+    List<UsuarioResponseDTO> resultado = new ArrayList<>(dtos.size());
+    for (RegistroUsuarioDTO dto : dtos) {
+      Usuario u = existentes.get(dto.username());
+      if (u != null && u.getId() != null) {
+        resultado.add(new UsuarioResponseDTO(u.getId(), u.getNombreDeUsuario(), TipoRol.DONANTE.name()));
+      }
+    }
+
+    return resultado;
   }
 }

@@ -3,12 +3,16 @@ package ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
-import java.util.Optional;
-import lombok.*;
-import org.bson.types.ObjectId;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import org.bson.types.ObjectId;
 
 @Getter
 @Setter
@@ -48,9 +52,12 @@ public class Camion {
         this.rutas.add(ruta);
     }
     public Optional<Ruta> getRutaActiva(){
-        return getRutas().stream().filter(Ruta::esActiva).findFirst();
+        return getRutas().stream().filter(Ruta::esActiva).reduce((first, second) -> second);
     }
     public Boolean tieneRutaActiva(){
         return getRutaActiva().isPresent();
+    }
+    public Boolean terminoRutaActiva(){
+        return getRutaActiva().map(Ruta::estaCompletada).orElse(false);
     }
 }

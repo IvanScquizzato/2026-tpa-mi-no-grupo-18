@@ -1,12 +1,9 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import java.time.LocalDate;
-import java.time.Period;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
-import org.springframework.cglib.core.Local;
-import org.springframework.context.annotation.Bean;
 
 
 public class TipoNecesidadRecurrente implements TipoNecesidad{
@@ -45,7 +42,7 @@ public class TipoNecesidadRecurrente implements TipoNecesidad{
 
 
   public void actualizarPeriodos(Necesidad necesidad, List<Periodo> periodos){
-    LocalDate fechaActual = LocalDate.now();
+    LocalDate fechaActual = AppClock.now().toLocalDate();
     while(periodos.isEmpty()
           || periodos.getLast().getFechaFin().isBefore(fechaActual)){
         if (periodos.isEmpty()){

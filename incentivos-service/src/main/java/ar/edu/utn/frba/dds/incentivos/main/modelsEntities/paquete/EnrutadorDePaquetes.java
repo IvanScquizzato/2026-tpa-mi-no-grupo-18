@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;

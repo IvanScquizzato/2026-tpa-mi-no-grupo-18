@@ -2,7 +2,6 @@ package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades;
 
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import java.util.List;
-import org.springframework.context.annotation.Bean;
 
 
 public class TipoNecesidadExtraordinaria implements TipoNecesidad{

@@ -2,32 +2,43 @@ package ar.edu.utn.frba.dds.logistica.main.controllers;
 
 import ar.edu.utn.frba.dds.common.security.Usuario;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
-import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
+import ar.edu.utn.frba.dds.logistica.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
-import org.springframework.http.ResponseEntity;
+import java.util.List;
+import java.util.Objects;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/logistica-service/entregas")
 public class EntregaController {
     private final EntregaService entregaService;
     private final CamionService camionService;
-
-    public EntregaController(EntregaService entregaService, CamionService camionService) {
+    private final EntidadBeneficiariaService entidadBeneficiariaService;
+    public EntregaController(EntregaService entregaService, CamionService camionService, EntidadBeneficiariaService entidadBeneficiariaService) {
         this.entregaService = entregaService;
       this.camionService = camionService;
+      this.entidadBeneficiariaService = entidadBeneficiariaService;
     }
 
     @PatchMapping("/{id}/estado")
     @PreAuthorize("(hasRole('CAMIONERO') and hasAuthority('CANCELAR_MI_ENTREGA')) or (hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA'))")
     public EntregaResponse actualizarEstado(@PathVariable Long id, @RequestBody ActualizarEstadoEntregaRequest request, Authentication authentication) {
-        if ("CANCELADA".equalsIgnoreCase(request.nuevoEstado())) {
+        String rol = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).filter(Objects::nonNull).filter(a->a.startsWith("ROLE_")).findFirst().get().substring(5);
+        if (rol.equals("CAMIONERO")) {
             camionService.validarSiCamionPuedeCancelarEntrega(((Usuario) authentication.getPrincipal()).idUsuarioAuth(), id, request);
+        }
+        else if(rol.equals("ENTIDAD_BENEFICIARIA")){
+            entidadBeneficiariaService.validarSiEntidadPuedeRecibirEntrega(((Usuario) authentication.getPrincipal()).idUsuarioAuth(),id, request);
         }
         return entregaService.actualizarEstado(id, request);
     }

@@ -1,19 +1,5 @@
 package ar.edu.utn.frba.dds.notificacion;
 
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.canales.WhatsappCanal;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.Destinatario;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.MedioDeContacto;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.TipoDeContacto;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Notificacion;
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.PlantillaCanal;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-
 public class WhatsappCanalTest {
 /*
   private WhatsappCanal whatsappCanal;

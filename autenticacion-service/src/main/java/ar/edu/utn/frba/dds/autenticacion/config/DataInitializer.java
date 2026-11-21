@@ -7,15 +7,14 @@ import ar.edu.utn.frba.dds.autenticacion.modelEntities.Usuario;
 import ar.edu.utn.frba.dds.autenticacion.repositories.PermisosRepository;
 import ar.edu.utn.frba.dds.autenticacion.repositories.RolRepository;
 import ar.edu.utn.frba.dds.autenticacion.repositories.UsuariosRepository;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -25,7 +24,7 @@ public class DataInitializer implements CommandLineRunner {
   private final UsuariosRepository usuariosRepository;
   private final RolRepository rolRepository;
   private final PermisosRepository permisosRepository;
-  private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+  private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(4);
 
   public DataInitializer(
       UsuariosRepository usuariosRepository,

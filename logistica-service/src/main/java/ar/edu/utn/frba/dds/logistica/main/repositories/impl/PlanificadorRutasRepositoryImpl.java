@@ -1,15 +1,13 @@
 package ar.edu.utn.frba.dds.logistica.main.repositories.impl;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.PlanificadorRutasRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class PlanificadorRutasRepositoryImpl implements PlanificadorRutasRepository {

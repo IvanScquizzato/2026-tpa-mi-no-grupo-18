@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.PollingRoutingResult;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutePlan;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.StopPlan;
@@ -15,18 +16,16 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBenefici
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -117,9 +116,9 @@ public class PlanificadorDeRutasDeEntrega {
         return new RequestApiRutas(
                 planificadorRutaRequest.getRequestId(),
                 new TimeWindow(
-                        LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioComienzo, 0, 0))
+                        LocalDateTime.of(AppClock.now().toLocalDate(), LocalTime.of(horarioComienzo, 0, 0))
                                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")),
-                        LocalDateTime.of(LocalDate.now(), LocalTime.of(horarioFin, 0, 0))
+                        LocalDateTime.of(AppClock.now().toLocalDate(), LocalTime.of(horarioFin, 0, 0))
                                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'"))),
                 new Warehouse(
                         warehouseLatitude,
@@ -143,7 +142,7 @@ public class PlanificadorDeRutasDeEntrega {
         ruta.setDistanciaARecorrer(route.totalDistanceKm());
         ruta.setFechaDeComienzoDeViaje(route.estimatedStartTime());
         ruta.setFechaFinDeViaje(route.estimatedEndTime());
-        ruta.agregarEstado(new EstadoDeLaRuta(LocalDate.now(), TipoDeEstadoRuta.RUTA_ASIGNADA));
+        ruta.agregarEstado(new EstadoDeLaRuta(AppClock.now().toLocalDate(), TipoDeEstadoRuta.RUTA_ASIGNADA));
         paradas.forEach(ruta::agregarParada);
         return ruta;
     }

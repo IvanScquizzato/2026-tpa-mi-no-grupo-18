@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dds.logistica.main.events.EntregaEventPublisher;
@@ -15,12 +16,12 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEnt
 import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
+import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
-import org.springframework.stereotype.Service;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import java.time.LocalDate;
+import org.springframework.stereotype.Service;
 
 @Service
 public class EntregaServiceImpl implements EntregaService {
@@ -30,19 +31,20 @@ public class EntregaServiceImpl implements EntregaService {
     private final DonacionRepository donacionRepository;
     private final EntidadBeneficiariaRepository entidadRepository;
     private final EntregaEventPublisher entregaEventPublisher;
-
+    private final CamionService camionService;
     public EntregaServiceImpl(EntregaRepository repository,
-            DonacionesClient donacionesClient,
-            IncentivosClient incentivosClient,
-            DonacionRepository donacionRepository,
-            EntidadBeneficiariaRepository entidadRepository,
-            EntregaEventPublisher entregaEventPublisher) {
+                              DonacionesClient donacionesClient,
+                              IncentivosClient incentivosClient,
+                              DonacionRepository donacionRepository,
+                              EntidadBeneficiariaRepository entidadRepository,
+                              EntregaEventPublisher entregaEventPublisher, CamionService camionService) {
         this.repository = repository;
         this.donacionesClient = donacionesClient;
         this.incentivosClient = incentivosClient;
         this.donacionRepository = donacionRepository;
         this.entidadRepository = entidadRepository;
         this.entregaEventPublisher = entregaEventPublisher;
+        this.camionService = camionService;
     }
 
     @Override
@@ -62,7 +64,7 @@ public class EntregaServiceImpl implements EntregaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada con ID: " + id));
 
         TipoDeEstadoEntrega nuevoTipo = TipoDeEstadoEntrega.valueOf(request.nuevoEstado().toUpperCase());
-        LocalDate fecha = request.fecha() != null ? request.fecha() : LocalDate.now();
+        LocalDate fecha = request.fecha() != null ? request.fecha() : AppClock.now().toLocalDate();
 
         EstadoEntrega nuevoEstado = new EstadoEntrega(request.observaciones(), fecha, nuevoTipo);
         entrega.agregarEstado(nuevoEstado);
@@ -70,6 +72,7 @@ public class EntregaServiceImpl implements EntregaService {
         procesarAccionesPorCambioDeEstado(entrega, nuevoTipo, request);
 
         repository.guardar(entrega);
+        //camionService.cambiarEstadoSiTerminoRuta(camionService.getCamionDeEntrega(entrega));
         return mapearEntrega(entrega);
     }
 

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.donaciones.main.services;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteCreateRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.DonanteResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.PaginaDonantesResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
@@ -13,6 +14,7 @@ public interface DonanteService {
 
   public List<DonanteResponse> obtenerTodos();
   public List<DonanteResponse> obtenerTodosIncluyendoInactivos(String buscar, String tipo, String estado);
+  public PaginaDonantesResponse obtenerPaginados(String buscar, String tipo, String estado, int pagina, int tamano);
   public Donante obtenerDonante(Long id);
   public Donante obtenerDonanteActivo(Long id);
   public DonanteResponse buscarPorId(Long id);

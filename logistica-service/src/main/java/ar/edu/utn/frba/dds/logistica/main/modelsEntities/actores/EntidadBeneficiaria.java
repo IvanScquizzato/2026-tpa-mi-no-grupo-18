@@ -5,10 +5,14 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.ubicacion.Direccion;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import dev.morphia.annotations.Reference;
-import lombok.*;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
@@ -20,6 +24,7 @@ public class EntidadBeneficiaria {
     @Id
     private Long id;
     private Long idEntidadDonacionesService;
+    private Long idUsuario;
     private String razonSocial;
     private Direccion direccion;
 

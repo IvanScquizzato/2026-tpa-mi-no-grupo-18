@@ -7,24 +7,22 @@ import ar.edu.utn.frba.dds.autenticacion.dto.TokenResponse;
 import ar.edu.utn.frba.dds.autenticacion.dto.UsuarioResponseDTO;
 import ar.edu.utn.frba.dds.autenticacion.modelEntities.Usuario;
 import ar.edu.utn.frba.dds.autenticacion.services.LoginService;
-import ar.edu.utn.frba.dds.common.security.JwtUtil;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.common.security.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.Jwts;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -96,7 +94,7 @@ public class AuthController {
   }
 
   @PostMapping("/register")
-  @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'DONACIONES_SERVICE')")
   public ResponseEntity<?> registerApi(@RequestBody RegistroUsuarioDTO request) {
     try {
       if (request.username() == null || request.username().trim().isEmpty() ||
@@ -113,6 +111,19 @@ public class AuthController {
       log.error("Error al registrar usuario: {}", e.getMessage());
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
           .body(Map.of("error", "Error interno al procesar el registro"));
+    }
+  }
+
+  @PostMapping("/register/batch")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'DONACIONES_SERVICE')")
+  public ResponseEntity<?> registerBatchApi(@RequestBody List<RegistroUsuarioDTO> requests) {
+    try {
+      List<UsuarioResponseDTO> creados = loginService.registrarUsuariosBatch(requests);
+      return ResponseEntity.status(HttpStatus.CREATED).body(creados);
+    } catch (Exception e) {
+      log.error("Error al registrar lote de usuarios: {}", e.getMessage());
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body(Map.of("error", "Error interno al procesar el registro por lotes"));
     }
   }
 }

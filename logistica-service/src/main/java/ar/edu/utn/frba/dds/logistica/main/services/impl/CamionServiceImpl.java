@@ -1,32 +1,31 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
-import ar.edu.utn.frba.dds.logistica.main.exception.UnauthorizedException;
-import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.camion.CamionResponse;
+import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.transporte.ActualizarEstadoRutaRequest;
+import ar.edu.utn.frba.dds.logistica.main.exception.UnauthorizedException;
+import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Ruta;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.TipoDeEstadoRuta;
 import ar.edu.utn.frba.dds.logistica.main.repositories.CamionRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
-import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
-import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
-import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
+import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.bson.types.ObjectId;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class CamionServiceImpl implements CamionService {
@@ -87,9 +86,10 @@ public class CamionServiceImpl implements CamionService {
 
         if (Boolean.FALSE.equals(estaEnDeposito)) {
             // Salida del depósito / Iniciar viaje:
+            // Solo debe iniciar la ÚNICA ruta asignada pendiente (RUTA_ASIGNADA), nunca revivir rutas ya finalizadas
             if (camion.getRutas() != null) {
                 for (Ruta ruta : camion.getRutas()) {
-                    if (ruta != null && ruta.getId() != null) {
+                    if (ruta != null && ruta.getId() != null && ruta.getUltimoEstado() == TipoDeEstadoRuta.RUTA_ASIGNADA) {
                         try {
                             rutaService.actualizarEstado(ruta.getId(), new ActualizarEstadoRutaRequest("VIAJE_COMENZADO", "Chofer"));
                         } catch (Exception e) {
@@ -100,9 +100,10 @@ public class CamionServiceImpl implements CamionService {
             }
         } else if (Boolean.TRUE.equals(estaEnDeposito)) {
             // Regreso al depósito / Finalizar viaje:
+            // Solo finaliza rutas que estén activamente en viaje (VIAJE_COMENZADO)
             if (camion.getRutas() != null) {
                 for (Ruta ruta : camion.getRutas()) {
-                    if (ruta != null && ruta.getId() != null) {
+                    if (ruta != null && ruta.getId() != null && ruta.getUltimoEstado() == TipoDeEstadoRuta.VIAJE_COMENZADO) {
                         // Cancelar las paradas que hayan quedado pendientes por falta de tiempo
                         if (ruta.getParadas() != null) {
                             for (Parada parada : ruta.getParadas()) {
@@ -115,7 +116,7 @@ public class CamionServiceImpl implements CamionService {
                                             && estadoActual != TipoDeEstadoEntrega.CANCELADA) {
                                         try {
                                             entregaService.actualizarEstado(entrega.getId(),
-                                                    new ActualizarEstadoEntregaRequest("NO_RECIBIDA", "Falta de tiempo", LocalDate.now()));
+                                                    new ActualizarEstadoEntregaRequest("NO_RECIBIDA", "Falta de tiempo", AppClock.now().toLocalDate()));
                                         } catch (Exception ex) {
                                             // continuar
                                         }
@@ -140,6 +141,18 @@ public class CamionServiceImpl implements CamionService {
     @Override
     public CamionResponse iniciarViaje(String id) {
         return modificarEstado(id, false);
+    }
+
+    @Override
+    public void cambiarEstadoSiTerminoRuta(Camion camion) {
+        if(camion.terminoRutaActiva()){
+            modificarEstado(camion.getId().toString(),true);
+        }
+    }
+
+    @Override
+    public Camion getCamionDeEntrega(Entrega entrega) {
+        return repository.findByEntrega(entrega).orElseThrow(()->new ResourceNotFoundException("No se encontró el camión de la entrega " + entrega.getId().toString()));
     }
 
     @Override
@@ -224,7 +237,7 @@ public class CamionServiceImpl implements CamionService {
                 camion.getLongitud(),
                 camion.getIdUsuario(),
                 rutasIds,
-                rutaActiva != null? rutaService.mapearRutaResponse(rutaActiva):null
+                rutaActiva != null ? rutaService.mapearRutaResponse(rutaActiva) : null
         );
     }
 }

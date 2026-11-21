@@ -1,11 +1,17 @@
 package ar.edu.utn.frba.dds.donaciones.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.AdministradorRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaResponse;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.categoria.SubcategoriaSimpleResponse;
-import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.*;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CasoExitoResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
@@ -18,7 +24,11 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.i
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.contactos.MedioDeContacto;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.*;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Bien;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.EstadoDeBienNoPerecedero;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Foto;
+import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.SegmentadorDeFormularioDonacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Donante;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Juridica;
@@ -30,15 +40,11 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.matcheadorDonaciones.M
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
-import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Categoria;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -46,7 +52,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
@@ -107,7 +114,14 @@ public class DonacionServiceImpl implements DonacionService {
     }
 
     private List<BienResponse> mapearBienes(List<Bien> bienes) {
-        return bienes.stream().map(bien -> new BienResponse(bien.getNombre(), bien.getCantidad(), bien.getDescripcion())).collect(Collectors.toList());
+        return bienes.stream()
+            .map(bien -> new BienResponse(
+                bien.getNombre(),
+                bien.getCantidad(),
+                bien.getDescripcion(),
+                bien.getFoto() != null ? bien.getFoto().getUrlFoto() : null
+            ))
+            .collect(Collectors.toList());
     }
 
     private SubcategoriaResponse mapearSubcategoria(Subcategoria subcategoria) {
@@ -200,7 +214,7 @@ public class DonacionServiceImpl implements DonacionService {
 
         EstadoDeUnaDonacion nuevoEstado = new EstadoDeUnaDonacion(
                 nuevoTipo,
-                request.fechaNuevoEstado() != null ? request.fechaNuevoEstado() : LocalDate.now(),
+                request.fechaNuevoEstado() != null ? request.fechaNuevoEstado() : AppClock.now().toLocalDate(),
                 request.motivo(),
                 request.autorDelCambio()
         );
@@ -282,7 +296,7 @@ public class DonacionServiceImpl implements DonacionService {
     }
 
     private Bien mapearBien(BienRequest request) {
-        LocalDate hoy = LocalDate.now(clock);
+        LocalDate hoy = this.clock != null ? LocalDate.now(this.clock) : AppClock.now().toLocalDate();
         if (request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(hoy)) {
             throw new BusinessException("El bien '" + request.nombre() + "' tiene fecha de vencimiento "
                     + request.fechaVencimiento() + ", anterior a la fecha actual (" + hoy
@@ -312,7 +326,7 @@ public class DonacionServiceImpl implements DonacionService {
         else{
             throw new BusinessException("El bien tiene que tener estado Nuevo o Usado");
         }
-        if(request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(LocalDate.now())){
+        if(request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(hoy)){
             throw new BusinessException("El bien tiene que tener fecha de vencimiento en el futuro");
         }
         bien.setNombre(request.nombre());
@@ -488,7 +502,7 @@ public class DonacionServiceImpl implements DonacionService {
             throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + TipoDeEstado.ASIGNACION_REALIZADA);
         }
 
-        donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA, LocalDate.now(), "Asignacion de Donacion", request.autorDelCambio()));
+        donacion.agregarEstado(new EstadoDeUnaDonacion(TipoDeEstado.ASIGNACION_REALIZADA, AppClock.now().toLocalDate(), "Asignacion de Donacion", request.autorDelCambio()));
         donacion.asignarNecesidad(necesidad);
 
         this.entidadBeneficiariaService.guardarEntidad(necesidad.getEntidadBeneficiaria());
@@ -510,6 +524,7 @@ public class DonacionServiceImpl implements DonacionService {
                     donacion.fechaMasProximaDeVencimiento(),
                     necesidad.getEntidadBeneficiaria().getRazonSocial(),
                     necesidad.getEntidadBeneficiaria().getId(),
+                    necesidad.getEntidadBeneficiaria().getIdUsuarioAuth(),
                     necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
                     necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
                     necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null

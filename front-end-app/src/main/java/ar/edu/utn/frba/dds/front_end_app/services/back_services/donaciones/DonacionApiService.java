@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.front_end_app.dto.CasoExitoDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.DonacionResponseDonante;
@@ -15,10 +16,8 @@ import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -82,7 +81,7 @@ public class DonacionApiService {
         }
         CambiarEstadoRequest request = new CambiarEstadoRequest(
             "Marcada como vencida por el administrador",
-            LocalDate.now(),
+            AppClock.now().toLocalDate(),
             "VENCIDO",
             "Administrador",
             null
@@ -98,7 +97,7 @@ public class DonacionApiService {
         }
         CambiarEstadoRequest request = new CambiarEstadoRequest(
             "Reingresada al depósito por el administrador tras entrega fallida",
-            LocalDate.now(),
+            AppClock.now().toLocalDate(),
             "DEPOSITO",
             "Administrador",
             null
@@ -259,7 +258,7 @@ public class DonacionApiService {
             if(b.estado() == null || (!b.estado().equals("NUEVO") && !b.estado().equals("USADO"))){
                 validationException.addFieldError(b.nombre() + ": ", "El estado del bien debe ser Nuevo o Usado.");
             }
-            if(b.fechaVencimiento() != null && b.fechaVencimiento().isBefore(LocalDate.now())){
+            if(b.fechaVencimiento() != null && b.fechaVencimiento().isBefore(AppClock.now().toLocalDate())){
                 validationException.addFieldError(b.nombre() + ": ", "La fecha de vencimiento tiene que ser en el futuro.");
             }
             if(b.subcategoriaId() == null){

@@ -2,12 +2,11 @@ package ar.edu.utn.frba.dds.notificacion.main.controllers.dtos;
 
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.destinatario.TipoDestinatario;
 import ar.edu.utn.frba.dds.notificacion.main.services.dtos.MedioDeContactoDto;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @Getter
 @Setter

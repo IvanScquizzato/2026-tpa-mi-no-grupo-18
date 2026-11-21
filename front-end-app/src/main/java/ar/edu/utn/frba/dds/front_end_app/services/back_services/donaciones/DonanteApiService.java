@@ -4,17 +4,17 @@ import ar.edu.utn.frba.dds.front_end_app.dto.HumanoCreateRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.JuridicoCreateRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.MedioDeContactoCreateDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.donante.PaginaDonantesDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.RegistroDonanteAdminForm;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class DonanteApiService {
@@ -49,6 +49,26 @@ public class DonanteApiService {
             return response != null ? response : List.of();
         } catch (Exception e) {
             log.error("Error al obtener donantes de {}: {}", donacionesServiceUrl, e.getMessage());
+            throw new BackendNoDisponibleException("donaciones-service", e);
+        }
+    }
+
+    public PaginaDonantesDto getPaginados(String buscar, String tipo, String estado, int pagina, int tamano) {
+        try {
+            log.info("Llamando a donaciones-service para buscar donantes paginados (pagina={}, tamano={})", pagina, tamano);
+            java.net.URI targetUrl = org.springframework.web.util.UriComponentsBuilder.fromUriString(donacionesServiceUrl + "/donantes/paginados")
+                    .queryParamIfPresent("buscar", java.util.Optional.ofNullable(buscar).filter(s -> !s.isEmpty()))
+                    .queryParamIfPresent("tipo", java.util.Optional.ofNullable(tipo).filter(s -> !s.isEmpty() && !s.equals("todos")))
+                    .queryParamIfPresent("estado", java.util.Optional.ofNullable(estado).filter(s -> !s.isEmpty() && !s.equals("todos")))
+                    .queryParam("pagina", pagina)
+                    .queryParam("tamano", tamano)
+                    .build()
+                    .toUri();
+
+            PaginaDonantesDto response = webApiCaller.get(targetUrl, PaginaDonantesDto.class);
+            return response != null ? response : new PaginaDonantesDto(List.of(), 0, 1, pagina, tamano);
+        } catch (Exception e) {
+            log.error("Error al obtener donantes paginados de {}: {}", donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }

@@ -1,11 +1,10 @@
 package ar.edu.utn.frba.dds.front_end_app.dto.logistica;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @Getter
 @Setter

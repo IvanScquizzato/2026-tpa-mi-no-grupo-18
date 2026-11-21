@@ -4,8 +4,6 @@ import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ParadaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.rutas.ParadaSimulada;
 import ar.edu.utn.frba.dds.front_end_app.dto.rutas.RouteResponseDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.rutas.TruckPositionDto;
-import org.springframework.stereotype.Service;
-
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -13,6 +11,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
 @Service
 public class SimulationService {
@@ -255,11 +254,21 @@ public class SimulationService {
     }
 
     public synchronized TruckPositionDto getPosicionActual() {
-        return getPosicionActual(null, null);
+        return getPosicionActual(null, null, null);
     }
 
     public synchronized TruckPositionDto getPosicionActual(Double destinoLat, Double destinoLng) {
-        SimulacionCamion sim = buscarSimulacionPorDestino(destinoLat, destinoLng);
+        return getPosicionActual(null, destinoLat, destinoLng);
+    }
+
+    public synchronized TruckPositionDto getPosicionActual(String camionKey, Double destinoLat, Double destinoLng) {
+        SimulacionCamion sim = null;
+        if (camionKey != null && !camionKey.isBlank() && simulaciones.containsKey(camionKey)) {
+            sim = simulaciones.get(camionKey);
+        }
+        if (sim == null) {
+            sim = buscarSimulacionPorDestino(destinoLat, destinoLng);
+        }
         if (sim == null || sim.currentGeometry.isEmpty()) {
             return null;
         }

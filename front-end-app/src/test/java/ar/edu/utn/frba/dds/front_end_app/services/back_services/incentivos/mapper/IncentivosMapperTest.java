@@ -1,17 +1,16 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsigniaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsigniaVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.MisionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.MisionVistaDto;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class IncentivosMapperTest {
 

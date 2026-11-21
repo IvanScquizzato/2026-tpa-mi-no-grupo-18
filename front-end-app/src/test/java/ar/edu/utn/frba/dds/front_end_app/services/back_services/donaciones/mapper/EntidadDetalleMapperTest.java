@@ -1,5 +1,10 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.DireccionDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
@@ -7,14 +12,8 @@ import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsumoNecesidadDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaDto;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class EntidadDetalleMapperTest {
 

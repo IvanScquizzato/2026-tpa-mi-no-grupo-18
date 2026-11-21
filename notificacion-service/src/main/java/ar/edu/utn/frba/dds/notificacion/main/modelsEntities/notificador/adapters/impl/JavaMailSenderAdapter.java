@@ -4,13 +4,12 @@ import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.adapters
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.ArchivoAdjunto;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Notificacion;
 import jakarta.mail.internet.MimeMessage;
+import java.io.File;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
-
-import java.io.File;
 
 @Component
 public class JavaMailSenderAdapter implements AdapterEnviarMail {

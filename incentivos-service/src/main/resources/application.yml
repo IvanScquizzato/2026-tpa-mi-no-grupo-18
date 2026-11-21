@@ -17,7 +17,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${DATABASE_MODE}
     database-platform: org.hibernate.dialect.MySQLDialect
     show-sql: true
     properties:

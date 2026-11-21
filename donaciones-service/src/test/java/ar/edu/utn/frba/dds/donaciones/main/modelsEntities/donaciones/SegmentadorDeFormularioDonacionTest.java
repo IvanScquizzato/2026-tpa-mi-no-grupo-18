@@ -1,15 +1,16 @@
 package ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class SegmentadorDeFormularioDonacionTest {
 
@@ -63,7 +64,7 @@ class SegmentadorDeFormularioDonacionTest {
     @DisplayName("Debe separar bienes de la misma subcategoría pero distinta fecha de vencimiento")
     void testSegmentarPorVencimiento() {
         System.out.println("\n--- Ejecutando: testSegmentarPorVencimiento ---");
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = AppClock.now().toLocalDate();
         LocalDate manana = hoy.plusDays(1);
 
         Bien lecheVenceHoy = crearBien("Leche A", leche, hoy);
@@ -144,7 +145,7 @@ class SegmentadorDeFormularioDonacionTest {
     @DisplayName("Flujo 3: el lote variado se segmenta en donaciones independientes, todas en DEPOSITO")
     void testLoteFlujo3() {
         System.out.println("\n--- Ejecutando: testLoteFlujo3 ---");
-        LocalDate vencimientoFuturo = LocalDate.now().plusMonths(6);
+        LocalDate vencimientoFuturo = AppClock.now().toLocalDate().plusMonths(6);
 
         List<Bien> lote = List.of(
             crearBien("Sillas de madera", sillas, null, EstadoDeBienNoPerecedero.USADO, 6.0),

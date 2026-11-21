@@ -16,7 +16,7 @@ COPY incentivos-service/src incentivos-service/src
 RUN mvn -pl incentivos-service -am -DskipTests package
 
 FROM eclipse-temurin:21-jre
-
+RUN apt-get update && apt-get install -y libfaketime
 WORKDIR /app
 
 COPY --from=build /workspace/incentivos-service/target/*.jar app.jar

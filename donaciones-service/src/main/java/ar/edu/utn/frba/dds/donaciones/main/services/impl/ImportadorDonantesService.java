@@ -12,15 +12,17 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Juridica;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.LectorDonantes;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.text.Normalizer;
-import java.util.ArrayList;
-import java.util.List;
 
 @Slf4j
 @Service
@@ -30,6 +32,11 @@ public class ImportadorDonantesService {
   private DonanteRepository donanteRepository;
   private AuthClient authClient;
   private IncentivosClient incentivosClient;
+
+  @PersistenceContext
+  private EntityManager entityManager;
+
+  private static final int BATCH_SIZE = 100;
 
   // Constructor para tests unitarios
   public ImportadorDonantesService(LectorDonantes lectorDonantes) {
@@ -47,6 +54,10 @@ public class ImportadorDonantesService {
     this.donanteRepository = donanteRepository;
     this.authClient = authClient;
     this.incentivosClient = incentivosClient;
+  }
+
+  public void setEntityManager(EntityManager entityManager) {
+    this.entityManager = entityManager;
   }
 
   public List<Donante> importar(MultipartFile file) {
@@ -71,41 +82,70 @@ public class ImportadorDonantesService {
     List<Donante> donantes = importar(file);
     List<DonanteResponse> responses = new ArrayList<>();
 
-    for (Donante donante : donantes) {
-      String nombreCompleto = obtenerNombre(donante);
-      String doc = "";
-      if (donante instanceof Humana h && h.getNumeroDeDocumento() != null) {
-        doc = h.getNumeroDeDocumento().replaceAll("[^a-zA-Z0-9]", "");
+    for (int i = 0; i < donantes.size(); i += BATCH_SIZE) {
+      int finLote = Math.min(i + BATCH_SIZE, donantes.size());
+      List<Donante> lote = donantes.subList(i, finLote);
+
+      registrarUsuariosAuthPorLote(lote);
+
+      if (this.donanteRepository != null) {
+        this.donanteRepository.saveAll(lote);
       }
 
+      if (this.entityManager != null) {
+        this.entityManager.flush();
+        this.entityManager.clear();
+      }
+
+      for (Donante donante : lote) {
+        responses.add(mapearResponse(donante));
+      }
+    }
+
+    return responses;
+  }
+
+  private void registrarUsuariosAuthPorLote(List<Donante> lote) {
+    if (this.authClient == null || lote.isEmpty()) {
+      return;
+    }
+
+    List<Map<String, String>> usuariosBatch = new ArrayList<>(lote.size());
+    for (Donante donante : lote) {
+      String doc = obtenerDocumento(donante);
+      String nombreCompleto = obtenerNombre(donante);
       String username = !doc.isBlank()
           ? "donante_" + doc
           : "donante_" + normalizarTexto(nombreCompleto);
       String password = !doc.isBlank() ? "Donante." + doc : "Donante.1234";
 
-      if (this.authClient != null) {
-        Long idUsuarioAuth = this.authClient.registrarUsuario(username, password, nombreCompleto, "DONANTE");
-        if (idUsuarioAuth != null) {
-          donante.setIdUsuarioAuth(idUsuarioAuth);
-        }
-      }
-
-      if (this.donanteRepository != null) {
-        this.donanteRepository.save(donante);
-      }
-
-      DonanteResponse response = mapearResponse(donante);
-      if (this.incentivosClient != null) {
-        try {
-          this.incentivosClient.agregarDonante(response, donante.getIdUsuarioAuth());
-        } catch (Exception e) {
-          log.warn("No se pudo notificar a incentivos para {}: {}", response.id(), e.getMessage());
-        }
-      }
-      responses.add(response);
+      usuariosBatch.add(Map.of(
+          "username", username,
+          "password", password,
+          "nombre", nombreCompleto,
+          "rol", "DONANTE"
+      ));
     }
 
-    return responses;
+    Map<String, Long> idsPorUsername = this.authClient.registrarUsuariosBatch(usuariosBatch);
+
+    for (int i = 0; i < lote.size(); i++) {
+      String username = usuariosBatch.get(i).get("username");
+      Long idAuth = idsPorUsername.get(username);
+      if (idAuth != null) {
+        lote.get(i).setIdUsuarioAuth(idAuth);
+      }
+    }
+  }
+
+  private String obtenerDocumento(Donante donante) {
+    if (donante instanceof Humana h && h.getNumeroDeDocumento() != null) {
+      return h.getNumeroDeDocumento().replaceAll("[^a-zA-Z0-9]", "");
+    }
+    if (donante instanceof Juridica j && j.getNroCuit() != null) {
+      return j.getNroCuit().replaceAll("[^a-zA-Z0-9]", "");
+    }
+    return "";
   }
 
   private DonanteResponse mapearResponse(Donante donante) {
@@ -181,6 +221,9 @@ public class ImportadorDonantesService {
 
     juridica.setRazonSocial(
         dto.getNombreORazonSocial());
+
+    juridica.setNroCuit(
+        dto.getDocumento());
 
     return juridica;
   }
