@@ -20,23 +20,27 @@
                 <h1 class="tituloFormulario">Iniciar Sesión</h1>
 
                 <!-- Carteles de notificación (Error, Logout, etc.) -->
-                <div th:if="${param.error}" class="alertaErrorLogin">
+                <div th:if="${param.ratelimit != null}" class="alertaErrorLogin">
+                    <i class="fas fa-shield-halved"></i>
+                    <span>Demasiados intentos de acceso. Por seguridad, aguardá <strong th:text="${param.segundos != null ? param.segundos[0] : '10'}">10</strong> segundos para reintentar.</span>
+                </div>
+                <div th:if="${param.error != null}" class="alertaErrorLogin">
                     <i class="fas fa-circle-exclamation"></i>
                     <span>Usuario o contraseña incorrectos.</span>
                 </div>
-                <div th:if="${param.registroExitoso}" class="alertaExitoLogin">
+                <div th:if="${param.registroExitoso != null}" class="alertaExitoLogin">
                     <i class="fas fa-circle-check"></i>
                     <span>¡Registro exitoso! Ya podés iniciar sesión con tu cuenta.</span>
                 </div>
-                <div th:if="${param.logout}" class="alertaExitoLogin">
+                <div th:if="${param.logout != null}" class="alertaExitoLogin">
                     <i class="fas fa-circle-check"></i>
                     <span>Has cerrado sesión correctamente.</span>
                 </div>
-                <div th:if="${param.unauthorized}" class="alertaAdvertenciaLogin">
+                <div th:if="${param.unauthorized != null}" class="alertaAdvertenciaLogin">
                     <i class="fas fa-triangle-exclamation"></i>
                     <span>Debes iniciar sesión para continuar.</span>
                 </div>
-                <div th:if="${param.expired}" class="alertaAdvertenciaLogin">
+                <div th:if="${param.expired != null}" class="alertaAdvertenciaLogin">
                     <i class="fas fa-triangle-exclamation"></i>
                     <span>Tu sesión expiró. Vuelve a iniciar sesión.</span>
                 </div>

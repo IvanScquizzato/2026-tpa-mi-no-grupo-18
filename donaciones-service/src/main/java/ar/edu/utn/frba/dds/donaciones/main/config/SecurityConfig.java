@@ -23,7 +23,7 @@ public class SecurityConfig {
           .csrf(AbstractHttpConfigurer::disable)
           .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
           .authorizeHttpRequests(auth ->{
-            auth.requestMatchers("/donaciones-service/donaciones/casos-exito").permitAll();
+            auth.requestMatchers("/actuator/**", "/donaciones-service/donaciones/casos-exito").permitAll();
             auth.anyRequest().authenticated();
           })
           .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
