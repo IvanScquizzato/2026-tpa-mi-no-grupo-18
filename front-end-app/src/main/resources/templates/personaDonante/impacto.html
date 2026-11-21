@@ -1,0 +1,148 @@
+<html lang="es" th:replace="~{layout/basePersonaDonante :: html}">
+<main class="seccionPrincipal seccionImpacto" th:fragment="contenido">
+
+    <div class="encabezadoSeccion">
+        <h1 class="tituloVista">Mi impacto</h1>
+        <p class="subtituloVista">Una foto de todo lo que tu solidaridad ya movió.</p>
+    </div>
+
+    <div class="barraAccionesImpacto">
+        <span class="notaFotoImpacto">
+            <i class="fas fa-camera-retro" aria-hidden="true"></i>
+            Esta vista es una foto: se actualiza cuando vos querés.
+        </span>
+        <button type="button" class="botonSecundario botonActualizarImpacto" id="botonActualizarImpacto">
+            <i class="fas fa-rotate" aria-hidden="true"></i> Actualizar
+        </button>
+    </div>
+
+    <section class="tarjetaErrorImpacto" th:if="${errorCarga}" role="alert">
+        <span class="iconoErrorImpacto"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span>
+        <div class="textoErrorImpacto">
+            <h2>No pudimos cargar tus métricas</h2>
+            <p>El servicio de incentivos no respondió. No mostramos datos de ejemplo: probá de nuevo en unos minutos.</p>
+        </div>
+        <a class="botonSecundario" th:href="@{/personaDonante/impacto}">Reintentar</a>
+    </section>
+
+    <th:block th:if="${!errorCarga and impacto != null}">
+
+        <section class="cuadriculaKpisImpacto" aria-label="Indicadores de impacto">
+            <article class="tarjetaKpiImpacto">
+                <span class="etiquetaKpiImpacto">
+                    <i class="fas fa-box-open" aria-hidden="true"></i> Donaciones totales
+                </span>
+                <strong class="valorKpiImpacto" th:text="${impacto.totalHistoricoDonaciones}">0</strong>
+                <span class="detalleKpiImpacto">Histórico de donaciones registradas</span>
+            </article>
+
+            <article class="tarjetaKpiImpacto">
+                <span class="etiquetaKpiImpacto">
+                    <i class="fas fa-building-ngo" aria-hidden="true"></i> Organizaciones ayudadas
+                </span>
+                <strong class="valorKpiImpacto" th:text="${impacto.organizacionesAyudadas}">0</strong>
+                <span class="detalleKpiImpacto">Entidades que recibieron tus donaciones</span>
+            </article>
+
+            <article class="tarjetaKpiImpacto" th:classappend="${!impacto.tieneRanking()} ? 'sinRanking' : ''">
+                <span class="etiquetaKpiImpacto">
+                    <i class="fas fa-trophy" aria-hidden="true"></i>
+                    <span th:text="${impacto.etiquetaRanking}">Último ranking</span>
+                </span>
+                <strong class="valorKpiImpacto"
+                        th:text="${impacto.tieneRanking() ? '#' + impacto.posicionRanking : '—'}">—</strong>
+                <span class="detalleKpiImpacto"
+                      th:text="${impacto.tieneRanking()} ? 'Posición en el último ranking mensual' : 'Todavía no hay un ranking mensual disponible'">
+                    Posición en el último ranking mensual
+                </span>
+            </article>
+        </section>
+
+        <section class="tarjetaGraficoImpacto" aria-labelledby="tituloGraficoImpacto">
+            <div class="encabezadoGraficoImpacto">
+                <div>
+                    <h2 id="tituloGraficoImpacto">Donaciones por mes</h2>
+                    <p>Los últimos doce meses disponibles, con los meses sin donaciones en cero.</p>
+                </div>
+                <span class="chipPeriodoImpacto">Últimos 12 meses</span>
+            </div>
+
+            <div class="estadoVacioImpacto" th:if="${impacto.periodos == null or #lists.isEmpty(impacto.periodos)}">
+                <i class="fas fa-seedling" aria-hidden="true"></i>
+                <h3>Todavía no hay donaciones para graficar</h3>
+                <p>Cuando registres tu primera donación, acá vas a ver tu evolución mes a mes.</p>
+                <a class="botonPrimario" th:href="@{/personaDonante/entidadesBeneficiarias}">Ver entidades para ayudar</a>
+            </div>
+
+            <th:block th:unless="${impacto.periodos == null or #lists.isEmpty(impacto.periodos)}">
+                <div id="graficoImpacto" class="graficoImpacto" role="img"
+                     aria-label="Gráfico de donaciones por mes de los últimos doce meses"></div>
+
+                <table class="tablaImpactoAccesible">
+                    <caption>Donaciones por mes</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Mes</th>
+                        <th scope="col">Donaciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="periodo : ${impacto.periodos}">
+                        <th scope="row" th:text="${periodo.etiquetaCorta()}">ene 26</th>
+                        <td th:text="${periodo.cantidad}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
+        </section>
+
+        <section class="tarjetaComparacionImpacto" th:if="${impacto.tieneComparacion()}"
+                 aria-labelledby="tituloComparacionImpacto">
+            <div class="encabezadoComparacionImpacto">
+                <div>
+                    <h2 id="tituloComparacionImpacto">Este mes vs. el anterior</h2>
+                    <p>Donaciones registradas en los dos últimos meses.</p>
+                </div>
+                <span class="variacionImpacto" th:classappend="${impacto.variacionComparacion() >= 0} ? 'positiva' : 'negativa'"
+                      th:text="${impacto.variacionTexto()}">+1</span>
+            </div>
+            <div class="cuadriculaComparacionImpacto">
+                <div class="itemComparacionImpacto">
+                    <span th:text="${impacto.comparacionAnterior().etiquetaCorta()}">mes anterior</span>
+                    <strong th:text="${impacto.comparacionAnterior().cantidad()}">0</strong>
+                </div>
+                <div class="itemComparacionImpacto actual">
+                    <span th:text="${impacto.comparacionActual().etiquetaCorta()}">este mes</span>
+                    <strong th:text="${impacto.comparacionActual().cantidad()}">0</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="tarjetaEnlaceIncentivos" aria-labelledby="tituloEnlaceIncentivos">
+            <div class="textoEnlaceIncentivos">
+                <span class="iconoEnlaceIncentivos"><i class="fas fa-gift" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="tituloEnlaceIncentivos">Tu progreso y tus insignias</h2>
+                    <p>La misión actual, el progreso, la categoría y las insignias viven en Incentivos. Mi impacto no los duplica.</p>
+                </div>
+            </div>
+            <a class="botonSecundario" th:href="@{/personaDonante/incentivos}">
+                Ir a Incentivos <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </section>
+
+    </th:block>
+
+</main>
+
+<th:block th:fragment="estilosExtra">
+    <link rel="stylesheet" href="/css/personaDonante/impacto.css">
+</th:block>
+
+<th:block th:fragment="scriptsExtra">
+    <script th:inline="javascript">
+        window.datosImpacto = /*[[${impacto?.periodos}]]*/ [];
+    </script>
+    <script src="/js/personaDonante/impacto.js" defer></script>
+</th:block>
+</html>

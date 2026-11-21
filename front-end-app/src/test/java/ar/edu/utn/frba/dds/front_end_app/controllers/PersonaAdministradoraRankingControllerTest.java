@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.Donan
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.notificaciones.NotificacionesApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.AlmacenamientoFotosService;
 import java.lang.reflect.Method;
 import java.time.LocalDate;
@@ -44,6 +45,7 @@ class PersonaAdministradoraRankingControllerTest {
     AuthApiService authApiService = Mockito.mock(AuthApiService.class);
     DonacionApiService donacionApiService = Mockito.mock(DonacionApiService.class);
     AlmacenamientoFotosService almacenamientoFotosService = Mockito.mock(AlmacenamientoFotosService.class);
+    NotificacionesApiService notificacionesApiService = Mockito.mock(NotificacionesApiService.class);
 
     PersonaAdministradoraController controller = new PersonaAdministradoraController(
         donanteApiService,
@@ -52,7 +54,8 @@ class PersonaAdministradoraRankingControllerTest {
         entidadBeneficiariaApiService,
         authApiService,
         donacionApiService,
-        almacenamientoFotosService
+        almacenamientoFotosService,
+        notificacionesApiService
     );
     mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
   }

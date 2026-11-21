@@ -1,0 +1,486 @@
+/* ==========================================================================
+   ========================== MI IMPACTO ====================================
+   ========================================================================== */
+
+.seccionPrincipal {
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.seccionImpacto {
+    max-width: 1120px;
+    gap: 24px;
+}
+
+.encabezadoSeccion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.tituloVista {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--colorTextoOscuro);
+}
+
+.subtituloVista {
+    color: var(--colorTextoMedio);
+    font-size: 1.05rem;
+    max-width: 720px;
+}
+
+/* Barra de acciones: la vista es una foto, no un tablero en vivo. */
+.barraAccionesImpacto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.notaFotoImpacto {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--colorTextoMedio);
+    font-size: 0.9rem;
+}
+
+.notaFotoImpacto i {
+    color: var(--colorPrimario);
+}
+
+.botonActualizarImpacto {
+    padding: 8px 16px;
+    min-height: 44px;
+}
+
+/* Error honesto: sin tarjetas con valores ficticios. */
+.tarjetaErrorImpacto {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+    border-radius: var(--radioBorde);
+    background-color: var(--colorAdvertenciaFondo, #fffbeb);
+    border: 1px solid var(--colorAdvertenciaBorde, #fde68a);
+}
+
+.iconoErrorImpacto {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+    color: var(--colorAdvertencia);
+    font-size: 1.2rem;
+}
+
+.textoErrorImpacto h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--colorTextoOscuro);
+    margin-bottom: 4px;
+}
+
+.textoErrorImpacto p {
+    font-size: 0.92rem;
+    color: var(--colorTextoMedio);
+    line-height: 1.5;
+}
+
+/* KPIs */
+.cuadriculaKpisImpacto {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.tarjetaKpiImpacto {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px;
+    background-color: var(--colorSuperficie);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: var(--radioBorde);
+    box-shadow: var(--sombraSuave);
+}
+
+.etiquetaKpiImpacto {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--colorTextoMedio);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.etiquetaKpiImpacto i {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background-color: var(--colorPrimarioClaro);
+    color: var(--colorPrimario);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+}
+
+.valorKpiImpacto {
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--colorTextoOscuro);
+}
+
+.detalleKpiImpacto {
+    font-size: 0.82rem;
+    color: var(--colorTextoClaro);
+    line-height: 1.4;
+}
+
+.tarjetaKpiImpacto.sinRanking {
+    background-color: var(--colorFondo);
+}
+
+.tarjetaKpiImpacto.sinRanking .valorKpiImpacto {
+    color: var(--colorTextoClaro);
+}
+
+/* Gráfico */
+.tarjetaGraficoImpacto {
+    padding: 28px;
+    background-color: var(--colorSuperficie);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: var(--radioBorde);
+    box-shadow: var(--sombraSuave);
+}
+
+.encabezadoGraficoImpacto {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.encabezadoGraficoImpacto h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--colorTextoOscuro);
+}
+
+.encabezadoGraficoImpacto p {
+    font-size: 0.9rem;
+    color: var(--colorTextoMedio);
+    margin-top: 4px;
+}
+
+.chipPeriodoImpacto {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--colorPrimarioClaro);
+    color: var(--colorPrimario);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.graficoImpacto {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    min-height: 240px;
+    padding: 16px 4px 0;
+    border-bottom: 1px solid var(--colorGrisSuave, #e2e8f0);
+    overflow-x: auto;
+}
+
+.columnaGraficoImpacto {
+    flex: 1 0 32px;
+    max-width: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.valorGraficoImpacto {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--colorTextoOscuro);
+    line-height: 1;
+}
+
+.barraGraficoImpacto {
+    width: 100%;
+    max-width: 40px;
+    border-radius: 8px 8px 4px 4px;
+    background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+    transition: height 0.4s ease;
+}
+
+.etiquetaGraficoImpacto {
+    font-size: 0.7rem;
+    color: var(--colorTextoClaro);
+    white-space: nowrap;
+}
+
+/* Tabla equivalente para lectores de pantalla. */
+.tablaImpactoAccesible {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.estadoVacioImpacto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 40px 20px;
+    border: 1px dashed var(--colorGrisBorde, #cbd5e1);
+    border-radius: 12px;
+    background-color: var(--colorFondo);
+}
+
+.estadoVacioImpacto i {
+    font-size: 2rem;
+    color: var(--colorPrimario);
+    margin-bottom: 4px;
+}
+
+.estadoVacioImpacto h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--colorTextoOscuro);
+}
+
+.estadoVacioImpacto p {
+    font-size: 0.9rem;
+    color: var(--colorTextoMedio);
+    max-width: 460px;
+}
+
+.estadoVacioImpacto .botonPrimario {
+    margin-top: 12px;
+}
+
+/* Comparación mes actual vs anterior */
+.tarjetaComparacionImpacto {
+    padding: 24px;
+    background-color: var(--colorSuperficie);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: var(--radioBorde);
+    box-shadow: var(--sombraSuave);
+}
+
+.encabezadoComparacionImpacto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.encabezadoComparacionImpacto h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--colorTextoOscuro);
+}
+
+.encabezadoComparacionImpacto p {
+    font-size: 0.85rem;
+    color: var(--colorTextoMedio);
+    margin-top: 2px;
+}
+
+.variacionImpacto {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.variacionImpacto.positiva {
+    background-color: var(--colorExitoFondo, #dcfce7);
+    color: var(--colorExito);
+}
+
+.variacionImpacto.negativa {
+    background-color: #fee2e2;
+    color: var(--colorError);
+}
+
+.cuadriculaComparacionImpacto {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.itemComparacionImpacto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    border-radius: 12px;
+    background-color: var(--colorFondo);
+    border: 1px solid var(--colorGrisSuave, #e2e8f0);
+}
+
+.itemComparacionImpacto span {
+    font-size: 0.8rem;
+    color: var(--colorTextoMedio);
+}
+
+.itemComparacionImpacto strong {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--colorTextoOscuro);
+}
+
+.itemComparacionImpacto.actual {
+    background-color: var(--colorPrimarioClaro);
+    border-color: var(--colorPrimarioBorde);
+}
+
+/* Enlace a Incentivos: no duplicamos progreso, insignias ni categoría. */
+.tarjetaEnlaceIncentivos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    border-radius: var(--radioBorde);
+    background: linear-gradient(135deg, var(--colorPrimarioClaro) 0%, #ffffff 70%);
+    border: 1px solid var(--colorPrimarioBorde);
+}
+
+.textoEnlaceIncentivos {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.iconoEnlaceIncentivos {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--colorPrimario);
+    color: white;
+    font-size: 1.2rem;
+}
+
+.textoEnlaceIncentivos h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--colorTextoOscuro);
+}
+
+.textoEnlaceIncentivos p {
+    font-size: 0.9rem;
+    color: var(--colorTextoMedio);
+    margin-top: 2px;
+}
+
+.tarjetaEnlaceIncentivos .botonSecundario {
+    flex-shrink: 0;
+    background-color: white;
+}
+
+/* ==========================================================================
+   ============================== RESPONSIVE ================================
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .cuadriculaKpisImpacto {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 820px) {
+    .cuadriculaKpisImpacto {
+        grid-template-columns: 1fr;
+    }
+
+    .tarjetaEnlaceIncentivos {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .tarjetaErrorImpacto {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .iconoErrorImpacto {
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .seccionImpacto {
+        padding: 24px 16px;
+    }
+
+    .barraAccionesImpacto {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .botonActualizarImpacto {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .encabezadoGraficoImpacto {
+        flex-direction: column;
+    }
+
+    .cuadriculaComparacionImpacto {
+        grid-template-columns: 1fr;
+    }
+
+    .tarjetaKpiImpacto,
+    .tarjetaGraficoImpacto,
+    .tarjetaComparacionImpacto,
+    .tarjetaEnlaceIncentivos {
+        padding: 20px;
+    }
+
+    .graficoImpacto {
+        gap: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .barraGraficoImpacto {
+        transition: none;
+    }
+}

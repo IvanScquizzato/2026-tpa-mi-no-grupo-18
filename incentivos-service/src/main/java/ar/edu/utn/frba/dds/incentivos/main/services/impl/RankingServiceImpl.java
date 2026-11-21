@@ -33,7 +33,7 @@ public class RankingServiceImpl implements RankingService {
         existentes.forEach(rankingRepository::delete);
 
         List<Donante> donantes = donanteService.findAll();
-        RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), donantes);
+        RankingDonantes ranking = new RankingDonantes(periodo.atDay(1), donantes);
         rankingRepository.save(ranking);
         return ranking;
     }
@@ -66,11 +66,7 @@ public class RankingServiceImpl implements RankingService {
             return rankingRepository.findFirstByOrderByFechaRankingDesc().orElse(null);
         }
 
-<<<<<<< HEAD
         LocalDate hoy = AppClock.now().toLocalDate();
-=======
-        LocalDate hoy = LocalDate.now(ZoneId.of(ZONA));
->>>>>>> 8cd3eac (fix(incentivos): corrijo el scheduler de ranking + agrego ranking a demanda)
         int mesFinal = (mes != null && mes >= 1 && mes <= 12) ? mes : hoy.getMonthValue();
         int anioFinal = (anio != null && anio >= 2000) ? anio : hoy.getYear();
 

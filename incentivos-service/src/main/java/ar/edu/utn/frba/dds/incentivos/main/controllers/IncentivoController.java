@@ -32,15 +32,18 @@ public class IncentivoController {
     }
 
     @GetMapping("/{id}/metricas")
+    @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_DONACIONES')")
     public MetricasUsuarioResponse getMetricasDeActividad(
             @PathVariable Long id,
             // Fecha límite para realizar las métricas mensuales
             @RequestParam(name = "fechaLimite", required = false) String fechaLimite,
             // Comparar entre dos meses
             @RequestParam(name = "mesInicio", required = false) String mesInicio,
-            @RequestParam(name = "mesFin", required = false) String mesFin
-            // Comparar entre dos meses
-            ) throws InterruptedException {
+            @RequestParam(name = "mesFin", required = false) String mesFin,
+            Authentication authentication) throws InterruptedException {
+        if (!donanteService.validarUsuarioDeDonante(id, getIdUsuarioAuth(authentication))) {
+            throw new UnauthorizedException("Un donante puede ver solo sus metricas");
+        }
         YearMonth fechaParseada = fechaLimite != null ? YearMonth.parse(fechaLimite) : null;
         YearMonth mesInicioParseado = mesInicio != null ? YearMonth.parse(mesInicio) : null;
         YearMonth mesFinParseado = mesFin != null ? YearMonth.parse(mesFin) : null;

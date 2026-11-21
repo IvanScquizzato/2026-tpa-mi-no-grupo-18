@@ -15,23 +15,16 @@ import ar.edu.utn.frba.dds.incentivos.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.MisionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.List;
-
 @Component
 @Transactional
 public class DataInitializer implements CommandLineRunner {
-    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
-
     private final DonanteRepository donanteRepository;
     private final DonacionRepository donacionRepository;
     private final RankingRepository rankingRepository;
@@ -187,13 +180,9 @@ public class DataInitializer implements CommandLineRunner {
                     donantes = List.of(d1, d2, d3);
                 }
 
-<<<<<<< HEAD
-                RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), donantes);
-=======
                 RankingDonantes ranking = new RankingDonantes(
-                        YearMonth.now(ZONA).minusMonths(1).atDay(1),
+                        YearMonth.from(AppClock.now()).minusMonths(1).atDay(1),
                         donantes);
->>>>>>> 8cd3eac (fix(incentivos): corrijo el scheduler de ranking + agrego ranking a demanda)
                 rankingRepository.save(ranking);
                 System.out.println("Incentivos: Ranking inicial creado con " + donantes.size() + " donantes.");
             } else {
