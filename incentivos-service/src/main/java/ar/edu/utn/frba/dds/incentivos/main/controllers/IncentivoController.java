@@ -6,7 +6,6 @@ import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MisionResponse;
 import ar.edu.utn.frba.dds.incentivos.main.exceptions.UnauthorizedException;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.IncentivoService;
@@ -77,8 +76,7 @@ public class IncentivoController {
             throw new UnauthorizedException("Un donante puede ver solo sus incentivos");
         }
         
-        List<Insignia> insignias = this.incentivoService.getInsigniasDonante(id);
-        return insignias.stream().map(InsigniaResponse::from).toList();
+        return this.incentivoService.getInsigniasConPublicacion(id);
     }
 
     private Long getIdUsuarioAuth(Authentication authentication){

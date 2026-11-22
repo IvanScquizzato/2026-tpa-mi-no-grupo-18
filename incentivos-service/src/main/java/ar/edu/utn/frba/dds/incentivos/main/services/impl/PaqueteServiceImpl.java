@@ -25,7 +25,10 @@ public class PaqueteServiceImpl implements PaqueteService {
   @Override
   @Transactional
   public void enviarPaquetes() {
-    List<Paquete> paquetes = repository.findByFueEnviadoFalse().stream().sorted(Comparator.comparing(Paquete::getFechaDeCreacion)).toList();
+    List<Paquete> paquetes = repository.findByFueEnviadoFalse().stream()
+        .filter(Paquete::puedeReintentarse)
+        .sorted(Comparator.comparing(Paquete::getFechaDeCreacion))
+        .toList();
     paquetes.forEach(paquete ->{
       try{
         enrutador.enviar(paquete);

@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.MisionEstadoResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.MisionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.MisionVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.ProgresoMisionResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.PublicacionVistaDto;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -249,8 +250,16 @@ public final class IncentivosMapper {
 
   private static InsigniaVistaDto aInsigniaVista(InsigniaResponse response) {
     String texto = response.descripcion() != null ? response.descripcion() : "Insignia obtenida";
+    PublicacionVistaDto publicacion = response.publicacion() == null
+        ? null
+        : new PublicacionVistaDto(
+            response.publicacion().estado(),
+            response.publicacion().intentos(),
+            response.publicacion().evidenciaUrl(),
+            response.publicacion().ultimoError());
     // El backend no da nombre/icono/color propios: solo la descripcion y que el donante ya la obtuvo.
-    return new InsigniaVistaDto(null, texto, "", "fa-award", "dorada", true, true);
+    return new InsigniaVistaDto(
+        null, texto, "", "fa-award", "dorada", true, true, publicacion);
   }
 
 }

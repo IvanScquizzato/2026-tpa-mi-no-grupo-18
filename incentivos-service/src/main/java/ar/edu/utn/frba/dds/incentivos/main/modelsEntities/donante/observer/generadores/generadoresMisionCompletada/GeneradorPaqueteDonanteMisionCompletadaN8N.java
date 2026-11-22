@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteN8N.Paq
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -24,16 +25,23 @@ public class GeneradorPaqueteDonanteMisionCompletadaN8N implements IGeneradorPaq
         ? misionCompletadaEvento.misionAnterior().getMision().getNombre()
         : null;
     body.put("tipoMision", tipoMision);
+    String claveIdempotencia = misionCompletadaEvento.misionAnterior() != null
+        && misionCompletadaEvento.misionAnterior().getClaveIdempotencia() != null
+        ? misionCompletadaEvento.misionAnterior().getClaveIdempotencia()
+        : UUID.randomUUID().toString();
+    body.put("claveIdempotencia", claveIdempotencia);
 
-    return Optional.of(new PaqueteN8N(body));
+    return Optional.of(new PaqueteN8N(body, claveIdempotencia));
   }
   public Paquete generarPaqueteParaService(String nombreDonante, String descripcionInsigniaObtenida, String tipoMision){
     Map<String, String> body = new HashMap<>();
+    String claveIdempotencia = UUID.randomUUID().toString();
 
     body.put("nombreUsuario", nombreDonante);
     body.put("nombreInsignia", descripcionInsigniaObtenida);
     body.put("tipoMision", tipoMision);
+    body.put("claveIdempotencia", claveIdempotencia);
 
-    return new PaqueteN8N(body);
+    return new PaqueteN8N(body, claveIdempotencia);
   }
 }

@@ -19,6 +19,7 @@ public class PaqueteN8N extends Paquete {
   public enum EstadoMensaje {
     PENDIENTE, ENVIADO, ERROR
   }
+  @Getter
   @Enumerated(EnumType.STRING)
   @Column(name = "estado_mensaje")
   private EstadoMensaje estado;
@@ -26,6 +27,10 @@ public class PaqueteN8N extends Paquete {
   @Getter
   @Column(name = "cantidad_intentos")
   private Integer cantidadDeIntentos;
+
+  @Getter
+  @Column(name = "error_configuracion")
+  private Boolean errorConfiguracion = false;
 
   @Getter
   @JdbcTypeCode(SqlTypes.JSON)
@@ -40,11 +45,39 @@ public class PaqueteN8N extends Paquete {
     this.fechaDeCreacion = LocalDateTime.now();
   }
 
+  public PaqueteN8N(Map<String, String> mensajeJson, String claveIdempotencia) {
+    this(mensajeJson);
+    this.claveIdempotencia = claveIdempotencia;
+  }
+
   @Override
   public void marcarComoEnviado(){
     super.marcarComoEnviado();
     this.estado=EstadoMensaje.ENVIADO;
   }
+
+  public void marcarEnviadoConEvidencia(String evidenciaUrl) {
+    super.marcarComoEnviado();
+    this.estado = EstadoMensaje.ENVIADO;
+    this.evidenciaUrl = evidenciaUrl;
+    this.ultimoError = null;
+  }
+
+  public void marcarError(String error) {
+    this.estado = EstadoMensaje.ERROR;
+    this.ultimoError = error;
+  }
+
+  public void marcarErrorConfiguracion(String error) {
+    marcarError(error);
+    this.errorConfiguracion = true;
+  }
+
+  @Override
+  public boolean puedeReintentarse() {
+    return !Boolean.TRUE.equals(errorConfiguracion);
+  }
+
   public void avisarEnvioFallido(){
     this.cantidadDeIntentos++;
   }
