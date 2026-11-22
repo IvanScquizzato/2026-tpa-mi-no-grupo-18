@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.Data;
@@ -118,6 +119,24 @@ public class Donante {
     public Integer getCantidadDonaciones(){
         return donaciones.size();
     }
+
+    public Integer getCantidadDonacionesEfectivizadas() {
+        return (int) this.donaciones.stream()
+            .filter(donacion -> Boolean.TRUE.equals(donacion.getFueRecibida()))
+            .map(this::claveDonacion)
+            .distinct()
+            .count();
+    }
+
+    public String claveDonacion(Donacion donacion) {
+        if (donacion.getIdDonacionDonacionesService() != null) {
+            return "ds-" + donacion.getIdDonacionDonacionesService();
+        }
+        if (donacion.getId() != null) {
+            return "local-" + donacion.getId();
+        }
+        return "obj-" + System.identityHashCode(donacion);
+    }
     public void registrarDonacion(Donacion donacion) {
         this.donaciones.add(donacion);
     }
@@ -190,32 +209,49 @@ public class Donante {
             this.progresoMisionActual = null;
         }
 
-        if (nuevaMision != null) {
-            CategoriaDonante catNueva = nuevaMision.getCategoria();
-            CategoriaDonante catAnt = (misionAnterior != null) ? misionAnterior.getCategoria() : null;
+        // La categoría de referencia es la del donante. Si un dato legado no la
+        // tiene, se usa la categoría de la misión que se acaba de completar.
+        CategoriaDonante categoriaActual = this.categoria != null
+            ? this.categoria
+            : (misionAnterior != null ? misionAnterior.getCategoria() : null);
 
-            boolean diferentes;
-            if (catNueva == null && catAnt == null) {
-                diferentes = false;
-            } else if (catNueva == null || catAnt == null) {
-                diferentes = true;
-            } else {
-                diferentes = !catNueva.equals(catAnt);
+        if (nuevaMision == null) {
+            if (categoriaActual != null) {
+                this.agregarCategoriaCompletada(
+                    new CategoriaCompletada(categoriaActual),
+                    categoriaActual);
             }
+            return;
+        }
 
-            if (misionAnterior == null || diferentes) {
-                if (misionAnterior != null && catAnt != null) {
-                    this.agregarCategoriaCompletada(new CategoriaCompletada(catAnt), (catNueva != null ? catNueva:this.getCategoria()));
-                }
-                if (catNueva != null) {
-                    this.categoria = catNueva;
-                }
-            }
-        } else {
-            if (misionAnterior != null && misionAnterior.getCategoria() != null) {
-                this.agregarCategoriaCompletada(new CategoriaCompletada(misionAnterior.getCategoria()),this.getCategoria());
+        CategoriaDonante categoriaNueva = nuevaMision.getCategoria();
+        if (categoriaNueva != null && !mismaCategoria(categoriaNueva, categoriaActual)) {
+            CategoriaCompletada completada = categoriaActual != null
+                ? new CategoriaCompletada(categoriaActual)
+                : null;
+            this.categoria = categoriaNueva;
+            if (completada != null) {
+                this.agregarCategoriaCompletada(completada, categoriaNueva);
             }
         }
+    }
+
+    private boolean mismaCategoria(CategoriaDonante a, CategoriaDonante b) {
+        if (a == b) {
+            return true;
+        }
+        if (a == null || b == null) {
+            return false;
+        }
+        Long idA = a.getId();
+        Long idB = b.getId();
+        if (idA != null && idA != 0 && idB != null && idB != 0) {
+            return Objects.equals(idA, idB);
+        }
+        if (a.getNombre() != null && b.getNombre() != null) {
+            return Objects.equals(a.getNombre(), b.getNombre());
+        }
+        return false;
     }
     private void agregarCategoriaCompletada(CategoriaCompletada categoriaCompletada, CategoriaDonante categoriaNueva){
         this.categoriasCompletadas.add(categoriaCompletada);
