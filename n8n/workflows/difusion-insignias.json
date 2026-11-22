@@ -9,6 +9,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "insignias",
+        "responseMode": "responseNode",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
@@ -47,7 +48,7 @@
     {
       "parameters": {
         "operation": "sendPhoto",
-        "chatId": "1130130903",
+        "chatId": "8034536629",
         "file": "={{ $json.url_imagen_final }}",
         "additionalFields": {
           "caption": "=¡Felicitaciones a {{ $('Webhook').item.json.body.nombreUsuario }} por haber conseguido la insignia de {{ $('Webhook').item.json.body.nombreInsignia }}! 🎉"
@@ -68,6 +69,33 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $json.result ?? $json;\nconst chatId = data.chat?.id ?? data.chatId ?? 'unknown';\nconst messageId = data.message_id ?? data.messageId ?? 'unknown';\nreturn [{ json: { estado: 'ENVIADA', evidenciaUrl: `https://t.me/c/${chatId}/${messageId}` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "f5c0c5a1-0b6b-4f9e-9d2a-2f5f1a7c9d31",
+      "name": "Evidencia"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "a8f1c2d3-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "name": "Respond to Webhook"
     }
   ],
   "connections": {
@@ -87,6 +115,28 @@
         [
           {
             "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a photo message": {
+      "main": [
+        [
+          {
+            "node": "Evidencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evidencia": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
             "type": "main",
             "index": 0
           }
