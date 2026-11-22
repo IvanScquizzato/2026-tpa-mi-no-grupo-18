@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion;
 
 import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -48,6 +49,7 @@ public class Donacion {
     @Column(name = "fecha_de_recepcion")
     private LocalDate fechaDeRecepcion;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "donante_id", referencedColumnName = "id_donante")
     private Donante donante;

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante;
 
 import ar.edu.utn.frba.dds.common.config.AppClock;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
@@ -66,6 +67,7 @@ public class Donante {
     @Column(name = "nombre_usuario")
     private String nombreUsuario;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL)
     @ToString.Exclude
     private List<Donacion> donaciones =new ArrayList<>();
