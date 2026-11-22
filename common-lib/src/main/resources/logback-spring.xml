@@ -19,6 +19,8 @@
         </format>
     </appender>
 
+    <logger name="ar.edu.utn.frba.dds" level="DEBUG"/>
+
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="LOKI"/>

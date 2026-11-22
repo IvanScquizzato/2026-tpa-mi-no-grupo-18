@@ -35,14 +35,15 @@ public class AuthController {
   //RECIBIMOS DESDE EL AUTH PROVIDER DEL FRONTEND APP, UN JWT donde en el body se envia el user y password
   @PostMapping
   public ResponseEntity<AuthResponseDTO> loginApi(@RequestBody Map<String, String> credentials) {
-
+    String username = credentials != null ? credentials.get("username") : null;
     try {
-      String username = credentials.get("username");
-      String password = credentials.get("password");
+      String password = credentials != null ? credentials.get("password") : null;
+      log.info("[Flujo 1] Solicitud de inicio de sesión recibida en autenticacion-service para usuario '{}'.", username);
 
       // Validación básica de credenciales
       if (username == null || username.trim().isEmpty() ||
           password == null || password.trim().isEmpty()) {
+        log.warn("[Flujo 1] Inicio de sesión rechazado: username o password vacíos (username='{}').", username);
         return ResponseEntity.badRequest().build();
       }
       // Autenticar usuario usando el LoginService
@@ -51,19 +52,25 @@ public class AuthController {
       // Generar tokens
       String accessToken = loginService.generarAccessToken(usuario);
       String refreshToken = loginService.generarRefreshToken(username);
-      System.out.println("Se generaron los tokens: " + accessToken + " y " + refreshToken);
+      String rolNombre = (usuario.getRol() != null && usuario.getRol().getTipoRol() != null)
+          ? usuario.getRol().getTipoRol().name()
+          : "SIN_ROL";
+      log.debug("[Flujo 1] Tokens JWT (access y refresh) emitidos para usuario '{}' (usuarioId={}, rol={}).",
+          username, usuario.getId(), rolNombre);
       AuthResponseDTO response = AuthResponseDTO.builder()
           .accessToken(accessToken)
           .refreshToken(refreshToken)
           .build();
 
-      log.info("El usuario {} está logueado. El token generado es {}", username, accessToken);
+      log.info("[Flujo 1] Autenticación exitosa para usuario '{}' (usuarioId={}, rol={}).",
+          username, usuario.getId(), rolNombre);
 
       return ResponseEntity.ok(response);
     } catch (ResourceNotFoundException e) {
+      log.warn("[Flujo 1] Autenticación rechazada para usuario '{}': {}.", username, e.getMessage());
       return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     } catch (Exception e) {
-      System.out.println("Mensaje de error: " + e.getMessage());
+      log.error("[Flujo 1] Error inesperado al autenticar usuario '{}': {}", username, e.getMessage(), e);
       return ResponseEntity.badRequest().build();
     }
   }
@@ -117,11 +124,19 @@ public class AuthController {
   @PostMapping("/register/batch")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'DONACIONES_SERVICE')")
   public ResponseEntity<?> registerBatchApi(@RequestBody List<RegistroUsuarioDTO> requests) {
+    long inicioMs = System.currentTimeMillis();
+    int cantidadRecibida = requests != null ? requests.size() : 0;
+    log.info("[Flujo 1] Solicitud POST /api/auth/register/batch recibida con {} usuarios.", cantidadRecibida);
     try {
       List<UsuarioResponseDTO> creados = loginService.registrarUsuariosBatch(requests);
+      long duracionMs = System.currentTimeMillis() - inicioMs;
+      log.info("[Flujo 1] Endpoint /api/auth/register/batch completado: {} usuarios devueltos en {} ms.",
+          creados.size(), duracionMs);
       return ResponseEntity.status(HttpStatus.CREATED).body(creados);
     } catch (Exception e) {
-      log.error("Error al registrar lote de usuarios: {}", e.getMessage());
+      long duracionMs = System.currentTimeMillis() - inicioMs;
+      log.error("[Flujo 1] Error al registrar lote de {} usuarios ({} ms): {}",
+          cantidadRecibida, duracionMs, e.getMessage(), e);
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
           .body(Map.of("error", "Error interno al procesar el registro por lotes"));
     }

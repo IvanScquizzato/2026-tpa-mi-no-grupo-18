@@ -52,9 +52,12 @@ public class AuthRestAdapter implements AuthClient {
     @Override
     public Map<String, Long> registrarUsuariosBatch(List<Map<String, String>> usuarios) {
         if (usuarios == null || usuarios.isEmpty()) {
+            log.debug("[Flujo 1] [AuthAdapter] Lote de usuarios vacío; no se realiza llamada a autenticacion-service.");
             return Map.of();
         }
         String uri = authServiceUri + "/api/auth/register/batch";
+        long inicioMs = System.currentTimeMillis();
+        log.debug("[Flujo 1] [AuthAdapter] Enviando lote de {} usuarios a {}.", usuarios.size(), uri);
         try {
             List<?> response = restApiCallerService.post(uri, usuarios, List.class);
             Map<String, Long> resultado = new HashMap<>();
@@ -68,10 +71,22 @@ public class AuthRestAdapter implements AuthClient {
                         }
                     }
                 }
+            } else {
+                log.warn("[Flujo 1] [AuthAdapter] Respuesta nula desde {} para lote de {} usuarios.", uri, usuarios.size());
+            }
+            long duracionMs = System.currentTimeMillis() - inicioMs;
+            if (resultado.size() < usuarios.size()) {
+                log.warn("[Flujo 1] [AuthAdapter] Respuesta incompleta desde {}: {}/{} usuarios con ID en {} ms.",
+                    uri, resultado.size(), usuarios.size(), duracionMs);
+            } else {
+                log.debug("[Flujo 1] [AuthAdapter] Lote resuelto por autenticacion-service: {}/{} usuarios en {} ms.",
+                    resultado.size(), usuarios.size(), duracionMs);
             }
             return resultado;
         } catch (Exception e) {
-            log.warn("[AuthAdapter] Error al crear lote de usuarios auth: {}", e.getMessage());
+            long duracionMs = System.currentTimeMillis() - inicioMs;
+            log.error("[Flujo 1] [Flujo Resiliencia] [AuthAdapter] Error al crear lote de {} usuarios en {} ({} ms): {}. Continuando sin credenciales para este lote.",
+                usuarios.size(), uri, duracionMs, e.getMessage(), e);
             return Map.of();
         }
     }

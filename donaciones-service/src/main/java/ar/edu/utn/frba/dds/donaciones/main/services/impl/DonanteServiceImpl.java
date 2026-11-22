@@ -32,11 +32,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @Transactional(readOnly = true)
 public class DonanteServiceImpl implements DonanteService {
@@ -72,8 +74,14 @@ public class DonanteServiceImpl implements DonanteService {
     //----------------------- GET Y FILTROS (Entrega 5) ----------------------------
     @Override
     public DonanteResponse buscarPorIdUsuarioAuth(Long idUsuarioAuth) {
+        log.debug("[Flujo 1] Buscando donante activo en BD por idUsuarioAuth={}.", idUsuarioAuth);
         Donante donante = donanteRepository.findByIdUsuarioAuthActivo(idUsuarioAuth)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró donante activo con idUsuarioAuth " + idUsuarioAuth));
+                .orElseThrow(() -> {
+                    log.warn("[Flujo 1] No se encontró donante activo asociado a idUsuarioAuth={}.", idUsuarioAuth);
+                    return new ResourceNotFoundException("No se encontró donante activo con idUsuarioAuth " + idUsuarioAuth);
+                });
+        log.info("[Flujo 1] Perfil de donante resuelto para idUsuarioAuth={}: donanteId={}, tipo={}.",
+                idUsuarioAuth, donante.getId(), donante instanceof Humana ? "HUMANA" : "JURIDICA");
         return this.mapear(donante);
     }
 

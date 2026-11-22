@@ -101,8 +101,10 @@ public class PersonaDonanteController {
   public String misDonaciones(Model model, HttpSession session) {
     Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
+      log.warn("[Flujo 1] Acceso a /personaDonante/misDonaciones sin donanteId en sesión; redirigiendo a /login.");
       return "redirect:/login";
     }
+    log.info("[Flujo 1] Persona Donante (donanteId={}) accedió a su panel principal (/personaDonante/misDonaciones).", donanteId);
 
     model.addAttribute("titulo", "Mis donaciones");
     model.addAttribute("vistaActual", "misDonaciones");
@@ -111,7 +113,11 @@ public class PersonaDonanteController {
     boolean errorCarga = false;
     try {
       donaciones = donacionApiService.obtenerPorDonante(donanteId);
+      log.debug("[Flujo 1] Panel principal cargado para donanteId={}: {} donaciones encontradas.",
+          donanteId, donaciones != null ? donaciones.size() : 0);
     } catch (BackendNoDisponibleException e) {
+      log.error("[Flujo 1] [Flujo Resiliencia] donaciones-service no disponible al cargar panel principal de donanteId={}: {}",
+          donanteId, e.getMessage(), e);
       donaciones = List.of();
       errorCarga = true;
     }

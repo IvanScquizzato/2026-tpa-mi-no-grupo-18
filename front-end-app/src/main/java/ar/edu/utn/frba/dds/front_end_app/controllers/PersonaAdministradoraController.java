@@ -490,21 +490,34 @@ public class PersonaAdministradoraController {
   public String importarDonantesCsv(
       @RequestParam("archivoCsv") MultipartFile archivoCsv,
       RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    String nombreArchivo = archivoCsv != null ? archivoCsv.getOriginalFilename() : "null";
+    long tamanoBytes = archivoCsv != null ? archivoCsv.getSize() : 0L;
+    log.info("[Flujo 1] Persona Administradora inició carga masiva CSV desde el panel: archivo='{}', tamano={} bytes.",
+        nombreArchivo, tamanoBytes);
     try {
       if (archivoCsv == null || archivoCsv.isEmpty()) {
+        log.warn("[Flujo 1] Carga masiva CSV cancelada: archivo nulo o vacío (archivo='{}').", nombreArchivo);
         redirectAttributes.addFlashAttribute("error", "Por favor seleccione un archivo CSV válido.");
         return "redirect:/personaAdministradora/registrarDonante";
       }
 
       List<DonanteDto> importados = donanteApiService.importarDonantesCsv(archivoCsv);
+      long duracionMs = System.currentTimeMillis() - inicioMs;
       if (importados != null && !importados.isEmpty()) {
+        log.info("[Flujo 1] Carga masiva CSV completada en panel administrador: archivo='{}', donantesImportados={}, tiempoTotal={} ms.",
+            nombreArchivo, importados.size(), duracionMs);
         redirectAttributes.addFlashAttribute("exito",
             "Se importaron exitosamente " + importados.size() + " donantes mediante OpenCSV en el backend y se generaron sus credenciales de acceso.");
       } else {
+        log.warn("[Flujo 1] El backend finalizó la importación de '{}' sin donantes importados ({} ms).",
+            nombreArchivo, duracionMs);
         redirectAttributes.addFlashAttribute("error", "No se pudo importar ningún donante del archivo.");
       }
     } catch (Exception e) {
-      log.error("Error al importar donantes desde CSV: {}", e.getMessage());
+      long duracionMs = System.currentTimeMillis() - inicioMs;
+      log.error("[Flujo 1] Error al importar donantes desde CSV '{}' ({} ms): {}",
+          nombreArchivo, duracionMs, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "Error al procesar el archivo CSV: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/registrarDonante";
