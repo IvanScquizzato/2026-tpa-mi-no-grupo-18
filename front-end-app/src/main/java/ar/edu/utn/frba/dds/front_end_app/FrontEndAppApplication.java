@@ -17,7 +17,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 // 		HibernateJpaAutoConfiguration.class
 // })
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {
+		"ar.edu.utn.frba.dds.front_end_app",
+		"ar.edu.utn.frba.dds.common"
+})
 @EnableScheduling
 public class FrontEndAppApplication {
 

@@ -611,6 +611,62 @@
     white-space: nowrap;
 }
 
+/* ==========================================================================
+   ================== ACTUALIZACIÓN EN VIVO DE INCENTIVOS ===================
+   ========================================================================== */
+
+.barraActualizacionIncentivos {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin: -12px 0 20px 0;
+}
+
+.avisoActualizacionIncentivos {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #b45309;
+    background-color: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: var(--radioBorde);
+    padding: 6px 12px;
+}
+
+.avisoActualizacionIncentivos[hidden] {
+    display: none;
+}
+
+.botonActualizarIncentivos {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--colorTextoOscuro);
+    background-color: var(--colorSuperficie);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: var(--radioBorde);
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: var(--transicionSuave);
+}
+
+.botonActualizarIncentivos:hover {
+    background-color: #f1f5f9;
+}
+
+.botonActualizarIncentivos:disabled {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+.botonActualizarIncentivos:focus-visible {
+    outline: 3px solid var(--colorFoco);
+    outline-offset: 2px;
+}
+
+
 /* FOOTER */
 .piePaginaPrincipal {
     background-color: var(--colorTextoOscuro);
@@ -708,4 +764,28 @@
     .controlVisibilidadInsignia {
         margin-left: auto;
     }
+}
+
+.publicacionInsignia {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #475569;
+}
+
+.publicacionInsignia a {
+    color: #0f766e;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.publicacionInsignia a:hover {
+    text-decoration: underline;
+}
+
+.publicacionInsignia .fa-circle-check {
+    color: #0f766e;
+}
+
+.publicacionInsignia .fa-triangle-exclamation {
+    color: #b45309;
 }
