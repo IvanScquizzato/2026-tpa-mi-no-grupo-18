@@ -242,6 +242,9 @@ class Necesidad{
     +getTipoNecesidad()
     +agregarDonacion(Donacion)
     +desasignar(Donacion)
+    +porcentajeCobertura() : Double
+    +estaSatisfecha() : boolean
+    +cantidadRestante() : Double
 }
 class Periodo{
     -Long id
