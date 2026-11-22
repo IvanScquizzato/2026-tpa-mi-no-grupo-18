@@ -25,7 +25,8 @@ public record NecesidadDto(
     Double puntajeSemantica,
     Integer rankingPrioridad,
     Double puntajePrioridad,
-    Integer donacionesTrimestreEntidad
+    Integer donacionesTrimestreEntidad,
+    CoberturaDto cobertura
 ) {
   public NecesidadDto(
       Long id,
@@ -38,7 +39,8 @@ public record NecesidadDto(
       LocalDate proximoReinicio,
       String tiempoParaProximoReinicio,
       List<DonacionResponse> donacionesAsignadas,
-      List<PeriodoDto> historialDePeriodos
+      List<PeriodoDto> historialDePeriodos,
+      CoberturaDto cobertura
   ) {
     this(
         id,
@@ -59,7 +61,8 @@ public record NecesidadDto(
         null,
         null,
         null,
-        null
+        null,
+        cobertura
     );
   }
 }

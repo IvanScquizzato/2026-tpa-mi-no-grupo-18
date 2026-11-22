@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donantes.MedioDeContactoDTO;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.CoberturaDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.DireccionDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
@@ -386,7 +387,16 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
         necesidad.getUltimoPeriodo().map(Periodo::getFechaFin).orElse(null),
         this.calcularTiempoRestante(necesidad),
         necesidad.getDonacionesAsignadas().stream().map(this::mapearDonacionResponse).toList(),
-        this.mapearPeriodos(necesidad.getHistorialPeriodos())
+        this.mapearPeriodos(necesidad.getHistorialPeriodos()),
+        this.mapearCobertura(necesidad)
+    );
+  }
+
+  private CoberturaDto mapearCobertura(Necesidad necesidad) {
+    return new CoberturaDto(
+        necesidad.porcentajeCobertura(),
+        necesidad.estaSatisfecha(),
+        necesidad.cantidadRestante()
     );
   }
   public static String calcularTiempoRestante(Necesidad necesidad) {

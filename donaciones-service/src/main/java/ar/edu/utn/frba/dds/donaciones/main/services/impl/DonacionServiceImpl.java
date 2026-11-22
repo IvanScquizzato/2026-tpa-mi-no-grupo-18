@@ -440,7 +440,8 @@ public class DonacionServiceImpl implements DonacionService {
                     scoreSem,
                     rankPrio,
                     scorePrio,
-                    cantDonacionesTrimestre
+                    cantDonacionesTrimestre,
+                    null
             );
         }).collect(Collectors.toList());
     }
