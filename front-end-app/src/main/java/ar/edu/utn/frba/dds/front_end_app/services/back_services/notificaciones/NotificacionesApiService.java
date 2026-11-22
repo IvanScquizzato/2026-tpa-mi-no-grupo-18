@@ -31,13 +31,18 @@ public class NotificacionesApiService {
             log.warn("Se intentó consultar notificaciones sin idUsuarioAuth");
             return List.of();
         }
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = notificacionesServiceUrl + "/notificaciones/destinatario/" + idUsuarioAuth
                     + (rol != null && !rol.isBlank() ? "?rol=" + rol : "");
-            log.info("Consultando notificaciones en {}", url);
-            return webApiCaller.getList(url, NotificationResponseDto.class);
+            log.debug("[Flujo Resiliencia] Consultando notificaciones en {} (usuarioId={}, rol={}).", url, idUsuarioAuth, rol);
+            List<NotificationResponseDto> lista = webApiCaller.getList(url, NotificationResponseDto.class);
+            log.debug("[Flujo Resiliencia] notificacion-service respondió {} notificación(es) para usuarioId={} en {} ms.",
+                    lista != null ? lista.size() : 0, idUsuarioAuth, System.currentTimeMillis() - inicioMs);
+            return lista;
         } catch (Exception e) {
-            log.error("Error al obtener notificaciones para usuario {}: {}", idUsuarioAuth, e.getMessage());
+            log.warn("[Flujo Resiliencia] notificacion-service no disponible para usuarioId={} ({} ms). Degradación funcional (fallback a lista vacía): {}",
+                    idUsuarioAuth, System.currentTimeMillis() - inicioMs, e.getMessage());
             return List.of();
         }
     }

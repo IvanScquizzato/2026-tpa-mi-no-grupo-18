@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import tools.jackson.databind.JsonNode;
@@ -12,6 +14,8 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class OsrmService {
+
+    private static final Logger log = LoggerFactory.getLogger(OsrmService.class);
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
@@ -23,6 +27,7 @@ public class OsrmService {
     }
 
     public RouteResponseDto calcularRuta(double origenLat, double origenLng, double destinoLat, double destinoLng) {
+        long inicioMs = System.currentTimeMillis();
         String url = String.format(Locale.US,
                 "https://router.project-osrm.org/route/v1/driving/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson",
                 origenLng, origenLat, destinoLng, destinoLat
@@ -33,6 +38,8 @@ public class OsrmService {
             JsonNode rootNode = objectMapper.readTree(response);
 
             if (!rootNode.has("routes") || rootNode.get("routes").isEmpty()) {
+                log.warn("[Flujo 5] [Flujo Resiliencia] [OSRM] OSRM no devolvió rutas para ({},{}) -> ({},{}) ({} ms).",
+                        origenLat, origenLng, destinoLat, destinoLng, System.currentTimeMillis() - inicioMs);
                 return new RouteResponseDto(null, 0, 0, List.of(), "ERROR", "No se encontró ruta entre los puntos especificados.");
             }
 
@@ -55,9 +62,13 @@ public class OsrmService {
             }
 
             Long rutaId = rutaIdGenerator.incrementAndGet();
+            log.debug("[Flujo 5] [OSRM] Ruta #{} calculada por OSRM ({} km, {} min, {} puntos) en {} ms.",
+                    rutaId, distanciaKm, duracionMin, geometry.size(), System.currentTimeMillis() - inicioMs);
             return new RouteResponseDto(rutaId, distanciaKm, duracionMin, geometry, "OK", "Ruta calculada con éxito por OSRM");
 
         } catch (Exception e) {
+            log.warn("[Flujo 5] [Flujo Resiliencia] [OSRM] Servicio OSRM no disponible ({} ms): {}. Activando degradación funcional (ruta interpolada fallback).",
+                    System.currentTimeMillis() - inicioMs, e.getMessage());
             return generarRutaFallbackInterpolada(origenLat, origenLng, destinoLat, destinoLng);
         }
     }
@@ -78,10 +89,13 @@ public class OsrmService {
         }
 
         String url = "https://router.project-osrm.org/route/v1/driving/" + coordsBuilder + "?overview=full&geometries=geojson";
+        long inicioMs = System.currentTimeMillis();
         try {
             String response = restTemplate.getForObject(url, String.class);
             JsonNode rootNode = objectMapper.readTree(response);
             if (!rootNode.has("routes") || rootNode.get("routes").isEmpty()) {
+                log.warn("[Flujo 5] [Flujo Resiliencia] [OSRM] OSRM no devolvió ruta multi-parada ({} waypoints, {} ms). Activando fallback interpolado.",
+                        waypoints.size(), System.currentTimeMillis() - inicioMs);
                 return fallbackMultiPuntos(waypoints);
             }
             JsonNode routeNode = rootNode.get("routes").get(0);
@@ -100,8 +114,12 @@ public class OsrmService {
                 }
             }
             Long rutaId = rutaIdGenerator.incrementAndGet();
+            log.debug("[Flujo 5] [OSRM] Ruta multi-parada #{} calculada por OSRM ({} waypoints, {} km, {} puntos) en {} ms.",
+                    rutaId, waypoints.size(), distanciaKm, geometry.size(), System.currentTimeMillis() - inicioMs);
             return new RouteResponseDto(rutaId, distanciaKm, duracionMin, geometry, "OK", "Ruta calculada con éxito por OSRM");
         } catch (Exception e) {
+            log.warn("[Flujo 5] [Flujo Resiliencia] [OSRM] Error consultando OSRM multi-parada ({} waypoints, {} ms): {}. Activando degradación funcional (fallback interpolado).",
+                    waypoints.size(), System.currentTimeMillis() - inicioMs, e.getMessage());
             return fallbackMultiPuntos(waypoints);
         }
     }

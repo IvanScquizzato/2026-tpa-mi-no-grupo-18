@@ -48,7 +48,8 @@ public class DonanteApiService {
 
             return response != null ? response : List.of();
         } catch (Exception e) {
-            log.error("Error al obtener donantes de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo Resiliencia] donaciones-service no disponible al consultar donantes ({}): {}",
+                    donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
@@ -68,7 +69,8 @@ public class DonanteApiService {
             PaginaDonantesDto response = webApiCaller.get(targetUrl, PaginaDonantesDto.class);
             return response != null ? response : new PaginaDonantesDto(List.of(), 0, 1, pagina, tamano);
         } catch (Exception e) {
-            log.error("Error al obtener donantes paginados de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo Resiliencia] donaciones-service no disponible al consultar donantes paginados ({}): {}",
+                    donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }

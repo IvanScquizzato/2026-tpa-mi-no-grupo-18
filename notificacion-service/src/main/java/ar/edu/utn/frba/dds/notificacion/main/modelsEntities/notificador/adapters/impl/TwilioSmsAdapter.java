@@ -6,28 +6,32 @@ import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.rest.api.v2010.account.MessageCreator;
 import com.twilio.type.PhoneNumber;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 @Component
 public class TwilioSmsAdapter implements AdapterEnviarSms {
+  private static final Logger log = LoggerFactory.getLogger(TwilioSmsAdapter.class);
+
   @Autowired
   private Environment env;
 
   @Override
   public boolean enviar(Notificacion notificacion, String destinatario) {
+    long inicioMs = System.currentTimeMillis();
     String accountSid = env.getProperty("TWILIO_ACCOUNT_SID");
     String authToken = env.getProperty("TWILIO_AUTH_TOKEN");
     String fromNumber = env.getProperty("TWILIO_SMS_FROM");
 
-    System.out.println("[DEBUG] Intentando enviar SMS con Twilio...");
-    System.out.println("[DEBUG] Account SID: " + (accountSid != null ? accountSid.substring(0, 5) + "..." : "MISSING"));
-    System.out.println("[DEBUG] From Number: " + (fromNumber != null ? fromNumber : "MISSING"));
+    log.debug("[Flujo Resiliencia] [SMS-Adapter] Intentando enviar SMS via Twilio a '{}' (from='{}', credencialesConfiguradas={}).",
+        destinatario, fromNumber != null ? fromNumber : "MISSING", accountSid != null && authToken != null);
 
     try {
       if (accountSid == null || authToken == null || fromNumber == null) {
-        System.out.println("[MOCK] SMS simulado (faltan credenciales o remitente): " + destinatario);
+        log.info("[Flujo Resiliencia] [SMS-Adapter] SMS simulado (credenciales Twilio no configuradas) para '{}'.", destinatario);
         return true;
       }
       Twilio.init(accountSid, authToken);
@@ -41,10 +45,10 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
       // Si es +549XXXXXXXXXX (13 dígitos), le sacamos el 9 para que quede +54XXXXXXXXXX (12 dígitos)
       if (cleanDest.startsWith("+549") && cleanDest.length() == 14) {
         cleanDest = "+54" + cleanDest.substring(4);
-        System.out.println("[DEBUG] Aplicado fix Argentina: removido el '9' del destinatario -> " + cleanDest);
+        log.debug("[SMS-Adapter] Aplicado formato Argentina al destinatario: '{}'.", cleanDest);
       }
 
-      System.out.println("[DEBUG] Enviando SMS a: " + cleanDest + " desde: " + fromNumber);
+      log.debug("[SMS-Adapter] Enviando SMS a '{}' desde '{}'.", cleanDest, fromNumber);
 
       MessageCreator creator;
 
@@ -61,7 +65,7 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
         }
 
         if (contentSid != null) {
-          System.out.println("[DEBUG] Usando Content API para SMS (Template): " + contentSid);
+          log.debug("[SMS-Adapter] Usando Content API de Twilio (templateSid={}).", contentSid);
           creator = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(fromNumber), "")
               .setContentSid(contentSid)
               .setContentVariables(variablesJson);
@@ -70,7 +74,7 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
         }
       } else {
           // Si no hay SID, enviamos un mensaje de texto tradicional
-          System.out.println("[DEBUG] Usando SMS Tradicional (Texto Plano)");
+          log.debug("[SMS-Adapter] Usando SMS tradicional de texto plano.");
           creator = Message.creator(
               new PhoneNumber(cleanDest),
               new PhoneNumber(fromNumber),
@@ -80,11 +84,12 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
 
       Message message = creator.create();
 
-      System.out.println("SMS enviado con éxito. SID: " + message.getSid());
+      log.info("[Flujo Resiliencia] [SMS-Adapter] SMS enviado con éxito a '{}' (SID={}, tiempo={} ms).",
+          cleanDest, message.getSid(), System.currentTimeMillis() - inicioMs);
       return true;
     } catch (Exception e) {
-      System.err.println("Error enviando SMS a " + destinatario + ": " + e.getMessage());
-      e.printStackTrace();
+      log.warn("[Flujo Resiliencia] [SMS-Adapter] Error enviando SMS a '{}' ({} ms, degradación controlada): {}",
+          destinatario, System.currentTimeMillis() - inicioMs, e.getMessage());
       return false;
     }
   }

@@ -35,13 +35,14 @@ public class NotificacionEventListener {
         log.info("[RabbitMQ] Evento recibido en queue {}: eventId={}, tipo={}, destinatario='{}', idDestinatarioOrigen={}.",
                 severity, notificationDto.eventId(), notificationDto.eventsTypeEnum(), notificationDto.name(), notificationDto.idDestinatarioOrigen());
         if (notificationDto.eventsTypeEnum() == null) {
-            log.error("Evento sin tipo, id: {} en la cola {}", notificationDto.eventId(), severity);
+            log.error("[Flujo Resiliencia] [RabbitMQ] Evento sin tipo rechazado sin reencolar: eventId={}, queue={}.", notificationDto.eventId(), severity);
             throw new AmqpRejectAndDontRequeueException("Se recibió un evento sin tipo");
         }
         try {
             dispatchNotificacion(notificationDto);
         } catch (Exception e) {
-            log.error("Error enviando la notificación con id: {} de tipo {} en la cola {}", notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e);
+            log.error("[Flujo Resiliencia] [RabbitMQ] Error procesando notificación (enviando a DLQ/rechazo): eventId={}, tipo={}, queue={}: {}",
+                    notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e.getMessage(), e);
             throw new AmqpRejectAndDontRequeueException("Falló el envío de la notificación " + notificationDto.eventId(), e);
         }
     }

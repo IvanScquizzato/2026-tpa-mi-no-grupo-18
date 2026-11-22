@@ -143,7 +143,8 @@ public class EntidadBeneficiariaApiService {
 
             return EntidadVistaMapper.aVista(response != null ? response : List.of());
         } catch (Exception e) {
-            log.error("Error al obtener entidades beneficiarias de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo Resiliencia] donaciones-service no disponible al consultar entidades beneficiarias ({}): {}",
+                    donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
@@ -178,7 +179,8 @@ public class EntidadBeneficiariaApiService {
             // El webApiCaller lanza NotFoundException genérica ante un 404. La re-lanzamos con el mensaje custom.
             throw new NotFoundException("entidad beneficiaria", String.valueOf(id));
         } catch (Exception e) {
-            log.error("Error al obtener entidad beneficiaria {} de {}: {}", id, donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo Resiliencia] donaciones-service no disponible al consultar entidadId={} ({}): {}",
+                    id, donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }

@@ -26,17 +26,28 @@ public class RabbitMessagePublisher implements MessagePublisher {
         try {
             publish(routingKey,notificacion);
         } catch (Exception e) {
-            log.error("Falló la notificación del evento {} de tipo: {} y routingKey: {}", notificacion.eventId(), severity, routingKey);
+            log.error("[Flujo Resiliencia] [RabbitMQ] Falló la publicación de notificación eventId={} (severidad={}, routingKey='{}'): {}",
+                    notificacion.eventId(), severity, routingKey, e.getMessage(), e);
             throw new RuntimeException(e);
         }
     }
 
     @Override
     public void publish(String routingKey, Object dto) {
-        this.rabbitTemplate.convertAndSend(this.exchange, routingKey, dto, message ->{
-            message.getMessageProperties().setHeader("Authorization", "Bearer " + generadorAccessTokenServicios.generarAccessToken());
-            return message;
-        });
+        long inicioMs = System.currentTimeMillis();
+        try {
+            this.rabbitTemplate.convertAndSend(this.exchange, routingKey, dto, message ->{
+                message.getMessageProperties().setHeader("Authorization", "Bearer " + generadorAccessTokenServicios.generarAccessToken());
+                return message;
+            });
+            log.debug("[Flujo Resiliencia] [RabbitMQ] Mensaje encolado en exchange='{}', routingKey='{}' (payload={}) en {} ms.",
+                    this.exchange, routingKey, dto != null ? dto.getClass().getSimpleName() : "null",
+                    System.currentTimeMillis() - inicioMs);
+        } catch (Exception e) {
+            log.error("[Flujo Resiliencia] [RabbitMQ] Error al publicar en exchange='{}', routingKey='{}' ({} ms): {}",
+                    this.exchange, routingKey, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
+            throw e;
+        }
     }
 
     private String solve(String severity) {
