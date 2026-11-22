@@ -78,6 +78,11 @@ public class NotificacionEventListener {
                 break;
             case EventsTypeEnum.CATEGORIA_COMPLETADA:
             case EventsTypeEnum.MISION_COMPLETADA:
+                if (request.eventsTypeEnum() == EventsTypeEnum.CATEGORIA_COMPLETADA
+                        || request.eventsTypeEnum() == EventsTypeEnum.MISION_COMPLETADA) {
+                    log.info("[Flujo 8] [Notificacion-Listener] Despachando evento {} (eventId={}) para '{}' (tipo={}, idDestinatario={}).",
+                            request.eventsTypeEnum(), request.eventId(), request.name(), tipo, idDestinatario);
+                }
             case EventsTypeEnum.INICIO_RUTA:
                 if (request.eventsTypeEnum() == EventsTypeEnum.INICIO_RUTA) {
                     log.info("[Flujo 5] [Notificacion-Listener] Despachando evento INICIO_RUTA (eventId={}) para '{}' (tipo={}, urlSeguimiento='{}').",

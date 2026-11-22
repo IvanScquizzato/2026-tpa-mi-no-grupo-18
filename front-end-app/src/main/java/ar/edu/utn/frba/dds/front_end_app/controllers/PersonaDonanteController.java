@@ -158,6 +158,7 @@ public class PersonaDonanteController {
     try {
       entidades = entidadBeneficiariaApiService.obtenerConFiltros(vacioANull(busqueda), vacioANull(tipo));
     } catch (BackendNoDisponibleException e) {
+      log.warn("[Flujo 8] [Flujo Resiliencia] donaciones-service no disponible al listar entidades beneficiarias: {}", e.getMessage());
       entidades = List.of();
       errorCargaEntidades = true;
     }
@@ -173,7 +174,11 @@ public class PersonaDonanteController {
       try {
         EntidadesAyudadasResponse conteo = donacionApiService.contarEntidadesAyudadas(donanteId);
         cantidadEntidadesAyudadas = conteo.cantidad();
+        log.info("[Flujo 8] Panel de impacto cargado para donanteId={}: entidadesAyudadasEsteMes={}, entidadesListadas={}.",
+            donanteId, cantidadEntidadesAyudadas, entidades.size());
       } catch (BackendNoDisponibleException e) {
+        log.warn("[Flujo 8] [Flujo Resiliencia] No se pudo obtener conteo de entidades ayudadas para donanteId={}: {}",
+            donanteId, e.getMessage());
         errorConteo = true;
       }
     }
@@ -194,8 +199,10 @@ public class PersonaDonanteController {
   public String incentivos(Model model, HttpSession session) {
     Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
+      log.warn("[Flujo 8] Acceso a /personaDonante/incentivos sin donanteId en sesión; redirigiendo a /login.");
       return "redirect:/login";
     }
+    long inicioMs = System.currentTimeMillis();
 
     model.addAttribute("titulo", "Incentivos");
     model.addAttribute("vistaActual", "incentivos");
@@ -204,7 +211,17 @@ public class PersonaDonanteController {
     boolean errorCarga = false;
     try {
       incentivos = incentivosApiService.obtenerIncentivos(donanteId);
+      log.info("[Flujo 8] Persona Donante (donanteId={}) consultó módulo de incentivos (/personaDonante/incentivos): categoriaActual='{}', categoriaSiguiente='{}', misionesFaltantes={}, insignias={}/{}, tiempo={} ms.",
+          donanteId,
+          incentivos.categoriaActual(),
+          incentivos.categoriaSiguiente(),
+          incentivos.misionesFaltantesCategoria(),
+          incentivos.insigniasObtenidas(),
+          incentivos.insigniasTotales(),
+          System.currentTimeMillis() - inicioMs);
     } catch (BackendNoDisponibleException e) {
+      log.warn("[Flujo 8] [Flujo Resiliencia] incentivos-service no disponible para donanteId={} ({} ms); aplicando vista fallback: {}",
+          donanteId, System.currentTimeMillis() - inicioMs, e.getMessage());
       incentivos = IncentivosMapper.soloFallback();
       errorCarga = true;
     }

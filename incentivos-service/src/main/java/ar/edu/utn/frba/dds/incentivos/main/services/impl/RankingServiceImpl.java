@@ -8,9 +8,11 @@ import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
 import java.time.LocalDate;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class RankingServiceImpl implements RankingService {
     private final RankingRepository rankingRepository;
@@ -24,9 +26,16 @@ public class RankingServiceImpl implements RankingService {
     @Override
     @Transactional
     public RankingDonantes generarRanking() {
+        long inicioMs = System.currentTimeMillis();
+        LocalDate fecha = AppClock.now().toLocalDate();
         List<Donante> donantes = donanteService.findAll();
-        RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), donantes);
+        RankingDonantes ranking = new RankingDonantes(fecha, donantes);
         rankingRepository.save(ranking);
+        String top1 = (ranking.getRanking() != null && !ranking.getRanking().isEmpty() && ranking.getRanking().get(0).getDonante() != null)
+                ? ranking.getRanking().get(0).getDonante().getNombreUsuario()
+                : "N/A";
+        log.info("[Flujo 8] Ranking mensual de donantes generado y persistido (fecha={}): donantesEvaluados={}, puesto1='{}', tiempo={} ms.",
+                fecha, donantes.size(), top1, System.currentTimeMillis() - inicioMs);
         return ranking;
     }
 
@@ -34,7 +43,9 @@ public class RankingServiceImpl implements RankingService {
     @Transactional
     public Number buscarPosicionDonanteEnRanking(Long id) {
         RankingDonantes ranking = this.generarRanking();
-        return ranking.obtenerPosicion(id);
+        int posicion = ranking.obtenerPosicion(id);
+        log.debug("[Flujo 8] Posición en ranking calculada para donanteId={}: puesto={}.", id, posicion);
+        return posicion;
     }
 
     @Override
@@ -57,6 +68,8 @@ public class RankingServiceImpl implements RankingService {
 
         List<RankingDonantes> rankings = rankingRepository.findByAnioAndMes(anioFinal, mesFinal);
         if (!rankings.isEmpty()) {
+            log.debug("[Flujo 8] Ranking recuperado de base de datos para {}-{}: {} registros disponibles.",
+                    anioFinal, mesFinal, rankings.size());
             return rankings.get(0);
         }
 

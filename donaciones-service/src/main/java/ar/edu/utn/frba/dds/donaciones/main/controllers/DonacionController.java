@@ -78,7 +78,11 @@ public class DonacionController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_DONACIONES') " +
       "or @validadorDeAutorizacion.puedeVerDonacionesDeDonante(#idDonante, authentication)")
   public EntidadesAyudadasResponse contarEntidadesAyudadasEsteMes(@PathVariable Long idDonante) {
-    return donacionService.contarEntidadesAyudadasEsteMes(idDonante);
+    long inicioMs = System.currentTimeMillis();
+    EntidadesAyudadasResponse response = donacionService.contarEntidadesAyudadasEsteMes(idDonante);
+    log.info("[Flujo 8] Endpoint GET /donaciones/donante/{}/entidades-ayudadas-este-mes completado en {} ms: periodo={}-{}, entidadesAyudadas={}.",
+        idDonante, System.currentTimeMillis() - inicioMs, response.anio(), response.mes(), response.cantidad());
+    return response;
   }
 
   @PostMapping

@@ -15,9 +15,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class IncentivoServiceImpl implements IncentivoService {
     private final DonacionService donacionService;
@@ -32,7 +34,10 @@ public class IncentivoServiceImpl implements IncentivoService {
 
     @Override
     public MetricasUsuarioResponse getMetricasUsuario(Long id, YearMonth fechaLimite, YearMonth mesInicio, YearMonth mesFin) {
-        Donante donante = this.donanteService.findById(id).orElseThrow(()->new BusinessException("No existe ese donante"));
+        Donante donante = this.donanteService.findById(id).orElseThrow(() -> {
+            log.warn("[Flujo 8] Donante no encontrado al calcular métricas de impacto: donanteId={}.", id);
+            return new BusinessException("No existe ese donante");
+        });
 
         Map<String, Number> donacionesPorPeriodo = this.donacionesPorPeriodo(donante, fechaLimite);
 
@@ -42,6 +47,9 @@ public class IncentivoServiceImpl implements IncentivoService {
 
         Number posicionEnRankingDeDonantes = this.rankingService.buscarPosicionDonanteEnRanking(id);
 
+        log.debug("[Flujo 8] Métricas calculadas para donanteId={} ('{}'): donaciones={}, periodosHistoricos={}, organizacionesAyudadas={}, posicionRanking={}.",
+                id, donante.getNombreUsuario(), donante.getCantidadDonaciones(), donacionesPorPeriodo.size(),
+                numeroTotalDeOrganizacionesQueAyudo, posicionEnRankingDeDonantes);
         return new MetricasUsuarioResponse(donante.getCantidadDonaciones(), posicionEnRankingDeDonantes, donacionesPorPeriodo, comparacionDeMeses, numeroTotalDeOrganizacionesQueAyudo);
     }
 
@@ -50,15 +58,21 @@ public class IncentivoServiceImpl implements IncentivoService {
     public void reiniciarMisionesMensuales() {
         List<Donante> donantes = this.donanteService.findAll();
         YearMonth mesActual = YearMonth.now().minusMonths(1);
+        int reiniciadas = 0;
         for (Donante donante : donantes) {
            Mision misionActual = donante.getMisionActual();
            if (misionActual != null && misionActual.esDeRacha()) {
                if (!donante.donoEnMes(mesActual)) {
                    donante.reiniciarMision();
                    this.donanteService.guardarDonante(donante);
+                   reiniciadas++;
+                   log.debug("[Flujo 8] Misión de racha reiniciada por falta de donación en {} para donanteId={} ('{}').",
+                           mesActual, donante.getId(), donante.getNombreUsuario());
                }
            }
         }
+        log.info("[Flujo 8] Evaluación mensual de misiones de racha completada (mesEvaluado={}): donantesEvaluados={}, misionesReiniciadas={}.",
+                mesActual, donantes.size(), reiniciadas);
     }
 
     @Override

@@ -38,12 +38,15 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Entity @Table(name = "donante")
 @EntityListeners(DonanteObserverListener.class)
 @NoArgsConstructor
 @Data
 public class Donante {
+    private static final Logger log = LoggerFactory.getLogger(Donante.class);
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_donante")
@@ -125,7 +128,13 @@ public class Donante {
     public void completarMisionSiCompletadaYGenerarNotificaciones() {
         if (this.misionActual != null) {
             this.progresoMisionActual = this.misionActual.calcularProgreso(this);
+            log.debug("[Flujo 8] Progreso evaluado para donanteId={} ('{}'): misión='{}', progreso={}%, categoría='{}'.",
+                    this.id, this.nombreUsuario, this.misionActual.getNombre(),
+                    this.progresoMisionActual != null ? this.progresoMisionActual.getProgreso() : null,
+                    this.categoria != null ? this.categoria.getNombre() : "sin_categoria");
             if (this.progresoMisionActual.getProgreso() >= 100.0) {
+                log.info("[Flujo 8] Misión cumplida al 100% para donanteId={} ('{}'): misión='{}'. Otorgando insignia y evaluando ascenso de categoría.",
+                        this.id, this.nombreUsuario, this.misionActual.getNombre());
                 this.misionActual.completar(this);
             }
         }
@@ -156,6 +165,8 @@ public class Donante {
     }
     public void otorgarInsignia(Insignia insignia) {
         this.insignias.add(insignia);
+        log.info("[Flujo 8] Insignia otorgada a donanteId={} ('{}'): '{}'.",
+                this.id, this.nombreUsuario, insignia != null ? insignia.getDescripcion() : "sin_descripcion");
     }
 
 
@@ -165,6 +176,8 @@ public class Donante {
             mision
         );
         this.misionesCompletadas.add(completada);
+        log.info("[Flujo 8] Misión '{}' registrada como completada para donanteId={} ('{}', totalCompletadas={}, observerActivo={}).",
+                mision.getNombre(), this.id, this.nombreUsuario, this.misionesCompletadas.size(), this.observer != null);
         if (this.observer !=null){
             observer.notificarMisionCompletada(new MisionCompletadaEvento(this, completada, mision.getMisionSiguiente(), mision.getInsignia()));
         }
@@ -205,20 +218,32 @@ public class Donante {
 
             if (misionAnterior == null || diferentes) {
                 if (misionAnterior != null && catAnt != null) {
+                    log.info("[Flujo 8] Ascenso de categoría para donanteId={} ('{}'): '{}' -> '{}'.",
+                            this.id, this.nombreUsuario, catAnt.getNombre(),
+                            catNueva != null ? catNueva.getNombre() : (this.categoria != null ? this.categoria.getNombre() : "sin_categoria"));
                     this.agregarCategoriaCompletada(new CategoriaCompletada(catAnt), (catNueva != null ? catNueva:this.getCategoria()));
                 }
                 if (catNueva != null) {
                     this.categoria = catNueva;
                 }
             }
+            log.debug("[Flujo 8] Nueva misión asignada a donanteId={} ('{}'): '{}', categoría='{}'.",
+                    this.id, this.nombreUsuario, nuevaMision.getNombre(),
+                    this.categoria != null ? this.categoria.getNombre() : "sin_categoria");
         } else {
             if (misionAnterior != null && misionAnterior.getCategoria() != null) {
+                log.info("[Flujo 8] Categoría final completada para donanteId={} ('{}'): '{}'.",
+                        this.id, this.nombreUsuario, misionAnterior.getCategoria().getNombre());
                 this.agregarCategoriaCompletada(new CategoriaCompletada(misionAnterior.getCategoria()),this.getCategoria());
             }
         }
     }
     private void agregarCategoriaCompletada(CategoriaCompletada categoriaCompletada, CategoriaDonante categoriaNueva){
         this.categoriasCompletadas.add(categoriaCompletada);
+        log.info("[Flujo 8] Evento de categoría completada disparado para donanteId={} ('{}'): nuevaCategoría='{}', observerActivo={}.",
+                this.id, this.nombreUsuario,
+                categoriaNueva != null ? categoriaNueva.getNombre() : "sin_categoria",
+                this.observer != null);
         if(this.observer !=null){
             observer.notificarCategoriaCompletada(new CategoriaCompletadaEvento(this, categoriaCompletada, categoriaNueva));
         }

@@ -417,6 +417,7 @@ public class PersonaAdministradoraController {
       @RequestParam(required = false) Integer mes,
       @RequestParam(required = false) Integer anio,
       Model model) {
+    long inicioMs = System.currentTimeMillis();
     LocalDate hoy = AppClock.now().toLocalDate();
     int mesConsulta = hoy.getMonthValue();
     int anioConsulta = hoy.getYear();
@@ -478,6 +479,10 @@ public class PersonaAdministradoraController {
     model.addAttribute("anioSeleccionado", anioConsulta);
     model.addAttribute("titulo", "Ranking");
     model.addAttribute("vistaActual", "ranking");
+    String lider = ranking.isEmpty() ? "N/A"
+        : (ranking.get(0).nombreUsuario() + " (" + ranking.get(0).cantidadDonaciones() + " donaciones)");
+    log.info("[Flujo 8] Persona Administradora consultó ranking mensual (/personaAdministradora/ranking): periodo={}, totalDonantes={}, puesto1='{}', tiempo={} ms.",
+        periodoSeleccionado, totalDonantes, lider, System.currentTimeMillis() - inicioMs);
     return "personaAdministradora/ranking";
   }
 

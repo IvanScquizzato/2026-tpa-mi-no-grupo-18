@@ -158,6 +158,8 @@ public class DonacionServiceImpl implements DonacionService {
         LocalDate inicio = mesActual.atDay(1);
         LocalDate fin = mesActual.atEndOfMonth();
         long cantidad = donacionRepository.contarEntidadesDistintasAyudadas(idDonante, inicio, fin);
+        log.debug("[Flujo 8] Conteo de entidades distintas ayudadas para donanteId={} en {}: cantidad={}.",
+                idDonante, mesActual, cantidad);
         return new EntidadesAyudadasResponse(idDonante, mesActual.getYear(), mesActual.getMonthValue(), cantidad);
     }
 

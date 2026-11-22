@@ -374,9 +374,10 @@ public class DonacionApiService {
     }
 
     public EntidadesAyudadasResponse contarEntidadesAyudadas(Long donanteId) {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones/donante/" + donanteId + "/entidades-ayudadas-este-mes";
-            log.info("Llamando a donaciones-service en: {}", url);
+            log.debug("[Flujo 8] Consultando métricas de entidades ayudadas este mes para donanteId={} en: {}", donanteId, url);
 
             // Llamada delegada al servicio interceptor
             EntidadesAyudadasResponse response = webApiCaller.get(url, EntidadesAyudadasResponse.class);
@@ -384,11 +385,14 @@ public class DonacionApiService {
             if (response == null) {
                 throw new IllegalStateException("Respuesta vacía del conteo de entidades ayudadas");
             }
+            log.debug("[Flujo 8] Conteo de entidades ayudadas recibido para donanteId={}: cantidad={} en {} ms.",
+                    donanteId, response.cantidad(), System.currentTimeMillis() - inicioMs);
             return response;
         } catch (BackendNoDisponibleException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Error al obtener conteo de entidades ayudadas de {} para donante {}: {}", donacionesServiceUrl, donanteId, e.getMessage());
+            log.error("[Flujo 8] [Flujo Resiliencia] Error al obtener conteo de entidades ayudadas de {} para donanteId={} ({} ms): {}",
+                    donacionesServiceUrl, donanteId, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
