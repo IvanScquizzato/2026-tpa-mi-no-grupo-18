@@ -3,24 +3,22 @@
   <h1>Mis Necesidades</h1>
   <div class="contenedorNecesidades">
   <ul class="listaNecesidades">
-    <li th:each="necesidad : ${necesidades}" class="necesidad"
-        th:with="cobertura=${necesidad.cobertura},
-                 porcentajeVisible=${cobertura == null ? null : (cobertura.porcentaje == 0 ? 0 : (cobertura.porcentaje < 1 ? 1 : T(java.lang.Math).floor(cobertura.porcentaje)))}">
+    <li th:each="necesidad : ${necesidades}" class="necesidad" th:with="cobertura=${necesidad.cobertura}">
       <a th:href="@{/entidadBeneficiaria/detalleNecesidad/{id}(id=${necesidad.id})}" class="necesidad-ver-mas" title="Ver detalle">
         <i class="fa fa-info-circle fa-2x" aria-hidden="true"></i>
       </a>
       <span class="badgeTipo" th:text="${necesidad.tipoNecesidad}">Recurrente</span>
-      <span class="textoSubcategoria" th:text="${necesidad.subcategoria != null ? necesidad.subcategoria.nombre : 'General'}">Fideos</span>
+      <span class="textoSubcategoria" th:text="${necesidad.subcategoriaNombre}">Fideos</span>
       <span class="cantidadTexto">
-        <th:block th:text="|${necesidad.cantidadDonada != null ? necesidad.cantidadDonada : 0}/${necesidad.cantidad} ${necesidad.subcategoria != null ? necesidad.subcategoria.unidadDeMedida : ''}|">29/400 Kg</th:block>
-        <th:block th:if="${porcentajeVisible != null}" th:text="|(${#numbers.formatInteger(porcentajeVisible, 1)}%)|">(7%)</th:block>
+        <th:block th:text="|${necesidad.cantidadDonada}/${necesidad.cantidad} ${necesidad.unidadDeMedida}|">29/400 Kg</th:block>
+        <th:block th:if="${cobertura != null}" th:text="|(${cobertura.porcentaje}%)|">(7%)</th:block>
       </span>
 
       <!-- Barra de progreso visual -->
       <div class="barraProgresoContenedor" th:if="${cobertura != null}">
         <div class="barraProgresoRelleno"
-             th:style="|width: ${porcentajeVisible}%;|"
-             th:classappend="${cobertura.satisfecha == true ? 'progresoCompleto' : ''}">
+             th:style="|width: ${cobertura.porcentaje}%;|"
+             th:classappend="${cobertura.satisfecha ? 'progresoCompleto' : ''}">
         </div>
       </div>
 
@@ -28,10 +26,10 @@
       <span th:if="${cobertura == null}" class="badgeEstado badgeSinDatos">
         <i class="fas fa-exclamation-triangle"></i> Sin datos de cobertura
       </span>
-      <span th:if="${cobertura != null and cobertura.satisfecha == true}" class="badgeEstado badgeSatisfecha">
+      <span th:if="${cobertura != null and cobertura.satisfecha}" class="badgeEstado badgeSatisfecha">
         <i class="fas fa-check-circle"></i> Satisfecha
       </span>
-      <span th:if="${cobertura != null and cobertura.satisfecha != true}" class="badgeEstado badgeAbierta">
+      <span th:if="${cobertura != null and !cobertura.satisfecha}" class="badgeEstado badgeAbierta">
         <i class="fas fa-box-open"></i> Abierta (Cantidad restante: [[${cobertura.restante}]])
       </span>
 

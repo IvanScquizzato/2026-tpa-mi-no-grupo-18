@@ -2,10 +2,10 @@ package ar.edu.utn.frba.dds.front_end_app.services;
 
 import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
+import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
-import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
@@ -29,7 +29,7 @@ public class EntidadBeneficiariaServiceImpl {
   public EntidadBeneficiariaDTO getEntidadById(Long id){
     return entidadBeneficiariaApiService.getById(id);
   }
-  public List<NecesidadDTO> getNecesidadesByIdEntidad(Long idEntidad){
+  public List<NecesidadVistaDto> getNecesidadesByIdEntidad(Long idEntidad){
     return entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
   }
   public void confirmarDonacionAsignadaAEntidad(Long idDonacion, Long idEntidad){
@@ -51,9 +51,9 @@ public class EntidadBeneficiariaServiceImpl {
   public List<DonacionResponseEntidad> getDonacionesEnTraslado(Long idEntidad){
     return this.getDonacionesByIdEntidad(idEntidad).stream().filter(d -> d.estado().toString().equals("EN_TRASLADO")).toList();
   }
-  public NecesidadDTO getNecesidadById(Long idEntidad, Long idNecesidad){
-    List<NecesidadDTO> necesidades = entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
-    NecesidadDTO necesidad = entidadBeneficiariaApiService.getNecesidadById(idNecesidad);
+  public NecesidadVistaDto getNecesidadById(Long idEntidad, Long idNecesidad){
+    List<NecesidadVistaDto> necesidades = entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
+    NecesidadVistaDto necesidad = entidadBeneficiariaApiService.getNecesidadById(idNecesidad);
     if (necesidades.stream().noneMatch(n -> n.id().equals(necesidad.id()))){
       throw new UnauthorizedException("Solo puede ver sus necesidades.");
     }

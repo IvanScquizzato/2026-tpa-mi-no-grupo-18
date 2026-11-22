@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
+import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
-import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
@@ -99,7 +99,7 @@ public class EntidadBeneficiariaController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('VER_MIS_NECESIDADES')")
   public String misNecesidades(Model model, Authentication authentication, HttpSession session) {
     long id = obtenerIdEntidad(session);
-    List<NecesidadDTO>  necesidades = entidadBeneficiariaService.getNecesidadesByIdEntidad(id);
+    List<NecesidadVistaDto> necesidades = entidadBeneficiariaService.getNecesidadesByIdEntidad(id);
     model.addAttribute("titulo", "Mis necesidades");
     model.addAttribute("vistaActual", "misNecesidades");
     model.addAttribute("necesidades",necesidades);
@@ -212,7 +212,7 @@ public class EntidadBeneficiariaController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') or hasAnyAuthority('VER_MIS_NECESIDADES')")
   public String detalleNecesidad(Model model, HttpSession session, @PathVariable Long id) {
     Long idEntidad = obtenerIdEntidad(session);
-    NecesidadDTO necesidad = entidadBeneficiariaService.getNecesidadById(idEntidad ,id);
+    NecesidadVistaDto necesidad = entidadBeneficiariaService.getNecesidadById(idEntidad ,id);
     List<DonacionResponseEntidad> donaciones = donacionService.getDonacionesByNecesidad(id);
     System.out.println("Llegaron las donaciones: "+ donaciones);
 
