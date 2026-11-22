@@ -113,8 +113,15 @@ public class EntidadBeneficiariaController {
     long recurrentes = necesidades.stream()
         .filter(n -> "Recurrente".equalsIgnoreCase(n.tipoNecesidad()))
         .count();
-    log.info("[Flujo 2] Entidad Beneficiaria (entidadId={}) consultó su listado de necesidades: total={}, extraordinarias={}, recurrentes={}.",
-        id, necesidades.size(), extraordinarias, recurrentes);
+    long satisfechas = necesidades.stream()
+        .filter(n -> n.cobertura() != null && n.cobertura().satisfecha())
+        .count();
+    long parciales = necesidades.stream()
+        .filter(n -> n.cobertura() != null && !n.cobertura().satisfecha() && n.cobertura().porcentaje() > 0)
+        .count();
+    long abiertasSinCobertura = necesidades.size() - satisfechas - parciales;
+    log.info("[Flujo 2] [Flujo 7] Entidad Beneficiaria (entidadId={}) consultó su listado de necesidades: total={}, extraordinarias={}, recurrentes={}, satisfechas={}, coberturaParcial={}, sinCobertura={}.",
+        id, necesidades.size(), extraordinarias, recurrentes, satisfechas, parciales, abiertasSinCobertura);
     model.addAttribute("titulo", "Mis necesidades");
     model.addAttribute("vistaActual", "misNecesidades");
     model.addAttribute("necesidades",necesidades);
@@ -248,13 +255,19 @@ public class EntidadBeneficiariaController {
     Long idEntidad = obtenerIdEntidad(session);
     NecesidadVistaDto necesidad = entidadBeneficiariaService.getNecesidadById(idEntidad ,id);
     List<DonacionResponseEntidad> donaciones = donacionService.getDonacionesByNecesidad(id);
-    log.info("[Flujo 2] Entidad Beneficiaria (entidadId={}) consultó detalle de necesidadId={}: tipo={}, subcategoría='{}', cobertura={}%, satisfecha={}, donacionesAsociadas={}.",
+    log.info("[Flujo 2] [Flujo 7] Entidad Beneficiaria (entidadId={}) consultó detalle de necesidadId={}: tipo={}, subcategoría='{}', objetivo={}, donada={}, restante={}, cobertura={}%, satisfecha={}, proximoReinicio={}, tiempoReinicio='{}', historialPeriodos={}, donacionesAsociadas={}.",
         idEntidad,
         id,
         necesidad != null ? necesidad.tipoNecesidad() : null,
         necesidad != null ? necesidad.subcategoriaNombre() : null,
+        necesidad != null ? necesidad.cantidad() : null,
+        necesidad != null ? necesidad.cantidadDonada() : null,
+        (necesidad != null && necesidad.cobertura() != null) ? necesidad.cobertura().restante() : null,
         (necesidad != null && necesidad.cobertura() != null) ? necesidad.cobertura().porcentaje() : null,
         (necesidad != null && necesidad.cobertura() != null) ? necesidad.cobertura().satisfecha() : null,
+        necesidad != null ? necesidad.proximoReinicio() : null,
+        necesidad != null ? necesidad.tiempoParaProximoReinicio() : null,
+        (necesidad != null && necesidad.historialDePeriodos() != null) ? necesidad.historialDePeriodos().size() : 0,
         donaciones != null ? donaciones.size() : 0);
 
     model.addAttribute("titulo", "Detalle necesidad");

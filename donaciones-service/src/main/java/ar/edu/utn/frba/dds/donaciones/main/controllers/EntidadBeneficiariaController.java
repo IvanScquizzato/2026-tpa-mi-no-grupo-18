@@ -59,8 +59,12 @@ public class EntidadBeneficiariaController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_NECESIDADES') " +
   "or @validadorDeAutorizacion.puedeVerNecesidadesDeEntidad(#id, authentication)")
   public List<NecesidadDto> obtenerNecesidadesDeEntidad(@PathVariable Long id){
-    log.debug("[Flujo 2] Solicitud GET /entidades-beneficiarias/{}/necesidades recibida.", id);
-    return this.entidadBeneficiariaService.findNecesidadesByIdEntidad(id);
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 2] [Flujo 7] Solicitud GET /entidades-beneficiarias/{}/necesidades recibida.", id);
+    List<NecesidadDto> resultado = this.entidadBeneficiariaService.findNecesidadesByIdEntidad(id);
+    log.debug("[Flujo 2] [Flujo 7] Endpoint GET /entidades-beneficiarias/{}/necesidades completado: {} necesidades en {} ms.",
+        id, resultado != null ? resultado.size() : 0, System.currentTimeMillis() - inicioMs);
+    return resultado;
   }
 
   @GetMapping("/{id}/donaciones")
@@ -73,8 +77,13 @@ public class EntidadBeneficiariaController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_NECESIDADES') " +
   "or @validadorDeAutorizacion.puedeVerNecesidad(#id, authentication)")
   public NecesidadDto obtenerNecesidadPorId(@PathVariable Long id){
-    log.debug("[Flujo 2] Solicitud GET /entidades-beneficiarias/necesidades/{} recibida.", id);
-    return this.entidadBeneficiariaService.findNecesidadById(id);
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 2] [Flujo 7] Solicitud GET /entidades-beneficiarias/necesidades/{} recibida.", id);
+    NecesidadDto resultado = this.entidadBeneficiariaService.findNecesidadById(id);
+    log.debug("[Flujo 2] [Flujo 7] Endpoint GET /entidades-beneficiarias/necesidades/{} completado en {} ms (satisfecha={}).",
+        id, System.currentTimeMillis() - inicioMs,
+        resultado != null && resultado.cobertura() != null ? resultado.cobertura().satisfecha() : null);
+    return resultado;
   }
   @PutMapping("/{id}")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ACTUALIZAR_ENTIDAD_BENEFICIARIA') " +

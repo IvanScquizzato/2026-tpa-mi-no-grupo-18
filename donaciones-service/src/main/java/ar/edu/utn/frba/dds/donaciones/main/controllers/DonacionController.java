@@ -59,7 +59,12 @@ public class DonacionController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_TODAS_LAS_DONACIONES') " +
       "or @validadorDeAutorizacion.puedeVerNecesidad(#idNecesidad, authentication)")
   public List<DonacionResponse> obtenerDonacionesPorNecesidad(@RequestParam Long idNecesidad) {
-    return donacionService.obtenerPorIdNecesidad(idNecesidad);
+    long inicioMs = System.currentTimeMillis();
+    log.debug("[Flujo 7] Solicitud GET /donaciones-service/donaciones?idNecesidad={} recibida.", idNecesidad);
+    List<DonacionResponse> donaciones = donacionService.obtenerPorIdNecesidad(idNecesidad);
+    log.debug("[Flujo 7] Endpoint GET /donaciones?idNecesidad={} completado: {} donación(es) en {} ms.",
+        idNecesidad, donaciones != null ? donaciones.size() : 0, System.currentTimeMillis() - inicioMs);
+    return donaciones;
   }
 
   @GetMapping("/donante/{idDonante}")

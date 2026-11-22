@@ -175,13 +175,14 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   @Override
   public List<NecesidadDto> findNecesidadesByIdEntidad(Long idEntidad){
-    log.debug("[Flujo 2] Consultando listado de necesidades para entidadId={}.", idEntidad);
+    log.debug("[Flujo 2] [Flujo 7] Consultando listado de necesidades y balance de cobertura para entidadId={}.", idEntidad);
     EntidadBeneficiaria entidad = this.obtenerEntidad(idEntidad);
     List<NecesidadDto> necesidades = entidad.getNecesidades().stream().map(this::mapearNecesidad).toList();
     long satisfechas = necesidades.stream().filter(n -> n.cobertura() != null && n.cobertura().satisfecha()).count();
     long coberturaCero = necesidades.stream().filter(n -> n.cobertura() != null && n.cobertura().porcentaje() == 0.0).count();
-    log.info("[Flujo 2] Listado de necesidades consultado para entidadId={} ('{}'): total={}, coberturaInicial0%={}, satisfechas={}.",
-        idEntidad, entidad.getRazonSocial(), necesidades.size(), coberturaCero, satisfechas);
+    long parciales = necesidades.size() - satisfechas - coberturaCero;
+    log.info("[Flujo 2] [Flujo 7] Listado de necesidades consultado para entidadId={} ('{}'): total={}, satisfechas={}, coberturaParcial={}, cobertura0%={}.",
+        idEntidad, entidad.getRazonSocial(), necesidades.size(), satisfechas, parciales, coberturaCero);
     return necesidades;
   }
 
@@ -205,21 +206,25 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
   @Override
   public NecesidadDto findNecesidadById(Long idNecesidad) {
-    log.debug("[Flujo 2] Buscando detalle de necesidadId={}.", idNecesidad);
+    log.debug("[Flujo 2] [Flujo 7] Buscando detalle y cobertura de necesidadId={}.", idNecesidad);
     Necesidad necesidad = necesidadRepository.findById(idNecesidad)
         .orElseThrow(() -> {
-          log.warn("[Flujo 2] No se encontró la necesidad con id={}.", idNecesidad);
+          log.warn("[Flujo 2] [Flujo 7] No se encontró la necesidad con id={}.", idNecesidad);
           return new ResourceNotFoundException("No se encontró la necesidad con id " + idNecesidad.toString());
         });
     NecesidadDto dto = this.mapearNecesidad(necesidad);
-    log.info("[Flujo 2] Detalle de necesidadId={} consultado: tipo={}, subcategoría={}, cantidad={}, recibida={}, cobertura={}%, satisfecha={}.",
+    log.info("[Flujo 2] [Flujo 7] Detalle de necesidadId={} consultado: tipo={}, subcategoría={}, objetivo={}, recibida={}, restante={}, cobertura={}%, satisfecha={}, proximoReinicio={}, tiempoRestante='{}', historialPeriodos={}.",
         idNecesidad,
         dto.tipoNecesidad(),
         dto.subcategoria() != null ? dto.subcategoria().nombre() : "sin_subcategoria",
         dto.cantidad(),
         dto.cantidadDonada(),
+        dto.cobertura() != null ? dto.cobertura().restante() : null,
         dto.cobertura() != null ? dto.cobertura().porcentaje() : null,
-        dto.cobertura() != null ? dto.cobertura().satisfecha() : null);
+        dto.cobertura() != null ? dto.cobertura().satisfecha() : null,
+        dto.proximoReinicio(),
+        dto.tiempoParaProximoReinicio(),
+        dto.historialDePeriodos() != null ? dto.historialDePeriodos().size() : 0);
     return dto;
   }
 
@@ -465,9 +470,11 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
     Double porcentaje = necesidad.porcentajeCobertura();
     boolean satisfecha = necesidad.estaSatisfecha();
     Double restante = necesidad.cantidadRestante();
-    log.debug("[Flujo 2] Cobertura calculada para necesidadId={} (tipo={}): cantidadObjetivo={}, donada={}, restante={}, cobertura={}%, satisfecha={}.",
+    String estadoCobertura = satisfecha ? "SATISFECHA" : (restante < necesidad.getCantidad() ? "PARCIAL_ABIERTA" : "SIN_COBERTURA");
+    log.debug("[Flujo 2] [Flujo 7] Cobertura calculada para necesidadId={} (tipo={}, estado={}): cantidadObjetivo={}, donada={}, restante={}, cobertura={}%, satisfecha={}.",
         necesidad.getId(),
         necesidad.getTipoDeNecesidad() != null ? necesidad.getTipoDeNecesidad().obtenerNombre() : "desconocido",
+        estadoCobertura,
         necesidad.getCantidad(),
         necesidad.getCantidadDonada(),
         restante,
@@ -506,6 +513,8 @@ public class EntidadBeneficiariaImpl implements EntidadBeneficiariaService {
 
     // Validamos que la fecha no haya pasado ya
     if (duracion.isNegative() || duracion.isZero()) {
+      log.debug("[Flujo 7] Necesidad recurrente necesidadId={} en transición de período (fechaFutura={}, ahora={}).",
+          necesidad.getId(), fechaFutura, ahora);
       return "Período en renovación";
     }
 

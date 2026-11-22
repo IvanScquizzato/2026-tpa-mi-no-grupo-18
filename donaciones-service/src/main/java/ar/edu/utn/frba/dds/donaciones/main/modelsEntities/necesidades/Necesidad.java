@@ -27,6 +27,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Getter
 @Setter
@@ -36,6 +38,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "Necesidades")
 public class Necesidad {
+    private static final Logger log = LoggerFactory.getLogger(Necesidad.class);
     @EqualsAndHashCode.Include
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -131,12 +134,40 @@ public class Necesidad {
         getDonacionesAsignadas().add(donacion);
         this.getEntidadBeneficiaria().agregarDonacion(donacion);
         this.aumentarCantidad(donacion.getCantidad());
+        Double donada = this.getCantidadDonada();
+        boolean conObjetivo = this.cantidad != null && this.cantidad > 0;
+        Double restante = conObjetivo ? this.cantidadRestante() : null;
+        Double porcentaje = conObjetivo ? this.porcentajeCobertura() : null;
+        Boolean satisfecha = conObjetivo ? this.estaSatisfecha() : null;
+        log.info("[Flujo 4] [Flujo 7] Balance actualizado para necesidadId={} (tipo={}): +{} por donacionId={} -> donada={}/{}, restante={}, cobertura={}%, satisfecha={}.",
+                this.id,
+                this.tipoDeNecesidad != null ? this.tipoDeNecesidad.obtenerNombre() : "desconocido",
+                donacion.getCantidad(),
+                donacion.getId(),
+                donada,
+                this.cantidad,
+                restante,
+                porcentaje,
+                satisfecha);
     }
 
     public void desasignar(Donacion donacion) {
         donacionesAsignadas.removeIf(d -> d.getId().equals(donacion.getId()));
         this.entidadBeneficiaria.removerDonacion(donacion);
         this.tipoDeNecesidad.desasignar(donacion);
+        Double donada = this.getCantidadDonada();
+        boolean conObjetivo = this.cantidad != null && this.cantidad > 0;
+        Double restante = conObjetivo ? this.cantidadRestante() : null;
+        Boolean satisfecha = conObjetivo ? this.estaSatisfecha() : null;
+        log.info("[Flujo 7] [Flujo Error 3] DonacionId={} desasignada de necesidadId={} (tipo={}): -{} -> donada={}/{}, restante={}, satisfecha={}.",
+                donacion.getId(),
+                this.id,
+                this.tipoDeNecesidad != null ? this.tipoDeNecesidad.obtenerNombre() : "desconocido",
+                donacion.getCantidad(),
+                donada,
+                this.cantidad,
+                restante,
+                satisfecha);
     }
 
     public List<Periodo> getHistorialPeriodos() {

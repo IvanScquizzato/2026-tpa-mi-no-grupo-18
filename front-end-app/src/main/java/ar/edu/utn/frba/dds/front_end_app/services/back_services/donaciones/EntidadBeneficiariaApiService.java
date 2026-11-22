@@ -50,15 +50,18 @@ public class EntidadBeneficiariaApiService {
     }
 
     public List<NecesidadVistaDto> getNecesidadesByIdEntidad(Long idEntidad) {
+        long inicioMs = System.currentTimeMillis();
         String url = donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/necesidades";
-        log.debug("[Flujo 2] Consultando necesidades de entidadId={} en donaciones-service ({}).", idEntidad, url);
+        log.debug("[Flujo 2] [Flujo 7] Consultando necesidades y cobertura de entidadId={} en donaciones-service ({}).", idEntidad, url);
         try {
             List<NecesidadDTO> response = webApiCallerService.getList(url, NecesidadDTO.class);
             List<NecesidadVistaDto> vista = NecesidadVistaMapper.aVista(response);
-            log.debug("[Flujo 2] donaciones-service devolvió {} necesidades para entidadId={}.", vista.size(), idEntidad);
+            log.debug("[Flujo 2] [Flujo 7] donaciones-service devolvió {} necesidades para entidadId={} en {} ms.",
+                    vista.size(), idEntidad, System.currentTimeMillis() - inicioMs);
             return vista;
         } catch (Exception e) {
-            log.error("[Flujo 2] Error al consultar necesidades de entidadId={} en {}: {}", idEntidad, url, e.getMessage(), e);
+            log.error("[Flujo 2] [Flujo 7] Error al consultar necesidades de entidadId={} en {} ({} ms): {}",
+                    idEntidad, url, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             throw e;
         }
     }
@@ -70,13 +73,20 @@ public class EntidadBeneficiariaApiService {
     }
 
     public NecesidadVistaDto getNecesidadById(Long idEntidad) {
+        long inicioMs = System.currentTimeMillis();
         String url = donacionesServiceUrl + "/entidades-beneficiarias/necesidades/" + idEntidad.toString();
-        log.debug("[Flujo 2] Consultando detalle de necesidadId={} en donaciones-service ({}).", idEntidad, url);
+        log.debug("[Flujo 2] [Flujo 7] Consultando detalle y cobertura de necesidadId={} en donaciones-service ({}).", idEntidad, url);
         try {
             NecesidadDTO response = webApiCallerService.get(url, NecesidadDTO.class);
-            return NecesidadVistaMapper.aVista(response);
+            NecesidadVistaDto vista = NecesidadVistaMapper.aVista(response);
+            log.debug("[Flujo 2] [Flujo 7] Detalle de necesidadId={} obtenido en {} ms (cobertura={}%, satisfecha={}).",
+                    idEntidad, System.currentTimeMillis() - inicioMs,
+                    vista != null && vista.cobertura() != null ? vista.cobertura().porcentaje() : null,
+                    vista != null && vista.cobertura() != null ? vista.cobertura().satisfecha() : null);
+            return vista;
         } catch (Exception e) {
-            log.error("[Flujo 2] Error al consultar detalle de necesidadId={} en {}: {}", idEntidad, url, e.getMessage(), e);
+            log.error("[Flujo 2] [Flujo 7] Error al consultar detalle de necesidadId={} en {} ({} ms): {}",
+                    idEntidad, url, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             throw e;
         }
     }

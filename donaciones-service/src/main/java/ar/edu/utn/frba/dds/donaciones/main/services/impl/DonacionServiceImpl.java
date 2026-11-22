@@ -88,9 +88,13 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public List<DonacionResponse> obtenerPorIdNecesidad(Long idNecesidad) {
-        return donacionRepository.findAll().stream()
+        List<DonacionResponse> donaciones = donacionRepository.findAll().stream()
                 .filter(d -> d.getNecesidad() != null && idNecesidad.equals(d.getNecesidad().getId()))
                 .map(this::mapearDonacionResponse).collect(Collectors.toList());
+        long entregadas = donaciones.stream().filter(d -> d.estado() == TipoDeEstado.ENTREGADA).count();
+        log.debug("[Flujo 7] Donaciones asociadas a necesidadId={}: total={}, entregadas={}.",
+                idNecesidad, donaciones.size(), entregadas);
+        return donaciones;
     }
 
     public DonacionResponse mapearDonacionResponse(Donacion donacion) {

@@ -63,14 +63,19 @@ public class DonacionApiService {
     }
 
     public List<DonacionResponseEntidad> getDonacionesByNecesidad(Long idNecesidad) {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones?idNecesidad=" + idNecesidad;
-            log.info("Llamando a donaciones-service en: {}", url);
+            log.debug("[Flujo 7] Consultando donaciones asignadas/entregadas para necesidadId={} en: {}", idNecesidad, url);
 
             List<DonacionResponseEntidad> res = webApiCaller.getList(url, DonacionResponseEntidad.class);
-            return res != null ? res : List.of();
+            List<DonacionResponseEntidad> lista = res != null ? res : List.of();
+            log.debug("[Flujo 7] donaciones-service devolvió {} donación(es) asociadas a necesidadId={} en {} ms.",
+                    lista.size(), idNecesidad, System.currentTimeMillis() - inicioMs);
+            return lista;
         } catch (Exception e) {
-            log.error("Error al obtener donaciones de necesidad de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo 7] [Flujo Resiliencia] Error al obtener donaciones de necesidadId={} desde {} ({} ms): {}",
+                    idNecesidad, donacionesServiceUrl, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             return List.of();
         }
     }

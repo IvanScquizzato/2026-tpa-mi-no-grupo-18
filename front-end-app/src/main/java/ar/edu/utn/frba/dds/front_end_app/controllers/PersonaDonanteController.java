@@ -320,9 +320,14 @@ public class PersonaDonanteController {
       EntidadDetalleVistaDto vista = entidadBeneficiariaApiService.obtenerPorId(id);
       entidad = vista.entidad();
       categorias = vista.categorias();
+      log.info("[Flujo 7] Persona Donante consultó necesidades y cobertura de entidadId={} ('{}'): {} categoría(s) con demanda.",
+          id, entidad != null ? entidad.razonSocial() : "desconocida", categorias != null ? categorias.size() : 0);
     } catch (NotFoundException e) {
+      log.warn("[Flujo 7] Entidad Beneficiaria entidadId={} no encontrada al consultar sus necesidades.", id);
       noEncontrada = true;
     } catch (BackendNoDisponibleException e) {
+      log.error("[Flujo 7] [Flujo Resiliencia] donaciones-service no disponible al consultar necesidades de entidadId={}: {}",
+          id, e.getMessage());
       errorCarga = true;
     }
 
