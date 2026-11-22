@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,7 +22,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "donacion")
+@Table(
+    name = "donacion",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_donacion_id_donaciones_service",
+        columnNames = "id_donacion_donaciones_service"))
 public class Donacion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

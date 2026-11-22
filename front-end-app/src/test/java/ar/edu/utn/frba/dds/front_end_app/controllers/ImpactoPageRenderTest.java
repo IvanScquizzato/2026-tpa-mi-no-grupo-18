@@ -68,7 +68,7 @@ class ImpactoPageRenderTest {
     mockMvc.perform(get("/personaDonante/impacto").session(sesionDonante()))
         .andExpect(status().isOk())
         .andExpect(view().name("personaDonante/impacto"))
-        .andExpect(content().string(containsString("Donaciones totales")))
+        .andExpect(content().string(containsString("Donaciones efectivizadas")))
         .andExpect(content().string(containsString("Organizaciones ayudadas")))
         .andExpect(content().string(containsString("Último ranking")))
         .andExpect(content().string(containsString("graficoImpacto")))
@@ -88,7 +88,7 @@ class ImpactoPageRenderTest {
 
     mockMvc.perform(get("/personaDonante/impacto").session(sesionDonante()))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Todavía no hay donaciones para graficar")))
+        .andExpect(content().string(containsString("Todavía no hay donaciones efectivizadas para graficar")))
         .andExpect(content().string(containsString("Sin ranking")));
   }
 
@@ -102,6 +102,6 @@ class ImpactoPageRenderTest {
     mockMvc.perform(get("/personaDonante/impacto").session(sesionDonante()))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("No pudimos cargar tus métricas")))
-        .andExpect(content().string(not(containsString("Donaciones totales"))));
+        .andExpect(content().string(not(containsString("Donaciones efectivizadas"))));
   }
 }

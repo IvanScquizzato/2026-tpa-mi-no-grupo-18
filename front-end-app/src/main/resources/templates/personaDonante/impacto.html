@@ -30,10 +30,10 @@
         <section class="cuadriculaKpisImpacto" aria-label="Indicadores de impacto">
             <article class="tarjetaKpiImpacto">
                 <span class="etiquetaKpiImpacto">
-                    <i class="fas fa-box-open" aria-hidden="true"></i> Donaciones totales
+                    <i class="fas fa-box-open" aria-hidden="true"></i> Donaciones efectivizadas
                 </span>
                 <strong class="valorKpiImpacto" th:text="${impacto.totalHistoricoDonaciones}">0</strong>
-                <span class="detalleKpiImpacto">Histórico de donaciones registradas</span>
+                <span class="detalleKpiImpacto">Histórico de donaciones recibidas</span>
             </article>
 
             <article class="tarjetaKpiImpacto">
@@ -61,22 +61,22 @@
         <section class="tarjetaGraficoImpacto" aria-labelledby="tituloGraficoImpacto">
             <div class="encabezadoGraficoImpacto">
                 <div>
-                    <h2 id="tituloGraficoImpacto">Donaciones por mes</h2>
-                    <p>Los últimos doce meses disponibles, con los meses sin donaciones en cero.</p>
+                    <h2 id="tituloGraficoImpacto">Donaciones efectivizadas por mes</h2>
+                    <p>Los últimos doce meses, con los meses sin donaciones efectivizadas en cero.</p>
                 </div>
                 <span class="chipPeriodoImpacto">Últimos 12 meses</span>
             </div>
 
             <div class="estadoVacioImpacto" th:if="${impacto.periodos == null or #lists.isEmpty(impacto.periodos)}">
                 <i class="fas fa-seedling" aria-hidden="true"></i>
-                <h3>Todavía no hay donaciones para graficar</h3>
-                <p>Cuando registres tu primera donación, acá vas a ver tu evolución mes a mes.</p>
+                <h3>Todavía no hay donaciones efectivizadas para graficar</h3>
+                <p>Cuando una entidad confirme la recepción de tu primera donación, acá vas a ver tu evolución mes a mes.</p>
                 <a class="botonPrimario" th:href="@{/personaDonante/entidadesBeneficiarias}">Ver entidades para ayudar</a>
             </div>
 
             <th:block th:unless="${impacto.periodos == null or #lists.isEmpty(impacto.periodos)}">
                 <div id="graficoImpacto" class="graficoImpacto" role="img"
-                     aria-label="Gráfico de donaciones por mes de los últimos doce meses"></div>
+                     aria-label="Gráfico de donaciones efectivizadas por mes de los últimos doce meses"></div>
 
                 <table class="tablaImpactoAccesible">
                     <caption>Donaciones por mes</caption>
@@ -101,7 +101,7 @@
             <div class="encabezadoComparacionImpacto">
                 <div>
                     <h2 id="tituloComparacionImpacto">Este mes vs. el anterior</h2>
-                    <p>Donaciones registradas en los dos últimos meses.</p>
+                    <p>Donaciones efectivizadas en los dos últimos meses.</p>
                 </div>
                 <span class="variacionImpacto" th:classappend="${impacto.variacionComparacion() >= 0} ? 'positiva' : 'negativa'"
                       th:text="${impacto.variacionTexto()}">+1</span>
