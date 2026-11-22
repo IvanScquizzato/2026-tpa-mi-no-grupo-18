@@ -47,7 +47,12 @@ public class DonacionController {
   }
   @GetMapping("/casos-exito")
   public List<CasoExitoResponse> obtenerCasosExito() {
-    return donacionService.obtenerCasosExito();
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 6] Solicitud pública GET /donaciones-service/donaciones/casos-exito recibida.");
+    List<CasoExitoResponse> casos = donacionService.obtenerCasosExito();
+    log.info("[Flujo 6] Endpoint GET /casos-exito completado: {} entregas públicas retornadas en {} ms.",
+        casos != null ? casos.size() : 0, System.currentTimeMillis() - inicioMs);
+    return casos;
   }
 
   @GetMapping(params = "idNecesidad")
@@ -92,11 +97,15 @@ public class DonacionController {
       "or hasRole('LOGISTICA_SERVICE')")
   public DonacionResponse actualizarEstadoDonacion(@PathVariable("id") Long idDonacion, @RequestBody CambiarEstadoRequest request) {
     long inicioMs = System.currentTimeMillis();
-    log.info("[Flujo 5] Solicitud PATCH /donaciones-service/donaciones/{}/estado recibida: nuevoEstado={}, autor='{}'.",
-        idDonacion, request != null ? request.nuevoEstado() : null, request != null ? request.autorDelCambio() : null);
+    String nuevoEstado = request != null ? request.nuevoEstado() : null;
+    String flujoTag = "ENTREGADA".equalsIgnoreCase(nuevoEstado) ? "[Flujo 6]"
+        : ("ENTREGA_FALLIDA".equalsIgnoreCase(nuevoEstado) ? "[Flujo Error 3]" : "[Flujo 5]");
+    boolean conFoto = request != null && request.fotoEntrega() != null && !request.fotoEntrega().isBlank();
+    log.info("{} Solicitud PATCH /donaciones-service/donaciones/{}/estado recibida: nuevoEstado={}, autor='{}', conFoto={}.",
+        flujoTag, idDonacion, nuevoEstado, request != null ? request.autorDelCambio() : null, conFoto);
     DonacionResponse response = this.donacionService.actualizarEstado(idDonacion, request);
-    log.info("[Flujo 5] Endpoint PATCH /donaciones/{}/estado completado en {} ms (estadoActual={}).",
-        idDonacion, System.currentTimeMillis() - inicioMs, response != null ? response.estado() : null);
+    log.info("{} Endpoint PATCH /donaciones/{}/estado completado en {} ms (estadoActual={}).",
+        flujoTag, idDonacion, System.currentTimeMillis() - inicioMs, response != null ? response.estado() : null);
     return response;
   }
 

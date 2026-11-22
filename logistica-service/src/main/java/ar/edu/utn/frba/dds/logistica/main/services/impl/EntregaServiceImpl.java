@@ -73,8 +73,10 @@ public class EntregaServiceImpl implements EntregaService {
 
         EstadoEntrega nuevoEstado = new EstadoEntrega(request.observaciones(), fecha, nuevoTipo);
         entrega.agregarEstado(nuevoEstado);
-        log.info("[Flujo 5] Entrega #{} (entidad='{}', donaciones={}) actualizada a estado {} (motivo='{}').",
-                entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(),
+        String flujoTag = nuevoTipo == TipoDeEstadoEntrega.EXITOSA ? "[Flujo 6]"
+                : (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA || nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO ? "[Flujo Error 3]" : "[Flujo 5]");
+        log.info("{} Entrega #{} (entidad='{}', donaciones={}) actualizada a estado {} (motivo='{}').",
+                flujoTag, entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(),
                 entrega.getDonacionesAEntregar() != null ? entrega.getDonacionesAEntregar().size() : 0,
                 nuevoTipo, request.observaciones());
 
@@ -88,9 +90,13 @@ public class EntregaServiceImpl implements EntregaService {
     private void procesarAccionesPorCambioDeEstado(Entrega entrega, TipoDeEstadoEntrega nuevoTipo,
             ActualizarEstadoEntregaRequest request) {
         if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
+            log.info("[Flujo 6] Procesando entrega EXITOSA #{}: marcando recepción por entidad '{}', publicando evento RabbitMQ y sincronizando {} donación(es).",
+                    entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(), entrega.getDonacionesAEntregar().size());
             entrega.setFueRecibidoPorLaEntidad(true);
             entregaEventPublisher.publicarEntregaExitosa(entrega);
             entrega.getDonacionesAEntregar().forEach(donacionEnEntrega -> {
+                log.debug("[Flujo 6] Sincronizando donacionId={} como ENTREGADA en donaciones-service, DB local de logística e incentivos-service.",
+                        donacionEnEntrega.getId());
                 donacionesClient.actualizarEstado(donacionEnEntrega.getId(), "ENTREGADA",
                         "Entrega exitosa en logística", "Sistema Logistica");
 

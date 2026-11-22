@@ -306,20 +306,28 @@ public class DonacionApiService {
     }
 
     public void confirmarDonacion(Long donacionId, CambiarEstadoRequest request) {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones/" + donacionId.toString() + "/estado";
-            log.info("Llamando a donaciones-service en: {}", url);
+            boolean conFoto = request != null && request.fotoEntrega() != null && !request.fotoEntrega().isBlank();
+            log.info("[Flujo 6] Enviando PATCH de confirmación de entrega a donaciones-service: donacionId={}, nuevoEstado={}, conFoto={}, url={}",
+                    donacionId, request != null ? request.nuevoEstado() : null, conFoto, url);
 
             webApiCaller.patch(url, request, Void.class);
+            log.debug("[Flujo 6] Confirmación de entrega aceptada por donaciones-service para donacionId={} en {} ms.",
+                    donacionId, System.currentTimeMillis() - inicioMs);
         } catch (Exception e) {
-            log.error("Error al confirmar donacion: {}", e.getMessage());
+            log.error("[Flujo 6] Error al confirmar entrega de donacionId={} en donaciones-service ({} ms): {}",
+                    donacionId, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
 
     public List<CasoExitoDto> obtenerCasosExito() {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones/casos-exito";
+            log.debug("[Flujo 6] Consultando casos de éxito públicos en donaciones-service: url={}", url);
             org.springframework.web.reactive.function.client.ExchangeStrategies strategies =
                 org.springframework.web.reactive.function.client.ExchangeStrategies.builder()
                     .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(50 * 1024 * 1024))
@@ -333,9 +341,13 @@ public class DonacionApiService {
                 .bodyToFlux(CasoExitoDto.class)
                 .collectList()
                 .block();
-            return res != null ? res : List.of();
+            List<CasoExitoDto> resultado = res != null ? res : List.of();
+            log.info("[Flujo 6] Casos de éxito recuperados desde donaciones-service: {} entregas confirmadas en {} ms.",
+                    resultado.size(), System.currentTimeMillis() - inicioMs);
+            return resultado;
         } catch (Exception e) {
-            log.warn("No se pudieron cargar casos de éxito desde donaciones-service: {}", e.getMessage());
+            log.warn("[Flujo 6] [Flujo Resiliencia] No se pudieron cargar casos de éxito desde donaciones-service ({} ms, fallback a lista vacía): {}",
+                    System.currentTimeMillis() - inicioMs, e.getMessage());
             return List.of();
         }
     }

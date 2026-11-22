@@ -161,6 +161,7 @@ public class LogisticaApiService {
 
     public void confirmarEntregaExitosaPorDonacion(Long donacionId) {
         if (donacionId == null) return;
+        log.debug("[Flujo 6] Buscando entrega en logistica-service asociada a donacionId={} para marcarla EXITOSA.", donacionId);
         try {
             List<RutaResponse> rutas = obtenerRutas();
             for (RutaResponse ruta : rutas) {
@@ -168,14 +169,17 @@ public class LogisticaApiService {
                     for (ParadaResponse parada : ruta.getParadas()) {
                         if (parada.getEntrega() != null && parada.getEntrega().getDonacionesIds() != null
                                 && parada.getEntrega().getDonacionesIds().contains(donacionId)) {
+                            log.info("[Flujo 6] Entrega asociada encontrada en logistica-service: donacionId={} -> entregaId={}, rutaId={}.",
+                                    donacionId, parada.getEntrega().getId(), ruta.getId());
                             confirmarEntregaExitosa(parada.getEntrega().getId());
                             return;
                         }
                     }
                 }
             }
+            log.warn("[Flujo 6] No se encontró ninguna entrega activa en logistica-service que contenga donacionId={}.", donacionId);
         } catch (Exception e) {
-            log.warn("No se pudo buscar entrega por donacion {} en logistica-service: {}", donacionId, e.getMessage());
+            log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo buscar entrega por donacionId={} en logistica-service: {}", donacionId, e.getMessage());
         }
     }
 
@@ -192,17 +196,21 @@ public class LogisticaApiService {
 
     public void confirmarEntregaExitosa(Long entregaId) {
         if (entregaId == null) return;
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = logisticaServiceUrl + "/entregas/" + entregaId + "/estado";
-            log.info("Marcando entrega {} como EXITOSA en logistica-service", entregaId);
+            log.info("[Flujo 6] Enviando PATCH para marcar entregaId={} como EXITOSA en logistica-service: url={}", entregaId, url);
             ActualizarEstadoEntregaRequest request = new ActualizarEstadoEntregaRequest(
                     "EXITOSA",
                     "Entrega confirmada y recibida por la entidad con foto de constancia",
                     AppClock.now().toLocalDate()
             );
             webApiCallerService.patch(url, request, EntregaResponse.class);
+            log.debug("[Flujo 6] EntregaId={} marcada como EXITOSA en logistica-service en {} ms.",
+                    entregaId, System.currentTimeMillis() - inicioMs);
         } catch (Exception e) {
-            log.warn("No se pudo actualizar entrega {} en logistica-service: {}", entregaId, e.getMessage());
+            log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo actualizar entregaId={} a EXITOSA en logistica-service ({} ms): {}",
+                    entregaId, System.currentTimeMillis() - inicioMs, e.getMessage());
         }
     }
 

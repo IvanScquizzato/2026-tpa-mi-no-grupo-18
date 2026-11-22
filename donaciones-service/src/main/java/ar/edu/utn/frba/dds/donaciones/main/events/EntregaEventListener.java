@@ -33,13 +33,22 @@ public class EntregaEventListener {
 
     @RabbitListener(queues = "${donatrack.events.queues.entrega-exito}")
     public void onEntregaExitosa(EntregaEventDto event) {
-        log.info("Procesando entrega exitosa");
-        donacionService.notificarDonanteEntidadBeneficiaria(convertirDtoSalida(event));
+        log.info("[Flujo 6] [RabbitMQ] Evento entrega-exito recibido desde logistica-service: entregaId={}, donantes={}, entidades={}.",
+                event.entregaId(),
+                event.mensajeDonantes() != null ? event.mensajeDonantes().size() : 0,
+                event.mensajeEntidadesBeneficiarias() != null ? event.mensajeEntidadesBeneficiarias().size() : 0);
+        List<InicioRutaEventDtoSalida> destinatarios = convertirDtoSalida(event);
+        log.debug("[Flujo 6] Destinatarios resueltos para evento entrega-exito entregaId={}: {} destinatario(s).",
+                event.entregaId(), destinatarios.size());
+        donacionService.notificarDonanteEntidadBeneficiaria(destinatarios);
     }
 
     @RabbitListener(queues = "${donatrack.events.queues.entrega-no-satisfactoria}")
     public void onEntregaNoSatisfactoria(EntregaEventDto event) {
-        log.info("Procesando entrega no satisfactoria");
+        log.info("[Flujo Error 3] [RabbitMQ] Evento entrega-no-satisfactoria recibido desde logistica-service: entregaId={}, donantes={}, entidades={}.",
+                event.entregaId(),
+                event.mensajeDonantes() != null ? event.mensajeDonantes().size() : 0,
+                event.mensajeEntidadesBeneficiarias() != null ? event.mensajeEntidadesBeneficiarias().size() : 0);
         donacionService.notificarEntregaFallida(convertirDtoSalida(event));
     }
 

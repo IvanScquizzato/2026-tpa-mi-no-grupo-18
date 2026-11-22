@@ -248,7 +248,9 @@ public class PersonaDonanteController {
         if (donacionSeleccionada == null && !donacionesEnRuta.isEmpty()) {
           donacionSeleccionada = donacionesEnRuta.get(0);
         }
-      } catch (Exception ignored) {
+      } catch (Exception e) {
+        log.warn("[Flujo 6] [Flujo Resiliencia] Error al consultar donaciones en ruta para mapa de donanteId={}: {}",
+            donanteId, e.getMessage());
       }
     }
 
@@ -256,6 +258,9 @@ public class PersonaDonanteController {
     model.addAttribute("donacionEnRuta", donacionSeleccionada);
     boolean viajeActivo = donacionSeleccionada != null && (donacionSeleccionada.destacado() || "En transporte".equalsIgnoreCase(donacionSeleccionada.estado()) || "En traslado".equalsIgnoreCase(donacionSeleccionada.estado()));
     model.addAttribute("viajeActivo", viajeActivo);
+    log.info("[Flujo 6] Persona Donante (donanteId={}) abrió mapa de seguimiento en tiempo real (/personaDonante/mapaDonaciones): donacionIdSolicitada={}, donacionesEnRuta={}, donacionSeleccionadaId={}, viajeActivo={}.",
+        donanteId, donacionId, donacionesEnRuta.size(),
+        donacionSeleccionada != null ? donacionSeleccionada.id() : null, viajeActivo);
 
     model.addAttribute("pines", List.of(
         new PinMapaDto(1L, "Escuela Primaria 12", "pinTrasladoActivo",

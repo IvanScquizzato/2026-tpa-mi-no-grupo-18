@@ -184,6 +184,8 @@ public class EntidadBeneficiariaController {
     var entidad = entidadBeneficiariaService.getEntidadById(id);
     String destNombre = (entidad != null && entidad.razonSocial() != null)
         ? entidad.razonSocial() : "Comedor Rayito de Sol";
+    log.info("[Flujo 6] Entidad Beneficiaria '{}' (entidadId={}) abrió mapa de seguimiento en tiempo real (/entidadBeneficiaria/donacionesEnMovimiento): donacionesEnTraslado={}, viajeActivo={}.",
+        destNombre, id, donacionesEnTraslado.size(), !donacionesEnTraslado.isEmpty());
 
     double destLat = (id == 2L) ? -34.601500 : -34.617500;
     double destLng = (id == 2L) ? -58.452000 : -58.367500;
@@ -208,24 +210,33 @@ public class EntidadBeneficiariaController {
       @RequestParam(value = "fotoEntrega", required = false) org.springframework.web.multipart.MultipartFile fotoEntrega,
       HttpServletRequest request,
       org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes){
+    long inicioMs = System.currentTimeMillis();
     try {
       long idEntidad = obtenerIdEntidad(session);
+      boolean tieneFoto = fotoEntrega != null && !fotoEntrega.isEmpty();
+      log.info("[Flujo 6] Entidad Beneficiaria (entidadId={}) solicitó confirmar recepción de donacionId={} (conFoto={}, fotoBytes={}, contentType='{}').",
+          idEntidad, idDonacion, tieneFoto, tieneFoto ? fotoEntrega.getSize() : 0L,
+          tieneFoto ? fotoEntrega.getContentType() : null);
       String fotoBase64 = null;
-      if (fotoEntrega != null && !fotoEntrega.isEmpty()) {
+      if (tieneFoto) {
         try {
           String contentType = fotoEntrega.getContentType() != null ? fotoEntrega.getContentType() : "image/jpeg";
           String base64 = java.util.Base64.getEncoder().encodeToString(fotoEntrega.getBytes());
           fotoBase64 = "data:" + contentType + ";base64," + base64;
+          log.debug("[Flujo 6] Foto de constancia codificada en Base64 para donacionId={} (chars={}).", idDonacion, fotoBase64.length());
         } catch (Exception e) {
-          System.err.println("Error al codificar imagen: " + e.getMessage());
+          log.warn("[Flujo 6] Error al codificar imagen de constancia para donacionId={}: {}", idDonacion, e.getMessage(), e);
         }
       }
       entidadBeneficiariaService.confirmarDonacionAsignadaAEntidad(idDonacion, idEntidad, fotoBase64);
-      simulationService.confirmarEntregaParada(idDonacion);
+      boolean paradaAvanzada = simulationService.confirmarEntregaParada(idDonacion);
       logisticaApiService.confirmarEntregaExitosaPorDonacion(idDonacion);
+      log.info("[Flujo 6] Recepción de donacionId={} confirmada por entidadId={} (paradaAvanzadaEnSimulacion={}, tiempo={} ms).",
+          idDonacion, idEntidad, paradaAvanzada, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("mensajeExito", "¡Recepción de la donación confirmada con éxito!");
     } catch (Exception e) {
-      System.err.println("Error al confirmar recepción: " + e.getMessage());
+      log.error("[Flujo 6] Error al confirmar recepción de donacionId={} ({} ms): {}",
+          idDonacion, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("mensajeError", "No se pudo confirmar la recepción: " + e.getMessage());
     }
     String referer = request.getHeader("Referer");

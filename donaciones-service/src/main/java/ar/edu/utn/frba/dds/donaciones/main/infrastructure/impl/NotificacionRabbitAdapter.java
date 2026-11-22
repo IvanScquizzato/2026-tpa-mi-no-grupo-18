@@ -92,6 +92,8 @@ public class NotificacionRabbitAdapter implements NotificacionClient {
                 null,
                 mensaje != null ? java.util.Map.of("mensaje", mensaje) : null
         );
+        log.debug("[Flujo 6] [RabbitMQ] Publicando evento GENERAL (eventId={}) en severidad={} para '{}' (tipo={}, idUsuarioAuth={}).",
+                dto.eventId(), SEVERIDAD_GENERAL, nombre, tipoDestinatario, idUsuarioAuth);
         messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
     }
 
@@ -149,8 +151,11 @@ public class NotificacionRabbitAdapter implements NotificacionClient {
 
     @Override
     public void notificarEntregaExitosa(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad, String camionInfo) {
-        messagePublisher.notifyUser(SEVERIDAD_GENERAL,
-                armar(EventsTypeEnum.ENTREGA_EXITO, idUsuarioAuth, tipoDestinatario, nombre, contactos, detalleDonacion, nombreEntidad, camionInfo));
+        NotificationDto dto = armar(EventsTypeEnum.ENTREGA_EXITO, idUsuarioAuth, tipoDestinatario, nombre, contactos, detalleDonacion, nombreEntidad, camionInfo);
+        log.info("[Flujo 6] [RabbitMQ] Publicando evento ENTREGA_EXITO (eventId={}) en severidad={} para '{}' (tipo={}, idUsuarioAuth={}, entidad='{}', contactos={}).",
+                dto.eventId(), SEVERIDAD_GENERAL, nombre, tipoDestinatario, idUsuarioAuth, nombreEntidad,
+                dto.contacts() != null ? dto.contacts().size() : 0);
+        messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
     }
 
     private NotificationDto armar(

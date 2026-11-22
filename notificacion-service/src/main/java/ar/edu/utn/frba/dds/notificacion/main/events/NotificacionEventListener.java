@@ -84,6 +84,10 @@ public class NotificacionEventListener {
                             request.eventId(), request.name(), tipo, request.urlSeguimiento());
                 }
             case EventsTypeEnum.ENTREGA_EXITO:
+                if (request.eventsTypeEnum() == EventsTypeEnum.ENTREGA_EXITO) {
+                    log.info("[Flujo 6] [Notificacion-Listener] Despachando evento ENTREGA_EXITO (eventId={}) para '{}' (tipo={}, entidad='{}', detalle='{}').",
+                            request.eventId(), request.name(), tipo, request.entityName(), request.donationDetail());
+                }
             case EventsTypeEnum.GENERAL:
             default:
                 notificacionService.enviarNotificacionGeneral(

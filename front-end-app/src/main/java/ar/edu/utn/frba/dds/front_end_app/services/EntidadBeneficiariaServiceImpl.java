@@ -39,20 +39,29 @@ public class EntidadBeneficiariaServiceImpl {
     confirmarDonacionAsignadaAEntidad(idDonacion, idEntidad, null);
   }
   public void confirmarDonacionAsignadaAEntidad(Long idDonacion, Long idEntidad, String fotoEntrega){
+    log.debug("[Flujo 6] Validando pertenencia de donacionId={} para entidadId={} antes de confirmar recepción (conFoto={}).",
+        idDonacion, idEntidad, fotoEntrega != null && !fotoEntrega.isBlank());
     EntidadBeneficiariaDTO entidad = this.getEntidadById(idEntidad);
     List<DonacionResponseEntidad> donaciones = this.getDonacionesByIdEntidad(idEntidad);
     boolean asignada = (donaciones != null && donaciones.stream().anyMatch(d -> Objects.equals(d.id(), idDonacion)))
         || (entidad != null && entidad.donacionesAsignadas() != null && entidad.donacionesAsignadas().stream().anyMatch(d -> Objects.equals(d.id(), idDonacion)));
     if (asignada) {
       String razonSocial = entidad != null && entidad.razonSocial() != null ? entidad.razonSocial() : "Entidad";
+      log.info("[Flujo 6] DonacionId={} verificada como asignada a entidad '{}' (entidadId={}); delegando confirmación de entrega.",
+          idDonacion, razonSocial, idEntidad);
       donacionService.confirmarDonacion(idDonacion, "La entidad confirmó la recepción.", "La entidad " + razonSocial + ", con id " + idEntidad, fotoEntrega);
     }
     else{
+      log.warn("[Flujo 6] [Flujo Error 1] EntidadBeneficiaria entidadId={} intentó confirmar recepción de donacionId={} que no le pertenece.",
+          idEntidad, idDonacion);
       throw new UnauthorizedException("La donación que trató de confirmar no está asignada a usted.");
     }
   }
   public List<DonacionResponseEntidad> getDonacionesEnTraslado(Long idEntidad){
-    return this.getDonacionesByIdEntidad(idEntidad).stream().filter(d -> d.estado().toString().equals("EN_TRASLADO")).toList();
+    List<DonacionResponseEntidad> enTraslado = this.getDonacionesByIdEntidad(idEntidad).stream()
+        .filter(d -> d.estado().toString().equals("EN_TRASLADO")).toList();
+    log.debug("[Flujo 6] Donaciones en estado EN_TRASLADO para entidadId={}: {}.", idEntidad, enTraslado.size());
+    return enTraslado;
   }
   public NecesidadVistaDto getNecesidadById(Long idEntidad, Long idNecesidad){
     List<NecesidadVistaDto> necesidades = entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);

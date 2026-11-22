@@ -50,7 +50,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -232,10 +231,12 @@ public class DonacionServiceImpl implements DonacionService {
 
         TipoDeEstado nuevoTipo = TipoDeEstado.valueOf(request.nuevoEstado().toUpperCase());
         TipoDeEstado estadoAnterior = donacion.getUltimoEstado();
+        String flujoTag = nuevoTipo == TipoDeEstado.ENTREGADA ? "[Flujo 6]"
+                : (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA ? "[Flujo Error 3]" : "[Flujo 5]");
 
         if (!donacion.puedeCambiarDeEstado(nuevoTipo)) {
-            log.warn("[Flujo 5] Transición de estado inválida para donacionId={}: {} -> {} (autor='{}').",
-                    id, estadoAnterior, nuevoTipo, request.autorDelCambio());
+            log.warn("{} Transición de estado inválida para donacionId={}: {} -> {} (autor='{}').",
+                    flujoTag, id, estadoAnterior, nuevoTipo, request.autorDelCambio());
             throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + nuevoTipo);
         }
 
@@ -250,6 +251,8 @@ public class DonacionServiceImpl implements DonacionService {
 
         if (request.fotoEntrega() != null && !request.fotoEntrega().isBlank()) {
             donacion.setFotoEntrega(request.fotoEntrega());
+            log.info("[Flujo 6] Foto de constancia de entrega registrada para donacionId={} (chars={}).",
+                    id, request.fotoEntrega().length());
         }
 
         if (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA || nuevoTipo == TipoDeEstado.DEPOSITO) {
@@ -266,10 +269,13 @@ public class DonacionServiceImpl implements DonacionService {
             String razonSocial = (donacion.getNecesidad() != null && donacion.getNecesidad().getEntidadBeneficiaria() != null)
                     ? donacion.getNecesidad().getEntidadBeneficiaria().getRazonSocial()
                     : "Entidad Beneficiaria";
+            log.info("[Flujo 6] DonacionId={} confirmada como ENTREGADA a '{}': actualizando incentivos-service y despachando notificaciones ENTREGA_EXITO.",
+                    donacion.getId(), razonSocial);
             try {
                 incentivosClient.actualizarDonacion(donacion.getId(), razonSocial);
             } catch (Exception e) {
-                Logger.getLogger(DonacionServiceImpl.class.getName()).warning("No se pudo notificar recepción a incentivos-service: " + e.getMessage());
+                log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo notificar recepción de donacionId={} a incentivos-service (degradación funcional): {}",
+                        donacion.getId(), e.getMessage());
             }
 
             try {
@@ -280,6 +286,8 @@ public class DonacionServiceImpl implements DonacionService {
                             .map(c -> new MedioDeContactoDto(c.getValorDelContacto(), c.getTipoDeContacto().name()))
                             .toList()
                             : List.of();
+                    log.debug("[Flujo 6] Publicando notificación ENTREGA_EXITO para Donante '{}' (donanteId={}, idUsuarioAuth={}, contactos={}).",
+                            obtenerNombreDonante(donante), donacion.getIdDonante(), donante.getIdUsuarioAuth(), contactosDonante.size());
                     notificacionClient.notificarEntregaExitosa(
                             donante.getIdUsuarioAuth(),
                             obtenerTipoDestinatario(donante),
@@ -298,6 +306,8 @@ public class DonacionServiceImpl implements DonacionService {
                             .map(c -> new MedioDeContactoDto(c.getValorDelContacto(), c.getTipoDeContacto().name()))
                             .toList()
                             : List.of();
+                    log.debug("[Flujo 6] Publicando notificación ENTREGA_EXITO para Entidad '{}' (idUsuarioAuth={}, contactos={}).",
+                            razonSocial, ent.getIdUsuarioAuth(), contactosEnt.size());
                     notificacionClient.notificarEntregaExitosa(
                             ent.getIdUsuarioAuth(),
                             "ENTIDAD",
@@ -309,13 +319,14 @@ public class DonacionServiceImpl implements DonacionService {
                     );
                 }
             } catch (Exception e) {
-                Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al notificar entrega: " + e.getMessage());
+                log.warn("[Flujo 6] [Flujo Resiliencia] Error al despachar notificaciones de entrega exitosa para donacionId={} (degradación funcional): {}",
+                        donacion.getId(), e.getMessage());
             }
         }
 
         this.donacionRepository.save(donacion);
-        log.info("[Flujo 5] Donación #{} cambió de estado: {} -> {} (autor='{}', motivo='{}').",
-                id, estadoAnterior, nuevoTipo, request.autorDelCambio(), request.motivo());
+        log.info("{} Donación #{} cambió de estado: {} -> {} (autor='{}', motivo='{}').",
+                flujoTag, id, estadoAnterior, nuevoTipo, request.autorDelCambio(), request.motivo());
 
         if (nuevoTipo == TipoDeEstado.DEPOSITO) {
             this.realizarMatcheoDonaciones();
@@ -691,11 +702,15 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public void notificarDonanteEntidadBeneficiaria(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
+        log.info("[Flujo 6] Despachando notificaciones de entrega exitosa desde evento de logística a {} destinatario(s).",
+                eventoInicioDeRuta != null ? eventoInicioDeRuta.size() : 0);
         for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
             MedioDeContacto medio = dto.medioDeContacto();
             List<MedioDeContactoDto> contactos = medio != null
                     ? List.of(new MedioDeContactoDto(medio.getValorDelContacto(), medio.getTipoDeContacto().name()))
                     : List.of();
+            log.debug("[Flujo 6] Enviando notificación general de entrega exitosa a '{}' (tipo={}, idUsuarioAuth={}, contactos={}).",
+                    dto.nombre(), dto.tipoDestinatario(), dto.idUsuarioAuth(), contactos.size());
             notificacionClient.enviarNotificacionGeneral(
                     dto.idUsuarioAuth(),
                     dto.tipoDestinatario() != null ? dto.tipoDestinatario() : "PERSONA_FISICA",
@@ -810,7 +825,7 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public List<CasoExitoResponse> obtenerCasosExito() {
-        return donacionRepository.findAll().stream()
+        List<CasoExitoResponse> casos = donacionRepository.findAll().stream()
                 .filter(d -> d.getEstadosDeDonaciones() != null
                         && !d.getEstadosDeDonaciones().isEmpty()
                         && d.getUltimoEstado() == TipoDeEstado.ENTREGADA)
@@ -839,6 +854,10 @@ public class DonacionServiceImpl implements DonacionService {
                     );
                 })
                 .collect(Collectors.toList());
+        long conFoto = casos.stream().filter(c -> c.fotoEntrega() != null && !c.fotoEntrega().isBlank()).count();
+        log.debug("[Flujo 6] Consulta de casos de éxito resuelta: {} donaciones en estado ENTREGADA ({} con foto de constancia).",
+                casos.size(), conFoto);
+        return casos;
     }
 
     @Override
