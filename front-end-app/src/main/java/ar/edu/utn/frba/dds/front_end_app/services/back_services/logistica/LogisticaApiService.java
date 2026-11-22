@@ -160,16 +160,27 @@ public class LogisticaApiService {
         if (donacionId == null) return;
         try {
             List<RutaResponse> rutas = obtenerRutas();
-            for (RutaResponse ruta : rutas) {
+            Long fallbackEntregaId = null;
+            for (int i = rutas.size() - 1; i >= 0; i--) {
+                RutaResponse ruta = rutas.get(i);
                 if (ruta.getParadas() != null) {
                     for (ParadaResponse parada : ruta.getParadas()) {
                         if (parada.getEntrega() != null && parada.getEntrega().getDonacionesIds() != null
                                 && parada.getEntrega().getDonacionesIds().contains(donacionId)) {
-                            confirmarEntregaExitosa(parada.getEntrega().getId());
-                            return;
+                            String estadoEntrega = parada.getEntrega().getEstadoActual();
+                            if ("EN_CAMINO".equalsIgnoreCase(estadoEntrega)) {
+                                confirmarEntregaExitosa(parada.getEntrega().getId());
+                                return;
+                            }
+                            if (fallbackEntregaId == null && !"EXITOSA".equalsIgnoreCase(estadoEntrega)) {
+                                fallbackEntregaId = parada.getEntrega().getId();
+                            }
                         }
                     }
                 }
+            }
+            if (fallbackEntregaId != null) {
+                confirmarEntregaExitosa(fallbackEntregaId);
             }
         } catch (Exception e) {
             log.warn("No se pudo buscar entrega por donacion {} en logistica-service: {}", donacionId, e.getMessage());

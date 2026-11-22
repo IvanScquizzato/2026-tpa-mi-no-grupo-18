@@ -137,8 +137,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Si hay donantes y ninguno seleccionado, preseleccionar el primero o dejar listo el buscador
-  if (donantes.length > 0 && !inputIdDonante.value) {
+  // Si viene un donante preseleccionado tras un error de validación, restaurarlo
+  if (window.donantePreseleccionado) {
+    seleccionarDonante(window.donantePreseleccionado);
+  } else if (donantes.length > 0 && !inputIdDonante.value) {
     seleccionarDonante(donantes[0]);
   }
 
@@ -195,6 +197,18 @@ document.addEventListener('DOMContentLoaded', function () {
   const contadorItemsSpan = document.getElementById('contadorItems');
   const mensajeSinItems = document.getElementById('mensajeSinItems');
   const inputBienesJson = document.getElementById('bienesJson');
+
+  // Si hay bienes previos conservados tras un error de validación, restaurar solo los válidos
+  if (inputBienesJson && inputBienesJson.value && inputBienesJson.value.trim() !== '') {
+    try {
+      const previos = JSON.parse(inputBienesJson.value);
+      if (Array.isArray(previos)) {
+        items = previos;
+      }
+    } catch (e) {
+      console.warn('No se pudieron restaurar los bienes previos:', e);
+    }
+  }
 
   function actualizarContador() {
     const total = items.length;

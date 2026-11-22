@@ -195,6 +195,7 @@ public class PersonaAdministradoraController {
   @PreAuthorize("hasAuthority('REGISTRAR_DONACION')")
   public String registrarDonacionEnDeposito(
       @RequestParam Long idDonante,
+      @RequestParam(required = false) String fechaDonacion,
       @RequestParam(required = false) String descripcionDonacion,
       @RequestParam(required = false) String bienesJson,
       @RequestParam(required = false) String nombreItem,
@@ -211,13 +212,57 @@ public class PersonaAdministradoraController {
       return "redirect:/personaAdministradora/asignacionDeDonaciones";
     }
     catch(ValidationException e){
+      preservarEstadoFormularioDonacion(idDonante, fechaDonacion, descripcionDonacion, bienesJson, e.getFieldErrors(), redirectAttributes);
       redirectAttributes.addFlashAttribute("error", formatearErrores(e.getFieldErrors()));
       return "redirect:/personaAdministradora/registroDeDonaciones";
     }
     catch (Exception e) {
       log.error("Error al registrar donación en depósito: {}", e.getMessage());
+      preservarEstadoFormularioDonacion(idDonante, fechaDonacion, descripcionDonacion, bienesJson, null, redirectAttributes);
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar la donación: " + e.getMessage());
       return "redirect:/personaAdministradora/registroDeDonaciones";
+    }
+  }
+
+  private void preservarEstadoFormularioDonacion(
+      Long idDonante,
+      String fechaDonacion,
+      String descripcionDonacion,
+      String bienesJson,
+      Map<String, String> fieldErrors,
+      RedirectAttributes redirectAttributes) {
+    redirectAttributes.addFlashAttribute("idDonantePreseleccionado", idDonante);
+    redirectAttributes.addFlashAttribute("fechaDonacionPrevia", fechaDonacion);
+    redirectAttributes.addFlashAttribute("descripcionDonacionPrevia", descripcionDonacion);
+    if (idDonante != null) {
+      try {
+        DonanteDto donante = donanteApiService.obtenerPorId(idDonante);
+        if (donante != null) {
+          redirectAttributes.addFlashAttribute("donantePreseleccionado", donante);
+        }
+      } catch (Exception ignored) {
+      }
+    }
+    if (bienesJson != null && !bienesJson.isBlank()) {
+      String jsonConservar = bienesJson;
+      if (fieldErrors != null && !fieldErrors.isEmpty()) {
+        try {
+          tools.jackson.databind.ObjectMapper mapper = new tools.jackson.databind.ObjectMapper();
+          List<Map<String, Object>> lista = mapper.readValue(
+              bienesJson,
+              new tools.jackson.core.type.TypeReference<List<Map<String, Object>>>() {});
+          List<Map<String, Object>> validos = lista.stream()
+              .filter(item -> {
+                Object nombreObj = item.get("nombre");
+                String clave = (nombreObj != null ? nombreObj.toString() : "Bien sin nombre") + ": ";
+                return !fieldErrors.containsKey(clave);
+              })
+              .toList();
+          jsonConservar = mapper.writeValueAsString(validos);
+        } catch (Exception ignored) {
+        }
+      }
+      redirectAttributes.addFlashAttribute("bienesJsonPrevio", jsonConservar);
     }
   }
 

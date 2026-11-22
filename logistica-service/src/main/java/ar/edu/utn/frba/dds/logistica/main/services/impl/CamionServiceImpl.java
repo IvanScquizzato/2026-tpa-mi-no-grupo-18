@@ -108,10 +108,23 @@ public class CamionServiceImpl implements CamionService {
                         if (ruta.getParadas() != null) {
                             for (Parada parada : ruta.getParadas()) {
                                 Entrega entrega = parada.getEntrega();
-                                if (entrega != null) {
-                                    TipoDeEstadoEntrega estadoActual = entrega.getEstadosEntrega().isEmpty() ? null
-                                            : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
-                                    if (estadoActual != TipoDeEstadoEntrega.EXITOSA
+                                if (entrega != null && entrega.getId() != null) {
+                                    TipoDeEstadoEntrega estadoActual = null;
+                                    boolean yaRecibida = Boolean.TRUE.equals(entrega.getFueRecibidoPorLaEntidad());
+                                    try {
+                                        var fresca = entregaService.buscarPorId(entrega.getId());
+                                        if (fresca != null) {
+                                            yaRecibida = yaRecibida || Boolean.TRUE.equals(fresca.getFueRecibidoPorLaEntidad());
+                                            if (fresca.getEstadoActual() != null && !"SIN_ESTADO".equalsIgnoreCase(fresca.getEstadoActual())) {
+                                                estadoActual = TipoDeEstadoEntrega.valueOf(fresca.getEstadoActual());
+                                            }
+                                        }
+                                    } catch (Exception ignored) {
+                                        estadoActual = entrega.getEstadosEntrega().isEmpty() ? null
+                                                : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
+                                    }
+                                    if (!yaRecibida
+                                            && estadoActual != TipoDeEstadoEntrega.EXITOSA
                                             && estadoActual != TipoDeEstadoEntrega.NO_RECIBIDA
                                             && estadoActual != TipoDeEstadoEntrega.CANCELADA) {
                                         try {

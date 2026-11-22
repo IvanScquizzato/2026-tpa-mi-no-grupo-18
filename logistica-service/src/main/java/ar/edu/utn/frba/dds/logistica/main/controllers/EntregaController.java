@@ -31,9 +31,9 @@ public class EntregaController {
     }
 
     @PatchMapping("/{id}/estado")
-    @PreAuthorize("(hasRole('CAMIONERO') and hasAuthority('CANCELAR_MI_ENTREGA')) or (hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA'))")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('DONACIONES_SERVICE') or (hasRole('CAMIONERO') and hasAuthority('CANCELAR_MI_ENTREGA')) or (hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA'))")
     public EntregaResponse actualizarEstado(@PathVariable Long id, @RequestBody ActualizarEstadoEntregaRequest request, Authentication authentication) {
-        String rol = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).filter(Objects::nonNull).filter(a->a.startsWith("ROLE_")).findFirst().get().substring(5);
+        String rol = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).filter(Objects::nonNull).filter(a->a.startsWith("ROLE_")).findFirst().map(a -> a.substring(5)).orElse("");
         if (rol.equals("CAMIONERO")) {
             camionService.validarSiCamionPuedeCancelarEntrega(((Usuario) authentication.getPrincipal()).idUsuarioAuth(), id, request);
         }

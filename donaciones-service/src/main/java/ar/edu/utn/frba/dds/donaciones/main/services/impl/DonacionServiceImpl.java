@@ -208,6 +208,14 @@ public class DonacionServiceImpl implements DonacionService {
 
         TipoDeEstado nuevoTipo = TipoDeEstado.valueOf(request.nuevoEstado().toUpperCase());
 
+        if (donacion.getUltimoEstado() == nuevoTipo) {
+            if (request.fotoEntrega() != null && !request.fotoEntrega().isBlank()) {
+                donacion.setFotoEntrega(request.fotoEntrega());
+                this.donacionRepository.save(donacion);
+            }
+            return this.mapearDonacionResponse(donacion);
+        }
+
         if (!donacion.puedeCambiarDeEstado(nuevoTipo)) {
             throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + nuevoTipo);
         }

@@ -274,18 +274,21 @@ public class PersonaDonanteController {
     model.addAttribute("origenLat", -34.598500);
     model.addAttribute("origenLng", -58.420100);
 
-    double destLat = -34.617500;
-    double destLng = -58.367500;
-    String destNombre = "Comedor Los Bajitos";
+    double destLat = -34.603700;
+    double destLng = -58.381600;
+    String destNombre = "Entidad Beneficiaria";
     if (donacionSeleccionada != null) {
-      if (Long.valueOf(2L).equals(donacionSeleccionada.id()) || (donacionSeleccionada.subcategoria() != null && donacionSeleccionada.subcategoria().equalsIgnoreCase("Camperas"))) {
-        destLat = -34.601500;
-        destLng = -58.452000;
-        destNombre = "Merendero Sol Naciente";
-      } else if (Long.valueOf(3L).equals(donacionSeleccionada.id()) || (donacionSeleccionada.subcategoria() != null && donacionSeleccionada.subcategoria().toLowerCase().contains("leche"))) {
-        destLat = -34.617500;
-        destLng = -58.367500;
-        destNombre = "Comedor Los Bajitos";
+      if (donacionSeleccionada.nombreEntidad() != null && !donacionSeleccionada.nombreEntidad().isBlank()) {
+        destNombre = donacionSeleccionada.nombreEntidad();
+      }
+
+      if (entidadBeneficiariaApiService != null) {
+        var dir = entidadBeneficiariaApiService.obtenerDireccionPorNombreEntidad(destNombre);
+        if (dir != null && dir.latitud() != null && dir.longitud() != null
+            && dir.latitud() != 0.0 && dir.longitud() != 0.0) {
+          destLat = dir.latitud();
+          destLng = dir.longitud();
+        }
       }
     }
     model.addAttribute("destinoLat", destLat);

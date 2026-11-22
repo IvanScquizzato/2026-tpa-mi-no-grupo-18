@@ -72,16 +72,6 @@ public class EntidadBeneficiariaController {
       } catch (Exception e) {
         System.err.println("Error al obtener idEntidad por usuarioId " + idUsuarioObj + ": " + e.getMessage());
       }
-      try {
-        Long usuarioId = Long.parseLong(idUsuarioObj.toString());
-        if (usuarioId == 4L) {
-          session.setAttribute("idEntidad", 2L);
-          return 2L;
-        } else if (usuarioId == 3L) {
-          session.setAttribute("idEntidad", 1L);
-          return 1L;
-        }
-      } catch (Exception ignored) {}
     }
     return 1L;
   }
@@ -160,10 +150,12 @@ public class EntidadBeneficiariaController {
     List<DonacionResponseEntidad> donacionesEnTraslado = entidadBeneficiariaService.getDonacionesEnTraslado(id);
     var entidad = entidadBeneficiariaService.getEntidadById(id);
     String destNombre = (entidad != null && entidad.razonSocial() != null)
-        ? entidad.razonSocial() : "Comedor Rayito de Sol";
+        ? entidad.razonSocial() : "Entidad Beneficiaria";
 
-    double destLat = (id == 2L) ? -34.601500 : -34.617500;
-    double destLng = (id == 2L) ? -58.452000 : -58.367500;
+    double destLat = (entidad != null && entidad.direccion() != null && entidad.direccion().latitud() != null)
+        ? entidad.direccion().latitud() : -34.6037;
+    double destLng = (entidad != null && entidad.direccion() != null && entidad.direccion().longitud() != null)
+        ? entidad.direccion().longitud() : -58.3816;
 
     model.addAttribute("titulo", "Donaciones en movimiento");
     model.addAttribute("vistaActual", "donacionesEnMovimiento");

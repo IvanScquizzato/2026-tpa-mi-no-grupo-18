@@ -51,6 +51,13 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
           return nueva;
         });
 
+    if (request.getEntidadIdUsuario() != null) {
+      entidad.setIdUsuario(request.getEntidadIdUsuario());
+    }
+    if (request.getEntidadId() != null && entidad.getIdEntidadDonacionesService() == null) {
+      entidad.setIdEntidadDonacionesService(request.getEntidadId());
+    }
+
     // 2. Creamos la donación local en estado PENDIENTE_DE_PESAJE a la espera de balanza/cubicaje
     Donacion donacion = new Donacion();
     donacion.setId(request.getDonacionId());
