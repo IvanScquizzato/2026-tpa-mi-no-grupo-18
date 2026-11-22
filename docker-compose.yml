@@ -2,6 +2,12 @@ x-variables-comunes: &vars-comunes
   APP_TIEMPO_FALSO: ${TIEMPO_FALSO_GLOBAL}
   SPRING_PROFILES_ACTIVE: ${ACTIVE_PROFILE}
   DATABASE_MODE: ${DATABASE_MODE}
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,prometheus"
+  MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: "always"
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_USER: guest
+  SPRING_RABBITMQ_PASSWORD: guest
 services:
   rabbitmq:
     image: rabbitmq:3.13-management
@@ -27,6 +33,12 @@ services:
       dockerfile: donaciones-service/Dockerfile
     container_name: donatrack-donaciones-service
     restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -85,6 +97,13 @@ services:
       context: .
       dockerfile: autenticacion-service/Dockerfile
     container_name: donatrack-autenticacion-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8084/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     depends_on:
       mysql:
         condition: service_healthy
@@ -127,6 +146,13 @@ services:
       context: .
       dockerfile: incentivos-service/Dockerfile
     container_name: donatrack-incentivos-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8081/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -166,6 +192,13 @@ services:
       context: .
       dockerfile: notificacion-service/Dockerfile
     container_name: donatrack-notificacion-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8082/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -203,6 +236,13 @@ services:
       context: .
       dockerfile: logistica-service/Dockerfile
     container_name: donatrack-logistica-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8083/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -225,6 +265,7 @@ services:
       MONGO_USERNAME: ${MONGO_ROOT_USER:-donatrack}
       MONGO_PASSWORD: ${MONGO_ROOT_PASSWORD:-donatrack}
       MONGO_DATABASE: logistica
+      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_ROOT_USER:-donatrack}:${MONGO_ROOT_PASSWORD:-donatrack}@mongo:27017/logistica?authSource=admin
       
     
     ports:
@@ -239,6 +280,12 @@ services:
       dockerfile: front-end-app/Dockerfile
     container_name: donatrack-front-end-app
     restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8085/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     depends_on:
       autenticacion-service:
         condition: service_started
@@ -265,6 +312,19 @@ services:
     
     ports:
       - "8085:8085"
+    networks:
+      - donatrack
+
+  autoheal:
+    image: willfarrell/autoheal:latest
+    container_name: donatrack-autoheal
+    restart: always
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: all
+      AUTOHEAL_INTERVAL: 10
+      AUTOHEAL_START_PERIOD: 60
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - donatrack
 

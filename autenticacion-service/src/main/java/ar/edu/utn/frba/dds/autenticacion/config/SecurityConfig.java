@@ -23,7 +23,7 @@ public class SecurityConfig {
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> {
-          auth.requestMatchers("/api/auth", "/api/auth/**", "/api/auth/refresh", "/error").permitAll();
+          auth.requestMatchers("/api/auth", "/api/auth/**", "/api/auth/refresh", "/error", "/actuator/**").permitAll();
           auth.anyRequest().authenticated();
         })
         .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
