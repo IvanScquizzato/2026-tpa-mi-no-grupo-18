@@ -7,7 +7,9 @@ import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadesAyudadasResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.ImpactoVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.MetricasResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.PinMapaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.PuntoCercanoDto;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
@@ -18,9 +20,12 @@ import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.Donan
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.EntidadBeneficiariaApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.DonacionMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.IncentivosApiService;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper.ImpactoMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper.IncentivosMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.notificaciones.NotificacionesApiService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -203,6 +208,40 @@ public class PersonaDonanteController {
       errorCarga = true;
     }
 
+    agregarAtributosIncentivos(model, incentivos, errorCarga);
+
+    return "personaDonante/incentivos";
+  }
+
+  /**
+   * Fragmento SSR que la vista de Incentivos reemplaza cuando llega un evento en vivo.
+   * Devuelve 503 sin cuerpo si el backend no responde: el navegador conserva el contenido
+   * actual en vez de pintar datos de referencia.
+   */
+  @GetMapping("/incentivos/contenido")
+  @PreAuthorize("hasAuthority('VER_MIS_INCENTIVOS')")
+  public String contenidoIncentivos(Model model, HttpSession session, HttpServletResponse response) {
+    Long donanteId = resolverDonanteId(session);
+    if (donanteId == null) {
+      return "redirect:/login";
+    }
+
+    try {
+      IncentivosVistaDto incentivos = incentivosApiService.obtenerIncentivos(donanteId);
+      agregarAtributosIncentivos(model, incentivos, false);
+      return "personaDonante/incentivos :: contenidoIncentivos";
+    } catch (BackendNoDisponibleException e) {
+      log.warn(
+          "No se pudo refrescar el fragmento de incentivos del donante {}: {}",
+          donanteId,
+          e.getMessage());
+      response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+      return null;
+    }
+  }
+
+  private static void agregarAtributosIncentivos(
+      Model model, IncentivosVistaDto incentivos, boolean errorCarga) {
     model.addAttribute("errorCarga", errorCarga);
     model.addAttribute("categorias", incentivos.categorias());
     model.addAttribute("categoriaActual", incentivos.categoriaActual());
@@ -213,8 +252,39 @@ public class PersonaDonanteController {
     model.addAttribute("insignias", incentivos.insignias());
     model.addAttribute("insigniasObtenidas", incentivos.insigniasObtenidas());
     model.addAttribute("insigniasTotales", incentivos.insigniasTotales());
+  }
 
-    return "personaDonante/incentivos";
+  @GetMapping("/impacto")
+  @PreAuthorize("hasAuthority('VER_MIS_DONACIONES')")
+  public String impacto(Model model, HttpSession session) {
+    Long donanteId = resolverDonanteId(session);
+    if (donanteId == null) {
+      return "redirect:/login";
+    }
+
+    model.addAttribute("titulo", "Mi impacto");
+    model.addAttribute("vistaActual", "impacto");
+
+    ImpactoVistaDto impacto = null;
+    boolean errorCarga = false;
+    try {
+      YearMonth mesActual = YearMonth.now();
+      MetricasResponse metricas = incentivosApiService.obtenerMetricas(
+          donanteId,
+          mesActual.minusMonths(1),
+          mesActual);
+      impacto = ImpactoMapper.aVista(metricas);
+    } catch (BackendNoDisponibleException e) {
+      log.warn(
+          "No se pudieron cargar las métricas de impacto para donante {}: {}",
+          donanteId,
+          e.getMessage());
+      errorCarga = true;
+    }
+
+    model.addAttribute("impacto", impacto);
+    model.addAttribute("errorCarga", errorCarga);
+    return "personaDonante/impacto";
   }
 
   @GetMapping("/mapaDonaciones")

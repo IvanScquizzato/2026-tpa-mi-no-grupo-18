@@ -1,22 +1,30 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.incentivos.mapper;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaDonanteDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaDonanteResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.EstadoGeneralResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.IncentivosVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsigniaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.InsigniaVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.MisionEstadoResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.MisionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.MisionVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.ProgresoMisionResponse;
+import ar.edu.utn.frba.dds.front_end_app.dto.PublicacionVistaDto;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * incentivos-service hoy solo expone misiones completadas (sin catalogo con progreso)
- * e insignias obtenidas (sin catalogo de bloqueadas); "estadoGeneral" (categoria del
- * donante) es un stub vacio (ver plan.md seccion V4 "Gaps conocidos" y seccion 4
- * "Prerequisitos backend"). Lo que el backend no da hoy queda con el contenido
- * ilustrativo original, marcado explicitamente en las constantes de abajo.
+ * Combina las misiones completadas e insignias reales del backend con el catalogo
+ * ilustrativo de lo que el backend todavia no provee (categorias bloqueadas, etc.).
+ *
+ * <p>Si {@code estadoGeneral} viene informado, la categoria actual, la siguiente,
+ * el progreso y la mision en curso se toman del backend; el resto del catalogo
+ * sigue siendo el fallback visual.</p>
  */
 public final class IncentivosMapper {
 
@@ -30,6 +38,11 @@ public final class IncentivosMapper {
   private static final int MISIONES_FALTANTES_FALLBACK = 1;
   private static final List<String> FILTROS_FALLBACK =
       List.of("Todas", "Colaborador", "Sostenedor", "Transformador");
+
+  private static final Map<String, String> NOMBRES_CATEGORIA = Map.of(
+      "COLABORADOR_INICIAL", "Colaborador",
+      "COLABORADOR_ACTIVO", "Sostenedor",
+      "COLABORADOR_LEYENDA", "Transformador");
 
   // Fallback: no hay catalogo de misiones en progreso/bloqueadas, solo completadas.
   private static final List<MisionVistaDto> MISIONES_EN_PROGRESO_FALLBACK = List.of(
@@ -72,17 +85,54 @@ public final class IncentivosMapper {
    * ilustrativo para lo que el backend todavia no provee (categorias, progreso, catalogo).
    */
   public static IncentivosVistaDto combinar(List<MisionResponse> misionesCompletadas, List<InsigniaResponse> insigniasObtenidas) {
+    return combinar(misionesCompletadas, insigniasObtenidas, null);
+  }
+
+  /**
+   * Igual que {@link #combinar(List, List)}, pero usa el estado real del donante
+   * (categoria, mision actual y progreso) cuando esta disponible.
+   */
+  public static IncentivosVistaDto combinar(
+      List<MisionResponse> misionesCompletadas,
+      List<InsigniaResponse> insigniasObtenidas,
+      EstadoGeneralResponse estadoGeneral) {
+
     List<MisionVistaDto> misionesReales = aMisionesVista(misionesCompletadas);
     List<InsigniaVistaDto> insigniasReales = aInsigniasVista(insigniasObtenidas);
 
-    List<MisionVistaDto> misiones = Stream.concat(misionesReales.stream(), MISIONES_EN_PROGRESO_FALLBACK.stream())
-        .collect(Collectors.toList());
+    String categoriaActual = estadoGeneral != null
+        ? nombreVisible(estadoGeneral.categoriaActual())
+        : CATEGORIA_ACTUAL_FALLBACK;
+    String categoriaSiguiente = estadoGeneral != null
+        ? nombreVisible(estadoGeneral.categoriaSiguiente())
+        : CATEGORIA_SIGUIENTE_FALLBACK;
+    List<CategoriaDonanteDto> categorias = estadoGeneral != null
+        ? categoriasConEstado(categoriaActual)
+        : CATEGORIAS_FALLBACK;
+    int misionesFaltantes = estadoGeneral != null
+        ? misionesFaltantes(estadoGeneral)
+        : MISIONES_FALTANTES_FALLBACK;
+
+    List<MisionVistaDto> misiones = new ArrayList<>(misionesReales);
+    if (estadoGeneral != null && estadoGeneral.misionActual() != null) {
+      misiones.add(aMisionActual(estadoGeneral, categoriaActual));
+    }
+    List<MisionVistaDto> fallback = estadoGeneral != null
+        ? MISIONES_EN_PROGRESO_FALLBACK.subList(1, MISIONES_EN_PROGRESO_FALLBACK.size())
+        : MISIONES_EN_PROGRESO_FALLBACK;
+    misiones.addAll(fallback);
+
     List<InsigniaVistaDto> insignias = Stream.concat(insigniasReales.stream(), INSIGNIAS_BLOQUEADAS_FALLBACK.stream())
         .collect(Collectors.toList());
+    List<String> filtros = estadoGeneral != null
+        ? Stream.concat(Stream.of("Todas"), categorias.stream().map(CategoriaDonanteDto::nombre))
+            .distinct()
+            .collect(Collectors.toList())
+        : FILTROS_FALLBACK;
 
     return new IncentivosVistaDto(
-        CATEGORIAS_FALLBACK, CATEGORIA_ACTUAL_FALLBACK, CATEGORIA_SIGUIENTE_FALLBACK, MISIONES_FALTANTES_FALLBACK,
-        FILTROS_FALLBACK, misiones, insignias,
+        categorias, categoriaActual, categoriaSiguiente, misionesFaltantes,
+        filtros, misiones, insignias,
         insigniasReales.size(), insigniasReales.size() + INSIGNIAS_BLOQUEADAS_FALLBACK.size());
   }
 
@@ -96,6 +146,87 @@ public final class IncentivosMapper {
     return new IncentivosVistaDto(
         CATEGORIAS_FALLBACK, CATEGORIA_ACTUAL_FALLBACK, CATEGORIA_SIGUIENTE_FALLBACK, MISIONES_FALTANTES_FALLBACK,
         FILTROS_FALLBACK, misiones, insignias, 1, insignias.size());
+  }
+
+  private static String nombreVisible(CategoriaDonanteResponse categoria) {
+    if (categoria == null || categoria.nombre() == null || categoria.nombre().isBlank()) {
+      return null;
+    }
+    return NOMBRES_CATEGORIA.getOrDefault(categoria.nombre(), categoria.nombre());
+  }
+
+  private static List<CategoriaDonanteDto> categoriasConEstado(String categoriaActual) {
+    if (categoriaActual == null) {
+      return CATEGORIAS_FALLBACK;
+    }
+
+    int indiceActual = -1;
+    for (int i = 0; i < CATEGORIAS_FALLBACK.size(); i++) {
+      if (CATEGORIAS_FALLBACK.get(i).nombre().equals(categoriaActual)) {
+        indiceActual = i;
+        break;
+      }
+    }
+
+    if (indiceActual < 0) {
+      List<CategoriaDonanteDto> resultado = new ArrayList<>();
+      resultado.add(new CategoriaDonanteDto(categoriaActual, "fa-award", "teal", false, true));
+      for (CategoriaDonanteDto categoria : CATEGORIAS_FALLBACK) {
+        if (!categoria.nombre().equals(categoriaActual)) {
+          resultado.add(new CategoriaDonanteDto(categoria.nombre(), categoria.icono(), categoria.colorClase(), false, false));
+        }
+      }
+      return resultado;
+    }
+
+    List<CategoriaDonanteDto> resultado = new ArrayList<>();
+    for (int i = 0; i < CATEGORIAS_FALLBACK.size(); i++) {
+      CategoriaDonanteDto categoria = CATEGORIAS_FALLBACK.get(i);
+      boolean esActual = i == indiceActual;
+      boolean alcanzada = i < indiceActual;
+      resultado.add(new CategoriaDonanteDto(
+          categoria.nombre(), categoria.icono(), categoria.colorClase(), alcanzada, esActual));
+    }
+    return resultado;
+  }
+
+  private static int misionesFaltantes(EstadoGeneralResponse estadoGeneral) {
+    int requeridas = estadoGeneral.misionesRequeridasCategoria() != null
+        ? estadoGeneral.misionesRequeridasCategoria() : 0;
+    int completadas = estadoGeneral.misionesCompletadasCategoria() != null
+        ? estadoGeneral.misionesCompletadasCategoria() : 0;
+    return Math.max(0, requeridas - completadas);
+  }
+
+  private static MisionVistaDto aMisionActual(EstadoGeneralResponse estadoGeneral, String categoriaActual) {
+    MisionEstadoResponse mision = estadoGeneral.misionActual();
+    ProgresoMisionResponse progreso = estadoGeneral.progresoMisionActual();
+
+    int porcentaje = progreso != null && progreso.progreso() != null
+        ? clamp((int) Math.round(progreso.progreso())) : 0;
+    int cantidadActual = progreso != null && progreso.cantidadActual() != null
+        ? (int) Math.round(progreso.cantidadActual()) : 0;
+    int cantidadObjetivo = progreso != null && progreso.cantidadObjetivo() != null
+        ? (int) Math.round(progreso.cantidadObjetivo()) : 0;
+    String insignia = mision.insignia() != null ? mision.insignia().descripcion() : null;
+    String estado = porcentaje >= 100 ? "COMPLETADA" : "EN_PROGRESO";
+
+    return new MisionVistaDto(
+        null,
+        mision.nombre(),
+        "Completá esta misión para obtener la insignia.",
+        categoriaActual,
+        null,
+        cantidadActual,
+        cantidadObjetivo,
+        porcentaje,
+        estado,
+        insignia,
+        null);
+  }
+
+  private static int clamp(int valor) {
+    return Math.max(0, Math.min(100, valor));
   }
 
   private static List<MisionVistaDto> aMisionesVista(List<MisionResponse> responses) {
@@ -119,7 +250,16 @@ public final class IncentivosMapper {
 
   private static InsigniaVistaDto aInsigniaVista(InsigniaResponse response) {
     String texto = response.descripcion() != null ? response.descripcion() : "Insignia obtenida";
+    PublicacionVistaDto publicacion = response.publicacion() == null
+        ? null
+        : new PublicacionVistaDto(
+            response.publicacion().estado(),
+            response.publicacion().intentos(),
+            response.publicacion().evidenciaUrl(),
+            response.publicacion().ultimoError());
     // El backend no da nombre/icono/color propios: solo la descripcion y que el donante ya la obtuvo.
-    return new InsigniaVistaDto(null, texto, "", "fa-award", "dorada", true, true);
+    return new InsigniaVistaDto(
+        null, texto, "", "fa-award", "dorada", true, true, publicacion);
   }
+
 }

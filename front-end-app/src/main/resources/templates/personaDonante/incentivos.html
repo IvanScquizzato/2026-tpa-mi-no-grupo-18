@@ -6,11 +6,25 @@
         <p class="subtituloVista">Completá misiones, subí de categoría y desbloqueá insignias por cada donación que hacés.</p>
     </div>
 
-    <p th:if="${errorCarga}" style="color:#b00020;">
-        No se pudo conectar con el servicio de incentivos. Mostrando contenido de referencia; intentá recargar en unos minutos.
-    </p>
+    <div class="barraActualizacionIncentivos">
+        <span class="avisoActualizacionIncentivos" id="avisoActualizacionIncentivos" role="status" hidden>
+            Actualización en vivo desconectada
+        </span>
+        <span class="avisoActualizacionIncentivos" id="avisoRefrescoIncentivos" role="status" hidden>
+            No se pudo actualizar. Probá de nuevo.
+        </span>
+        <button type="button" class="botonActualizarIncentivos" id="botonActualizarIncentivos">
+            <i class="fas fa-rotate-right" aria-hidden="true"></i> Actualizar
+        </button>
+    </div>
 
-    <section class="tarjetaCategoriaDonante" aria-label="Tu categoría de donante">
+    <div id="contenidoIncentivos" th:fragment="contenidoIncentivos">
+
+        <p th:if="${errorCarga}" style="color:#b00020;">
+            No se pudo conectar con el servicio de incentivos. Mostrando contenido de referencia; intentá recargar en unos minutos.
+        </p>
+
+        <section class="tarjetaCategoriaDonante" aria-label="Tu categoría de donante">
         <div class="resumenCategoriaActual">
             <div class="textoResumenCategoria">
                 <span class="etiquetaCategoriaActual">Tu categoría actual</span>
@@ -143,9 +157,26 @@
                         </label>
                         <span class="etiquetaVisibilidad">Visible</span>
                     </div>
+                    <div class="publicacionInsignia" th:if="${insignia.publicacion != null}">
+                        <span th:if="${insignia.publicacion.estado == 'ENVIADA'}">
+                            <i class="fas fa-circle-check" aria-hidden="true"></i>
+                            <a th:if="${insignia.publicacion.evidenciaUrl != null}"
+                               th:href="${insignia.publicacion.evidenciaUrl}"
+                               target="_blank" rel="noopener">Publicado</a>
+                            <span th:if="${insignia.publicacion.evidenciaUrl == null}">Publicado</span>
+                        </span>
+                        <span th:if="${insignia.publicacion.estado == 'PENDIENTE'}">
+                            <i class="fas fa-clock" aria-hidden="true"></i> Publicación pendiente
+                        </span>
+                        <span th:if="${insignia.publicacion.estado == 'ERROR'}">
+                            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Publicación con error
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
+
+    </div>
 
     </div>
 
@@ -154,6 +185,8 @@
   <link rel="stylesheet" href="/css/personaDonante/incentivos.css">
 </th:block>
 <th:block th:fragment="scriptsExtra">
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
   <script src="/js/personaDonante/incentivos.js" defer></script>
 </th:block>
 </html>

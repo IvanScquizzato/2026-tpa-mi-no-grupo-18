@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,6 +34,9 @@ public class MisionCompletada {
     @Column(name = "fecha_de_complecion")
     private LocalDate fechaDeComplecion;
 
+    @Column(name = "clave_idempotencia", unique = true)
+    private String claveIdempotencia;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_donante_id", referencedColumnName = "id")
     private CategoriaDonante categoria;
@@ -46,5 +50,6 @@ public class MisionCompletada {
         this.mision = mision;
         this.categoria = mision.getCategoria();
         this.fechaDeComplecion = AppClock.now().toLocalDate();
+        this.claveIdempotencia = UUID.randomUUID().toString();
     }
 }

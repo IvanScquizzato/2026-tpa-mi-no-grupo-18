@@ -4,6 +4,14 @@ server:
 spring:
   application:
     name: front-end-app
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        default-requeue-rejected: false
   jackson:
     time-zone: America/Argentina/Buenos_Aires
   thymeleaf:
@@ -49,3 +57,13 @@ logistica:
 notificaciones:
   service:
     url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8082}
+
+donatrack:
+  events:
+    exchange: eventos
+    queues:
+      incentivos:
+        actualizacion: incentivos.actualizacion.queue
+    routing-keys:
+      incentivos:
+        actualizado: incentivos.actualizado

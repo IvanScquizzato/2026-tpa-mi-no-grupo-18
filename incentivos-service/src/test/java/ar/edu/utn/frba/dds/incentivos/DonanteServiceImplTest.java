@@ -85,7 +85,8 @@ class DonanteServiceImplTest {
         assertNotNull(response);
         assertEquals(10L, response.idUsuario());
         assertEquals(100L, response.idDonanteDonacionesService());
-        verify(donanteRepository, never()).save(any());
+        assertEquals(100L, donanteGuardado.getIdUsuarioAuth());
+        verify(donanteRepository, times(1)).save(donanteGuardado);
     }
 
     @Test

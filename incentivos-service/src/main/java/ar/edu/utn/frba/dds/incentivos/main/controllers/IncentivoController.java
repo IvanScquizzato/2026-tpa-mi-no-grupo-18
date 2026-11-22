@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.dds.incentivos.main.controllers;
 
 import ar.edu.utn.frba.dds.common.security.Usuario;
+import ar.edu.utn.frba.dds.incentivos.main.dtos.EstadoGeneralResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MisionResponse;
 import ar.edu.utn.frba.dds.incentivos.main.exceptions.UnauthorizedException;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.IncentivoService;
@@ -31,15 +31,18 @@ public class IncentivoController {
     }
 
     @GetMapping("/{id}/metricas")
+    @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_DONACIONES')")
     public MetricasUsuarioResponse getMetricasDeActividad(
             @PathVariable Long id,
             // Fecha límite para realizar las métricas mensuales
             @RequestParam(name = "fechaLimite", required = false) String fechaLimite,
             // Comparar entre dos meses
             @RequestParam(name = "mesInicio", required = false) String mesInicio,
-            @RequestParam(name = "mesFin", required = false) String mesFin
-            // Comparar entre dos meses
-            ) throws InterruptedException {
+            @RequestParam(name = "mesFin", required = false) String mesFin,
+            Authentication authentication) throws InterruptedException {
+        if (!donanteService.validarUsuarioDeDonante(id, getIdUsuarioAuth(authentication))) {
+            throw new UnauthorizedException("Un donante puede ver solo sus metricas");
+        }
         YearMonth fechaParseada = fechaLimite != null ? YearMonth.parse(fechaLimite) : null;
         YearMonth mesInicioParseado = mesInicio != null ? YearMonth.parse(mesInicio) : null;
         YearMonth mesFinParseado = mesFin != null ? YearMonth.parse(mesFin) : null;
@@ -47,7 +50,13 @@ public class IncentivoController {
     }
 
     @GetMapping("{id}/estadoGeneral")
-    public void getEstadoGeneralSistema(@PathVariable Long id) {}
+    @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_INCENTIVOS')")
+    public EstadoGeneralResponse getEstadoGeneralSistema(@PathVariable Long id, Authentication authentication) {
+        if (!donanteService.validarUsuarioDeDonante(id, getIdUsuarioAuth(authentication))) {
+            throw new UnauthorizedException("Un donante puede ver solo sus incentivos");
+        }
+        return incentivoService.getEstadoGeneral(id);
+    }
 
     @GetMapping("/{id}/misiones")
     @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_INCENTIVOS')")
@@ -67,8 +76,7 @@ public class IncentivoController {
             throw new UnauthorizedException("Un donante puede ver solo sus incentivos");
         }
         
-        List<Insignia> insignias = this.incentivoService.getInsigniasDonante(id);
-        return insignias.stream().map(InsigniaResponse::from).toList();
+        return this.incentivoService.getInsigniasConPublicacion(id);
     }
 
     private Long getIdUsuarioAuth(Authentication authentication){
