@@ -8,21 +8,29 @@
         <dt class="info-necesidad-termino">Tipo: </dt>
         <dd class="info-necesidad-dato" th:text="${necesidad.tipoNecesidad}">Recurrente</dd>
 
-        <dt class="info-necesidad-termino">Estado: </dt>
-        <dd class="info-necesidad-dato">
-            <span th:if="${necesidad.cantidadDonada != null and necesidad.cantidad != null and necesidad.cantidadDonada >= necesidad.cantidad}" style="color: #15803d; font-weight: 700;">
-                <i class="fas fa-check-circle"></i> Satisfecha
-            </span>
-            <span th:if="${necesidad.cantidadDonada != null and necesidad.cantidad != null and necesidad.cantidadDonada > 0 and necesidad.cantidadDonada < necesidad.cantidad}" style="color: #854d0e; font-weight: 700;">
-                <i class="fas fa-spinner"></i> En progreso (Restante: [[${necesidad.cantidad - necesidad.cantidadDonada}]])
-            </span>
-            <span th:if="${necesidad.cantidadDonada == null or necesidad.cantidadDonada == 0}" style="color: #64748b; font-weight: 700;">
-                <i class="fas fa-box-open"></i> Abierta
-            </span>
-        </dd>
+        <th:block th:with="cobertura=${necesidad.cobertura},
+                           porcentajeVisible=${cobertura == null ? null : (cobertura.porcentaje == 0 ? 0 : (cobertura.porcentaje < 1 ? 1 : T(java.lang.Math).floor(cobertura.porcentaje)))}">
+            <dt class="info-necesidad-termino">Estado: </dt>
+            <dd class="info-necesidad-dato">
+                <span th:if="${cobertura == null}" style="color: #854d0e; font-weight: 700;">
+                    <i class="fas fa-exclamation-triangle"></i> Sin datos de cobertura
+                </span>
+                <span th:if="${cobertura != null and cobertura.satisfecha == true}" style="color: #15803d; font-weight: 700;">
+                    <i class="fas fa-check-circle"></i> Satisfecha
+                </span>
+                <span th:if="${cobertura != null and cobertura.satisfecha != true}" style="color: #64748b; font-weight: 700;">
+                    <i class="fas fa-box-open"></i> Abierta (Cantidad restante: [[${cobertura.restante}]])
+                </span>
+            </dd>
 
-        <dt class="info-necesidad-termino">Cantidad necesitada: </dt>
-        <dd class="info-necesidad-dato" th:text="|${necesidad.cantidad} ${necesidad.subcategoria.unidadDeMedida}|">400Kg</dd>
+            <dt class="info-necesidad-termino">Cantidad necesitada: </dt>
+            <dd class="info-necesidad-dato" th:text="|${necesidad.cantidad} ${necesidad.subcategoria.unidadDeMedida}|">400Kg</dd>
+
+            <th:block th:if="${porcentajeVisible != null}">
+                <dt class="info-necesidad-termino">Cobertura: </dt>
+                <dd class="info-necesidad-dato" th:text="|${necesidad.cantidadDonada != null ? necesidad.cantidadDonada : 0}/${necesidad.cantidad} ${necesidad.subcategoria.unidadDeMedida} (${#numbers.formatInteger(porcentajeVisible, 1)}%)|">12/30 Kg (40%)</dd>
+            </th:block>
+        </th:block>
         <th:block th:if="${necesidad.tipoNecesidad == 'Recurrente'}">
             <dt class="info-necesidad-termino">Periodo recurrencia: </dt>
             <dd class="info-necesidad-dato" th:text="${periodo}">7 días</dd>
