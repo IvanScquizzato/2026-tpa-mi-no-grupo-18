@@ -33,13 +33,18 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@Entity @Table(name = "Necesidades")
+@Entity
+@Table(name = "Necesidades")
 public class Necesidad {
     @EqualsAndHashCode.Include
-    @Id @GeneratedValue( strategy = GenerationType.IDENTITY )
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    public Necesidad(Double cantidad, Double cantidadDonadaTotal, LocalDate fechaCreacion, Subcategoria subcategoria, String descripcion, TipoNecesidad tipoDeNecesidad, String UnidadDeMedida, Period periodoCorrespondiente, LocalDate inicioRecurrencia, EntidadBeneficiaria entidadBeneficiaria, List<Periodo> historialPeriodos, Double cantidadDonada) {
+    public Necesidad(Double cantidad, Double cantidadDonadaTotal, LocalDate fechaCreacion, Subcategoria subcategoria,
+            String descripcion, TipoNecesidad tipoDeNecesidad, String UnidadDeMedida, Period periodoCorrespondiente,
+            LocalDate inicioRecurrencia, EntidadBeneficiaria entidadBeneficiaria, List<Periodo> historialPeriodos,
+            Double cantidadDonada) {
         this.cantidad = cantidad;
         this.cantidadDonadaTotal = cantidadDonadaTotal;
         this.fechaCreacion = fechaCreacion;
@@ -63,72 +68,72 @@ public class Necesidad {
     @Column(name = "fecha_creacion")
     private LocalDate fechaCreacion;
 
-    @ManyToOne( fetch = FetchType.LAZY )
-    @JoinColumn( name = "subcategoria_id" )
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subcategoria_id")
     private Subcategoria subcategoria;
 
-    @Column( name = "descripcion" )
+    @Column(name = "descripcion")
     private String descripcion;
 
-    @Convert( converter = TipoNecesidadConverter.class )
-    @Column( name = "tipo_necesidad" )
+    @Convert(converter = TipoNecesidadConverter.class)
+    @Column(name = "tipo_necesidad")
     private TipoNecesidad tipoDeNecesidad;
 
-    @Column( name = "unidad_medida")
+    @Column(name = "unidad_medida")
     private String UnidadDeMedida;
 
-    @Convert( converter = PeriodConverter.class )
-    @Column( name = "periodo_correspondiente" )
+    @Convert(converter = PeriodConverter.class)
+    @Column(name = "periodo_correspondiente")
     private Period periodoCorrespondiente;
 
-    @Column( name = "inicio_recurrencia" )
+    @Column(name = "inicio_recurrencia")
     private LocalDate inicioRecurrencia;
 
-    @ManyToOne( fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn( name = "entidad_beneficiaria_id")
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "entidad_beneficiaria_id")
     private EntidadBeneficiaria entidadBeneficiaria;
 
-    @OneToMany(
-        mappedBy = "necesidad",
-        cascade = CascadeType.ALL
-    )
+    @OneToMany(mappedBy = "necesidad", cascade = CascadeType.ALL)
     private List<Periodo> historialPeriodos = new ArrayList<>();
 
-    @OneToMany(mappedBy = "necesidad",cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "necesidad", cascade = CascadeType.ALL)
     private List<Donacion> donacionesAsignadas = new ArrayList<>();
 
     // Se pasó de Periodo a esta entidad
-    @Column(name="cantidad_donada", columnDefinition = "FLOAT")
+    @Column(name = "cantidad_donada", columnDefinition = "FLOAT")
     private Double cantidadDonada;
 
-
-    public List<Donacion> getDonacionesUltimoTrimestreDeEntidad(){
+    public List<Donacion> getDonacionesUltimoTrimestreDeEntidad() {
         return entidadBeneficiaria.ultimasDonacionesDelTrimestre();
     }
-    private void aumentarCantidad(Double cantidad){
+
+    private void aumentarCantidad(Double cantidad) {
         this.getTipoDeNecesidad().aumentarCantidad(this, cantidad, this.historialPeriodos);
     }
 
-    public Double getCantidadDonada(){
+    public Double getCantidadDonada() {
         return this.tipoDeNecesidad.getCantidadDonada(this, this.historialPeriodos);
     }
-    public TipoNecesidadEnum getTipoNecesidad(){
+
+    public TipoNecesidadEnum getTipoNecesidad() {
         return this.tipoDeNecesidad.getTipoNecesidad();
     }
 
-    public Optional<Periodo> getUltimoPeriodo(){
-        Periodo periodo= this.tipoDeNecesidad.getUltimoPeriodo(this, this.historialPeriodos);
-        if (periodo == null){
+    public Optional<Periodo> getUltimoPeriodo() {
+        Periodo periodo = this.tipoDeNecesidad.getUltimoPeriodo(this, this.historialPeriodos);
+        if (periodo == null) {
             return Optional.empty();
         }
         return Optional.of(periodo);
     }
-    public void agregarDonacion(Donacion donacion){
+
+    public void agregarDonacion(Donacion donacion) {
         getDonacionesAsignadas().add(donacion);
         this.getEntidadBeneficiaria().agregarDonacion(donacion);
         this.aumentarCantidad(donacion.getCantidad());
     }
-    public void desasignar(Donacion donacion){
+
+    public void desasignar(Donacion donacion) {
         donacionesAsignadas.removeIf(d -> d.getId().equals(donacion.getId()));
         this.entidadBeneficiaria.removerDonacion(donacion);
         this.tipoDeNecesidad.desasignar(donacion);
@@ -137,5 +142,17 @@ public class Necesidad {
     public List<Periodo> getHistorialPeriodos() {
         this.tipoDeNecesidad.actualizarPeriodos(this, this.historialPeriodos);
         return this.historialPeriodos;
+    }
+
+    public Double porcentajeCobertura() {
+        return Math.min(100.0, this.getCantidadDonada() * 100 / this.cantidad);
+    }
+
+    public boolean estaSatisfecha() {
+        return this.getCantidadDonada() >= this.cantidad;
+    }
+
+    public Double cantidadRestante() {
+        return Math.max(0.0, this.cantidad - this.getCantidadDonada());
     }
 }
