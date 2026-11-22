@@ -174,13 +174,17 @@ public class PersonaChoferController {
     public String cancelarEntrega(@PathVariable Long idEntrega,
                                   @RequestParam("motivo") String motivo,
                                   RedirectAttributes redirectAttributes) {
+        long inicioMs = System.currentTimeMillis();
         try {
-            log.info("Chofer cancelando entrega ID: {} con motivo: {}", idEntrega, motivo);
+            log.info("[Flujo Error 3] Chofer registrando entrega no satisfactoria para entregaId={} con motivo='{}'.", idEntrega, motivo);
             logisticaApiService.cancelarEntrega(idEntrega, motivo);
-            simulationService.cancelarEntregaParada(idEntrega);
+            boolean paradaCancelada = simulationService.cancelarEntregaParada(idEntrega);
+            log.info("[Flujo Error 3] Entrega no satisfactoria registrada para entregaId={} en {} ms (paradaCanceladaEnSimulacion={}).",
+                    idEntrega, System.currentTimeMillis() - inicioMs, paradaCancelada);
             redirectAttributes.addFlashAttribute("mensajeExito", "La entrega #" + idEntrega + " fue cancelada correctamente.");
         } catch (Exception e) {
-            log.error("Error al cancelar entrega {}: {}", idEntrega, e.getMessage());
+            log.error("[Flujo Error 3] Error al registrar entrega no satisfactoria para entregaId={} ({} ms): {}",
+                    idEntrega, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             redirectAttributes.addFlashAttribute("mensajeError", "No se pudo cancelar la entrega: " + e.getMessage());
         }
         return "redirect:/personaChofer/miRuta";

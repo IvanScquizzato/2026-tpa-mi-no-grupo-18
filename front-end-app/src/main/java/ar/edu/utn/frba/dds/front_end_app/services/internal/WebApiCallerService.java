@@ -6,6 +6,8 @@ import ar.edu.utn.frba.dds.front_end_app.exceptions.ExpiredTokenException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,8 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
  */
 @Service
 public class WebApiCallerService {
+
+  private static final Logger log = LoggerFactory.getLogger(WebApiCallerService.class);
 
   private final WebClient webClient;
   private final String authServiceUrl;
@@ -44,6 +48,7 @@ public class WebApiCallerService {
     String refreshToken = getRefreshTokenFromSession();
 
     if (accessToken == null) {
+      log.warn("[Flujo Error 1] [WebApiCaller] Invocación a API backend sin accessToken disponible en la sesión HTTP.");
       throw new RuntimeException("No hay token de acceso disponible");
     }
 
@@ -52,6 +57,8 @@ public class WebApiCallerService {
       return apiCall.execute(accessToken);
     } catch (WebClientResponseException e) {
       if ((e.getStatusCode() == HttpStatus.UNAUTHORIZED || e.getStatusCode() == HttpStatus.FORBIDDEN) && refreshToken != null) {
+        log.warn("[Flujo Error 1] [WebApiCaller] Backend respondió HTTP {}; intentando refrescar accessToken y reintentar petición.",
+            e.getStatusCode().value());
         try {
           // Token expirado, intentar refresh
           AuthResponseDTO newTokens = refreshToken(refreshToken);
@@ -59,12 +66,14 @@ public class WebApiCallerService {
           // Segundo intento con el nuevo token
           return apiCall.execute(newTokens.accessToken());
         } catch (Exception refreshError) {
+          log.warn("[Flujo Error 1] [WebApiCaller] Falló el refresh de token y reintento: {}", refreshError.getMessage());
           throw new RuntimeException("Error al refrescar token y reintentar: " + refreshError.getMessage(), refreshError);
         }
       }
       if(e.getStatusCode() == HttpStatus.NOT_FOUND){
         throw new NotFoundException(e.getMessage());
       }
+      log.warn("[Flujo Error 1] [WebApiCaller] Backend devolvió error HTTP {}: {}", e.getStatusCode().value(), e.getMessage());
       throw new RuntimeException("Error en llamada al API: " + e.getMessage(), e);
     } catch (Exception e) {
       throw new RuntimeException("Error de conexión con el servicio: " + e.getMessage(), e);
@@ -239,11 +248,10 @@ public class WebApiCallerService {
    */
   private AuthResponseDTO refreshToken(String refreshToken) {
     try {
-      System.out.println("Pido con refresh token " + refreshToken);
+      log.debug("[Flujo Error 1] [WebApiCaller] Solicitando renovación de accessToken contra {}/auth/refresh.", authServiceUrl);
       RefreshTokenDTO refreshRequest = RefreshTokenDTO.builder()
           .refreshToken(refreshToken)
           .build();
-      System.out.println(refreshRequest.getRefreshToken());
       AuthResponseDTO response = webClient
           .post()
           .uri(authServiceUrl + "/auth/refresh")
@@ -254,14 +262,16 @@ public class WebApiCallerService {
 
       // Actualizar tokens en sesión
       updateTokensInSession(response.accessToken(), response.refreshToken());
+      log.info("[Flujo Error 1] [WebApiCaller] Access token renovado correctamente mediante refresh token.");
       return response;
     }
     catch (WebClientResponseException.Unauthorized e) {
       // Cayó acá porque el auth service devolvió un 401
-      System.out.println("El refresh token expiró (Error 401). Hay que desloguear al usuario.");
+      log.warn("[Flujo Error 1] [WebApiCaller] Refresh token expirado (HTTP 401 desde autenticacion-service); sesión inválida.");
       throw new ExpiredTokenException("El refresh token expiró");
     }
     catch (Exception e) {
+      log.warn("[Flujo Error 1] [WebApiCaller] Error al renovar token contra autenticacion-service: {}", e.getMessage());
       throw new RuntimeException("Error al refrescar token: " + e.getMessage(), e);
     }
   }

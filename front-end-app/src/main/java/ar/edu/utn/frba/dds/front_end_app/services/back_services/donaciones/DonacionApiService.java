@@ -100,6 +100,7 @@ public class DonacionApiService {
         if (donacionId == null) {
             throw new IllegalArgumentException("El id de la donación no puede ser nulo");
         }
+        long inicioMs = System.currentTimeMillis();
         CambiarEstadoRequest request = new CambiarEstadoRequest(
             "Reingresada al depósito por el administrador tras entrega fallida",
             AppClock.now().toLocalDate(),
@@ -108,8 +109,10 @@ public class DonacionApiService {
             null
         );
         String url = donacionesServiceUrl + "/donaciones/" + donacionId + "/estado";
-        log.info("Reingresando donación {} al depósito en: {}", donacionId, url);
+        log.info("[Flujo Error 3] Enviando PATCH de reingreso a DEPOSITO para donacionId={} en donaciones-service: url={}", donacionId, url);
         webApiCaller.patch(url, request, Void.class);
+        log.debug("[Flujo Error 3] Reingreso a DEPOSITO confirmado por donaciones-service para donacionId={} en {} ms.",
+                donacionId, System.currentTimeMillis() - inicioMs);
     }
 
     public List<SugerenciaMatchResponse> obtenerSugerenciasDeMatcheo() {

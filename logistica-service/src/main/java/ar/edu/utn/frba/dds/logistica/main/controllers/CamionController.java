@@ -46,6 +46,8 @@ public class CamionController {
     @PreAuthorize("hasRole('CAMIONERO') and hasAuthority('VER_MI_CAMION')")
     public CamionResponse buscarPorIdUsuario(@PathVariable Long idUsuario, Authentication authentication) {
         if(!Objects.equals(((Usuario) authentication.getPrincipal()).idUsuarioAuth(), idUsuario)){
+            log.warn("[Flujo Error 1] [Security] Camionero idUsuarioAuth={} intentó acceder al camión de otro usuario (idUsuario={}).",
+                    ((Usuario) authentication.getPrincipal()).idUsuarioAuth(), idUsuario);
             throw new UnauthorizedException("Un camionero solo puede acceder a su camion");
         }
         return camionService.buscarPorIdUsuario(idUsuario)

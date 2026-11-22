@@ -43,7 +43,7 @@ public class AuthController {
       // Validación básica de credenciales
       if (username == null || username.trim().isEmpty() ||
           password == null || password.trim().isEmpty()) {
-        log.warn("[Flujo 1] Inicio de sesión rechazado: username o password vacíos (username='{}').", username);
+        log.warn("[Flujo 1] [Flujo Error 1] Inicio de sesión rechazado: username o password vacíos (username='{}').", username);
         return ResponseEntity.badRequest().build();
       }
       // Autenticar usuario usando el LoginService
@@ -67,7 +67,7 @@ public class AuthController {
 
       return ResponseEntity.ok(response);
     } catch (ResourceNotFoundException e) {
-      log.warn("[Flujo 1] Autenticación rechazada para usuario '{}': {}.", username, e.getMessage());
+      log.warn("[Flujo 1] [Flujo Error 1] Autenticación rechazada para usuario '{}': {}.", username, e.getMessage());
       return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     } catch (Exception e) {
       log.error("[Flujo 1] Error inesperado al autenticar usuario '{}': {}", username, e.getMessage(), e);
@@ -82,20 +82,23 @@ public class AuthController {
 
       // Validar que el token sea de tipo refresh
       if (!JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
+        log.warn("[Flujo Error 1] Refresh rechazado (HTTP 400): el token recibido no es de tipo refresh.");
         return ResponseEntity.badRequest().build();
       }
 
       String username = claims.getSubject();
       String newAccessToken = loginService.generarAccessTokenPorUsername(username);
       TokenResponse response = new TokenResponse(newAccessToken, request.refreshToken());
+      log.debug("[Flujo Error 1] Nuevo access token emitido mediante refresh token para usuario '{}'.", username);
 
       return ResponseEntity.ok(response);
     }
     catch (ExpiredJwtException e) {
+      log.warn("[Flujo Error 1] Refresh rechazado (HTTP 401): refresh token expirado ({}).", e.getMessage());
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build(); // <-- Esto devuelve un 401
     }
     catch (Exception e) {
-      System.out.println("Error " + e.getMessage());
+      log.warn("[Flujo Error 1] Refresh rechazado (HTTP 400): token inválido ({}).", e.getMessage());
       return ResponseEntity.badRequest().build();
     }
   }
@@ -106,6 +109,7 @@ public class AuthController {
     try {
       if (request.username() == null || request.username().trim().isEmpty() ||
           request.password() == null || request.password().trim().isEmpty()) {
+        log.warn("[Flujo Error 2] Registro de usuario rechazado (HTTP 400): username o password vacíos.");
         return ResponseEntity.badRequest().body(Map.of("error", "El nombre de usuario y contraseña son requeridos"));
       }
 
@@ -113,6 +117,7 @@ public class AuthController {
       log.info("Nuevo usuario registrado: {} con rol {}", usuarioCreado.username(), usuarioCreado.rol());
       return ResponseEntity.status(HttpStatus.CREATED).body(usuarioCreado);
     } catch (IllegalArgumentException e) {
+      log.warn("[Flujo Error 2] Registro de usuario rechazado (HTTP 409) para username='{}': {}", request.username(), e.getMessage());
       return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
     } catch (Exception e) {
       log.error("Error al registrar usuario: {}", e.getMessage());

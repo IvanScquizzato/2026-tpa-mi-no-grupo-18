@@ -263,11 +263,16 @@ public class DonacionServiceImpl implements DonacionService {
 
         if (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA || nuevoTipo == TipoDeEstado.DEPOSITO) {
             if (donacion.getNecesidad() != null) {
+                Long necesidadIdAnterior = donacion.getNecesidad().getId();
                 EntidadBeneficiaria entidad = donacion.getNecesidad().getEntidadBeneficiaria();
                 donacion.desasignar();
                 if (entidad != null) {
                     this.entidadBeneficiariaService.guardarEntidad(entidad);
                 }
+                log.info("[Flujo Error 3] DonacionId={} desasignada de necesidadId={} (entidad='{}') al pasar a estado {} para regreso a depósito y futura replanificación.",
+                        id, necesidadIdAnterior, entidad != null ? entidad.getRazonSocial() : "N/A", nuevoTipo);
+            } else if (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA) {
+                log.info("[Flujo Error 3] DonacionId={} marcada como ENTREGA_FALLIDA (sin necesidad asignada activa); lista para reingreso al depósito.", id);
             }
         }
 
@@ -335,6 +340,7 @@ public class DonacionServiceImpl implements DonacionService {
                 flujoTag, id, estadoAnterior, nuevoTipo, request.autorDelCambio(), request.motivo());
 
         if (nuevoTipo == TipoDeEstado.DEPOSITO) {
+            log.info("[Flujo Error 3] DonacionId={} reingresada a DEPOSITO: disparando re-ejecución de matchmaking para futura replanificación.", id);
             this.realizarMatcheoDonaciones();
         }
 
@@ -764,6 +770,9 @@ public class DonacionServiceImpl implements DonacionService {
                 .findFirst()
                 .orElse("Entidad Beneficiaria");
 
+        log.info("[Flujo Error 3] Despachando notificaciones de entrega fallida a {} destinatario(s) (entidad='{}').",
+                eventoEntregaFallida.size(), nombreEntidadReal);
+
         for (InicioRutaEventDtoSalida dto : eventoEntregaFallida) {
             MedioDeContacto medio = dto.medioDeContacto();
             List<MedioDeContactoDto> contactos = medio != null
@@ -774,6 +783,13 @@ public class DonacionServiceImpl implements DonacionService {
             String motivoLimpio = dto.mensaje();
             if (motivoLimpio != null && motivoLimpio.contains(": ")) {
                 motivoLimpio = motivoLimpio.substring(motivoLimpio.indexOf(": ") + 2).trim();
+            }
+            if (contactos.isEmpty()) {
+                log.warn("[Flujo Error 3] Destinatario '{}' (tipo={}, idUsuarioAuth={}) sin medio de contacto registrado para notificación de entrega fallida.",
+                        nombre, tipoDest, dto.idUsuarioAuth());
+            } else {
+                log.debug("[Flujo Error 3] Publicando notificación ENTREGA_FALLIDA para '{}' (tipo={}, idUsuarioAuth={}, entidad='{}', motivo='{}').",
+                        nombre, tipoDest, dto.idUsuarioAuth(), nombreEntidadReal, motivoLimpio);
             }
             notificacionClient.notificarEntregaFallida(
                     dto.idUsuarioAuth(),

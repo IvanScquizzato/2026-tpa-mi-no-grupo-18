@@ -201,6 +201,7 @@ public class NotificacionServiceImpl implements NotificacionService {
         List<Destinatario> admins = new ArrayList<>(destinatarioRepository.findByTipoDestinatario(TipoDestinatario.ADMINISTRADOR));
         if (admins.isEmpty()) {
             String adminEmail = env.getProperty("app.admin-email", "admin@donatrack.org");
+            log.debug("[Flujo Error 3] No existen destinatarios ADMINISTRADOR persistidos; creando destinatario por defecto '{}'.", adminEmail);
             Destinatario adminDestinatario = new Destinatario();
             adminDestinatario.setNombreCompleto("Administradores");
             adminDestinatario.setTipoDestinatario(TipoDestinatario.ADMINISTRADOR);
@@ -210,6 +211,8 @@ public class NotificacionServiceImpl implements NotificacionService {
             admins.add(destinatarioRepository.save(adminDestinatario));
         }
 
+        log.info("[Flujo Error 3] Enviando alerta de incidente a {} Persona(s) Administradora(s): mensaje='{}'.",
+                admins.size(), mensaje);
         for (Destinatario admin : admins) {
             Notificacion notif = new Notificacion();
             notif.setDestinatario(admin);

@@ -102,11 +102,11 @@ public class CustomAuthProvider implements AuthenticationProvider {
       return new UsernamePasswordAuthenticationToken(username, password, authorities);
 
     } catch (BadCredentialsException e) {
-      log.warn("[Flujo 1] Autenticación denegada para usuario '{}': {}", username, e.getMessage());
+      log.warn("[Flujo 1] [Flujo Error 1] Autenticación denegada para usuario '{}': {}", username, e.getMessage());
       throw e;
     } catch (Exception e) {
-      log.warn("[Flujo 1] Fallo al autenticar usuario '{}' contra autenticacion-service: {}", username, e.getMessage());
-      log.debug("[Flujo 1] Detalle del fallo de autenticación para usuario '{}':", username, e);
+      log.warn("[Flujo 1] [Flujo Error 1] Fallo al autenticar usuario '{}' contra autenticacion-service: {}", username, e.getMessage());
+      log.debug("[Flujo 1] [Flujo Error 1] Detalle del fallo de autenticación para usuario '{}':", username, e);
       throw new BadCredentialsException("Usuario o contraseña incorrectos", e);
     }
   }

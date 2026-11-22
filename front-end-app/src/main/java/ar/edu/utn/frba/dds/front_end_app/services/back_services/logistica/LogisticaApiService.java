@@ -184,14 +184,18 @@ public class LogisticaApiService {
     }
 
     public void cancelarEntrega(Long entregaId, String motivo) {
+        long inicioMs = System.currentTimeMillis();
         String url = logisticaServiceUrl + "/entregas/" + entregaId + "/estado";
-        log.info("Cancelando entrega {} con motivo: {}", entregaId, motivo);
+        log.info("[Flujo Error 3] Enviando PATCH de entrega no satisfactoria (CANCELADA) a logistica-service: entregaId={}, motivo='{}', url={}",
+                entregaId, motivo, url);
         ActualizarEstadoEntregaRequest request = new ActualizarEstadoEntregaRequest(
                 "CANCELADA",
                 motivo,
                 AppClock.now().toLocalDate()
         );
         webApiCallerService.patch(url, request, EntregaResponse.class);
+        log.debug("[Flujo Error 3] Entrega no satisfactoria confirmada por logistica-service para entregaId={} en {} ms.",
+                entregaId, System.currentTimeMillis() - inicioMs);
     }
 
     public void confirmarEntregaExitosa(Long entregaId) {

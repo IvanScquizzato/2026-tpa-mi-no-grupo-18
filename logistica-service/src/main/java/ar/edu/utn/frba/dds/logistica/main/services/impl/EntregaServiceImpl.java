@@ -74,7 +74,9 @@ public class EntregaServiceImpl implements EntregaService {
         EstadoEntrega nuevoEstado = new EstadoEntrega(request.observaciones(), fecha, nuevoTipo);
         entrega.agregarEstado(nuevoEstado);
         String flujoTag = nuevoTipo == TipoDeEstadoEntrega.EXITOSA ? "[Flujo 6]"
-                : (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA || nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO ? "[Flujo Error 3]" : "[Flujo 5]");
+                : (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA
+                        || nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO
+                        || nuevoTipo == TipoDeEstadoEntrega.CANCELADA ? "[Flujo Error 3]" : "[Flujo 5]");
         log.info("{} Entrega #{} (entidad='{}', donaciones={}) actualizada a estado {} (motivo='{}').",
                 flujoTag, entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(),
                 entrega.getDonacionesAEntregar() != null ? entrega.getDonacionesAEntregar().size() : 0,
@@ -114,9 +116,13 @@ public class EntregaServiceImpl implements EntregaService {
                 });
             });
         } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA) {
+            log.info("[Flujo Error 3] Procesando entrega NO_RECIBIDA #{}: publicando evento RabbitMQ, actualizando {} donación(es) a ENTREGA_FALLIDA y limpiando estado local (motivo='{}').",
+                    entrega.getId(), entrega.getDonacionesAEntregar().size(), request.observaciones());
             entregaEventPublisher.publicarEntregaNoSatisfactoria(entrega, request.observaciones());
             // notificar a Donaciones que hubo un fallo
             entrega.getDonacionesAEntregar().forEach(donacion -> {
+                log.debug("[Flujo Error 3] Marcando donacionId={} como ENTREGA_FALLIDA en donaciones-service y limpiando asignación local en logística.",
+                        donacion.getId());
                 donacionesClient.actualizarEstado(donacion.getId(), "ENTREGA_FALLIDA", request.observaciones(),
                         "Sistema Logistica");
 
@@ -131,9 +137,13 @@ public class EntregaServiceImpl implements EntregaService {
                     }
                     // Eliminar la donación local para que quede lista para una futura re-asignación desde cero
                     donacionRepository.eliminar(dLocal.getId());
+                    log.debug("[Flujo Error 3] DonacionId={} removida de logística para permitir futura re-planificación tras retorno al depósito.",
+                            dLocal.getId());
                 });
             });
         } else if (nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO) {
+            log.info("[Flujo Error 3] Entrega #{} marcada EN_DEPOSITO: limpiando {} donación(es) locales para permitir reingreso manual al depósito.",
+                    entrega.getId(), entrega.getDonacionesAEntregar().size());
             // La donación permanece en ENTREGA_FALLIDA en donaciones-service hasta que el Administrador la reingrese manualmente al depósito
             entrega.getDonacionesAEntregar().forEach(donacion -> {
                 // LIMPIEZA LOCAL EN LOGISTICA

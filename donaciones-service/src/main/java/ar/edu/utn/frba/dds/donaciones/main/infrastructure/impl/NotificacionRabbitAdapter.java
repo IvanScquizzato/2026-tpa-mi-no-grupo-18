@@ -146,6 +146,9 @@ public class NotificacionRabbitAdapter implements NotificacionClient {
                 motivoFalla,
                 mensaje != null ? java.util.Map.of("mensaje", mensaje) : null
         );
+        log.info("[Flujo Error 3] [RabbitMQ] Publicando evento ENTREGA_FALLIDA (eventId={}) en severidad={} para '{}' (tipo={}, idUsuarioAuth={}, entidad='{}', motivo='{}', contactos={}).",
+                dto.eventId(), SEVERIDAD_GENERAL, nombre, tipoDestinatario, idUsuarioAuth, nombreEntidad, motivoFalla,
+                dto.contacts() != null ? dto.contacts().size() : 0);
         messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
     }
 

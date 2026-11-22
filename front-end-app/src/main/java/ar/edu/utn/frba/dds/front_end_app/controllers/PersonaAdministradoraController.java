@@ -105,6 +105,8 @@ public class PersonaAdministradoraController {
     if(Objects.equals(estado, "baja")){
       if(auth.getAuthorities().stream()
           .noneMatch(a -> Objects.equals(a.getAuthority(), "VER_DONANTES_INACTIVOS"))){
+        log.warn("[Flujo Error 1] [Security] Usuario '{}' intentó consultar donantes inactivos sin permiso VER_DONANTES_INACTIVOS.",
+            auth.getName());
         throw new UnauthorizedException("No tiene permiso para ver donantes inactivos");
       }
     }
@@ -275,10 +277,11 @@ public class PersonaAdministradoraController {
   @PreAuthorize("hasAuthority('CAMBIAR_ESTADO_DONACION')")
   public String vencerDonacion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
     try {
+      log.info("[Flujo Error 2] Marcando donacionId={} como VENCIDA desde panel administrador.", id);
       donacionApiService.marcarComoVencida(id);
       redirectAttributes.addFlashAttribute("exito", "Donación #" + id + " marcada como vencida.");
     } catch (Exception e) {
-      log.error("Error al marcar donación como vencida: {}", e.getMessage());
+      log.error("[Flujo Error 2] Error al marcar donacionId={} como vencida: {}", id, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo marcar la donación como vencida: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
@@ -287,11 +290,16 @@ public class PersonaAdministradoraController {
   @PostMapping("/donaciones/{id}/reingresar")
   @PreAuthorize("hasAuthority('CAMBIAR_ESTADO_DONACION')")
   public String reingresarDonacionAlDeposito(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo Error 3] Administrador solicitando reingreso al depósito para donacionId={} (tras entrega fallida).", id);
     try {
       donacionApiService.reingresarAlDeposito(id);
+      log.info("[Flujo Error 3] DonacionId={} reingresada al depósito correctamente en {} ms; disponible para replanificación.",
+          id, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Donación #" + id + " reingresada al depósito con éxito y disponible para ser asignada nuevamente.");
     } catch (Exception e) {
-      log.error("Error al reingresar donación al depósito: {}", e.getMessage());
+      log.error("[Flujo Error 3] Error al reingresar donacionId={} al depósito ({} ms): {}",
+          id, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo reingresar la donación al depósito: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";

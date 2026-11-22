@@ -11,8 +11,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class RabbitJwtSecurityInterceptor implements MethodInterceptor {
+  private static final Logger log = LoggerFactory.getLogger(RabbitJwtSecurityInterceptor.class);
+
   private final JwtUtil jwtUtil;
 
   public RabbitJwtSecurityInterceptor(JwtUtil jwtUtil) {
@@ -41,6 +45,9 @@ public class RabbitJwtSecurityInterceptor implements MethodInterceptor {
           Claims claims = jwtUtil.parsearClaims(token);
 
           if (JwtUtil.TYPE_REFRESH.equals(claims.get(JwtUtil.CLAIM_TYPE))) {
+            log.warn("[Flujo Error 1] [RabbitMQ-Security] Mensaje AMQP rechazado: se recibió refresh token en lugar de access token (queue='{}', routingKey='{}').",
+                message.getMessageProperties().getConsumerQueue(),
+                message.getMessageProperties().getReceivedRoutingKey());
             throw new AmqpRejectAndDontRequeueException("Token inválido (es refresh token)");
           }
 
@@ -57,7 +64,10 @@ public class RabbitJwtSecurityInterceptor implements MethodInterceptor {
         } catch (AmqpRejectAndDontRequeueException e) {
           throw e;
         } catch (Exception e) {
-          System.out.println("Token invalido en Rabbit: " + token);
+          log.warn("[Flujo Error 1] [RabbitMQ-Security] Mensaje AMQP rechazado por token JWT inválido o expirado (queue='{}', routingKey='{}'): {}",
+              message.getMessageProperties().getConsumerQueue(),
+              message.getMessageProperties().getReceivedRoutingKey(),
+              e.getMessage());
           throw new AmqpRejectAndDontRequeueException("Fallo de seguridad: Token inválido");
         }
       }

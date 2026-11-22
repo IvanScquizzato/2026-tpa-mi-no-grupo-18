@@ -33,15 +33,17 @@ public class DonacionesRestAdapter implements DonacionesClient {
             autor
         );
         long inicioMs = System.currentTimeMillis();
-        log.info("[Flujo 5] [DonacionesAdapter] Sincronizando estado de donacionId={} -> {} en donaciones-service (motivo='{}', uri={}).",
-                donacionId, nuevoEstado, motivo, uri);
+        String flujoTag = "ENTREGADA".equalsIgnoreCase(nuevoEstado) ? "[Flujo 6]"
+                : ("ENTREGA_FALLIDA".equalsIgnoreCase(nuevoEstado) ? "[Flujo Error 3]" : "[Flujo 5]");
+        log.info("{} [DonacionesAdapter] Sincronizando estado de donacionId={} -> {} en donaciones-service (motivo='{}', uri={}).",
+                flujoTag, donacionId, nuevoEstado, motivo, uri);
         try {
             restApiCallerService.patch(uri, request, Void.class);
-            log.debug("[Flujo 5] [DonacionesAdapter] Estado {} sincronizado en donaciones-service para donacionId={} en {} ms.",
-                    nuevoEstado, donacionId, System.currentTimeMillis() - inicioMs);
+            log.debug("{} [DonacionesAdapter] Estado {} sincronizado en donaciones-service para donacionId={} en {} ms.",
+                    flujoTag, nuevoEstado, donacionId, System.currentTimeMillis() - inicioMs);
         } catch (Exception e) {
-            log.warn("[Flujo 5] [Flujo Resiliencia] [DonacionesAdapter] Error al comunicar cambio de estado {} de donacionId={} a donaciones-service: {}",
-                    nuevoEstado, donacionId, e.getMessage());
+            log.warn("{} [Flujo Resiliencia] [DonacionesAdapter] Error al comunicar cambio de estado {} de donacionId={} a donaciones-service: {}",
+                    flujoTag, nuevoEstado, donacionId, e.getMessage());
         }
     }
 }

@@ -68,11 +68,15 @@ public class NotificacionEventListener {
                     idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), request.donationDetail(), request.entityName());
                 break;
             case EventsTypeEnum.ENTREGA_FALLIDA:
+                log.info("[Flujo Error 3] [Notificacion-Listener] Despachando evento ENTREGA_FALLIDA (eventId={}) para '{}' (tipo={}, idDestinatario={}, entidad='{}', motivo='{}').",
+                        request.eventId(), request.name(), tipo, idDestinatario, request.entityName(), request.motivoFalla());
                 // Notificar al destinatario afectado (Donante o Entidad)
                 notificacionService.enviarNotificacionGeneral(
                     idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), mensaje);
                 // Generar una única alerta a todos los Administradores cuando se procesa el evento de la Entidad
                 if (tipo == TipoDestinatario.ENTIDAD) {
+                    log.info("[Flujo Error 3] [Notificacion-Listener] Disparando alerta de incidente ENTREGA_FALLIDA a todos los Administradores (entidad='{}', motivo='{}').",
+                            request.entityName(), request.motivoFalla());
                     notificacionService.notificarAdministradores("ALERTA ADMIN: " + mensaje);
                 }
                 break;

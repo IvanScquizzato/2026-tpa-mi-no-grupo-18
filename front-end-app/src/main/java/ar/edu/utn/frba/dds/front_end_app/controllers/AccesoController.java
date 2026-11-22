@@ -86,6 +86,10 @@ public class AccesoController {
 
   @GetMapping("/403")
   public String accessDenied(Model model) {
+    var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    String usuario = auth != null ? auth.getName() : "anonimo";
+    log.warn("[Flujo Error 1] Renderizando página de acceso prohibido (/403) para usuario='{}' (authorities={}).",
+        usuario, auth != null ? auth.getAuthorities() : "[]");
     model.addAttribute("titulo", "Acceso Denegado");
     return "error/403";
   }
