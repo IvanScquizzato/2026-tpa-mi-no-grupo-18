@@ -57,9 +57,14 @@ public class DonacionServiceImpl implements DonacionService {
     @Transactional
     public Donacion marcarDonacionComoRecibida(Long idDonacion, String entidadId) {
         try {
+            log.debug("[Flujo 4] [Flujo 6] Buscando donacionId={} en incentivos-service para actualizar entidadBeneficiaria='{}'.",
+                    idDonacion, entidadId);
             Donacion donacionFromDb = this.donacionRepository.findByIdDonacionDonacionesService(idDonacion)
                     .orElseGet(() -> this.donacionRepository.findById(idDonacion)
-                            .orElseThrow(() -> new RuntimeException("Donacion no encontrada con ID: " + idDonacion)));
+                            .orElseThrow(() -> {
+                                log.warn("[Flujo 4] [Flujo 6] Donación no encontrada en incentivos-service: idDonacion={}.", idDonacion);
+                                return new RuntimeException("Donacion no encontrada con ID: " + idDonacion);
+                            }));
             donacionFromDb.marcarComoRecibida(entidadId);
 
             Donante donante = donacionFromDb.getDonante();
@@ -69,8 +74,11 @@ public class DonacionServiceImpl implements DonacionService {
             }
 
             this.donacionRepository.save(donacionFromDb);
+            log.info("[Flujo 4] [Flujo 6] Donación idDonacion={} actualizada con entidadBeneficiaria='{}' en incentivos-service (donanteId={}); misiones reevaluadas.",
+                    idDonacion, entidadId, donante != null ? donante.getId() : null);
             return donacionFromDb;
         } catch (Exception e) {
+            log.error("[Flujo 4] [Flujo 6] Error al actualizar donacionId={} en incentivos-service: {}", idDonacion, e.getMessage(), e);
             throw new RuntimeException(e);
         }
     }

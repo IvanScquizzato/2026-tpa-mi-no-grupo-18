@@ -24,10 +24,12 @@ public class DonacionAsignadaController {
 
     @PostMapping("/asignacion")
     public ResponseEntity<String> recibirAsignacion(@RequestBody DonacionAsignadaRequest request) {
-        log.info("[Logistica-Controller] POST /logistica-service/recepcion/asignacion recibido: idDonacion={}, subcat={}, cantidad={}, entidad={}, dir={}",
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 4] [Logistica-Controller] POST /logistica-service/recepcion/asignacion recibido: idDonacion={}, subcat='{}', cantidad={}, entidad='{}', dir='{}'",
                 request.getDonacionId(), request.getSubcategoria(), request.getCantidad(), request.getRazonSocialEntidad(), request.getDireccionEntidad());
         service.procesarAsignacion(request);
-        log.info("[Logistica-Controller] Asignacion procesada con exito para idDonacion={}", request.getDonacionId());
+        log.info("[Flujo 4] [Logistica-Controller] Asignación procesada con éxito para idDonacion={} en {} ms",
+                request.getDonacionId(), System.currentTimeMillis() - inicioMs);
         return ResponseEntity.ok("Donacion recibida y lista para planificar");
     }
 

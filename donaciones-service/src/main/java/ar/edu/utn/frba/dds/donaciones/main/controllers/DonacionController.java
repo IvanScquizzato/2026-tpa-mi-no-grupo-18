@@ -104,14 +104,24 @@ public class DonacionController {
   @GetMapping("/matcheador")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_MATCHEOS')")
   public List<SugerenciaMatchResponse> mostrarResultadoDeSeleccion(){
-    return this.donacionService.sugerenciaDeMatcheoDeDonacion();
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 4] Solicitud GET /donaciones-service/donaciones/matcheador recibida.");
+    List<SugerenciaMatchResponse> resultado = this.donacionService.sugerenciaDeMatcheoDeDonacion();
+    log.info("[Flujo 4] Endpoint GET /matcheador completado: {} sugerencias devueltas en {} ms.",
+        resultado != null ? resultado.size() : 0, System.currentTimeMillis() - inicioMs);
+    return resultado;
   }
 
   @PostMapping("/matcheador/ejecutar")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_MATCHEOS', 'SELECCIONAR_MATCHEO')")
   public List<SugerenciaMatchResponse> ejecutarMatcheoADemanda() {
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 4] Solicitud POST /donaciones-service/donaciones/matcheador/ejecutar recibida (disparo a demanda).");
     this.donacionService.realizarMatcheoDonaciones();
-    return this.donacionService.sugerenciaDeMatcheoDeDonacion();
+    List<SugerenciaMatchResponse> resultado = this.donacionService.sugerenciaDeMatcheoDeDonacion();
+    log.info("[Flujo 4] Endpoint POST /matcheador/ejecutar completado: {} sugerencias disponibles en {} ms.",
+        resultado != null ? resultado.size() : 0, System.currentTimeMillis() - inicioMs);
+    return resultado;
   }
 
   @PostMapping("/matcheador/{idMatcheo}/{idNecesidadRecibidora}")
@@ -120,6 +130,11 @@ public class DonacionController {
     if (request == null) {
       request = new AdministradorRequest("Administrador");
     }
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 4] Solicitud POST /matcheador/{}/{} recibida (autor='{}').",
+        idMatcheo, idNecesidadRecibidora, request.autorDelCambio());
     this.donacionService.seleccionarNecesidad(idMatcheo, idNecesidadRecibidora, request);
+    log.info("[Flujo 4] Endpoint POST /matcheador/{}/{} completado en {} ms.",
+        idMatcheo, idNecesidadRecibidora, System.currentTimeMillis() - inicioMs);
   }
 }

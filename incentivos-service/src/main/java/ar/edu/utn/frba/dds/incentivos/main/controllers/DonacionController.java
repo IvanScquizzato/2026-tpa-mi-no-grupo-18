@@ -39,9 +39,11 @@ public class DonacionController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('DONACIONES_SERVICE') or hasRole('LOGISTICA_SERVICE')")
     public Donacion marcarDonacionComoRecibida(@PathVariable("id") Long idDonacion, @RequestParam("nombreDeLaEntidad") String entidadId) {
-        log.info("[Incentivos-Controller] PUT /donacion/{} recibido: entidad={}", idDonacion, entidadId);
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 4] [Flujo 6] [Incentivos-Controller] PUT /donacion/{} recibido: entidad='{}'", idDonacion, entidadId);
         Donacion resultado = this.donacionService.marcarDonacionComoRecibida(idDonacion, entidadId);
-        log.info("[Incentivos-Controller] PUT /donacion/{} procesado con exito", idDonacion);
+        log.info("[Flujo 4] [Flujo 6] [Incentivos-Controller] PUT /donacion/{} procesado con éxito en {} ms",
+                idDonacion, System.currentTimeMillis() - inicioMs);
         return resultado;
     }
 

@@ -108,30 +108,43 @@ public class DonacionApiService {
     }
 
     public List<SugerenciaMatchResponse> obtenerSugerenciasDeMatcheo() {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones/matcheador";
-            log.info("Obteniendo sugerencias de matcheo en: {}", url);
+            log.info("[Flujo 4] Obteniendo sugerencias de matchmaking desde donaciones-service: {}", url);
             List<SugerenciaMatchResponse> res = webApiCaller.getList(url, SugerenciaMatchResponse.class);
-            return res != null ? res : List.of();
+            List<SugerenciaMatchResponse> lista = res != null ? res : List.of();
+            log.debug("[Flujo 4] Sugerencias de matchmaking recibidas: {} registros en {} ms.",
+                    lista.size(), System.currentTimeMillis() - inicioMs);
+            return lista;
         } catch (Exception e) {
-            log.error("Error al obtener sugerencias de matcheo: {}", e.getMessage());
+            log.error("[Flujo 4] Error al obtener sugerencias de matcheo: {}", e.getMessage(), e);
             return List.of();
         }
     }
 
     public void ejecutarMatcheo() {
+        long inicioMs = System.currentTimeMillis();
         String url = donacionesServiceUrl + "/donaciones/matcheador/ejecutar";
-        log.info("Ejecutando matchmaking a demanda en: {}", url);
+        log.info("[Flujo 4] Enviando POST para ejecutar matchmaking a demanda en: {}", url);
         webApiCaller.post(url, Map.of(), Object.class);
+        log.debug("[Flujo 4] Matchmaking a demanda respondido OK por donaciones-service en {} ms.",
+                System.currentTimeMillis() - inicioMs);
     }
 
     public void seleccionarMatcheo(Long idMatcheo, Long idNecesidadRecibidora) {
         if (idMatcheo == null || idNecesidadRecibidora == null) {
+            log.warn("[Flujo 4] Selección de matcheo rechazada en front-end-app: idMatcheo={} o idNecesidad={} nulo.",
+                    idMatcheo, idNecesidadRecibidora);
             throw new IllegalArgumentException("Los IDs de matcheo y necesidad no pueden ser nulos");
         }
+        long inicioMs = System.currentTimeMillis();
         String url = donacionesServiceUrl + "/donaciones/matcheador/" + idMatcheo + "/" + idNecesidadRecibidora;
-        log.info("Seleccionando necesidad {} para matcheo {} en: {}", idNecesidadRecibidora, idMatcheo, url);
+        log.info("[Flujo 4] Enviando confirmación de asignación (POST) a donaciones-service: idMatcheo={}, idNecesidad={}, url={}",
+                idMatcheo, idNecesidadRecibidora, url);
         webApiCaller.post(url, Map.of("nombre", "Administrador"), Void.class);
+        log.debug("[Flujo 4] Confirmación de asignación respondida OK por donaciones-service (idMatcheo={}, idNecesidad={}) en {} ms.",
+                idMatcheo, idNecesidadRecibidora, System.currentTimeMillis() - inicioMs);
     }
 
     public List<SubcategoriaResponse> obtenerSubcategorias() {

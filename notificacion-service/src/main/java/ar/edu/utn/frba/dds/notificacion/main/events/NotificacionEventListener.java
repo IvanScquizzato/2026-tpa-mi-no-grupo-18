@@ -32,7 +32,8 @@ public class NotificacionEventListener {
     @RabbitListener(queues = {"${donatrack.events.queues.notificacion.critica}", "${donatrack.events.queues.notificacion.general}", "${donatrack.events.queues.notificacion.bulk}"})
     @PreAuthorize("hasAnyRole('DONACIONES_SERVICE', 'LOGISTICA_SERVICE', 'INCENTIVOS_SERVICE')")
     public void handleNotificacionEvent(NotificationDto notificationDto, @Header(AmqpHeaders.CONSUMER_QUEUE) String severity) {
-        log.info("Enviando la notificación de la queue {}", severity);
+        log.info("[RabbitMQ] Evento recibido en queue {}: eventId={}, tipo={}, destinatario='{}', idDestinatarioOrigen={}.",
+                severity, notificationDto.eventId(), notificationDto.eventsTypeEnum(), notificationDto.name(), notificationDto.idDestinatarioOrigen());
         if (notificationDto.eventsTypeEnum() == null) {
             log.error("Evento sin tipo, id: {} en la cola {}", notificationDto.eventId(), severity);
             throw new AmqpRejectAndDontRequeueException("Se recibió un evento sin tipo");
@@ -55,10 +56,14 @@ public class NotificacionEventListener {
                 notificacionService.notificarInactividad(idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()));
                 break;
             case EventsTypeEnum.ASIGNACION_ENTIDAD:
+                log.info("[Flujo 4] [Notificacion-Listener] Despachando evento ASIGNACION_ENTIDAD (eventId={}) para entidad '{}' (idDestinatario={}).",
+                        request.eventId(), request.name(), idDestinatario);
                 notificacionService.notificarAsignacionEntidad(
                     idDestinatario, request.name(), mapContactsMethod(request.contacts()), request.donationDetail());
                 break;
             case EventsTypeEnum.ASIGNACION_DONANTE:
+                log.info("[Flujo 4] [Notificacion-Listener] Despachando evento ASIGNACION_DONANTE (eventId={}) para donante '{}' (idDestinatario={}, entidad='{}').",
+                        request.eventId(), request.name(), idDestinatario, request.entityName());
                 notificacionService.notificarAsignacionDonante(
                     idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), request.donationDetail(), request.entityName());
                 break;

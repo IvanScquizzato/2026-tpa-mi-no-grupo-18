@@ -266,6 +266,8 @@ public class PersonaAdministradoraController {
     model.addAttribute("totalDonaciones", donaciones.size());
     model.addAttribute("titulo", "Asignación de donaciones");
     model.addAttribute("vistaActual", "asignacionDeDonaciones");
+    log.info("[Flujo 4] Acceso al panel de asignación y matchmaking (filtroEstado={}, filtroBuscar={}): {} donaciones mostradas, {} sugerencias de matcheo.",
+        estado, buscar, donaciones.size(), matcheos.size());
     return "personaAdministradora/asignacionDeDonaciones";
   }
 
@@ -325,11 +327,15 @@ public class PersonaAdministradoraController {
   @PostMapping("/matcheos/ejecutar")
   @PreAuthorize("hasAnyAuthority('VER_MATCHEOS', 'SELECCIONAR_MATCHEO')")
   public String ejecutarMatcheoADemanda(RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 4] Disparo manual de matchmaking a demanda solicitado desde front-end-app.");
     try {
       donacionApiService.ejecutarMatcheo();
+      log.info("[Flujo 4] Matchmaking a demanda completado desde front-end-app en {} ms.",
+          System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Matchmaking ejecutado a demanda con éxito. Se actualizaron las sugerencias de Compatibilidad Semántica y Prioridad Sub-atendidos.");
     } catch (Exception e) {
-      log.error("Error al ejecutar matchmaking a demanda: {}", e.getMessage());
+      log.error("[Flujo 4] Error al ejecutar matchmaking a demanda: {}", e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo ejecutar el matchmaking: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
@@ -342,15 +348,20 @@ public class PersonaAdministradoraController {
       @PathVariable(value = "idNecesidadPath", required = false) String idNecesidadPath,
       @RequestParam(value = "idNecesidad", required = false) Long idNecesidadParam,
       RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
     try {
       Long idNecesidad = idNecesidadParam;
       if (idNecesidad == null && idNecesidadPath != null) {
         idNecesidad = Long.parseLong(idNecesidadPath);
       }
+      log.info("[Flujo 4] Confirmación manual de asignación solicitada desde front-end-app: idMatcheo={}, idNecesidad={}.",
+          idMatcheo, idNecesidad);
       donacionApiService.seleccionarMatcheo(idMatcheo, idNecesidad);
+      log.info("[Flujo 4] Asignación confirmada desde front-end-app: idMatcheo={}, idNecesidad={} en {} ms.",
+          idMatcheo, idNecesidad, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Donación asignada correctamente a la entidad beneficiaria.");
     } catch (Exception e) {
-      log.error("Error al asignar matcheo: {}", e.getMessage());
+      log.error("[Flujo 4] Error al asignar matcheo idMatcheo={}: {}", idMatcheo, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo asignar la donación: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
