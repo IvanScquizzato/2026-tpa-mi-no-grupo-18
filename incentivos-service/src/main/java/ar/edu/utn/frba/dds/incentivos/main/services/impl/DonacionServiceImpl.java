@@ -7,9 +7,11 @@ import ar.edu.utn.frba.dds.incentivos.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonacionService;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class DonacionServiceImpl implements DonacionService {
     private final DonacionRepository donacionRepository;
@@ -23,8 +25,14 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     @Transactional
     public Donacion agregarDonacion(CrearDonacionRequest donacionReq) {
+        log.debug("[Flujo 3] Buscando donante idDonante={} en incentivos-service para replicar donacionId={}.",
+                donacionReq.idDonante(), donacionReq.idDonacion());
         Donante donante = donanteService.findById(donacionReq.idDonante())
-                .orElseThrow(() -> new RuntimeException("Donante "+donacionReq.idDonante() +" no encontrado en incentivos"));
+                .orElseThrow(() -> {
+                    log.warn("[Flujo 3] Donante idDonante={} no encontrado en incentivos-service al intentar registrar donacionId={}.",
+                            donacionReq.idDonante(), donacionReq.idDonacion());
+                    return new RuntimeException("Donante "+donacionReq.idDonante() +" no encontrado en incentivos");
+                });
 
         Donacion donacion = new Donacion(
             donacionReq.fechaCreacion(),
@@ -40,6 +48,8 @@ public class DonacionServiceImpl implements DonacionService {
 
         donacionRepository.save(donacion);
         donanteService.guardarDonante(donante);
+        log.info("[Flujo 3] Donación replicada en incentivos-service: idDonacion={}, idDonante={}, cantidad={}, categoría='{}'. Progreso de misión evaluado.",
+                donacionReq.idDonacion(), donacionReq.idDonante(), donacionReq.CantidadDeBien(), donacionReq.categoria());
         return donacion;
     }
 

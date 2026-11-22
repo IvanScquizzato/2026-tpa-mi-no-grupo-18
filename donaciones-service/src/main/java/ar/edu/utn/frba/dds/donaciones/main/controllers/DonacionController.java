@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchR
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/donaciones-service/donaciones")
 public class DonacionController {
@@ -73,7 +75,15 @@ public class DonacionController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('REGISTRAR_DONACION') " +
       "or @validadorDeAutorizacion.puedeCrearDonacion(#request, authentication)")
   public List<DonacionResponse> crearDonacion(@RequestBody CrearDonacionRequest request) {
-    return donacionService.crearDonacion(request);
+    long inicioMs = System.currentTimeMillis();
+    int cantidadBienes = (request != null && request.bienes() != null) ? request.bienes().size() : 0;
+    log.info("[Flujo 3] Solicitud POST /donaciones-service/donaciones recibida: donanteId={}, bienesDeclarados={}.",
+        request != null ? request.idDonante() : null, cantidadBienes);
+    List<DonacionResponse> resultado = donacionService.crearDonacion(request);
+    long duracionMs = System.currentTimeMillis() - inicioMs;
+    log.info("[Flujo 3] Endpoint POST /donaciones-service/donaciones completado: donacionesGeneradas={}, tiempo={} ms.",
+        resultado != null ? resultado.size() : 0, duracionMs);
+    return resultado;
   }
 
   @PatchMapping("/{id}/estado")

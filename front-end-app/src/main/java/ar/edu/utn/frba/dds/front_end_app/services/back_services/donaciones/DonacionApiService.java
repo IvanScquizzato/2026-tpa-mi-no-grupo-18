@@ -166,17 +166,27 @@ public class DonacionApiService {
 
     public void registrarDonacionEnDeposito(ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request) {
         if (request == null || request.idDonante() == null) {
+            log.warn("[Flujo 3] [Flujo Error 2] Intento de registrar donación sin donante especificado.");
             throw new IllegalArgumentException("El donante es obligatorio");
         }
         String url = donacionesServiceUrl + "/donaciones";
-        log.info("Registrando donacion en deposito para donante {}: {}", request.idDonante(), url);
+        int cantidadBienes = request.bienes() != null ? request.bienes().size() : 0;
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 3] Enviando POST a donaciones-service para registrar donación en depósito: idDonante={}, bienes={}, url={}",
+                request.idDonante(), cantidadBienes, url);
         try {
             webApiCaller.post(url, request, Object.class);
+            log.debug("[Flujo 3] Respuesta OK de donaciones-service al registrar donación para idDonante={} en {} ms.",
+                    request.idDonante(), System.currentTimeMillis() - inicioMs);
         } catch (RuntimeException e) {
             String mensajeNegocio = extraerMensajeDeError400(e);
             if (mensajeNegocio != null) {
+                log.warn("[Flujo 3] [Flujo Error 2] donaciones-service rechazó el registro de donación (HTTP 400) para idDonante={}: {}",
+                        request.idDonante(), mensajeNegocio);
                 throw new IllegalArgumentException(mensajeNegocio, e);
             }
+            log.error("[Flujo 3] Error inesperado al registrar donación en donaciones-service para idDonante={}: {}",
+                    request.idDonante(), e.getMessage(), e);
             throw e;
         }
     }
@@ -227,6 +237,7 @@ public class DonacionApiService {
 
     public void registrarDonacionEnDeposito(Long idDonante, String descripcion, String bienesJson) {
         if (idDonante == null) {
+            log.warn("[Flujo 3] [Flujo Error 2] Registro de donación rechazado en front-end-app: idDonante nulo.");
             throw new IllegalArgumentException("Debe seleccionar un donante");
         }
         List<ar.edu.utn.frba.dds.front_end_app.dto.donante.BienRequest> bienes = new java.util.ArrayList<>();
@@ -234,12 +245,16 @@ public class DonacionApiService {
             try {
                 tools.jackson.databind.ObjectMapper mapper = new tools.jackson.databind.ObjectMapper();
                 bienes = mapper.readValue(bienesJson, new tools.jackson.core.type.TypeReference<List<ar.edu.utn.frba.dds.front_end_app.dto.donante.BienRequest>>() {});
+                long conFoto = bienes.stream().filter(b -> b.urlFoto() != null && !b.urlFoto().isBlank()).count();
+                log.debug("[Flujo 3] JSON de bienes deserializado para idDonante={}: {} bienes detectados ({} con foto adjunta).",
+                        idDonante, bienes.size(), conFoto);
             } catch (Exception e) {
-                log.error("Error al deserializar lista de bienes: {}", e.getMessage());
+                log.error("[Flujo 3] Error al deserializar lista de bienes para idDonante={}: {}", idDonante, e.getMessage(), e);
                 throw new IllegalArgumentException("Formato de bienes inválido: " + e.getMessage());
             }
         }
         if (bienes.isEmpty()) {
+            log.warn("[Flujo 3] [Flujo Error 2] Registro rechazado en front-end-app para idDonante={}: lista de bienes vacía.", idDonante);
             throw new IllegalArgumentException("Debe ingresar al menos un bien a donar");
         }
         ValidationException validationException = new ValidationException("Errores de validacion");
@@ -259,6 +274,8 @@ public class DonacionApiService {
                 validationException.addFieldError(b.nombre() + ": ", "El estado del bien debe ser Nuevo o Usado.");
             }
             if(b.fechaVencimiento() != null && b.fechaVencimiento().isBefore(AppClock.now().toLocalDate())){
+                log.warn("[Flujo 3] [Flujo Error 2] Bien perecedero vencido detectado en front-end-app: nombre='{}', fechaVencimiento={} (actual={}).",
+                        b.nombre(), b.fechaVencimiento(), AppClock.now().toLocalDate());
                 validationException.addFieldError(b.nombre() + ": ", "La fecha de vencimiento tiene que ser en el futuro.");
             }
             if(b.subcategoriaId() == null){
@@ -267,6 +284,8 @@ public class DonacionApiService {
 
         });
         if(validationException.hasFieldErrors()){
+            log.warn("[Flujo 3] [Flujo Error 2] Validación de bienes en front-end-app falló para idDonante={} con {} error(es): {}",
+                    idDonante, validationException.getFieldErrors().size(), validationException.getFieldErrors());
             throw validationException;
         }
         ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request = new ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest(idDonante, descripcion, bienes);

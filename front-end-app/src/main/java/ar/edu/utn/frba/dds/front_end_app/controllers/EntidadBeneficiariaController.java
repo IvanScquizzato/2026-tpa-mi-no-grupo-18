@@ -15,6 +15,8 @@ import jakarta.servlet.http.HttpSession;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -31,6 +33,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @RequestMapping("/entidadBeneficiaria")
 @Controller
 public class EntidadBeneficiariaController {
+  private static final Logger log = LoggerFactory.getLogger(EntidadBeneficiariaController.class);
   private final EntidadBeneficiariaServiceImpl entidadBeneficiariaService;
   private final DonacionService donacionService;
   private final SimulationService simulationService;
@@ -67,22 +70,26 @@ public class EntidadBeneficiariaController {
         Long entId = entidadBeneficiariaService.getEntidadIdByUsuarioId(usuarioId);
         if (entId != null) {
           session.setAttribute("idEntidad", entId);
+          log.debug("[Flujo 2] idEntidad={} resuelto y guardado en sesión para idUsuarioAuth={}.", entId, usuarioId);
           return entId;
         }
       } catch (Exception e) {
-        System.err.println("Error al obtener idEntidad por usuarioId " + idUsuarioObj + ": " + e.getMessage());
+        log.warn("[Flujo 2] No se pudo obtener idEntidad desde backend para idUsuarioAuth={}: {}", idUsuarioObj, e.getMessage());
       }
       try {
         Long usuarioId = Long.parseLong(idUsuarioObj.toString());
         if (usuarioId == 4L) {
           session.setAttribute("idEntidad", 2L);
+          log.debug("[Flujo 2] Fallback aplicado: idUsuarioAuth=4 -> idEntidad=2.");
           return 2L;
         } else if (usuarioId == 3L) {
           session.setAttribute("idEntidad", 1L);
+          log.debug("[Flujo 2] Fallback aplicado: idUsuarioAuth=3 -> idEntidad=1.");
           return 1L;
         }
       } catch (Exception ignored) {}
     }
+    log.debug("[Flujo 2] Usando idEntidad por defecto (1) al no existir atributo en sesión.");
     return 1L;
   }
 
@@ -100,6 +107,14 @@ public class EntidadBeneficiariaController {
   public String misNecesidades(Model model, Authentication authentication, HttpSession session) {
     long id = obtenerIdEntidad(session);
     List<NecesidadVistaDto> necesidades = entidadBeneficiariaService.getNecesidadesByIdEntidad(id);
+    long extraordinarias = necesidades.stream()
+        .filter(n -> "Extraordinaria".equalsIgnoreCase(n.tipoNecesidad()))
+        .count();
+    long recurrentes = necesidades.stream()
+        .filter(n -> "Recurrente".equalsIgnoreCase(n.tipoNecesidad()))
+        .count();
+    log.info("[Flujo 2] Entidad Beneficiaria (entidadId={}) consultó su listado de necesidades: total={}, extraordinarias={}, recurrentes={}.",
+        id, necesidades.size(), extraordinarias, recurrentes);
     model.addAttribute("titulo", "Mis necesidades");
     model.addAttribute("vistaActual", "misNecesidades");
     model.addAttribute("necesidades",necesidades);
@@ -111,6 +126,8 @@ public class EntidadBeneficiariaController {
   public String nuevaNecesidad(Model model, HttpSession session) {
     long id = obtenerIdEntidad(session);
     List<CategoriaResponseSinSubcategoria> categorias = entidadBeneficiariaService.getCategorias();
+    log.info("[Flujo 2] Entidad Beneficiaria (entidadId={}) accedió al formulario de carga de nueva necesidad ({} categorías disponibles).",
+        id, categorias != null ? categorias.size() : 0);
     model.addAttribute("titulo", "Nueva necesidad");
     model.addAttribute("vistaActual", "nuevaNecesidad");
     model.addAttribute("necesidad", new NecesidadRequest());
@@ -127,12 +144,17 @@ public class EntidadBeneficiariaController {
                                @RequestParam(value = "cantidadPreConversion", required = false) Long cantidadSeleccionada,
                                @RequestParam(value = "unidad", required = false) String unidadSeleccionada)
   {
+    long entidadId = obtenerIdEntidad(session);
     try{
-      long entidadId = obtenerIdEntidad(session);
-      System.out.println(necesidad);
+      log.info("[Flujo 2] Entidad Beneficiaria (entidadId={}) envió solicitud de nueva necesidad: tipo={}, subcategoriaId={}, cantidad={}, descripcion='{}', periodo={}, inicioRecurrencia={}.",
+          entidadId, necesidad.getTipoNecesidad(), necesidad.getSubcategoriaId(), necesidad.getCantidad(),
+          necesidad.getDescripcion(), necesidad.getPeriodo(), necesidad.getInicioRecurrencia());
       entidadBeneficiariaService.crearNecesidad(entidadId, necesidad);
+      log.info("[Flujo 2] Necesidad registrada exitosamente desde panel de entidadId={}; redirigiendo a /entidadBeneficiaria/misNecesidades.", entidadId);
     }
     catch (ValidationException e){
+      log.warn("[Flujo 2] [Flujo Error 2] Validación fallida al registrar necesidad para entidadId={}: errores={}.",
+          entidadId, e.getFieldErrors());
       convertirValidationExceptionABindingResult(e,bindingResult);
       List<CategoriaResponseSinSubcategoria> categorias = entidadBeneficiariaService.getCategorias();
       List<SubcategoriaResponse> subcategorias = entidadBeneficiariaService.getSubcategorias(categoriaId);
@@ -151,6 +173,7 @@ public class EntidadBeneficiariaController {
   @GetMapping("/subcategorias")
   @ResponseBody
   public List<SubcategoriaResponse> obtenerSubcategorias(Model model, @RequestParam Long categoriaId) {
+    log.debug("[Flujo 2] Consultando subcategorías para categoriaId={} desde formulario de necesidad.", categoriaId);
     return entidadBeneficiariaService.getSubcategorias(categoriaId);
   }
   @GetMapping("/donacionesEnMovimiento")
@@ -214,7 +237,14 @@ public class EntidadBeneficiariaController {
     Long idEntidad = obtenerIdEntidad(session);
     NecesidadVistaDto necesidad = entidadBeneficiariaService.getNecesidadById(idEntidad ,id);
     List<DonacionResponseEntidad> donaciones = donacionService.getDonacionesByNecesidad(id);
-    System.out.println("Llegaron las donaciones: "+ donaciones);
+    log.info("[Flujo 2] Entidad Beneficiaria (entidadId={}) consultó detalle de necesidadId={}: tipo={}, subcategoría='{}', cobertura={}%, satisfecha={}, donacionesAsociadas={}.",
+        idEntidad,
+        id,
+        necesidad != null ? necesidad.tipoNecesidad() : null,
+        necesidad != null ? necesidad.subcategoriaNombre() : null,
+        (necesidad != null && necesidad.cobertura() != null) ? necesidad.cobertura().porcentaje() : null,
+        (necesidad != null && necesidad.cobertura() != null) ? necesidad.cobertura().satisfecha() : null,
+        donaciones != null ? donaciones.size() : 0);
 
     model.addAttribute("titulo", "Detalle necesidad");
     model.addAttribute("vistaActual", "detalleNecesidad");

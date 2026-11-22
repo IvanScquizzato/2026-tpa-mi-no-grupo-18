@@ -26,11 +26,13 @@ public class DonacionController {
     @PostMapping("")
     @PreAuthorize("hasRole('DONACIONES_SERVICE')")
     public Donacion crearDonacion(@RequestBody CrearDonacionRequest donacionReq) {
-        log.info("[Incentivos-Controller] POST /donacion recibido: idDonacion={}, idDonante={}, cantidad={}, subcat={}, cat={}",
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 3] [Incentivos-Controller] POST /donacion recibido: idDonacion={}, idDonante={}, cantidad={}, subcat={}, cat={}",
                 donacionReq.idDonacion(), donacionReq.idDonante(), donacionReq.CantidadDeBien(),
                 donacionReq.subcategoria(), donacionReq.categoria());
         Donacion resultado = this.donacionService.agregarDonacion(donacionReq);
-        log.info("[Incentivos-Controller] POST /donacion procesado con exito para idDonacion={}", donacionReq.idDonacion());
+        log.info("[Flujo 3] [Incentivos-Controller] POST /donacion procesado con éxito para idDonacion={} en {} ms",
+                donacionReq.idDonacion(), System.currentTimeMillis() - inicioMs);
         return resultado;
     }
 

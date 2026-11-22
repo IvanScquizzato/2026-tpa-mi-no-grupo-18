@@ -146,6 +146,8 @@ public class PersonaAdministradoraController {
   public String registroDeDonaciones(Model model) {
     List<SubcategoriaResponse> subcategorias = donacionApiService.obtenerSubcategorias();
     List<CategoriaResponseSinSubcategoria> categorias = donacionApiService.obtenerCategorias();
+    log.info("[Flujo 3] Acceso al formulario de registro de donaciones en depósito. Catálogo cargado: {} categorías, {} subcategorías.",
+        categorias.size(), subcategorias.size());
     model.addAttribute("donantes", List.of());
     model.addAttribute("subcategorias", subcategorias);
     model.addAttribute("categorias", categorias);
@@ -181,12 +183,19 @@ public class PersonaAdministradoraController {
   @ResponseBody
   @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
   public ResponseEntity<?> subirFotoDeBien(@RequestParam("archivo") MultipartFile archivo) {
+    log.info("[Flujo 3] Solicitud POST /personaAdministradora/fotos recibida: archivo='{}', contentType='{}', tamaño={} bytes.",
+        archivo != null ? archivo.getOriginalFilename() : "null",
+        archivo != null ? archivo.getContentType() : "null",
+        archivo != null ? archivo.getSize() : 0);
     try {
-      return ResponseEntity.ok(java.util.Map.of("url", almacenamientoFotosService.guardar(archivo)));
+      String url = almacenamientoFotosService.guardar(archivo);
+      log.info("[Flujo 3] Foto de bien guardada exitosamente en '{}'.", url);
+      return ResponseEntity.ok(java.util.Map.of("url", url));
     } catch (IllegalArgumentException e) {
+      log.warn("[Flujo 3] [Flujo Error 2] Foto de bien rechazada: {}", e.getMessage());
       return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
     } catch (Exception e) {
-      log.error("Error al guardar la foto del bien: {}", e.getMessage());
+      log.error("[Flujo 3] Error inesperado al guardar la foto del bien: {}", e.getMessage(), e);
       return ResponseEntity.internalServerError().body(java.util.Map.of("error", "No se pudo guardar la imagen."));
     }
   }
@@ -201,21 +210,28 @@ public class PersonaAdministradoraController {
       @RequestParam(required = false) Double cantidadItem,
       @RequestParam(required = false) String estadoItem,
       RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    boolean modoJson = bienesJson != null && !bienesJson.isBlank();
+    log.info("[Flujo 3] Inicio de registro de donación en depósito desde front-end-app: idDonante={}, modo={}, descripción='{}'.",
+        idDonante, modoJson ? "lote-json" : "item-simple", descripcionDonacion);
     try {
-      if (bienesJson != null && !bienesJson.isBlank()) {
+      if (modoJson) {
         donacionApiService.registrarDonacionEnDeposito(idDonante, descripcionDonacion, bienesJson);
       } else {
         donacionApiService.registrarDonacionEnDeposito(idDonante, descripcionDonacion, nombreItem, cantidadItem, estadoItem);
       }
+      log.info("[Flujo 3] Donación registrada en depósito correctamente para idDonante={} en {} ms. Redirigiendo a asignación de donaciones.",
+          idDonante, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Donación registrada en depósito con éxito.");
       return "redirect:/personaAdministradora/asignacionDeDonaciones";
     }
     catch(ValidationException e){
+      log.warn("[Flujo 3] [Flujo Error 2] Validación fallida al registrar donación para idDonante={}: {}", idDonante, e.getFieldErrors());
       redirectAttributes.addFlashAttribute("error", formatearErrores(e.getFieldErrors()));
       return "redirect:/personaAdministradora/registroDeDonaciones";
     }
     catch (Exception e) {
-      log.error("Error al registrar donación en depósito: {}", e.getMessage());
+      log.error("[Flujo 3] Error al registrar donación en depósito para idDonante={}: {}", idDonante, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar la donación: " + e.getMessage());
       return "redirect:/personaAdministradora/registroDeDonaciones";
     }

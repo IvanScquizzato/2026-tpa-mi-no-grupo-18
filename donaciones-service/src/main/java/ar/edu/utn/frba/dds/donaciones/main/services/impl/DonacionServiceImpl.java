@@ -52,9 +52,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @Transactional(readOnly = true)
 public class DonacionServiceImpl implements DonacionService {
@@ -160,15 +162,27 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     @Transactional
     public List<DonacionResponse> crearDonacion(CrearDonacionRequest request) {
+        int cantidadBienesDeclarados = request.bienes() != null ? request.bienes().size() : 0;
+        log.info("[Flujo 3] Recepción de donación en depósito. DonanteId: {}, Bienes declarados: {}, Descripción: '{}'.",
+                request.idDonante(), cantidadBienesDeclarados, request.descripcionGeneral());
 
         this.donanteService.obtenerDonante(request.idDonante());
+        log.debug("[Flujo 3] Donante verificado correctamente (donanteId={}). Mapeando y validando {} bienes...",
+                request.idDonante(), cantidadBienesDeclarados);
 
         List<Bien> bienes = request.bienes().stream()
                 .map(this::mapearBien)
                 .collect(Collectors.toList());
 
+        long conFoto = bienes.stream().filter(b -> b.getFoto() != null).count();
+        long conVencimiento = bienes.stream().filter(b -> b.getFechaVencimiento() != null).count();
+        log.debug("[Flujo 3] {} bienes mapeados y validados (conFoto={}, conFechaVencimiento={}). Iniciando segmentación automática...",
+                bienes.size(), conFoto, conVencimiento);
+
         SegmentadorDeFormularioDonacion segmentador = new SegmentadorDeFormularioDonacion();
         List<Donacion> donaciones = segmentador.segmentar(bienes);
+        log.info("[Flujo 3] Segmentación automática: Lote dividido en {} donaciones independientes en estado EN_DEPOSITO (donanteId={}).",
+                donaciones.size(), request.idDonante());
 
         donaciones.forEach(donacion -> {
             donacion.setIdDonante(request.idDonante());
@@ -180,7 +194,13 @@ public class DonacionServiceImpl implements DonacionService {
                     ? donacion.getSubcategoria().getCategoria().getNombre()
                     : "Sin categoría";
 
+            log.info("[Flujo 3] Donación persistida en depósito: donacionId={}, donanteId={}, subcategoría='{}', categoría='{}', cantidadTotal={}, bienesEnLote={}, estado={}.",
+                    guardada.getId(), request.idDonante(), subcategoriaNombre, categoriaNombre, donacion.getCantidad(),
+                    donacion.getBienes() != null ? donacion.getBienes().size() : 0, guardada.getUltimoEstado());
+
             try {
+                log.debug("[Flujo 3] Notificando creación de donacionId={} (donanteId={}) a incentivos-service...",
+                        guardada.getId(), request.idDonante());
                 this.incentivosClient.agregarDonacion(
                         guardada.getId(),
                         request.idDonante(),
@@ -191,7 +211,8 @@ public class DonacionServiceImpl implements DonacionService {
                         null
                 );
             } catch (Exception e) {
-                Logger.getLogger(DonacionServiceImpl.class.getName()).warning("Error al notificar incentivos al crear donación: " + e.getMessage());
+                log.warn("[Flujo 3] [Flujo Resiliencia] Servicio dependiente incentivos-service no responde al registrar donacionId={}. Ejecutando degradación funcional (fallback): {}",
+                        guardada.getId(), e.getMessage());
             }
         });
 
@@ -298,6 +319,8 @@ public class DonacionServiceImpl implements DonacionService {
     private Bien mapearBien(BienRequest request) {
         LocalDate hoy = this.clock != null ? LocalDate.now(this.clock) : AppClock.now().toLocalDate();
         if (request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(hoy)) {
+            log.warn("[Flujo 3] [Flujo Error 2] Rechazo de bien perecedero '{}': fecha vencimiento {} anterior a fecha actual {}.",
+                    request.nombre(), request.fechaVencimiento(), hoy);
             throw new BusinessException("El bien '" + request.nombre() + "' tiene fecha de vencimiento "
                     + request.fechaVencimiento() + ", anterior a la fecha actual (" + hoy
                     + "). No se pueden registrar bienes vencidos.");
@@ -305,25 +328,31 @@ public class DonacionServiceImpl implements DonacionService {
 
         Bien bien = new Bien();
         if(request.nombre() == null){
+            log.warn("[Flujo 3] [Flujo Error 2] Rechazo de bien: nombre ausente.");
             throw new BusinessException("El bien tiene que tener nombre");
         }
         if(request.cantidad() != null){
             if(request.cantidad() <=0){
+                log.warn("[Flujo 3] [Flujo Error 2] Rechazo de bien '{}': cantidad inválida ({}).", request.nombre(), request.cantidad());
                 throw new BusinessException("El bien tiene que tener cantidad");
             }
         }
         else{
+            log.warn("[Flujo 3] [Flujo Error 2] Rechazo de bien '{}': cantidad nula.", request.nombre());
             throw new BusinessException("El bien tiene que tener cantidad");
         }
         if(request.subcategoriaId() ==null){
+            log.warn("[Flujo 3] [Flujo Error 2] Rechazo de bien '{}': subcategoriaId ausente.", request.nombre());
             throw new BusinessException("El bien tiene que tener el id de la subcategoria");
         }
         if(request.estado() != null){
             if(!request.estado().equals(EstadoDeBienNoPerecedero.USADO.toString()) && !request.estado().equals(EstadoDeBienNoPerecedero.NUEVO.toString())){
+                log.warn("[Flujo 3] [Flujo Error 2] Rechazo de bien '{}': estado inválido '{}'.", request.nombre(), request.estado());
                 throw new BusinessException("El bien tiene que tener el estado Nuevo o Usado");
             }
         }
         else{
+            log.warn("[Flujo 3] [Flujo Error 2] Rechazo de bien '{}': estado ausente.", request.nombre());
             throw new BusinessException("El bien tiene que tener estado Nuevo o Usado");
         }
         if(request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(hoy)){
@@ -361,6 +390,10 @@ public class DonacionServiceImpl implements DonacionService {
             bien.setFechaVencimiento(request.fechaVencimiento());
         }
 
+        log.debug("[Flujo 3] Bien validado y mapeado: nombre='{}', cantidad={}, estado={}, subcategoría='{}', vencimiento={}, conFoto={}.",
+                bien.getNombre(), bien.getCantidad(), bien.getEstado(),
+                bien.getSubcategoria() != null ? bien.getSubcategoria().getNombre() : "N/A",
+                bien.getFechaVencimiento(), bien.getFoto() != null);
         return bien;
     }
 

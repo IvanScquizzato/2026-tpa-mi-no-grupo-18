@@ -15,10 +15,13 @@ import java.time.Period;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EntidadBeneficiariaServiceImpl {
+  private static final Logger log = LoggerFactory.getLogger(EntidadBeneficiariaServiceImpl.class);
   private final EntidadBeneficiariaApiService entidadBeneficiariaApiService;
   private final DonacionService donacionService;
 
@@ -55,6 +58,8 @@ public class EntidadBeneficiariaServiceImpl {
     List<NecesidadVistaDto> necesidades = entidadBeneficiariaApiService.getNecesidadesByIdEntidad(idEntidad);
     NecesidadVistaDto necesidad = entidadBeneficiariaApiService.getNecesidadById(idNecesidad);
     if (necesidades.stream().noneMatch(n -> n.id().equals(necesidad.id()))){
+      log.warn("[Flujo 2] [Flujo Error 1] EntidadBeneficiaria entidadId={} intentó consultar necesidadId={} que no le pertenece.",
+          idEntidad, idNecesidad);
       throw new UnauthorizedException("Solo puede ver sus necesidades.");
     }
     return necesidad;
@@ -66,6 +71,8 @@ public class EntidadBeneficiariaServiceImpl {
     return entidadBeneficiariaApiService.getCategorias();
   }
   public void crearNecesidad(Long entidadId, NecesidadRequest necesidad){
+    log.debug("[Flujo 2] Ejecutando validaciones de formulario de necesidad para entidadId={}: tipo={}, cantidad={}, periodo={}, inicioRecurrencia={}.",
+        entidadId, necesidad.getTipoNecesidad(), necesidad.getCantidad(), necesidad.getPeriodo(), necesidad.getInicioRecurrencia());
     ValidationException validationException = new ValidationException("Errores de validación");
 
     if(necesidad.getCantidad() == null){
@@ -110,8 +117,11 @@ public class EntidadBeneficiariaServiceImpl {
       }
     }
     if(validationException.hasFieldErrors()){
+      log.warn("[Flujo 2] [Flujo Error 2] Formulario de necesidad rechazado en validación para entidadId={}: camposInválidos={}.",
+          entidadId, validationException.getFieldErrors());
       throw validationException;
     }
+    log.debug("[Flujo 2] Validaciones frontend aprobadas para entidadId={}; delegando creación al API service.", entidadId);
     entidadBeneficiariaApiService.crearNecesidad(entidadId, necesidad);
   }
   public List<DonacionResponseEntidad> getDonacionesByIdEntidad(Long entidadId){

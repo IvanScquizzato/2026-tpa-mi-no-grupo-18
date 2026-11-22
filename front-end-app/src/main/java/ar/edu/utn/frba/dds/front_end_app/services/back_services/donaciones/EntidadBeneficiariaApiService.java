@@ -50,25 +50,59 @@ public class EntidadBeneficiariaApiService {
     }
 
     public List<NecesidadVistaDto> getNecesidadesByIdEntidad(Long idEntidad) {
-        List<NecesidadDTO> response = webApiCallerService.getList(donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/necesidades", NecesidadDTO.class);
-        return NecesidadVistaMapper.aVista(response);
+        String url = donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/necesidades";
+        log.debug("[Flujo 2] Consultando necesidades de entidadId={} en donaciones-service ({}).", idEntidad, url);
+        try {
+            List<NecesidadDTO> response = webApiCallerService.getList(url, NecesidadDTO.class);
+            List<NecesidadVistaDto> vista = NecesidadVistaMapper.aVista(response);
+            log.debug("[Flujo 2] donaciones-service devolvió {} necesidades para entidadId={}.", vista.size(), idEntidad);
+            return vista;
+        } catch (Exception e) {
+            log.error("[Flujo 2] Error al consultar necesidades de entidadId={} en {}: {}", idEntidad, url, e.getMessage(), e);
+            throw e;
+        }
     }
 
     public List<CategoriaResponseSinSubcategoria> getCategorias() {
-        return webApiCallerService.getList(donacionesServiceUrl + "/categorias?incluirSubcategorias=false", CategoriaResponseSinSubcategoria.class);
+        String url = donacionesServiceUrl + "/categorias?incluirSubcategorias=false";
+        log.debug("[Flujo 2] Obteniendo categorías desde donaciones-service ({}).", url);
+        return webApiCallerService.getList(url, CategoriaResponseSinSubcategoria.class);
     }
 
     public NecesidadVistaDto getNecesidadById(Long idEntidad) {
-        NecesidadDTO response = webApiCallerService.get(donacionesServiceUrl + "/entidades-beneficiarias/necesidades/" + idEntidad.toString(), NecesidadDTO.class);
-        return NecesidadVistaMapper.aVista(response);
+        String url = donacionesServiceUrl + "/entidades-beneficiarias/necesidades/" + idEntidad.toString();
+        log.debug("[Flujo 2] Consultando detalle de necesidadId={} en donaciones-service ({}).", idEntidad, url);
+        try {
+            NecesidadDTO response = webApiCallerService.get(url, NecesidadDTO.class);
+            return NecesidadVistaMapper.aVista(response);
+        } catch (Exception e) {
+            log.error("[Flujo 2] Error al consultar detalle de necesidadId={} en {}: {}", idEntidad, url, e.getMessage(), e);
+            throw e;
+        }
     }
 
     public List<SubcategoriaResponse> getSubcategorias(Long categoriaId) {
-        return webApiCallerService.getList(donacionesServiceUrl + "/subcategorias?categoriaId=" + categoriaId.toString(), SubcategoriaResponse.class);
+        String url = donacionesServiceUrl + "/subcategorias?categoriaId=" + categoriaId.toString();
+        log.debug("[Flujo 2] Obteniendo subcategorías de categoriaId={} en {}.", categoriaId, url);
+        return webApiCallerService.getList(url, SubcategoriaResponse.class);
     }
 
     public void crearNecesidad(Long entidadId, NecesidadRequest necesidad) {
-        webApiCallerService.post(donacionesServiceUrl + "/entidades-beneficiarias/" + entidadId.toString() + "/necesidades", necesidad, Void.class);
+        String url = donacionesServiceUrl + "/entidades-beneficiarias/" + entidadId.toString() + "/necesidades";
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 2] Enviando nueva necesidad ({}) de entidadId={} a donaciones-service en {}.",
+            necesidad.getTipoNecesidad(), entidadId, url);
+        try {
+            webApiCallerService.post(url, necesidad, Void.class);
+            long duracionMs = System.currentTimeMillis() - inicioMs;
+            log.debug("[Flujo 2] donaciones-service confirmó creación de necesidad para entidadId={} en {} ms.",
+                entidadId, duracionMs);
+        } catch (Exception e) {
+            long duracionMs = System.currentTimeMillis() - inicioMs;
+            log.error("[Flujo 2] Error al crear necesidad para entidadId={} en {} ({} ms): {}",
+                entidadId, url, duracionMs, e.getMessage(), e);
+            throw e;
+        }
     }
 
     public List<DonacionResponseEntidad> getDonacionesByIdEntidad(Long idEntidad) {
