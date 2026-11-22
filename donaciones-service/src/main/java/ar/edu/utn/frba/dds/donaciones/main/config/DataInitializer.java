@@ -224,16 +224,18 @@ public class DataInitializer {
                 Subcategoria subCamperas = subcategoriaRepository.findByNombre("CAMPERAS").orElse(null);
                 Subcategoria subArrozBlanco = subcategoriaRepository.findByNombre("ARROZ BLANCO").orElse(null);
                 Subcategoria subLeche = subcategoriaRepository.findByNombre("LECHE LARGA VIDA").orElse(null);
+                Subcategoria subFideos = subcategoriaRepository.findByNombre("FIDEOS SECOS").orElse(null);
 
                 List<MedioDeContactoDTO> contactosEntidadTest = new ArrayList<>();
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "comedor.sol@example.com", true));
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
 
-                // Comedor El Sol (idUsuarioAuth = 3L) - Necesita Leche, Arroz y Sillas
+                // Comedor El Sol (idUsuarioAuth = 3L) - Necesita Leche, Arroz, Sillas y Fideos
                 Long idEntidadBajitos = entidadService.crear(new EntidadBeneficiariaRequest("Comedor El Sol", "COMEDOR", "Av. Paseo Colón", 850, contactosEntidadTest, new ArrayList<>(), 3L)).id();
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subLeche != null ? subLeche.getId() : null, 20.0, "Necesitamos leche para los chicos.", "RECURRENTE", "P1M", AppClock.now().toLocalDate()));
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subArroz != null ? subArroz.getId() : null, 50.0, "Necesitamos arroz para el mes.", "RECURRENTE", "P1M", AppClock.now().toLocalDate()));
                 entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subSillas != null ? subSillas.getId() : null, 30.0, "Necesitamos 30 sillas urgente.", "EXTRAORDINARIA", null, null));
+                entidadService.agregarNecesidad(idEntidadBajitos, new NecesidadRequest(subFideos != null ? subFideos.getId() : null, 100.0, "Necesitamos fideos secos para el mes.", "RECURRENTE", "P1M", AppClock.now().toLocalDate()));
 
                 List<MedioDeContactoDTO> contactosMerenderoTest = new ArrayList<>();
                 contactosMerenderoTest.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "merendero.sol@example.com", true));
