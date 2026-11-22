@@ -34,7 +34,7 @@ service:
 
 n8n:
   webhook:
-    url: ${N8N_WEBHOOK_URL:http://localhost:9999/dummy-endpoint}
+    url: ${N8N_WEBHOOK_URL:}
 
 donatrack:
   events:
@@ -44,6 +44,8 @@ donatrack:
         critica: notificacion.critica
         general: notificacion.general
         bulk: notificacion.bulk
+      incentivos:
+        actualizado: incentivos.actualizado
 
 jwt:
   secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}

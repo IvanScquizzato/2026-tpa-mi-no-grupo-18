@@ -18,6 +18,7 @@ import static org.mockito.Mockito.when;
 import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.ActualizarDonacionRequest;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.incentivos.main.events.IncentivoActualizadoPublisher;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
@@ -35,6 +36,7 @@ import ar.edu.utn.frba.dds.incentivos.main.services.impl.DonacionServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,6 +53,9 @@ public class DonacionServiceImplTest {
     DonanteService donanteService; // Ahora mockeamos la interfaz, que es lo que inyecta el Service
     @Mock
     DonacionRepository donacionRepository;
+
+    @Mock
+    IncentivoActualizadoPublisher incentivoActualizadoPublisher;
 
     // Reemplazamos el MensajeDifusionRepository por mocks de los generadores
     @Mock
@@ -135,6 +140,10 @@ public class DonacionServiceImplTest {
         verify(generadorMision, times(1)).generarPaqueteSiCorresponde(argThat(record -> record.donante().equals(donante)));
         assertEquals(1, donante.getPaquetesPendientes().size());
         assertTrue(donante.getPaquetesPendientes().contains(paqueteMock));
+
+        // Aunque la donación otorgue insignia/misión, la actualización en vivo se publica igual.
+        verify(incentivoActualizadoPublisher, times(1)).publicarDespuesDelCommit(
+            donante, IncentivoActualizadoPublisher.MOTIVO_DONACION_REGISTRADA);
     }
 
     @Test
@@ -164,6 +173,76 @@ public class DonacionServiceImplTest {
 
 
         assertEquals("Primer Paso", insignia.getDescripcion());
+    }
+
+    @Test
+    void agregarDonacion_publicaActualizacionDespuesDelCommit() {
+        // Arrange
+        req = new CrearDonacionRequest(null, 1L, AppClock.now().toLocalDate(), 3.0, "Ropa", "Indumentaria", null);
+        when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
+
+        // Act
+        service.agregarDonacion(req);
+
+        // Assert
+        verify(incentivoActualizadoPublisher, times(1)).publicarDespuesDelCommit(
+            donante, IncentivoActualizadoPublisher.MOTIVO_DONACION_REGISTRADA);
+    }
+
+    @Test
+    void agregarDonacion_mismaDonacionDosVeces_noDuplicaEnElDonante() {
+        req = new CrearDonacionRequest(
+            77L, 1L, AppClock.now().toLocalDate(), 5.0, "Ropa", "Indumentaria", null);
+        when(donanteService.findById(1L)).thenReturn(Optional.of(donante));
+
+        AtomicReference<Donacion> guardada = new AtomicReference<>();
+        when(donacionRepository.findByIdDonacionDonacionesService(77L))
+            .thenAnswer(invocation -> Optional.ofNullable(guardada.get()));
+        when(donacionRepository.save(any(Donacion.class)))
+            .thenAnswer(invocation -> {
+                Donacion donacion = invocation.getArgument(0);
+                guardada.set(donacion);
+                return donacion;
+            });
+
+        service.agregarDonacion(req);
+        service.agregarDonacion(req);
+
+        assertEquals(1, donante.getDonaciones().size());
+        assertNotNull(guardada.get());
+        verify(donacionRepository, times(2)).save(guardada.get());
+    }
+
+    @Test
+    void marcarDonacionComoRecibida_dosVeces_noDuplicaLaRecepcion() {
+        Donacion donacion = new Donacion();
+        donacion.setId(10L);
+        donacion.setDonante(donante);
+        when(donacionRepository.findByIdDonacionDonacionesService(10L))
+            .thenReturn(Optional.of(donacion));
+
+        service.marcarDonacionComoRecibida(10L, "Fundación X");
+        service.marcarDonacionComoRecibida(10L, "Fundación X");
+
+        assertTrue(donacion.getFueRecibida());
+        assertEquals("Fundación X", donacion.getEntidadBeneficiariaId());
+        verify(donacionRepository, times(2)).save(donacion);
+    }
+
+    @Test
+    void marcarDonacionComoRecibida_publicaActualizacionDespuesDelCommit() {
+        // Arrange
+        Donacion donacion = new Donacion();
+        donacion.setId(10L);
+        donacion.setDonante(donante);
+        lenient().when(donacionRepository.findById(10L)).thenReturn(Optional.of(donacion));
+
+        // Act
+        service.marcarDonacionComoRecibida(10L, "Fundación X");
+
+        // Assert
+        verify(incentivoActualizadoPublisher, times(1)).publicarDespuesDelCommit(
+            donante, IncentivoActualizadoPublisher.MOTIVO_DONACION_RECIBIDA);
     }
 
     @Test

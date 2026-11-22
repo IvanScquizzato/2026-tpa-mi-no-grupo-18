@@ -1,14 +1,15 @@
 package ar.edu.utn.frba.dds.incentivos.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.CategoriaDonanteDto;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.EstadoGeneralResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
-import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
+import ar.edu.utn.frba.dds.incentivos.main.dtos.PublicacionResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MisionDto;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.ProgresoMisionDto;
-import ar.edu.utn.frba.dds.incentivos.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.incentivos.main.events.IncentivoActualizadoPublisher;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.categoriaDonante.CategoriaDonante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
@@ -16,15 +17,20 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.Paquete;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteN8N.PaqueteN8N;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonacionService;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.IncentivoService;
 import ar.edu.utn.frba.dds.incentivos.main.services.RankingService;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,15 +41,18 @@ public class IncentivoServiceImpl implements IncentivoService {
   private final DonacionService donacionService;
   private final DonanteService donanteService;
   private final RankingService rankingService;
+  private final IncentivoActualizadoPublisher incentivoActualizadoPublisher;
 
   public IncentivoServiceImpl(
     DonacionService donacionService,
     DonanteService donanteService,
-    RankingService rankingService
+    RankingService rankingService,
+    IncentivoActualizadoPublisher incentivoActualizadoPublisher
   ) {
     this.donacionService = donacionService;
     this.donanteService = donanteService;
     this.rankingService = rankingService;
+    this.incentivoActualizadoPublisher = incentivoActualizadoPublisher;
   }
 
   @Override
@@ -74,7 +83,7 @@ public class IncentivoServiceImpl implements IncentivoService {
       this.rankingService.buscarPosicionDonanteEnRanking(id);
 
     return new MetricasUsuarioResponse(
-      donante.getCantidadDonaciones(),
+      donante.getCantidadDonacionesEfectivizadas(),
       posicionEnRankingDeDonantes,
       donacionesPorPeriodo,
       comparacionDeMeses,
@@ -197,6 +206,10 @@ public class IncentivoServiceImpl implements IncentivoService {
         if (!donante.donoEnMes(mesActual)) {
           donante.reiniciarMision();
           this.donanteService.guardarDonante(donante);
+          this.incentivoActualizadoPublisher.publicarDespuesDelCommit(
+            donante,
+            IncentivoActualizadoPublisher.MOTIVO_MISION_REINICIADA
+          );
         }
       }
     }
@@ -214,43 +227,85 @@ public class IncentivoServiceImpl implements IncentivoService {
   }
 
   @Override
+  public List<InsigniaResponse> getInsigniasConPublicacion(Long id) {
+    Donante donante = this.donanteService.findById(id).orElseThrow();
+    Map<String, PaqueteN8N> publicaciones = new HashMap<>();
+
+    donante.getPaquetesPendientes().stream()
+        .filter(PaqueteN8N.class::isInstance)
+        .map(PaqueteN8N.class::cast)
+        .sorted(Comparator.comparing(
+            Paquete::getFechaDeCreacion,
+            Comparator.nullsFirst(Comparator.naturalOrder())))
+        .forEach(paquete -> {
+          if (paquete.getMensajeJson() != null) {
+            publicaciones.put(paquete.getMensajeJson().get("nombreInsignia"), paquete);
+          }
+        });
+
+    return donante.getInsignias().stream()
+        .map(insignia -> {
+          PaqueteN8N paquete = publicaciones.get(insignia.getDescripcion());
+          PublicacionResponse publicacion = paquete == null
+              ? null
+              : new PublicacionResponse(
+                  estadoPublicacion(paquete),
+                  paquete.getCantidadDeIntentos(),
+                  paquete.getEvidenciaUrl(),
+                  paquete.getUltimoError());
+          return InsigniaResponse.from(insignia, publicacion);
+        })
+        .toList();
+  }
+
+  private String estadoPublicacion(PaqueteN8N paquete) {
+    if (paquete.getEstado() == null) {
+      return null;
+    }
+    return paquete.getEstado() == PaqueteN8N.EstadoMensaje.ENVIADO
+        ? "ENVIADA"
+        : paquete.getEstado().name();
+  }
+
+  @Override
   public Map<String, Number> donacionesPorPeriodo(
     Donante donante,
     YearMonth fechaLimite
   ) {
-    if (
-      donante.getDonaciones() == null || donante.getDonaciones().isEmpty()
-    ) return Map.of();
-    YearMonth inicio = YearMonth.from(
-      donante.obtenerPrimeraDonacion().get().getFechaDeCreacion()
-    );
-    YearMonth fin = this.menorYearMonth(
-      YearMonth.from(
-        donante.obtenerUltimaDonacion().get().getFechaDeCreacion()
-      ),
-      fechaLimite
-    );
+    List<Donacion> efectivizadas = donante.getDonaciones() == null
+      ? List.of()
+      : donante.getDonaciones().stream()
+          .filter(donacion -> Boolean.TRUE.equals(donacion.getFueRecibida()))
+          .toList();
+
+    if (efectivizadas.isEmpty()) {
+      return Map.of();
+    }
+
+    YearMonth fin = fechaLimite != null
+      ? fechaLimite
+      : YearMonth.from(AppClock.now());
+    YearMonth inicio = fin.minusMonths(11);
+
+    Map<YearMonth, Set<String>> clavesPorMes = new HashMap<>();
+    for (Donacion donacion : efectivizadas) {
+      YearMonth mes = YearMonth.from(donacion.getFechaDeCreacion());
+      if (mes.isBefore(inicio) || mes.isAfter(fin)) {
+        continue;
+      }
+      clavesPorMes
+        .computeIfAbsent(mes, clave -> new HashSet<>())
+        .add(donante.claveDonacion(donacion));
+    }
+
     Map<String, Number> resultado = new TreeMap<>();
     YearMonth actual = inicio;
     while (actual.isBefore(fin) || actual.equals(fin)) {
-      int count = donante.getDonacionesEnPeriodo(actual);
-      resultado.put(actual.toString(), count);
+      Set<String> claves = clavesPorMes.get(actual);
+      resultado.put(actual.toString(), claves != null ? claves.size() : 0);
       actual = actual.plusMonths(1);
     }
     return resultado;
-  }
-
-  private YearMonth menorYearMonth(YearMonth fecha1, YearMonth fecha2) {
-    if (fecha1 != null && fecha2 == null) {
-      return fecha1;
-    }
-    if (fecha1 == null && fecha2 != null) {
-      return fecha2;
-    }
-    if (fecha1 == null && fecha2 == null) {
-      return null;
-    }
-    return fecha1.isAfter(fecha2) ? fecha2 : fecha1;
   }
 
   @Override
@@ -259,12 +314,23 @@ public class IncentivoServiceImpl implements IncentivoService {
     YearMonth mesInicio,
     YearMonth mesFin
   ) {
-    if (donante.getDonaciones().isEmpty()) return Map.of();
-    int donacionesMesInicio = donante.getDonacionesEnPeriodo(mesInicio);
-    int donacionesMesFin = donante.getDonacionesEnPeriodo(mesFin);
+    if (donante.getDonaciones() == null || donante.getDonaciones().isEmpty()) {
+      return Map.of();
+    }
+    int donacionesMesInicio = contarDonacionesEfectivizadas(donante, mesInicio);
+    int donacionesMesFin = contarDonacionesEfectivizadas(donante, mesFin);
     Map<String, Number> resultado = new HashMap<>();
     resultado.put(mesInicio.toString(), donacionesMesInicio);
     resultado.put(mesFin.toString(), donacionesMesFin);
     return resultado;
+  }
+
+  private int contarDonacionesEfectivizadas(Donante donante, YearMonth periodo) {
+    return (int) donante.getDonaciones().stream()
+      .filter(donacion -> Boolean.TRUE.equals(donacion.getFueRecibida()))
+      .filter(donacion -> YearMonth.from(donacion.getFechaDeCreacion()).equals(periodo))
+      .map(donante::claveDonacion)
+      .distinct()
+      .count();
   }
 }
