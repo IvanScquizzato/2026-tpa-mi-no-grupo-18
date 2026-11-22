@@ -328,6 +328,55 @@ services:
     networks:
       - donatrack
 
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: donatrack-loki
+    command: [ "-config.file=/etc/loki/local-config.yaml" ]
+    ports:
+      - "3100:3100"
+    networks:
+      - donatrack
+
+  prometheus:
+    image: prom/prometheus:v2.46.0
+    container_name: donatrack-prometheus
+    command:
+      - --enable-feature=exemplar-storage
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./docker/observabilidad/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - donatrack
+
+  tempo:
+    image: grafana/tempo:2.2.2
+    container_name: donatrack-tempo
+    command: [ "-config.file=/etc/tempo.yml" ]
+    volumes:
+      - ./docker/observabilidad/tempo/tempo.yml:/etc/tempo.yml:ro
+    ports:
+      - "3110:3100"
+      - "9411:9411"
+    networks:
+      - donatrack
+
+  grafana:
+    image: grafana/grafana:10.1.0
+    container_name: donatrack-grafana
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+    volumes:
+      - ./docker/observabilidad/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./docker/observabilidad/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+    ports:
+      - "3003:3000"
+    networks:
+      - donatrack
+
 networks:
   donatrack:
     driver: bridge
