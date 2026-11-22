@@ -432,36 +432,34 @@ public class PersonaAdministradoraController {
     LocalDate hoy = AppClock.now().toLocalDate();
     int mesConsulta = hoy.getMonthValue();
     int anioConsulta = hoy.getYear();
+    boolean periodoExplicito = false;
 
     if (periodo != null && periodo.matches("^\\d{4}-\\d{1,2}$")) {
       String[] partes = periodo.split("-");
       anioConsulta = Integer.parseInt(partes[0]);
       mesConsulta = Integer.parseInt(partes[1]);
+      periodoExplicito = true;
     } else {
       if (mes != null && mes >= 1 && mes <= 12) {
         mesConsulta = mes;
+        periodoExplicito = true;
       }
       if (anio != null && anio >= 2000) {
         anioConsulta = anio;
+        periodoExplicito = true;
+      }
+    }
+
+    if (!periodoExplicito) {
+      RankingResponseDto ultimo = incentivosApiService.obtenerRanking(null, null);
+      if (ultimo != null && ultimo.getTotal() > 0 && ultimo.mes() != null && ultimo.anio() != null) {
+        mesConsulta = ultimo.mes();
+        anioConsulta = ultimo.anio();
       }
     }
 
     RankingResponseDto rankingResponse = incentivosApiService.obtenerRanking(mesConsulta, anioConsulta);
-    List<DonanteRankingItemDto> rankingOriginal = rankingResponse != null ? rankingResponse.getDonantesOEmpty() : List.of();
-    List<DonanteRankingItemDto> rankingAux = new ArrayList<>(rankingOriginal);
-    rankingAux.sort(java.util.Comparator.comparingInt((DonanteRankingItemDto d) -> d.cantidadDonaciones() != null ? d.cantidadDonaciones() : 0).reversed());
-    List<DonanteRankingItemDto> ranking = new ArrayList<>();
-    int puestoCalc = 1;
-    for (DonanteRankingItemDto item : rankingAux) {
-        ranking.add(new DonanteRankingItemDto(
-            puestoCalc++,
-            item.idDonante(),
-            item.idDonanteDonacionesService(),
-            item.nombreUsuario(),
-            item.cantidadDonaciones(),
-            item.misionesCompletadas()
-        ));
-    }
+    List<DonanteRankingItemDto> ranking = rankingResponse != null ? rankingResponse.getDonantesOEmpty() : List.of();
     int totalDonantes = rankingResponse != null ? rankingResponse.getTotal() : ranking.size();
 
     String periodoSeleccionado = String.format("%04d-%02d", anioConsulta, mesConsulta);
@@ -479,6 +477,13 @@ public class PersonaAdministradoraController {
         String label = mesNombre + " " + cursor.getYear();
         opcionesPeriodo.add(new PeriodoOpcion(val, label));
         cursor = cursor.minusMonths(1);
+    }
+
+    // El período inicial puede ser anterior a la ventana de ocho meses.
+    boolean periodoEnOpciones = opcionesPeriodo.stream()
+        .anyMatch(opcion -> opcion.valor().equals(periodoSeleccionado));
+    if (!periodoEnOpciones) {
+      opcionesPeriodo.add(0, new PeriodoOpcion(periodoSeleccionado, periodoTexto));
     }
 
     model.addAttribute("ranking", ranking);

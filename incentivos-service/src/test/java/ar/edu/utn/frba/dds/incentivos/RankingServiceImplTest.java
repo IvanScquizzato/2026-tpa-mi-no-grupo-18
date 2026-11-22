@@ -9,13 +9,13 @@ import ar.edu.utn.frba.dds.incentivos.main.services.impl.RankingServiceImpl;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Pageable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -91,11 +91,11 @@ class RankingServiceImplTest {
   }
 
   @Test
-  @DisplayName("Buscar posición lee el último ranking y no genera uno nuevo")
+  @DisplayName("Buscar posición lee el último ranking con datos y no genera uno nuevo")
   void buscarPosicionNoGeneraRanking() {
     Donante donante = donanteConMision(1L, "Ana");
     RankingDonantes ranking = new RankingDonantes(LocalDate.of(2026, 10, 1), List.of(donante));
-    when(rankingRepository.findFirstByOrderByFechaRankingDesc()).thenReturn(Optional.of(ranking));
+    when(rankingRepository.findConDatos(any(Pageable.class))).thenReturn(List.of(ranking));
 
     Number posicion = rankingService.buscarPosicionDonanteEnRanking(1L);
 
@@ -105,13 +105,26 @@ class RankingServiceImplTest {
   }
 
   @Test
-  @DisplayName("Buscar posición devuelve 0 si no hay ranking persistido")
+  @DisplayName("Buscar posición devuelve 0 si no hay ranking con datos")
   void buscarPosicionSinRankingDevuelveCero() {
-    when(rankingRepository.findFirstByOrderByFechaRankingDesc()).thenReturn(Optional.empty());
+    when(rankingRepository.findConDatos(any(Pageable.class))).thenReturn(List.of());
 
     Number posicion = rankingService.buscarPosicionDonanteEnRanking(99L);
 
     assertEquals(0, posicion.intValue());
     verify(rankingRepository, never()).save(any(RankingDonantes.class));
+  }
+
+  @Test
+  @DisplayName("El ranking sin parámetros usa el último período con datos")
+  void rankingSinParametrosUsaUltimoConDatos() {
+    Donante donante = donanteConMision(1L, "Ana");
+    RankingDonantes ranking = new RankingDonantes(LocalDate.of(2026, 10, 1), List.of(donante));
+    when(rankingRepository.findConDatos(any(Pageable.class))).thenReturn(List.of(ranking));
+
+    RankingDonantes resultado = rankingService.obtenerRankingPorPeriodo(null, null);
+
+    assertNotNull(resultado);
+    assertEquals(LocalDate.of(2026, 10, 1), resultado.getFechaRanking());
   }
 }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.front_end_app.controllers;
 
+import ar.edu.utn.frba.dds.front_end_app.dto.ranking.DonanteRankingItemDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.ranking.RankingResponseDto;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.auth.AuthApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.DonacionApiService;
@@ -11,6 +12,7 @@ import ar.edu.utn.frba.dds.front_end_app.services.back_services.notificaciones.N
 import ar.edu.utn.frba.dds.front_end_app.services.internal.AlmacenamientoFotosService;
 import java.lang.reflect.Method;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,8 +21,10 @@ import org.mockito.Mockito;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
@@ -34,6 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PersonaAdministradoraRankingControllerTest {
 
   private IncentivosApiService incentivosApiService;
+  private PersonaAdministradoraController controller;
   private MockMvc mockMvc;
 
   @BeforeEach
@@ -47,7 +52,7 @@ class PersonaAdministradoraRankingControllerTest {
     AlmacenamientoFotosService almacenamientoFotosService = Mockito.mock(AlmacenamientoFotosService.class);
     NotificacionesApiService notificacionesApiService = Mockito.mock(NotificacionesApiService.class);
 
-    PersonaAdministradoraController controller = new PersonaAdministradoraController(
+    controller = new PersonaAdministradoraController(
         donanteApiService,
         logisticaApiService,
         incentivosApiService,
@@ -97,5 +102,57 @@ class PersonaAdministradoraRankingControllerTest {
 
     assertNotNull(preAuthorize);
     assertTrue(preAuthorize.value().contains("VER_RANKING"));
+  }
+
+  @Test
+  @DisplayName("La vista respeta el orden y los puestos del API aunque las donaciones ordenen distinto")
+  @SuppressWarnings("unchecked")
+  void rankingRespetaOrdenDelApi() {
+    List<DonanteRankingItemDto> donantes = List.of(
+        new DonanteRankingItemDto(1, 1L, 1L, "Ana", 1, 3L),
+        new DonanteRankingItemDto(2, 2L, 2L, "Beto", 5, 1L));
+    when(incentivosApiService.obtenerRanking(10, 2026))
+        .thenReturn(new RankingResponseDto(
+            1L, 10, 2026, LocalDate.of(2026, 10, 1), donantes, 2));
+
+    ExtendedModelMap model = new ExtendedModelMap();
+    String view = controller.ranking("2026-10", null, null, model);
+
+    assertEquals("personaAdministradora/ranking", view);
+    List<DonanteRankingItemDto> ranking =
+        (List<DonanteRankingItemDto>) model.getAttribute("ranking");
+    assertEquals(donantes, ranking);
+  }
+
+  @Test
+  @DisplayName("Sin período explícito abre en el último período con datos")
+  void rankingSinPeriodoUsaUltimoConDatos() {
+    DonanteRankingItemDto donante = new DonanteRankingItemDto(1, 1L, 1L, "Ana", 1, 1L);
+    RankingResponseDto ultimo = new RankingResponseDto(
+        1L, 10, 2026, LocalDate.of(2026, 10, 1), List.of(donante), 1);
+    when(incentivosApiService.obtenerRanking(null, null)).thenReturn(ultimo);
+    when(incentivosApiService.obtenerRanking(10, 2026)).thenReturn(ultimo);
+
+    ExtendedModelMap model = new ExtendedModelMap();
+    controller.ranking(null, null, null, model);
+
+    assertEquals("2026-10", model.getAttribute("periodoSeleccionado"));
+  }
+
+  @Test
+  @DisplayName("Sin rankings con datos abre en el mes actual y muestra el estado vacío")
+  void rankingSinDatosAbreEnMesActual() {
+    YearMonth hoy = YearMonth.now();
+    when(incentivosApiService.obtenerRanking(null, null)).thenReturn(null);
+    when(incentivosApiService.obtenerRanking(hoy.getMonthValue(), hoy.getYear()))
+        .thenReturn(null);
+
+    ExtendedModelMap model = new ExtendedModelMap();
+    controller.ranking(null, null, null, model);
+
+    assertEquals(
+        String.format("%04d-%02d", hoy.getYear(), hoy.getMonthValue()),
+        model.getAttribute("periodoSeleccionado"));
+    assertEquals(List.of(), model.getAttribute("ranking"));
   }
 }

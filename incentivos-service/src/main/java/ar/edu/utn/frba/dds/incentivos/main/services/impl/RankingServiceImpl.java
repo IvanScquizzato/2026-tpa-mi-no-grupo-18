@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,15 +48,22 @@ public class RankingServiceImpl implements RankingService {
     @Override
     @Transactional(readOnly = true)
     public Number buscarPosicionDonanteEnRanking(Long id) {
-        RankingDonantes ranking = rankingRepository.findFirstByOrderByFechaRankingDesc()
-                .orElse(null);
+        RankingDonantes ranking = obtenerUltimoRankingConDatos();
         return ranking != null ? ranking.obtenerPosicion(id) : 0;
     }
 
     @Override
     @Transactional(readOnly = true)
     public RankingDonantes obtenerUltimoRanking(Integer top) {
-        return rankingRepository.findFirstByOrderByFechaRankingDesc()
+        return obtenerUltimoRankingConDatos();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RankingDonantes obtenerUltimoRankingConDatos() {
+        return rankingRepository.findConDatos(PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
                 .orElse(null);
     }
 
@@ -63,7 +71,7 @@ public class RankingServiceImpl implements RankingService {
     @Transactional(readOnly = true)
     public RankingDonantes obtenerRankingPorPeriodo(Integer mes, Integer anio) {
         if (mes == null && anio == null) {
-            return rankingRepository.findFirstByOrderByFechaRankingDesc().orElse(null);
+            return obtenerUltimoRankingConDatos();
         }
 
         LocalDate hoy = AppClock.now().toLocalDate();

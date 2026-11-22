@@ -11,5 +11,6 @@ public interface RankingService {
 
   Number buscarPosicionDonanteEnRanking(Long id);
   RankingDonantes obtenerUltimoRanking(Integer top);
+  RankingDonantes obtenerUltimoRankingConDatos();
   RankingDonantes obtenerRankingPorPeriodo(Integer mes, Integer anio);
 }
