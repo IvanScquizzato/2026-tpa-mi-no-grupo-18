@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
 import java.util.List;
 import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping({"/logistica-service/rutas", "/logisticaService/rutas"})
 public class RutaController {
@@ -50,18 +52,22 @@ public class RutaController {
 
     @PatchMapping({"/{id}/estado", "/{id}/estado/"})
     public RutaResponse actualizarEstado(@PathVariable Long id, @RequestBody ActualizarEstadoRutaRequest request) {
+        log.info("[Flujo 5] Solicitud PATCH /rutas/{}/estado recibida: nuevoEstado={}, responsable='{}'.",
+                id, request != null ? request.nuevoEstado() : null, request != null ? request.responsableDelCambio() : null);
         return service.actualizarEstado(id, request);
     }
 
     @PatchMapping({"/{id}/iniciar-ruta", "{id}/iniciar-ruta", "/{id}/iniciar-ruta/", "{id}/iniciar-ruta/"})
     public RutaResponse iniciarRuta(@PathVariable Long id, @RequestBody(required = false) String responsableDelCambio) {
         if (id == null || id == 0) {
+            log.warn("[Flujo 5] Solicitud PATCH /rutas/iniciar-ruta rechazada: id inválido ({}).", id);
             throw new IllegalArgumentException("El id no puede ser nulo o cero");
         }
 
         if (responsableDelCambio == null || Objects.equals(responsableDelCambio, "null") || responsableDelCambio.isBlank()) {
             responsableDelCambio = "Administrador";
         }
+        log.info("[Flujo 5] Solicitud PATCH /rutas/{}/iniciar-ruta recibida (responsable='{}').", id, responsableDelCambio);
         ActualizarEstadoRutaRequest dto = new ActualizarEstadoRutaRequest("VIAJE_COMENZADO", responsableDelCambio);
         return service.actualizarEstado(id, dto);
     }

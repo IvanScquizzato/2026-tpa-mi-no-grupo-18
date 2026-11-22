@@ -76,9 +76,12 @@ public class LogisticaApiService {
     }
 
     public void iniciarViaje(String camionId) {
+        long inicioMs = System.currentTimeMillis();
         String urlEstado = logisticaServiceUrl + "/camiones/" + camionId + "/estado?estaEnDeposito=false";
-        log.info("Iniciando viaje (camión {} sale del depósito): {}", camionId, urlEstado);
+        log.info("[Flujo 5] Enviando PATCH de inicio de viaje (camión {} sale del depósito): {}", camionId, urlEstado);
         webApiCallerService.patch(urlEstado, CamionResponse.class);
+        log.debug("[Flujo 5] Inicio de viaje confirmado por logistica-service para camión {} en {} ms.",
+                camionId, System.currentTimeMillis() - inicioMs);
     }
 
     public void iniciarViaje(Long camionId) {
@@ -106,10 +109,10 @@ public class LogisticaApiService {
     public CamionResponse obtenerCamionPorUsuario(Long idUsuario) {
         try {
             String url = logisticaServiceUrl + "/camiones/usuario/" + idUsuario;
-            log.info("Llamando a logistica-service para obtener camión del usuario {}: {}", idUsuario, url);
+            log.debug("[Flujo 5] Consultando camión del chofer idUsuario={} en logistica-service: {}", idUsuario, url);
             return webApiCallerService.get(url, CamionResponse.class);
         } catch (Exception e) {
-            log.error("Error al obtener camión para el usuario {}: {}", idUsuario, e.getMessage());
+            log.warn("[Flujo 5] No se pudo obtener camión asignado al usuario {}: {}", idUsuario, e.getMessage());
             return null;
         }
     }
@@ -204,9 +207,13 @@ public class LogisticaApiService {
     }
 
     public void registrarPesaje(Long donacionId, Double peso, Double volumen) {
+        long inicioMs = System.currentTimeMillis();
         String url = logisticaServiceUrl + "/recepcion/pesaje-donacion/" + donacionId;
-        log.info("Registrando pesaje para donacion {} en logistica-service: peso={}, volumen={}", donacionId, peso, volumen);
+        log.info("[Flujo 5] Enviando POST de pesaje para donacionId={} a logistica-service: peso={} kg, volumen={} m³, url={}",
+                donacionId, peso, volumen, url);
         PesajeDonacionRequest request = new PesajeDonacionRequest(peso, volumen);
         webApiCallerService.post(url, request, String.class);
+        log.debug("[Flujo 5] Pesaje confirmado por logistica-service para donacionId={} en {} ms.",
+                donacionId, System.currentTimeMillis() - inicioMs);
     }
 }

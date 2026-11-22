@@ -117,6 +117,8 @@ public class NotificacionRabbitAdapter implements NotificacionClient {
                 null,
                 mensaje != null ? java.util.Map.of("mensaje", mensaje) : null
         );
+        log.info("[Flujo 5] [RabbitMQ] Publicando evento INICIO_RUTA (eventId={}) en severidad={} para '{}' (tipo={}, idUsuarioAuth={}, urlSeguimiento='{}').",
+                dto.eventId(), SEVERIDAD_GENERAL, nombre, tipoDestinatario, idUsuarioAuth, urlSeguimiento);
         messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
     }
 

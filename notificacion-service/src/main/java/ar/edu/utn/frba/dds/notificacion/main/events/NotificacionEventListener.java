@@ -79,6 +79,10 @@ public class NotificacionEventListener {
             case EventsTypeEnum.CATEGORIA_COMPLETADA:
             case EventsTypeEnum.MISION_COMPLETADA:
             case EventsTypeEnum.INICIO_RUTA:
+                if (request.eventsTypeEnum() == EventsTypeEnum.INICIO_RUTA) {
+                    log.info("[Flujo 5] [Notificacion-Listener] Despachando evento INICIO_RUTA (eventId={}) para '{}' (tipo={}, urlSeguimiento='{}').",
+                            request.eventId(), request.name(), tipo, request.urlSeguimiento());
+                }
             case EventsTypeEnum.ENTREGA_EXITO:
             case EventsTypeEnum.GENERAL:
             default:

@@ -31,10 +31,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasService {
     private final CamionRepository camionRepository;
@@ -108,12 +110,19 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     @Override
     @Async
     public void procesarRutas(RoutingResult rutas) {
+        long inicioMs = System.currentTimeMillis();
         PlanificadorRutaRequest planificadorRutaRequest = planificadorRutasRepository.findById(rutas.request_id())
                 .orElse(null);
         if (planificadorRutaRequest == null) {
+            log.warn("[Flujo 5] Resultado de routing descartado: no existe PlanificadorRutaRequest para requestId={}.",
+                    rutas.request_id());
             return;
         }
         List<DeliveryYDonaciones> deliveriesYDonaciones = planificadorRutaRequest.getDeliveriesYDonaciones();
+        int totalRutas = rutas.data() != null && rutas.data().routes() != null ? rutas.data().routes().size() : 0;
+        int totalNoAsignados = rutas.data() != null && rutas.data().unassignedDeliveries() != null ? rutas.data().unassignedDeliveries().size() : 0;
+        log.info("[Flujo 5] Procesando resultado del optimizador de rutas: requestId={}, rutasGeneradas={}, entregasNoAsignadas={}.",
+                rutas.request_id(), totalRutas, totalNoAsignados);
 
         rutas.data().routes().forEach(route -> {
             List<Parada> paradas = new ArrayList<>();
@@ -143,10 +152,12 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                             d.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
                             try {
                                 if (donacionesClient != null) {
+                                    log.debug("[Flujo 5] Sincronizando estado LISTA_PARA_ENTREGAR en donaciones-service para donacionId={}.", d.getId());
                                     donacionesClient.actualizarEstado(d.getId(), "LISTA_PARA_ENTREGAR", "Asignada a ruta de entrega", "Sistema Logistica");
                                 }
                             } catch (Exception e) {
-                                System.out.println("Aviso al actualizar estado a LISTA_PARA_ENTREGAR en donaciones-service: " + e.getMessage());
+                                log.warn("[Flujo 5] [Flujo Resiliencia] No se pudo sincronizar estado LISTA_PARA_ENTREGAR en donaciones-service para donacionId={}: {}",
+                                        d.getId(), e.getMessage());
                             }
                         });
                     }
@@ -159,43 +170,56 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             camionRepository.findById(route.truckId()).ifPresent(c -> {
                 c.agregarRuta(ruta);
                 camionRepository.guardar(c);
+                log.info("[Flujo 5] Ruta #{} asignada al camión {} (patente='{}'): {} parada(s), distancia={} km. Donaciones en estado LISTA_PARA_ENTREGAR.",
+                        ruta.getId(), route.truckId(), c.getPatente(), paradas.size(), ruta.getDistanciaARecorrer());
             });
         });
 
         tratarNoAsignados(rutas.data().unassignedDeliveries(), deliveriesYDonaciones);
         planificadorRutasRepository.eliminar(rutas.request_id());
 
-        System.out.println("Camiones despues de la generacion de rutas");
-        camionRepository.findAll().forEach(System.out::println);
-        System.out.println("Rutas despues de la generacion de rutas");
-        rutaRepository.findAll().forEach(System.out::println);
+        log.info("[Flujo 5] Procesamiento de rutas completado para requestId={} en {} ms.",
+                rutas.request_id(), System.currentTimeMillis() - inicioMs);
     }
 
     private void tratarNoAsignados(List<UnassignedDelivery> noAsignados,
             List<DeliveryYDonaciones> deliveriesYDonaciones) {
         if (noAsignados == null)
             return;
+        if (!noAsignados.isEmpty()) {
+            log.warn("[Flujo 5] {} entrega(s) no pudieron ser asignadas por el optimizador; se reencolan en estado LISTA_PARA_PLANIFICAR.",
+                    noAsignados.size());
+        }
         noAsignados.forEach(deliverySinAsignar -> {
             deliveriesYDonaciones.stream()
                     .filter(delivery -> Objects.equals(delivery.getDelivery().deliveryCode(),
                             deliverySinAsignar.deliveryCode()))
                     .findFirst()
-                    .ifPresent(deliveryYDonaciones -> pasarPedirRutaATrue(deliveryYDonaciones.getDonaciones()));
+                    .ifPresent(deliveryYDonaciones -> {
+                        log.debug("[Flujo 5] Reencolando deliveryCode='{}' ({} donaciones) para próxima planificación.",
+                                deliverySinAsignar.deliveryCode(), deliveryYDonaciones.getDonaciones().size());
+                        pasarPedirRutaATrue(deliveryYDonaciones.getDonaciones());
+                    });
         });
     }
 
     @Override
     public void tratarPedidosNoRecibidos() {
-        planificadorRutasRepository.findAll().forEach(p -> {
-            System.out.println("pido estado de " + p.getRequestId());
+        List<PlanificadorRutaRequest> pendientes = planificadorRutasRepository.findAll();
+        if (pendientes.isEmpty()) {
+            return;
+        }
+        log.debug("[Flujo 5] Consultando estado (polling) de {} solicitud(es) de optimización de rutas pendientes.", pendientes.size());
+        pendientes.forEach(p -> {
             PollingRoutingResult result = planificadorDominio.consultarEstado(p.getRequestId());
             if (result != null) {
-                System.out.println("El estado es " + result.status());
+                log.debug("[Flujo 5] Estado de planificación para requestId={}: {}", p.getRequestId(), result.status());
                 if ("COMPLETED".equals(result.status())) {
+                    log.info("[Flujo 5] Optimización de rutas COMPLETADA (polling) para requestId={}. Iniciando procesamiento de rutas...", p.getRequestId());
                     this.procesarRutas(this.toDtoRoutingResult(result, p.getRequestId()));
                 } else if ("FAILED".equals(result.status())) {
-                    System.out.println("La planificacion de rutas fallo: "
-                            + (result.error() != null ? result.error().message() : ""));
+                    String errorMsg = result.error() != null ? result.error().message() : "Sin detalle";
+                    log.error("[Flujo 5] La planificación de rutas falló para requestId={}: {}. Reencolando donaciones.", p.getRequestId(), errorMsg);
                     p.getDeliveriesYDonaciones().forEach(d -> pasarPedirRutaATrue(d.getDonaciones()));
                     planificadorRutasRepository.eliminar(p.getRequestId());
                 }
@@ -230,6 +254,8 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
 
         // Esperar a que las donaciones asignadas hayan sido pesadas
         if (hayPendientesDePesaje || donacionesListas.isEmpty()) {
+            log.debug("[Flujo 5] Planificación postergada: pendientesDePesaje={}, donacionesListasParaPlanificar={}.",
+                    hayPendientesDePesaje, donacionesListas.size());
             return;
         }
 
@@ -245,7 +271,8 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                 .toList();
 
         if (camionesDisponibles.isEmpty()) {
-            System.out.println("No hay camiones disponibles en depósito para planificar rutas.");
+            log.warn("[Flujo 5] Planificación detenida: no hay camiones disponibles en depósito para {} donación(es) listas.",
+                    donacionesListas.size());
             return;
         }
 
@@ -267,7 +294,14 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         List<PlanificadorRutaRequest> requestsApiRutas = planificadorDominio.generarLotes(camionesParaPlanificar,
                 entidadesBeneficiarias);
 
+        log.info("[Flujo 5] Iniciando planificación logística de rutas: donacionesListas={}, pesoTotal={} kg, volumenTotal={} m³, camionesSeleccionados={}/{}, lotesGenerados={}.",
+                donacionesListas.size(), pesoTotalListo, volumenTotalListo, camionesParaPlanificar.size(), camionesDisponibles.size(), requestsApiRutas.size());
+
         requestsApiRutas.forEach(planificadorRutaRequest -> {
+            log.info("[Flujo 5] Solicitando optimización de rutas: requestId={}, deliveries={}, camiones={}.",
+                    planificadorRutaRequest.getRequestId(),
+                    planificadorRutaRequest.getDeliveriesYDonaciones().size(),
+                    planificadorRutaRequest.getTrucks().size());
             planificadorDominio.solicitarPlanificacion(
                     planificadorRutaRequest,
                     horarioComienzo,
@@ -285,6 +319,6 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             planificadorRutasRepository.guardar(planificadorRutaRequest);
         });
 
-        System.out.println("Rutas pedidas");
+        log.info("[Flujo 5] Solicitudes de optimización de rutas enviadas y persistidas: {} lote(s) en curso.", requestsApiRutas.size());
     }
 }

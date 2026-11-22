@@ -304,6 +304,9 @@ public class PersonaAdministradoraController {
       @RequestParam("peso") Double peso,
       @RequestParam("volumen") Double volumen,
       RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 5] Solicitud de registro de pesaje desde front-end-app: donacionId={}, peso={} kg, volumen={} m³.",
+        id, peso, volumen);
     try {
       // Regla de negocio: La donación debe estar asignada previamente a una entidad
       List<DonacionResponseEntidad> todas = donacionApiService.obtenerTodasLasDonaciones();
@@ -311,14 +314,17 @@ public class PersonaAdministradoraController {
           .filter(d -> Objects.equals(d.id(), id))
           .findFirst().orElse(null);
       if (donacion != null && donacion.estado() != null && "DEPOSITO".equalsIgnoreCase(donacion.estado().name())) {
+        log.warn("[Flujo 5] Pesaje rechazado para donacionId={}: la donación aún está en estado DEPOSITO y no fue asignada.", id);
         redirectAttributes.addFlashAttribute("error", "No se puede registrar el pesaje de la Donación #" + id + " porque aún está en depósito. Primero debe asignarse a una entidad beneficiaria.");
         return "redirect:/personaAdministradora/asignacionDeDonaciones";
       }
 
       logisticaApiService.registrarPesaje(id, peso, volumen);
+      log.info("[Flujo 5] Pesaje registrado correctamente desde front-end-app para donacionId={} en {} ms. Lista para planificación.",
+          id, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Pesaje registrado con éxito para la Donación #" + id + " (" + peso + " kg, " + volumen + " m³). Donación lista para planificar ruta.");
     } catch (Exception e) {
-      log.error("Error al registrar pesaje para la donación #{}: {}", id, e.getMessage());
+      log.error("[Flujo 5] Error al registrar pesaje para la donación #{}: {}", id, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar el pesaje: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";

@@ -91,7 +91,13 @@ public class DonacionController {
       "or @validadorDeAutorizacion.puedeActualizarDonacion(#request, #idDonacion, authentication) " +
       "or hasRole('LOGISTICA_SERVICE')")
   public DonacionResponse actualizarEstadoDonacion(@PathVariable("id") Long idDonacion, @RequestBody CambiarEstadoRequest request) {
-    return this.donacionService.actualizarEstado(idDonacion, request);
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 5] Solicitud PATCH /donaciones-service/donaciones/{}/estado recibida: nuevoEstado={}, autor='{}'.",
+        idDonacion, request != null ? request.nuevoEstado() : null, request != null ? request.autorDelCambio() : null);
+    DonacionResponse response = this.donacionService.actualizarEstado(idDonacion, request);
+    log.info("[Flujo 5] Endpoint PATCH /donaciones/{}/estado completado en {} ms (estadoActual={}).",
+        idDonacion, System.currentTimeMillis() - inicioMs, response != null ? response.estado() : null);
+    return response;
   }
 
   @DeleteMapping("/{id}")

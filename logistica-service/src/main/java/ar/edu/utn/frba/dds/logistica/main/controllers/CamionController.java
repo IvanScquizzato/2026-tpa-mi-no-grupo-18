@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import java.util.List;
 import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping({"/logistica-service/camiones", "/logisticaService/camiones"})
 public class CamionController {
@@ -53,6 +55,8 @@ public class CamionController {
     @PostMapping({"", "/"})
     @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('GESTIONAR_CAMIONES')")
     public CamionResponse agregarCamion(@RequestBody CamionRequest request) {
+        log.info("[Flujo 5] Solicitud POST /camiones recibida: patente='{}', capacidadKg={}, volumen={}, chofer='{}'.",
+                request.getPatente(), request.getCapacidadEnKg(), request.getVolumen(), request.getNombreChofer());
         return camionService.agregarCamion(request);
     }
 
@@ -64,15 +68,25 @@ public class CamionController {
     @PatchMapping({"/{id}/estado", "/{id}/estado/"})
     @PreAuthorize("hasRole('CAMIONERO') and hasAuthority('MODIFICAR_ESTADO_CAMION')")
     public CamionResponse modificarEstado(@PathVariable String id, @RequestParam(required = false, defaultValue = "false") Boolean estaEnDeposito, Authentication authentication) {
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 5] Solicitud PATCH /camiones/{}/estado recibida: estaEnDeposito={}.", id, estaEnDeposito);
         camionService.validarUsuarioDeCamion(((Usuario)authentication.getPrincipal()).idUsuarioAuth(), id);
-        return camionService.modificarEstado(id, estaEnDeposito);
+        CamionResponse resp = camionService.modificarEstado(id, estaEnDeposito);
+        log.info("[Flujo 5] Endpoint PATCH /camiones/{}/estado completado en {} ms (estaEnDeposito={}).",
+                id, System.currentTimeMillis() - inicioMs, resp.getEstaEnDeposito());
+        return resp;
     }
 
     @PatchMapping({"/{id}/iniciar-viaje", "/{id}/iniciar-viaje/"})
     @PreAuthorize("hasRole('CAMIONERO') and hasAuthority('INICIAR_VIAJE')")
     public CamionResponse iniciarViaje(@PathVariable String id, Authentication authentication) {
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 5] Solicitud PATCH /camiones/{}/iniciar-viaje recibida.", id);
         camionService.validarUsuarioDeCamion(((Usuario)authentication.getPrincipal()).idUsuarioAuth(), id);
-        return camionService.iniciarViaje(id);
+        CamionResponse resp = camionService.iniciarViaje(id);
+        log.info("[Flujo 5] Endpoint PATCH /camiones/{}/iniciar-viaje completado en {} ms.",
+                id, System.currentTimeMillis() - inicioMs);
+        return resp;
     }
 
     @DeleteMapping({"/{id}", "/{id}/"})

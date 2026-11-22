@@ -36,21 +36,25 @@ public class PlanificadorRutasController {
         String calculatedSignature = "sha256=" + Codificador.calculateHmac256(resultString, clientSecret);
 
         if (!MessageDigest.isEqual(calculatedSignature.getBytes(), receivedSignature.getBytes())) {
+            log.warn("[Flujo 5] [Flujo Error 1] Callback de optimizador de rutas rechazado: firma HMAC inválida.");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Firma inválida.");
         }
 
         try {
             RoutingResult result = objectMapper.readValue(resultString, RoutingResult.class);
 
-            System.out.println("Resultado de rutas recibido: " + resultString);
+            int cantidadRutas = (result.data() != null && result.data().routes() != null) ? result.data().routes().size() : 0;
+            int noAsignados = (result.data() != null && result.data().unassignedDeliveries() != null) ? result.data().unassignedDeliveries().size() : 0;
+            log.info("[Flujo 5] Callback de optimizador de rutas recibido y verificado: requestId={}, rutas={}, entregasNoAsignadas={}.",
+                    result.request_id(), cantidadRutas, noAsignados);
             planificadorDeRutasService.procesarRutas(result);
 
             return ResponseEntity.ok("Recibido y procesando estructura de éxito.");
 
         } catch (JsonProcessingException e) {
+            log.error("[Flujo 5] Error al deserializar payload de optimizador de rutas: {}", e.getMessage(), e);
             throw new EstructuraInesperadaException("El servidor envió una estructura inesperada (posiblemente error). Payload crudo: \n" + resultString, e);
         }
 
     }
 }
-

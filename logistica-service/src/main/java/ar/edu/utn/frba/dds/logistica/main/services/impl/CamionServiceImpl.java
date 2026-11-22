@@ -21,12 +21,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.bson.types.ObjectId;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+@Slf4j
 @Service
 public class CamionServiceImpl implements CamionService {
     private final CamionRepository repository;
@@ -65,6 +67,8 @@ public class CamionServiceImpl implements CamionService {
         camion.setEstaEnDeposito(true);
 
         repository.guardar(camion);
+        log.info("[Flujo 5] Camión registrado en flota: id={}, patente='{}', capacidadKg={}, volumen={} m³, chofer='{}'.",
+                camion.getId(), camion.getPatente(), camion.getCapacidadEnKg(), camion.getVolumen(), camion.getNombreChofer());
         return mapToResponse(camion);
     }
 
@@ -80,25 +84,36 @@ public class CamionServiceImpl implements CamionService {
     @Override
     public CamionResponse modificarEstado(String id, Boolean estaEnDeposito) {
         Camion camion = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Camión no encontrado con ID: " + id));
+                .orElseThrow(() -> {
+                    log.warn("[Flujo 5] Camión no encontrado al modificar estado: id={}.", id);
+                    return new ResourceNotFoundException("Camión no encontrado con ID: " + id);
+                });
 
         camion.setEstaEnDeposito(estaEnDeposito);
 
         if (Boolean.FALSE.equals(estaEnDeposito)) {
+            log.info("[Flujo 5] Camión id={} (patente='{}', chofer='{}') saliendo del depósito: buscando ruta RUTA_ASIGNADA para iniciar viaje.",
+                    id, camion.getPatente(), camion.getNombreChofer());
             // Salida del depósito / Iniciar viaje:
             // Solo debe iniciar la ÚNICA ruta asignada pendiente (RUTA_ASIGNADA), nunca revivir rutas ya finalizadas
             if (camion.getRutas() != null) {
                 for (Ruta ruta : camion.getRutas()) {
                     if (ruta != null && ruta.getId() != null && ruta.getUltimoEstado() == TipoDeEstadoRuta.RUTA_ASIGNADA) {
                         try {
+                            log.info("[Flujo 5] Iniciando ruta #{} del camión '{}' -> transición a VIAJE_COMENZADO.",
+                                    ruta.getId(), camion.getPatente());
                             rutaService.actualizarEstado(ruta.getId(), new ActualizarEstadoRutaRequest("VIAJE_COMENZADO", "Chofer"));
                         } catch (Exception e) {
                             // Si ya está iniciada o ocurre un error menor, continuar
+                            log.warn("[Flujo 5] Error controlado al iniciar ruta #{} del camión '{}': {}",
+                                    ruta.getId(), camion.getPatente(), e.getMessage());
                         }
                     }
                 }
             }
         } else if (Boolean.TRUE.equals(estaEnDeposito)) {
+            log.info("[Flujo 5] Camión id={} (patente='{}') regresando al depósito: finalizando rutas activas.",
+                    id, camion.getPatente());
             // Regreso al depósito / Finalizar viaje:
             // Solo finaliza rutas que estén activamente en viaje (VIAJE_COMENZADO)
             if (camion.getRutas() != null) {
@@ -118,7 +133,8 @@ public class CamionServiceImpl implements CamionService {
                                             entregaService.actualizarEstado(entrega.getId(),
                                                     new ActualizarEstadoEntregaRequest("NO_RECIBIDA", "Falta de tiempo", AppClock.now().toLocalDate()));
                                         } catch (Exception ex) {
-                                            // continuar
+                                            log.warn("[Flujo 5] Error controlado al marcar entrega #{} como NO_RECIBIDA al finalizar viaje: {}",
+                                                    entrega.getId(), ex.getMessage());
                                         }
                                     }
                                 }
@@ -127,7 +143,7 @@ public class CamionServiceImpl implements CamionService {
                         try {
                             rutaService.actualizarEstado(ruta.getId(), new ActualizarEstadoRutaRequest("VIAJE_FINALIZADO", "Chofer"));
                         } catch (Exception e) {
-                            // continuar
+                            log.warn("[Flujo 5] Error controlado al finalizar ruta #{}: {}", ruta.getId(), e.getMessage());
                         }
                     }
                 }

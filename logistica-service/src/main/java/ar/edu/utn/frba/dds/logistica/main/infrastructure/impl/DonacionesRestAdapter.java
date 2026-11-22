@@ -4,9 +4,11 @@ import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.dtos.CambiarEstadoRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class DonacionesRestAdapter implements DonacionesClient {
     private final RestApiCallerService restApiCallerService;
@@ -30,10 +32,16 @@ public class DonacionesRestAdapter implements DonacionesClient {
             nuevoEstado,
             autor
         );
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 5] [DonacionesAdapter] Sincronizando estado de donacionId={} -> {} en donaciones-service (motivo='{}', uri={}).",
+                donacionId, nuevoEstado, motivo, uri);
         try {
             restApiCallerService.patch(uri, request, Void.class);
+            log.debug("[Flujo 5] [DonacionesAdapter] Estado {} sincronizado en donaciones-service para donacionId={} en {} ms.",
+                    nuevoEstado, donacionId, System.currentTimeMillis() - inicioMs);
         } catch (Exception e) {
-            System.err.println("Error al comunicar con Donaciones Service: " + e.getMessage());
+            log.warn("[Flujo 5] [Flujo Resiliencia] [DonacionesAdapter] Error al comunicar cambio de estado {} de donacionId={} a donaciones-service: {}",
+                    nuevoEstado, donacionId, e.getMessage());
         }
     }
 }

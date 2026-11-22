@@ -33,9 +33,13 @@ public class InicioRutaEventPublisher {
         try {
                                             // Estos dos parámetros son nuestro topic
             this.rabbitMessagePublisher.publish(this.routingKey, dto);
-            log.info("Evento de Inicio de Ruta publicado");
+            log.info("[Flujo 5] [RabbitMQ] Evento de Inicio de Ruta publicado: rutaId={}, routingKey='{}', donantesANotificar={}, entidadesANotificar={}.",
+                    ruta.getId(), this.routingKey,
+                    dto.mensajeDonantes() != null ? dto.mensajeDonantes().size() : 0,
+                    dto.mensajeEntidadesBeneficiarias() != null ? dto.mensajeEntidadesBeneficiarias().size() : 0);
         } catch (Exception e) {
-            log.error("Error publicando evento de Inicio de Ruta"); // agregar info de ruta para stacktrace
+            log.error("[Flujo 5] [Flujo Resiliencia] [RabbitMQ] Error publicando evento de Inicio de Ruta para rutaId={} (routingKey='{}'): {}",
+                    ruta != null ? ruta.getId() : null, this.routingKey, e.getMessage(), e);
             throw new RuntimeException(e);
         }
     }

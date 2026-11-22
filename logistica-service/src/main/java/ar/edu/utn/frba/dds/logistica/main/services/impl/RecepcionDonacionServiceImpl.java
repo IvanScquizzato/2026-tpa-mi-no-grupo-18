@@ -110,6 +110,7 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
   @Override
   public DonacionResponse cargarPesaje(PesajeDonacionRequest request, Long id){
     Donacion donacion = donacionRepository.findById(id).orElseGet(() -> {
+      log.warn("[Flujo 5] Donación id={} no encontrada previamente en logistica-service al cargar pesaje; creando registro local.", id);
       Donacion nueva = new Donacion();
       nueva.setId(id);
       nueva.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
@@ -122,6 +123,8 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
       donacion.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
     }
     donacionRepository.guardar(donacion);
+    log.info("[Flujo 5] Pesaje persistido para donacionId={}: peso={} kg, volumen={} m³, estadoActual={}.",
+        id, donacion.getPesoKg(), donacion.getVolumen(), donacion.getEstado());
 
     return this.donacionResponse(donacion);
   }

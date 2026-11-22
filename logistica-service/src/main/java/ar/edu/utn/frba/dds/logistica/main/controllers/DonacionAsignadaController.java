@@ -35,9 +35,12 @@ public class DonacionAsignadaController {
 
     @PostMapping("/pesaje-donacion/{id}")
     public DonacionResponse cargarPesajeDonacion(@RequestBody PesajeDonacionRequest request, @PathVariable Long id){
-        log.info("[Logistica-Controller] POST /logistica-service/recepcion/pesaje-donacion/{} recibido: peso={}, volumen={}", id, request.peso(), request.volumen());
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 5] [Logistica-Controller] POST /logistica-service/recepcion/pesaje-donacion/{} recibido: peso={} kg, volumen={} m³",
+                id, request.peso(), request.volumen());
         DonacionResponse response = service.cargarPesaje(request, id);
-        log.info("[Logistica-Controller] Pesaje registrado con exito para id={}", id);
+        log.info("[Flujo 5] [Logistica-Controller] Pesaje registrado con éxito para donacionId={} en {} ms",
+                id, System.currentTimeMillis() - inicioMs);
         return response;
     }
 }

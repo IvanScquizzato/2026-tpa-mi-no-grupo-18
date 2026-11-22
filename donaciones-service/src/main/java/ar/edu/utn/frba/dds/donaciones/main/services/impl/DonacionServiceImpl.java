@@ -225,11 +225,17 @@ public class DonacionServiceImpl implements DonacionService {
     @Transactional
     public DonacionResponse actualizarEstado(Long id, CambiarEstadoRequest request) {
         Donacion donacion = donacionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación con ID: " + id));
+                .orElseThrow(() -> {
+                    log.warn("[Flujo 5] Donación no encontrada al actualizar estado: donacionId={}.", id);
+                    return new ResourceNotFoundException("No se encontró la donación con ID: " + id);
+                });
 
         TipoDeEstado nuevoTipo = TipoDeEstado.valueOf(request.nuevoEstado().toUpperCase());
+        TipoDeEstado estadoAnterior = donacion.getUltimoEstado();
 
         if (!donacion.puedeCambiarDeEstado(nuevoTipo)) {
+            log.warn("[Flujo 5] Transición de estado inválida para donacionId={}: {} -> {} (autor='{}').",
+                    id, estadoAnterior, nuevoTipo, request.autorDelCambio());
             throw new BusinessException("Transición inválida: de " + donacion.getUltimoEstado() + " a " + nuevoTipo);
         }
 
@@ -308,6 +314,8 @@ public class DonacionServiceImpl implements DonacionService {
         }
 
         this.donacionRepository.save(donacion);
+        log.info("[Flujo 5] Donación #{} cambió de estado: {} -> {} (autor='{}', motivo='{}').",
+                id, estadoAnterior, nuevoTipo, request.autorDelCambio(), request.motivo());
 
         if (nuevoTipo == TipoDeEstado.DEPOSITO) {
             this.realizarMatcheoDonaciones();
@@ -699,6 +707,8 @@ public class DonacionServiceImpl implements DonacionService {
 
     @Override
     public void notificarInicioRuta(List<InicioRutaEventDtoSalida> eventoInicioDeRuta) {
+        log.info("[Flujo 5] Despachando notificaciones de inicio de ruta a {} destinatario(s) con enlace al mapa de seguimiento.",
+                eventoInicioDeRuta != null ? eventoInicioDeRuta.size() : 0);
         for (InicioRutaEventDtoSalida dto : eventoInicioDeRuta) {
             MedioDeContacto medio = dto.medioDeContacto();
             List<MedioDeContactoDto> contactos = medio != null
@@ -708,6 +718,13 @@ public class DonacionServiceImpl implements DonacionService {
             String urlSeguimiento = "ENTIDAD".equalsIgnoreCase(tipoDest)
                     ? "/entidadBeneficiaria/donacionesEnMovimiento"
                     : "/personaDonante/mapaDonaciones";
+            if (contactos.isEmpty()) {
+                log.warn("[Flujo 5] Destinatario '{}' (tipo={}, idUsuarioAuth={}) sin medio de contacto para notificación de inicio de ruta.",
+                        dto.nombre(), tipoDest, dto.idUsuarioAuth());
+            } else {
+                log.debug("[Flujo 5] Enviando notificación INICIO_RUTA a '{}' (tipo={}, idUsuarioAuth={}, urlSeguimiento='{}').",
+                        dto.nombre(), tipoDest, dto.idUsuarioAuth(), urlSeguimiento);
+            }
             notificacionClient.notificarInicioRuta(
                     dto.idUsuarioAuth(),
                     tipoDest,

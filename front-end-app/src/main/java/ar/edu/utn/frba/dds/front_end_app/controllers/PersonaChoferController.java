@@ -62,6 +62,7 @@ public class PersonaChoferController {
         }
         if (camion == null) {
             // Fallback para chofer de flota asignado a unidad principal
+            log.debug("[Flujo 5] Camión no hallado por idUsuario={}; aplicando fallback a unidad principal ABC-123.", idUsuario);
             camion = logisticaApiService.buscarCamionPorId("ABC-123");
             if (camion == null) {
                 List<CamionResponse> todos = logisticaApiService.obtenerTodosLosCamionesConDonaciones();
@@ -89,16 +90,22 @@ public class PersonaChoferController {
         model.addAttribute("rutaEnLogisticaFinalizada", rutaEnLogisticaFinalizada);
         model.addAttribute("todasParadasCompletas", todasParadasCompletas);
         model.addAttribute("idUsuario", idUsuario);
+        log.info("[Flujo 5] Acceso al panel del Chofer (/personaChofer/miRuta): idUsuario={}, camionId={}, patente='{}', paradas={}, rutaFinalizada={}.",
+                idUsuario, camion != null ? camion.getId() : null, camion != null ? camion.getPatente() : "N/A",
+                paradas.size(), rutaEnLogisticaFinalizada);
         return "personaChofer/miRuta";
     }
 
     @PostMapping("/iniciarViaje/{idCamion}")
     @PreAuthorize("hasAuthority('INICIAR_VIAJE')")
     public String iniciarViaje(@PathVariable String idCamion, RedirectAttributes redirectAttributes) {
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 5] Solicitud POST /personaChofer/iniciarViaje/{} recibida desde panel del Chofer.", idCamion);
         try {
             CamionResponse camion = logisticaApiService.buscarCamionPorId(idCamion);
             List<ParadaResponse> paradas = camion != null ? logisticaApiService.obtenerParadasDelCamion(camion) : List.of();
             if (paradas.isEmpty()) {
+                log.warn("[Flujo 5] Inicio de viaje rechazado para camión {}: no hay paradas asignadas.", idCamion);
                 redirectAttributes.addFlashAttribute("mensajeError", "Todavía no hay una ruta con paradas asignadas a este camión. Asigná y pesá las donaciones primero para que el planificador genere la ruta.");
                 return "redirect:/personaChofer/miRuta";
             }
@@ -113,11 +120,12 @@ public class PersonaChoferController {
                     ));
 
             if (rutaYaCompleta) {
+                log.warn("[Flujo 5] Inicio de viaje rechazado para camión {}: el recorrido ya fue completado.", idCamion);
                 redirectAttributes.addFlashAttribute("mensajeError", "El recorrido ya fue completado en su totalidad y no puede reiniciarse.");
                 return "redirect:/personaChofer/miRuta";
             }
 
-            log.info("Chofer iniciando viaje para camión ID: {}", idCamion);
+            log.info("[Flujo 5] Chofer iniciando viaje para camión ID: {} con {} parada(s).", idCamion, paradas.size());
             logisticaApiService.iniciarViaje(idCamion);
 
             List<double[]> waypoints = new ArrayList<>();
@@ -133,10 +141,14 @@ public class PersonaChoferController {
             }
 
             RouteResponseDto ruta = osrmService.calcularRutaPuntos(waypoints);
+            log.debug("[Flujo 5] Ruta OSRM calculada para camión {} con {} waypoints. Iniciando simulación en tiempo real.",
+                    idCamion, waypoints.size());
             simulationService.iniciarSimulacion(idCamion, ruta, paradas);
+            log.info("[Flujo 5] Viaje iniciado exitosamente para camión {} en {} ms. Donaciones en estado EN_TRASLADO.",
+                    idCamion, System.currentTimeMillis() - inicioMs);
             redirectAttributes.addFlashAttribute("mensajeExito", "¡Viaje iniciado con éxito! El camión ha salido del depósito y las donaciones asociadas pasaron a estado 'En traslado'.");
         } catch (Exception e) {
-            log.error("Error al iniciar viaje del camión {}: {}", idCamion, e.getMessage());
+            log.error("[Flujo 5] Error al iniciar viaje del camión {}: {}", idCamion, e.getMessage(), e);
             redirectAttributes.addFlashAttribute("mensajeError", "No se pudo iniciar el viaje: " + e.getMessage());
         }
         return "redirect:/personaChofer/miRuta";
@@ -146,12 +158,12 @@ public class PersonaChoferController {
     @PreAuthorize("hasAuthority('MODIFICAR_ESTADO_CAMION')")
     public String finalizarViaje(@PathVariable String idCamion, RedirectAttributes redirectAttributes) {
         try {
-            log.info("Chofer finalizando viaje para camión ID: {}", idCamion);
+            log.info("[Flujo 5] Chofer finalizando viaje para camión ID: {}", idCamion);
             logisticaApiService.finalizarViaje(idCamion);
             simulationService.detenerSimulacion(idCamion);
             redirectAttributes.addFlashAttribute("mensajeExito", "¡Viaje finalizado con éxito! El camión ha regresado al depósito y las paradas pendientes fueron cerradas por falta de tiempo.");
         } catch (Exception e) {
-            log.error("Error al finalizar viaje del camión {}: {}", idCamion, e.getMessage());
+            log.error("[Flujo 5] Error al finalizar viaje del camión {}: {}", idCamion, e.getMessage(), e);
             redirectAttributes.addFlashAttribute("mensajeError", "No se pudo finalizar el viaje: " + e.getMessage());
         }
         return "redirect:/personaChofer/miRuta";
