@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
+import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.EntidadBeneficiariaDTO;
@@ -14,6 +15,7 @@ import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException
 import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadDetalleMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.EntidadVistaMapper;
+import ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones.mapper.NecesidadVistaMapper;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.net.URI;
 import java.util.List;
@@ -47,16 +49,18 @@ public class EntidadBeneficiariaApiService {
         return webApiCallerService.get(donacionesServiceUrl + "/entidades-beneficiarias/" + id.toString(), EntidadBeneficiariaDTO.class);
     }
 
-    public List<NecesidadDTO> getNecesidadesByIdEntidad(Long idEntidad) {
-        return webApiCallerService.getList(donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/necesidades", NecesidadDTO.class);
+    public List<NecesidadVistaDto> getNecesidadesByIdEntidad(Long idEntidad) {
+        List<NecesidadDTO> response = webApiCallerService.getList(donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/necesidades", NecesidadDTO.class);
+        return NecesidadVistaMapper.aVista(response);
     }
 
     public List<CategoriaResponseSinSubcategoria> getCategorias() {
         return webApiCallerService.getList(donacionesServiceUrl + "/categorias?incluirSubcategorias=false", CategoriaResponseSinSubcategoria.class);
     }
 
-    public NecesidadDTO getNecesidadById(Long idEntidad) {
-        return webApiCallerService.get(donacionesServiceUrl + "/entidades-beneficiarias/necesidades/" + idEntidad.toString(), NecesidadDTO.class);
+    public NecesidadVistaDto getNecesidadById(Long idEntidad) {
+        NecesidadDTO response = webApiCallerService.get(donacionesServiceUrl + "/entidades-beneficiarias/necesidades/" + idEntidad.toString(), NecesidadDTO.class);
+        return NecesidadVistaMapper.aVista(response);
     }
 
     public List<SubcategoriaResponse> getSubcategorias(Long categoriaId) {

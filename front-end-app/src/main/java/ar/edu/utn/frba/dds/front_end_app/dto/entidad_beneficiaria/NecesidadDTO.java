@@ -26,5 +26,6 @@ public record NecesidadDTO(Long id,
                            Double puntajeSemantica,
                            Integer rankingPrioridad,
                            Double puntajePrioridad,
-                           Integer donacionesTrimestreEntidad) {
+                           Integer donacionesTrimestreEntidad,
+                           CoberturaDTO cobertura) {
 }

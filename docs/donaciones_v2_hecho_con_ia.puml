@@ -232,6 +232,9 @@ package "modelsEntities.necesidades" {
         + agregarDonacion(donacion: Donacion): void
         + desasignar(donacion: Donacion): void
         + getHistorialPeriodos(): List<Periodo>
+        + porcentajeCobertura(): Double
+        + estaSatisfecha(): boolean
+        + cantidadRestante(): Double
     }
 
     class Periodo {
