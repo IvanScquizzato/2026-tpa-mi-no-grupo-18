@@ -13,14 +13,17 @@ import static org.mockito.Mockito.when;
 import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.entidadesBeneficiarias.EntidadBeneficiaria;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
+import java.time.ZoneId;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestClassOrder;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -147,10 +150,19 @@ class NecesidadTest {
   @DisplayName("Tests para Necesidad RECURRENTE")
   class NecesidadRecurrenteTests {
 
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
+    private static final LocalDateTime AHORA_FIJO = LocalDateTime.of(2026, 3, 15, 12, 0);
+
     @BeforeEach
     void setUpRecurrente() {
+      AppClock.setClock(Clock.fixed(AHORA_FIJO.atZone(ZONA).toInstant(), ZONA));
       necesidad.setTipoDeNecesidad(new TipoNecesidadRecurrente());
       necesidad.setPeriodoCorrespondiente(Period.ofDays(10)); // Periodos de 10 días
+    }
+
+    @AfterEach
+    void restaurarReloj() {
+      AppClock.reset();
     }
 
     @Test
@@ -226,7 +238,7 @@ class NecesidadTest {
     @Test
     @DisplayName("Nuevo periodo marca la completitud de la necesidad en 0% y la cantidad restante es la definida por su cantidad")
     void reseteoDeCompletitudAlIniciarNuevoPeriodo() {
-      LocalDate inicio = LocalDate.now().minusDays(15);
+      LocalDate inicio = AppClock.now().toLocalDate().minusDays(15);
       necesidad.setInicioRecurrencia(inicio);
       necesidad.setCantidad(30.0);
       necesidad.getHistorialPeriodos().getFirst().setCantidadDonada(30.0);
@@ -239,7 +251,7 @@ class NecesidadTest {
     @Test
     @DisplayName("Nuevo periodo calcula la completitud sobre el periodo actual y la cantidad restante")
     void calculoDeCompletitudSobreNuevoPeriodo() {
-      LocalDate inicio = LocalDate.now().minusDays(15);
+      LocalDate inicio = AppClock.now().toLocalDate().minusDays(15);
       necesidad.setInicioRecurrencia(inicio);
       assertEquals(2, necesidad.getHistorialPeriodos().size());
 
