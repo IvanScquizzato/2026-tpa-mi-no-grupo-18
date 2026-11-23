@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -93,7 +94,7 @@ class DonanteServiceImplTest {
     @DisplayName("findById busca por PK local y si no existe busca por idDonanteDonacionesService")
     void findByIdFallbackAIdOrigen() {
         // Cuando busca por el ID de origen (100L) que no coincide con la PK (10L):
-        when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
+        lenient().when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
         when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.of(donanteGuardado));
 
         Optional<Donante> resultado = donanteService.findById(100L);

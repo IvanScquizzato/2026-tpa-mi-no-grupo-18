@@ -92,8 +92,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public Optional<Donante> findById(Long id) {
         if (id == null) return Optional.empty();
-        return this.donanteRepository.findById(id)
-                .or(() -> this.donanteRepository.findByIdDonanteDonacionesService(id));
+        return this.donanteRepository.findByIdDonanteDonacionesService(id);
     }
 
     @Override
@@ -104,8 +103,19 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public Boolean validarUsuarioDeDonante(Long idDonante, Long idUsuarioAuth) {
         Donante donante = buscarPorCualquierId(idDonante)
-            .orElseThrow(() -> new ResourceNotFoundException("No existe donante con ese id"));
-        return idUsuarioAuth != null && Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
+            .orElseThrow(() -> {
+                System.out.println("[Incentivos-DonanteService] No existe donante en incentivos para idDonante=" + idDonante + " (idUsuarioAuth=" + idUsuarioAuth + ")");
+                return new ResourceNotFoundException("No existe donante con ese id");
+            });
+        boolean valido = idUsuarioAuth != null && Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
+        if (!valido) {
+            System.out.println("[Incentivos-DonanteService] Fallo validarUsuarioDeDonante: idDonanteSolicitado=" + idDonante
+                + " | donanteEncontrado.id=" + donante.getId()
+                + " | donanteEncontrado.idDonanteDonacionesService=" + donante.getIdDonanteDonacionesService()
+                + " | donanteEncontrado.idUsuarioAuth=" + donante.getIdUsuarioAuth()
+                + " | jwt.idUsuarioAuth=" + idUsuarioAuth);
+        }
+        return valido;
     }
 
     @Override
