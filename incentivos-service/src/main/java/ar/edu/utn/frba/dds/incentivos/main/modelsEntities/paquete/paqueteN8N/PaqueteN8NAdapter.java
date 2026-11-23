@@ -27,11 +27,15 @@ public class PaqueteN8NAdapter implements IPaqueteAdapter<PaqueteN8N> {
 
   @Override
   public void enviar(PaqueteN8N paquete) {
+    long inicioMs = System.currentTimeMillis();
+    String nombreInsignia = paquete.getMensajeJson() != null ? paquete.getMensajeJson().get("nombreInsignia") : null;
+    String nombreUsuario = paquete.getMensajeJson() != null ? paquete.getMensajeJson().get("nombreUsuario") : null;
+
     if (urlN8n == null || urlN8n.isBlank() || urlN8n.contains("dummy-endpoint")) {
       String error = "N8N_WEBHOOK_URL no configurada";
       paquete.avisarEnvioFallido();
       paquete.marcarErrorConfiguracion(error);
-      log.warn("{} para la insignia {}", error, paquete.getMensajeJson().get("nombreInsignia"));
+      log.warn("[Flujo 8] [Difusion-n8n] {} para la insignia '{}' (usuario='{}').", error, nombreInsignia, nombreUsuario);
       throw new IllegalStateException(error);
     }
 
@@ -40,18 +44,18 @@ public class PaqueteN8NAdapter implements IPaqueteAdapter<PaqueteN8N> {
     HttpEntity<Map<String, String>> request = new HttpEntity<>(paquete.getMensajeJson(), headers);
 
     try {
-      log.info("Enviando insignia {} a n8n", paquete.getMensajeJson().get("nombreInsignia"));
+      log.info("[Flujo 8] [Difusion-n8n] Publicando logro en red social vía webhook n8n: usuario='{}', insignia='{}', url={}.",
+          nombreUsuario, nombreInsignia, urlN8n);
       RespuestaPublicacion respuesta = restTemplate.postForObject(
           urlN8n, request, RespuestaPublicacion.class);
       paquete.marcarEnviadoConEvidencia(respuesta != null ? respuesta.evidenciaUrl() : null);
-      log.info("Insignia publicada. Evidencia: {}", paquete.getEvidenciaUrl());
+      log.info("[Flujo 8] [Difusion-n8n] Publicación automática en red social confirmada para usuario='{}', insignia='{}', evidencia='{}' en {} ms.",
+          nombreUsuario, nombreInsignia, paquete.getEvidenciaUrl(), System.currentTimeMillis() - inicioMs);
     } catch (Exception e) {
       paquete.avisarEnvioFallido();
       paquete.marcarError(e.getMessage());
-      log.warn(
-          "Error al enviar el paquete a n8n (intento {}): {}",
-          paquete.getCantidadDeIntentos(),
-          e.getMessage());
+      log.warn("[Flujo 8] [Flujo Resiliencia] [Difusion-n8n] Error al publicar insignia '{}' (usuario='{}') en webhook n8n (intento={}, tiempo={} ms): {}",
+          nombreInsignia, nombreUsuario, paquete.getCantidadDeIntentos(), System.currentTimeMillis() - inicioMs, e.getMessage());
       throw new RuntimeException("No se pudo enviar el paquete a n8n", e);
     }
   }

@@ -106,8 +106,10 @@ public class PersonaDonanteController {
   public String misDonaciones(Model model, HttpSession session) {
     Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
+      log.warn("[Flujo 1] Acceso a /personaDonante/misDonaciones sin donanteId en sesión; redirigiendo a /login.");
       return "redirect:/login";
     }
+    log.info("[Flujo 1] Persona Donante (donanteId={}) accedió a su panel principal (/personaDonante/misDonaciones).", donanteId);
 
     model.addAttribute("titulo", "Mis donaciones");
     model.addAttribute("vistaActual", "misDonaciones");
@@ -116,7 +118,11 @@ public class PersonaDonanteController {
     boolean errorCarga = false;
     try {
       donaciones = donacionApiService.obtenerPorDonante(donanteId);
+      log.debug("[Flujo 1] Panel principal cargado para donanteId={}: {} donaciones encontradas.",
+          donanteId, donaciones != null ? donaciones.size() : 0);
     } catch (BackendNoDisponibleException e) {
+      log.error("[Flujo 1] [Flujo Resiliencia] donaciones-service no disponible al cargar panel principal de donanteId={}: {}",
+          donanteId, e.getMessage(), e);
       donaciones = List.of();
       errorCarga = true;
     }
@@ -157,6 +163,7 @@ public class PersonaDonanteController {
     try {
       entidades = entidadBeneficiariaApiService.obtenerConFiltros(vacioANull(busqueda), vacioANull(tipo));
     } catch (BackendNoDisponibleException e) {
+      log.warn("[Flujo 8] [Flujo Resiliencia] donaciones-service no disponible al listar entidades beneficiarias: {}", e.getMessage());
       entidades = List.of();
       errorCargaEntidades = true;
     }
@@ -172,7 +179,11 @@ public class PersonaDonanteController {
       try {
         EntidadesAyudadasResponse conteo = donacionApiService.contarEntidadesAyudadas(donanteId);
         cantidadEntidadesAyudadas = conteo.cantidad();
+        log.info("[Flujo 8] Panel de impacto cargado para donanteId={}: entidadesAyudadasEsteMes={}, entidadesListadas={}.",
+            donanteId, cantidadEntidadesAyudadas, entidades.size());
       } catch (BackendNoDisponibleException e) {
+        log.warn("[Flujo 8] [Flujo Resiliencia] No se pudo obtener conteo de entidades ayudadas para donanteId={}: {}",
+            donanteId, e.getMessage());
         errorConteo = true;
       }
     }
@@ -193,8 +204,10 @@ public class PersonaDonanteController {
   public String incentivos(Model model, HttpSession session) {
     Long donanteId = resolverDonanteId(session);
     if (donanteId == null) {
+      log.warn("[Flujo 8] Acceso a /personaDonante/incentivos sin donanteId en sesión; redirigiendo a /login.");
       return "redirect:/login";
     }
+    long inicioMs = System.currentTimeMillis();
 
     model.addAttribute("titulo", "Incentivos");
     model.addAttribute("vistaActual", "incentivos");
@@ -203,7 +216,17 @@ public class PersonaDonanteController {
     boolean errorCarga = false;
     try {
       incentivos = incentivosApiService.obtenerIncentivos(donanteId);
+      log.info("[Flujo 8] Persona Donante (donanteId={}) consultó módulo de incentivos (/personaDonante/incentivos): categoriaActual='{}', categoriaSiguiente='{}', misionesFaltantes={}, insignias={}/{}, tiempo={} ms.",
+          donanteId,
+          incentivos.categoriaActual(),
+          incentivos.categoriaSiguiente(),
+          incentivos.misionesFaltantesCategoria(),
+          incentivos.insigniasObtenidas(),
+          incentivos.insigniasTotales(),
+          System.currentTimeMillis() - inicioMs);
     } catch (BackendNoDisponibleException e) {
+      log.warn("[Flujo 8] [Flujo Resiliencia] incentivos-service no disponible para donanteId={} ({} ms); aplicando vista fallback: {}",
+          donanteId, System.currentTimeMillis() - inicioMs, e.getMessage());
       incentivos = IncentivosMapper.soloFallback();
       errorCarga = true;
     }
@@ -312,7 +335,9 @@ public class PersonaDonanteController {
         if (donacionSeleccionada == null && !donacionesEnRuta.isEmpty()) {
           donacionSeleccionada = donacionesEnRuta.get(0);
         }
-      } catch (Exception ignored) {
+      } catch (Exception e) {
+        log.warn("[Flujo 6] [Flujo Resiliencia] Error al consultar donaciones en ruta para mapa de donanteId={}: {}",
+            donanteId, e.getMessage());
       }
     }
 
@@ -320,6 +345,9 @@ public class PersonaDonanteController {
     model.addAttribute("donacionEnRuta", donacionSeleccionada);
     boolean viajeActivo = donacionSeleccionada != null && (donacionSeleccionada.destacado() || "En transporte".equalsIgnoreCase(donacionSeleccionada.estado()) || "En traslado".equalsIgnoreCase(donacionSeleccionada.estado()));
     model.addAttribute("viajeActivo", viajeActivo);
+    log.info("[Flujo 6] Persona Donante (donanteId={}) abrió mapa de seguimiento en tiempo real (/personaDonante/mapaDonaciones): donacionIdSolicitada={}, donacionesEnRuta={}, donacionSeleccionadaId={}, viajeActivo={}.",
+        donanteId, donacionId, donacionesEnRuta.size(),
+        donacionSeleccionada != null ? donacionSeleccionada.id() : null, viajeActivo);
 
     model.addAttribute("pines", List.of(
         new PinMapaDto(1L, "Escuela Primaria 12", "pinTrasladoActivo",
@@ -382,9 +410,14 @@ public class PersonaDonanteController {
       EntidadDetalleVistaDto vista = entidadBeneficiariaApiService.obtenerPorId(id);
       entidad = vista.entidad();
       categorias = vista.categorias();
+      log.info("[Flujo 7] Persona Donante consultó necesidades y cobertura de entidadId={} ('{}'): {} categoría(s) con demanda.",
+          id, entidad != null ? entidad.razonSocial() : "desconocida", categorias != null ? categorias.size() : 0);
     } catch (NotFoundException e) {
+      log.warn("[Flujo 7] Entidad Beneficiaria entidadId={} no encontrada al consultar sus necesidades.", id);
       noEncontrada = true;
     } catch (BackendNoDisponibleException e) {
+      log.error("[Flujo 7] [Flujo Resiliencia] donaciones-service no disponible al consultar necesidades de entidadId={}: {}",
+          id, e.getMessage());
       errorCarga = true;
     }
 

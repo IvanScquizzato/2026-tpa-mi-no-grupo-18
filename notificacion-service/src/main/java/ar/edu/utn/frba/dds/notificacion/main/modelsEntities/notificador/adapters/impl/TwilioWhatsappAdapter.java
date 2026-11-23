@@ -6,6 +6,8 @@ import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.rest.api.v2010.account.MessageCreator;
 import com.twilio.type.PhoneNumber;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -13,22 +15,24 @@ import org.springframework.stereotype.Component;
 @Component
 public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
 
+  private static final Logger log = LoggerFactory.getLogger(TwilioWhatsappAdapter.class);
+
   @Autowired
   private Environment env;
 
   @Override
   public boolean enviar(Notificacion notificacion, String destinatario) {
+    long inicioMs = System.currentTimeMillis();
     String accountSid = env.getProperty("TWILIO_ACCOUNT_SID");
     String authToken = env.getProperty("TWILIO_AUTH_TOKEN");
     String fromNumber = env.getProperty("TWILIO_WHATSAPP_FROM");
 
-    System.out.println("[DEBUG] Intentando enviar WhatsApp con Twilio...");
-    System.out.println("[DEBUG] Account SID: " + (accountSid != null ? accountSid.substring(0, 5) + "..." : "MISSING"));
-    System.out.println("[DEBUG] From Number: " + (fromNumber != null ? fromNumber : "MISSING"));
+    log.debug("[Flujo Resiliencia] [WhatsApp-Adapter] Intentando enviar WhatsApp via Twilio a '{}' (from='{}', credencialesConfiguradas={}).",
+        destinatario, fromNumber != null ? fromNumber : "MISSING", accountSid != null && authToken != null);
 
     try {
       if (accountSid == null || authToken == null || fromNumber == null) {
-        System.out.println("[MOCK] WhatsApp simulado (faltan credenciales o remitente): " + destinatario);
+        log.info("[Flujo Resiliencia] [WhatsApp-Adapter] WhatsApp simulado (credenciales Twilio no configuradas) para '{}'.", destinatario);
         return true;
       }
 
@@ -46,7 +50,7 @@ public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
         cleanFrom = "whatsapp:" + (cleanFrom.startsWith("+") ? "" : "+") + cleanFrom;
       }
 
-      System.out.println("[DEBUG] Enviando WhatsApp a: " + cleanDest + " desde: " + cleanFrom);
+      log.debug("[WhatsApp-Adapter] Enviando WhatsApp a '{}' desde '{}'.", cleanDest, cleanFrom);
 
       MessageCreator creator;
 
@@ -63,7 +67,7 @@ public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
         }
 
         if (contentSid != null) {
-          System.out.println("[DEBUG] Usando Content API para WhatsApp (Template): " + contentSid);
+          log.debug("[WhatsApp-Adapter] Usando Content API de Twilio (templateSid={}).", contentSid);
           creator = Message.creator(
                   new PhoneNumber(cleanDest),
                   new PhoneNumber(cleanFrom),
@@ -72,12 +76,12 @@ public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
               .setContentSid(contentSid)
               .setContentVariables(variablesJson);
         } else {
-          System.out.println("[WARN] No se encontró SID para " + nombreSid + ". Usando texto plano.");
+          log.warn("[WhatsApp-Adapter] No se encontró Content SID para '{}'; usando texto plano.", nombreSid);
           creator = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(cleanFrom), notificacion.getMensaje());
         }
       } else {
         // Si no hay SID, enviamos un mensaje de texto tradicional
-        System.out.println("[DEBUG] Usando WhatsApp Tradicional (Texto Plano)");
+        log.debug("[WhatsApp-Adapter] Usando WhatsApp tradicional de texto plano.");
         creator = Message.creator(
             new PhoneNumber(cleanDest),
             new PhoneNumber(cleanFrom),
@@ -86,12 +90,13 @@ public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
       }
 
       Message message = creator.create();
-      System.out.println("[DEBUG] WhatsApp enviado exitosamente. SID: " + message.getSid());
+      log.info("[Flujo Resiliencia] [WhatsApp-Adapter] WhatsApp enviado con éxito a '{}' (SID={}, tiempo={} ms).",
+          cleanDest, message.getSid(), System.currentTimeMillis() - inicioMs);
       return true;
 
     } catch (Exception e) {
-      System.err.println("[ERROR] Error al enviar WhatsApp con Twilio: " + e.getMessage());
-      e.printStackTrace();
+      log.warn("[Flujo Resiliencia] [WhatsApp-Adapter] Error enviando WhatsApp a '{}' ({} ms, degradación controlada): {}",
+          destinatario, System.currentTimeMillis() - inicioMs, e.getMessage());
       return false;
     }
   }

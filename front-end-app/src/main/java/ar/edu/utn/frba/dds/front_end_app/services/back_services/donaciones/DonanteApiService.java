@@ -48,7 +48,8 @@ public class DonanteApiService {
 
             return response != null ? response : List.of();
         } catch (Exception e) {
-            log.error("Error al obtener donantes de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo Resiliencia] donaciones-service no disponible al consultar donantes ({}): {}",
+                    donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
@@ -68,7 +69,8 @@ public class DonanteApiService {
             PaginaDonantesDto response = webApiCaller.get(targetUrl, PaginaDonantesDto.class);
             return response != null ? response : new PaginaDonantesDto(List.of(), 0, 1, pagina, tamano);
         } catch (Exception e) {
-            log.error("Error al obtener donantes paginados de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo Resiliencia] donaciones-service no disponible al consultar donantes paginados ({}): {}",
+                    donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
@@ -143,15 +145,24 @@ public class DonanteApiService {
 
     public DonanteDto obtenerPorIdUsuarioAuth(Long idUsuarioAuth) {
         if (idUsuarioAuth == null) {
+            log.debug("[Flujo 1] obtenerPorIdUsuarioAuth recibió idUsuarioAuth nulo; devolviendo null.");
             return null;
         }
+        String url = donacionesServiceUrl + "/donantes/usuario/" + idUsuarioAuth;
         try {
-            String url = donacionesServiceUrl + "/donantes/usuario/" + idUsuarioAuth;
-            log.info("Obteniendo donante por idUsuarioAuth en: {}", url);
+            log.info("[Flujo 1] Consultando perfil de donante en donaciones-service para idUsuarioAuth={} ({}).", idUsuarioAuth, url);
 
-            return webApiCaller.get(url, DonanteDto.class);
+            DonanteDto donante = webApiCaller.get(url, DonanteDto.class);
+            if (donante != null) {
+                log.debug("[Flujo 1] Perfil de donante recibido desde donaciones-service: idUsuarioAuth={}, donanteId={}, tipo={}.",
+                    idUsuarioAuth, donante.id(), donante.tipo());
+            } else {
+                log.warn("[Flujo 1] donaciones-service devolvió perfil nulo para idUsuarioAuth={}.", idUsuarioAuth);
+            }
+            return donante;
         } catch (Exception e) {
-            log.error("Error al obtener donante por idUsuarioAuth {}: {}", idUsuarioAuth, e.getMessage());
+            log.error("[Flujo 1] Error al obtener perfil de donante por idUsuarioAuth={} en {}: {}",
+                idUsuarioAuth, url, e.getMessage(), e);
             return null;
         }
     }
@@ -206,7 +217,22 @@ public class DonanteApiService {
 
     public List<DonanteDto> importarDonantesCsv(org.springframework.web.multipart.MultipartFile file) {
         String url = donacionesServiceUrl + "/donantes/importar";
-        log.info("Importando donantes vía OpenCSV en donaciones-service: {}", url);
-        return webApiCaller.postMultipartList(url, "file", file.getResource(), DonanteDto.class);
+        long inicioMs = System.currentTimeMillis();
+        String nombreArchivo = file != null ? file.getOriginalFilename() : "null";
+        long tamanoBytes = file != null ? file.getSize() : 0L;
+        log.info("[Flujo 1] Enviando archivo CSV '{}' ({} bytes) a donaciones-service en {}.",
+            nombreArchivo, tamanoBytes, url);
+        try {
+            List<DonanteDto> resultado = webApiCaller.postMultipartList(url, "file", file.getResource(), DonanteDto.class);
+            long duracionMs = System.currentTimeMillis() - inicioMs;
+            log.debug("[Flujo 1] Respuesta de importación CSV recibida de donaciones-service: {} donantes en {} ms.",
+                resultado != null ? resultado.size() : 0, duracionMs);
+            return resultado;
+        } catch (Exception e) {
+            long duracionMs = System.currentTimeMillis() - inicioMs;
+            log.error("[Flujo 1] Falló el envío del archivo CSV '{}' a donaciones-service ({}) tras {} ms: {}",
+                nombreArchivo, url, duracionMs, e.getMessage(), e);
+            throw e;
+        }
     }
 }

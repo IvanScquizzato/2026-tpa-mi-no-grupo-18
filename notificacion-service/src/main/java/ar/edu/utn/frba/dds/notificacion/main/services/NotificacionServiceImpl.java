@@ -69,6 +69,8 @@ public class NotificacionServiceImpl implements NotificacionService {
     @Override
     public void notificarAsignacionEntidad(Long idDestinatarioOrigen, String nombreEntidad, List<MedioDeContactoDto> contactos, String detalleDonacion) {
         try {
+            log.info("[Flujo 4] Procesando notificación de asignación para Entidad Beneficiaria '{}' (idDestinatarioOrigen={}, contactos={}).",
+                    nombreEntidad, idDestinatarioOrigen, contactos != null ? contactos.size() : 0);
             Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, TipoDestinatario.ENTIDAD, nombreEntidad, contactos);
             notificacion.setMensaje("Se ha asignado una nueva donación para " + nombreEntidad + ": " + detalleDonacion + ".");
 
@@ -79,8 +81,10 @@ public class NotificacionServiceImpl implements NotificacionService {
             plantilla.setNombrePlantilla("DONACION_ASIGNADA_ENTIDAD");
 
             enviar(notificacion);
+            log.info("[Flujo 4] Notificación de asignación despachada a Entidad Beneficiaria '{}' (notificacionId={}).",
+                    nombreEntidad, notificacion.getId());
         } catch (Exception e) {
-            log.error("Error en notificarAsignacionEntidad: {}", e.getMessage(), e);
+            log.error("[Flujo 4] Error en notificarAsignacionEntidad para '{}': {}", nombreEntidad, e.getMessage(), e);
         }
     }
 
@@ -92,6 +96,8 @@ public class NotificacionServiceImpl implements NotificacionService {
     @Override
     public void notificarAsignacionDonante(Long idDestinatarioOrigen, TipoDestinatario tipoDestinatario, String nombreDonante, List<MedioDeContactoDto> contactosDonante, String detalleDonacion, String nombreEntidad) {
         try {
+            log.info("[Flujo 4] Procesando notificación de asignación para Persona Donante '{}' (idDestinatarioOrigen={}, entidadDestino='{}', contactos={}).",
+                    nombreDonante, idDestinatarioOrigen, nombreEntidad, contactosDonante != null ? contactosDonante.size() : 0);
             TipoDestinatario tipo = tipoDestinatario != null ? tipoDestinatario : TipoDestinatario.PERSONA_FISICA;
             Notificacion notificacion = crearNotificacionBase(idDestinatarioOrigen, tipo, nombreDonante, contactosDonante);
             notificacion.setMensaje("¡Buenas noticias, " + nombreDonante + "! Tu donación (" + detalleDonacion + ") ha sido asignada a " + nombreEntidad + ".");
@@ -104,8 +110,10 @@ public class NotificacionServiceImpl implements NotificacionService {
             plantilla.setNombrePlantilla("DONACION_ASIGNADA_DONANTE");
 
             enviar(notificacion);
+            log.info("[Flujo 4] Notificación de asignación despachada a Persona Donante '{}' (notificacionId={}, entidadDestino='{}').",
+                    nombreDonante, notificacion.getId(), nombreEntidad);
         } catch (Exception e) {
-            log.error("Error en notificarAsignacionDonante: {}", e.getMessage(), e);
+            log.error("[Flujo 4] Error en notificarAsignacionDonante para '{}': {}", nombreDonante, e.getMessage(), e);
         }
     }
 
@@ -193,6 +201,7 @@ public class NotificacionServiceImpl implements NotificacionService {
         List<Destinatario> admins = new ArrayList<>(destinatarioRepository.findByTipoDestinatario(TipoDestinatario.ADMINISTRADOR));
         if (admins.isEmpty()) {
             String adminEmail = env.getProperty("app.admin-email", "admin@donatrack.org");
+            log.debug("[Flujo Error 3] No existen destinatarios ADMINISTRADOR persistidos; creando destinatario por defecto '{}'.", adminEmail);
             Destinatario adminDestinatario = new Destinatario();
             adminDestinatario.setNombreCompleto("Administradores");
             adminDestinatario.setTipoDestinatario(TipoDestinatario.ADMINISTRADOR);
@@ -202,6 +211,8 @@ public class NotificacionServiceImpl implements NotificacionService {
             admins.add(destinatarioRepository.save(adminDestinatario));
         }
 
+        log.info("[Flujo Error 3] Enviando alerta de incidente a {} Persona(s) Administradora(s): mensaje='{}'.",
+                admins.size(), mensaje);
         for (Destinatario admin : admins) {
             Notificacion notif = new Notificacion();
             notif.setDestinatario(admin);

@@ -25,13 +25,16 @@ public class PuntosEntregaApiController {
 
     @GetMapping({"/puntos-entrega", "/donaciones-publicas"})
     public ResponseEntity<List<PuntoEntregaDto>> obtenerPuntosEntrega() {
-        log.info("[PuntosEntregaApi] GET /api/puntos-entrega solicitado");
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 6] [PuntosEntregaApi] Solicitud pública GET /api/puntos-entrega recibida.");
         List<PuntoEntregaDto> puntos = new ArrayList<>();
+        int casosDinamicos = 0;
 
         // 1. Cargar casos de éxito dinámicos reportados por donaciones-service
         try {
             List<CasoExitoDto> casosExito = donacionService.obtenerCasosExito();
             if (casosExito != null) {
+                casosDinamicos = casosExito.size();
                 for (CasoExitoDto caso : casosExito) {
                     puntos.add(new PuntoEntregaDto(
                             caso.idDonacion(),
@@ -51,7 +54,7 @@ public class PuntosEntregaApiController {
                 }
             }
         } catch (Exception e) {
-            log.warn("[PuntosEntregaApi] No se pudieron cargar casos dinámicos: {}", e.getMessage());
+            log.warn("[Flujo 6] [Flujo Resiliencia] [PuntosEntregaApi] No se pudieron cargar casos de éxito dinámicos (se devuelve solo base central): {}", e.getMessage());
         }
 
         // 2. Solo mostrar el depósito central además de las entregas reales confirmadas
@@ -69,6 +72,8 @@ public class PuntosEntregaApiController {
                 "BASE_CENTRAL"
         ));
 
+        log.info("[Flujo 6] [PuntosEntregaApi] Respuesta GET /api/puntos-entrega: casosExitoDinamicos={}, marcadoresTotales={}, tiempo={} ms.",
+                casosDinamicos, puntos.size(), System.currentTimeMillis() - inicioMs);
         return ResponseEntity.ok(puntos);
     }
 }

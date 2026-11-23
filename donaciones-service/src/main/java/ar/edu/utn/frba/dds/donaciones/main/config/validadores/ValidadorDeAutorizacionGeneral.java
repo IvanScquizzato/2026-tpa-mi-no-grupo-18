@@ -7,12 +7,15 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.EntidadBenef
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadRequest;
 import java.util.List;
 import java.util.function.Predicate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 @Component("validadorDeAutorizacion")
 public class ValidadorDeAutorizacionGeneral {
+  private static final Logger log = LoggerFactory.getLogger(ValidadorDeAutorizacionGeneral.class);
   private final List<ValidadorDeAutorizacion> validadores;
 
   public ValidadorDeAutorizacionGeneral(List<ValidadorDeAutorizacion> validadores) {
@@ -71,13 +74,19 @@ public class ValidadorDeAutorizacionGeneral {
         .filter(authority -> authority.startsWith("ROLE_"))
         .toList();
 
-    return validadores.stream()
+    boolean autorizado = validadores.stream()
         .filter(v -> roles.stream().anyMatch(v::trataRol))
         .anyMatch(operacion);
+    if (!autorizado) {
+      log.warn("[Flujo Error 1] [Autorizacion] Acceso denegado por ValidadorDeAutorizacionGeneral: usuario='{}', roles={}.",
+          auth.getName(), roles);
+    }
+    return autorizado;
   }
 
   public static boolean tienePermiso(String permiso, Authentication auth){
-    System.out.println(auth.getAuthorities());
+    log.debug("[Flujo Error 1] [Autorizacion] Verificando permiso '{}' para usuario='{}' (authorities={}).",
+        permiso, auth.getName(), auth.getAuthorities());
     return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(permiso));
   }
 

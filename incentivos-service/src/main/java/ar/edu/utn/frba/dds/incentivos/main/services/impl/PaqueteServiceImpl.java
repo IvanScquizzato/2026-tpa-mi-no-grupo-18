@@ -29,24 +29,37 @@ public class PaqueteServiceImpl implements PaqueteService {
         .filter(Paquete::puedeReintentarse)
         .sorted(Comparator.comparing(Paquete::getFechaDeCreacion))
         .toList();
-    paquetes.forEach(paquete ->{
+    if (paquetes.isEmpty()) {
+      log.debug("[Flujo 8] [Outbox] Sin paquetes pendientes de envío (notificaciones / difusión social).");
+      return;
+    }
+    log.info("[Flujo 8] [Outbox] Procesando {} paquete(s) pendiente(s) de envío.", paquetes.size());
+    int enviados = 0;
+    int fallidos = 0;
+    for (Paquete paquete : paquetes) {
       try{
         enrutador.enviar(paquete);
         paquete.marcarComoEnviado();
         repository.save(paquete);
+        enviados++;
       }
       catch (Exception e){
         // El adapter ya registró el intento fallido; persistimos para que no se pierda
         // y NO marcamos el paquete como enviado. Se reintenta en el próximo ciclo.
         repository.save(paquete);
-        log.warn("No se pudo enviar el paquete {}: {}", paquete.getClass().getSimpleName(), e.getMessage());
+        fallidos++;
+        log.warn("[Flujo 8] [Flujo Resiliencia] [Outbox] Error al despachar paquete tipo={}: {}",
+            paquete.getClass().getSimpleName(), e.getMessage());
       }
-    });
+    }
+    log.info("[Flujo 8] [Outbox] Lote finalizado: enviados={}, fallidos={}.", enviados, fallidos);
   }
 
   @Override
   @Transactional
   public void guardarPaquete(Paquete paquete) {
     repository.save(paquete);
+    log.debug("[Flujo 8] [Outbox] Paquete guardado para envío diferido: tipo={}.",
+        paquete != null ? paquete.getClass().getSimpleName() : "null");
   }
 }

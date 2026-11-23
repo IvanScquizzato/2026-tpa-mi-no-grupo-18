@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.common.messaging;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -12,6 +14,7 @@ import org.springframework.web.client.RestTemplate;
 @Component
 @ConditionalOnBean(RestTemplate.class)
 public class RestApiCallerService {
+  private static final Logger log = LoggerFactory.getLogger(RestApiCallerService.class);
   private final RestTemplate restTemplate;
   private final GeneradorAccessTokenServicios generadorAccessTokenServicios;
 
@@ -34,6 +37,7 @@ public class RestApiCallerService {
     return exchange(url, HttpMethod.PATCH,request,responseType).getBody();
   }
   private <T> ResponseEntity<T> exchange(String url, HttpMethod method, Object requestBody, Class<T> responseType){
+    long inicioMs = System.currentTimeMillis();
     String accessToken = generadorAccessTokenServicios.generarAccessToken();
 
     HttpHeaders headers = new HttpHeaders();
@@ -42,13 +46,22 @@ public class RestApiCallerService {
 
     HttpEntity<Object> requestEntity = new HttpEntity<>(requestBody, headers);
 
-    return restTemplate.exchange(
-        url,
-        method,
-        requestEntity,
-        responseType
-    );
+    try {
+      ResponseEntity<T> response = restTemplate.exchange(
+          url,
+          method,
+          requestEntity,
+          responseType
+      );
+      log.debug("[Flujo Resiliencia] [InterService-HTTP] {} {} -> HTTP {} en {} ms.",
+          method, url, response.getStatusCode().value(), System.currentTimeMillis() - inicioMs);
+      return response;
+    } catch (Exception e) {
+      log.warn("[Flujo Resiliencia] [InterService-HTTP] Fallo en invocación {} {} tras {} ms ({}): {}",
+          method, url, System.currentTimeMillis() - inicioMs,
+          e.getClass().getSimpleName(), e.getMessage());
+      throw e;
+    }
   }
 
 }
-

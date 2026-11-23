@@ -38,9 +38,10 @@ public class IncentivosApiService {
   }
 
   public RankingResponseDto obtenerRanking(Integer mes, Integer anio) {
+    long inicioMs = System.currentTimeMillis();
     try {
       log.info(
-        "Llamando a incentivos-service para obtener ranking: mes={}, anio={}",
+        "[Flujo 8] Consultando ranking mensual en incentivos-service: mes={}, anio={}.",
         mes,
         anio
       );
@@ -54,12 +55,25 @@ public class IncentivosApiService {
         uriBuilder.queryParam("anio", anio);
       }
       String url = uriBuilder.toUriString();
-      return webApiCaller.get(url, RankingResponseDto.class);
+      RankingResponseDto response = webApiCaller.get(
+        url,
+        RankingResponseDto.class
+      );
+      log.debug(
+        "[Flujo 8] Ranking mensual recibido desde incentivos-service (mes={}, anio={}): totalDonantes={}, tiempo={} ms.",
+        mes,
+        anio,
+        response != null ? response.getTotal() : 0,
+        System.currentTimeMillis() - inicioMs
+      );
+      return response;
     } catch (Exception e) {
       log.error(
-        "Error al obtener ranking de incentivos-service {}: {}",
+        "[Flujo 8] [Flujo Resiliencia] Error al obtener ranking de incentivos-service {} ({} ms): {}",
         incentivosServiceUrl,
-        e.getMessage()
+        System.currentTimeMillis() - inicioMs,
+        e.getMessage(),
+        e
       );
       return null;
     }
@@ -71,7 +85,12 @@ public class IncentivosApiService {
    * catalogo de insignias bloqueadas) lo completa {@link IncentivosMapper} con fallback.
    */
   public IncentivosVistaDto obtenerIncentivos(Long donanteId) {
+    long inicioMs = System.currentTimeMillis();
     try {
+      log.info(
+        "[Flujo 8] Consultando misiones e insignias en incentivos-service para donanteId={}.",
+        donanteId
+      );
       List<MisionResponse> misiones = webApiCaller.getList(
         incentivosServiceUrl + "/incentivos/" + donanteId + "/misiones",
         MisionResponse.class
@@ -84,17 +103,27 @@ public class IncentivosApiService {
 
       EstadoGeneralResponse estadoGeneral = obtenerEstadoGeneral(donanteId);
 
-      return IncentivosMapper.combinar(
+      IncentivosVistaDto vista = IncentivosMapper.combinar(
         misiones != null ? misiones : List.<MisionResponse>of(),
         insignias != null ? insignias : List.<InsigniaResponse>of(),
         estadoGeneral
       );
+      log.debug(
+        "[Flujo 8] Incentivos combinados para donanteId={}: misionesCompletadas={}, insigniasObtenidas={}, tiempo={} ms.",
+        donanteId,
+        misiones != null ? misiones.size() : 0,
+        insignias != null ? insignias.size() : 0,
+        System.currentTimeMillis() - inicioMs
+      );
+      return vista;
     } catch (Exception e) {
       log.error(
-        "Error al obtener incentivos de {} para donante {}: {}",
+        "[Flujo 8] [Flujo Resiliencia] Error al obtener incentivos de {} para donanteId={} ({} ms): {}",
         incentivosServiceUrl,
         donanteId,
-        e.getMessage()
+        System.currentTimeMillis() - inicioMs,
+        e.getMessage(),
+        e
       );
       throw new BackendNoDisponibleException("incentivos-service", e);
     }

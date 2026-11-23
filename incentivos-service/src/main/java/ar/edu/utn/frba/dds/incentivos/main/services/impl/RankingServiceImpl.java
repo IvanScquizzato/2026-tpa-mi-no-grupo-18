@@ -10,10 +10,12 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class RankingServiceImpl implements RankingService {
     private static final String ZONA = "America/Argentina/Buenos_Aires";
@@ -29,13 +31,20 @@ public class RankingServiceImpl implements RankingService {
     @Override
     @Transactional
     public RankingDonantes generarRanking(YearMonth periodo) {
+        long inicioMs = System.currentTimeMillis();
         List<RankingDonantes> existentes =
                 rankingRepository.findByAnioAndMes(periodo.getYear(), periodo.getMonthValue());
         existentes.forEach(rankingRepository::delete);
 
+        LocalDate fecha = periodo.atDay(1);
         List<Donante> donantes = donanteService.findAll();
-        RankingDonantes ranking = new RankingDonantes(periodo.atDay(1), donantes);
+        RankingDonantes ranking = new RankingDonantes(fecha, donantes);
         rankingRepository.save(ranking);
+        String top1 = (ranking.getRanking() != null && !ranking.getRanking().isEmpty() && ranking.getRanking().get(0).getDonante() != null)
+                ? ranking.getRanking().get(0).getDonante().getNombreUsuario()
+                : "N/A";
+        log.info("[Flujo 8] Ranking mensual de donantes generado y persistido (fecha={}): donantesEvaluados={}, puesto1='{}', tiempo={} ms.",
+                fecha, donantes.size(), top1, System.currentTimeMillis() - inicioMs);
         return ranking;
     }
 
@@ -49,7 +58,9 @@ public class RankingServiceImpl implements RankingService {
     @Transactional(readOnly = true)
     public Number buscarPosicionDonanteEnRanking(Long id) {
         RankingDonantes ranking = obtenerUltimoRankingConDatos();
-        return ranking != null ? ranking.obtenerPosicion(id) : 0;
+        int posicion = ranking != null ? ranking.obtenerPosicion(id) : 0;
+        log.debug("[Flujo 8] Posición en ranking calculada para donanteId={}: puesto={}.", id, posicion);
+        return posicion;
     }
 
     @Override
@@ -80,6 +91,8 @@ public class RankingServiceImpl implements RankingService {
 
         List<RankingDonantes> rankings = rankingRepository.findByAnioAndMes(anioFinal, mesFinal);
         if (!rankings.isEmpty()) {
+            log.debug("[Flujo 8] Ranking recuperado de base de datos para {}-{}: {} registros disponibles.",
+                    anioFinal, mesFinal, rankings.size());
             return rankings.get(0);
         }
 

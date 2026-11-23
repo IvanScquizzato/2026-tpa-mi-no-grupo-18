@@ -17,8 +17,10 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaService {
   private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
@@ -40,6 +42,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
   @Override
   public void validarSiEntidadPuedeRecibirEntrega(Long idUsuarioAuth, Long idEntrega, ActualizarEstadoEntregaRequest request) {
     if (!request.nuevoEstado().equals(TipoDeEstadoEntrega.EXITOSA.toString())) {
+      log.warn("[Flujo Error 1] [Security] Entidad idUsuarioAuth={} intentó cambiar entregaId={} a estado no permitido '{}'.",
+          idUsuarioAuth, idEntrega, request.nuevoEstado());
       throw new UnauthorizedException("La entidad solo puede marcar una entrega como exitosa");
     }
     EntregaResponse entrega = entregaService.buscarPorId(idEntrega);
@@ -48,6 +52,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
     }
     if (!entrega.getEstadoActual().equals(TipoDeEstadoEntrega.EN_CAMINO.toString())
         && !entrega.getEstadoActual().equals(TipoDeEstadoEntrega.PENDIENTE.toString())) {
+      log.warn("[Flujo Error 1] [Flujo Error 2] Entidad idUsuarioAuth={} intentó confirmar entregaId={} en estado actual '{}' (se requiere EN_CAMINO o PENDIENTE).",
+          idUsuarioAuth, idEntrega, entrega.getEstadoActual());
       throw new UnauthorizedException("La entidad solo puede marcar como exitosa una entrega que está en camino");
     }
 
@@ -97,6 +103,8 @@ public class EntidadBeneficiariaServiceImpl implements EntidadBeneficiariaServic
       }
     }
     if (entrega.getDonacionesIds() == null || !asignadasIds.containsAll(entrega.getDonacionesIds())) {
+      log.warn("[Flujo Error 1] [Security] Entidad idUsuarioAuth={} intentó confirmar recepción de entregaId={} ajena.",
+          idUsuarioAuth, idEntrega);
       throw new UnauthorizedException("La entidad solo puede marcar como recibida una entrega suya");
     }
   }

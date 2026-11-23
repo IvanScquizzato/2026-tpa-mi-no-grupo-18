@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -23,6 +25,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 @Component
 public class CustomAuthProvider implements AuthenticationProvider {
+
+  private static final Logger log = LoggerFactory.getLogger(CustomAuthProvider.class);
 
   private final WebClient webClient;
   private final JwtClaimsReader jwtClaimsReader;
@@ -41,6 +45,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
   public Authentication authenticate(Authentication authentication) throws AuthenticationException {
     String username = authentication.getName();
     String password = authentication.getCredentials() != null ? authentication.getCredentials().toString() : "";
+    log.info("[Flujo 1] Iniciando intento de autenticación en front-end-app para usuario '{}'.", username);
 
     try {
       Map<String, String> credentials = Map.of(
@@ -48,6 +53,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
           "password", password
       );
 
+      log.debug("[Flujo 1] Enviando credenciales de '{}' hacia {}/auth.", username, authServiceUrl);
       // Llamar al microservicio de autenticación (POST http://localhost:8084/api/auth)
       AuthResponseDTO response = webClient.post()
           .uri(authServiceUrl + "/auth")
@@ -58,6 +64,7 @@ public class CustomAuthProvider implements AuthenticationProvider {
           .block();
 
       if (response == null || response.accessToken() == null) {
+        log.warn("[Flujo 1] Respuesta inválida o sin accessToken desde autenticacion-service para usuario '{}'.", username);
         throw new BadCredentialsException("Respuesta inválida del servicio de autenticación");
       }
 
@@ -87,11 +94,19 @@ public class CustomAuthProvider implements AuthenticationProvider {
         permisos.forEach(p -> authorities.add(new SimpleGrantedAuthority(p.toString())));
       }
 
+      log.debug("[Flujo 1] Claims JWT decodificados para usuario '{}': usuarioId={}, rol={}, cantidadPermisos={}.",
+          username, usuarioId, rol, permisos != null ? permisos.size() : 0);
+      log.info("[Flujo 1] Inicio de sesión exitoso en front-end-app para usuario '{}' (usuarioId={}, rol={}).",
+          username, usuarioId, rol);
+
       return new UsernamePasswordAuthenticationToken(username, password, authorities);
 
     } catch (BadCredentialsException e) {
+      log.warn("[Flujo 1] [Flujo Error 1] Autenticación denegada para usuario '{}': {}", username, e.getMessage());
       throw e;
     } catch (Exception e) {
+      log.warn("[Flujo 1] [Flujo Error 1] Fallo al autenticar usuario '{}' contra autenticacion-service: {}", username, e.getMessage());
+      log.debug("[Flujo 1] [Flujo Error 1] Detalle del fallo de autenticación para usuario '{}':", username, e);
       throw new BadCredentialsException("Usuario o contraseña incorrectos", e);
     }
   }
@@ -106,8 +121,12 @@ public class CustomAuthProvider implements AuthenticationProvider {
         if (usuarioId != null) {
           request.getSession().setAttribute("idUsuarioAuth", usuarioId);
         }
+        log.debug("[Flujo 1] Tokens JWT e idUsuarioAuth={} almacenados en la sesión HTTP.", usuarioId);
+      } else {
+        log.warn("[Flujo 1] No hay contexto ServletRequestAttributes activo; no se pudieron guardar los tokens en sesión para usuarioId={}.", usuarioId);
       }
-    } catch (Exception ignored) {
+    } catch (Exception e) {
+      log.error("[Flujo 1] Error al guardar tokens JWT en sesión HTTP para usuarioId={}: {}", usuarioId, e.getMessage(), e);
     }
   }
 

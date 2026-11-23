@@ -1,25 +1,32 @@
 x-variables-comunes: &vars-comunes
-  APP_TIEMPO_FALSO: ${TIEMPO_FALSO_GLOBAL}
-  SPRING_PROFILES_ACTIVE: ${ACTIVE_PROFILE}
-  DATABASE_MODE: ${DATABASE_MODE}
+  APP_TIEMPO_FALSO: ${TIEMPO_FALSO_GLOBAL:-}
+  SPRING_PROFILES_ACTIVE: ${ACTIVE_PROFILE:-}
+  DATABASE_MODE: ${DATABASE_MODE:-update}
   MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,prometheus"
   MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: "always"
+  MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: "http://tempo:9411/api/v2/spans"
+  MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+  MANAGEMENT_LOKI_URL: "http://loki:3100/loki/api/v1/push"
   SPRING_RABBITMQ_HOST: rabbitmq
   SPRING_RABBITMQ_PORT: "5672"
   SPRING_RABBITMQ_USER: guest
   SPRING_RABBITMQ_PASSWORD: guest
+  SPRING_RABBITMQ_TEMPLATE_OBSERVATION_ENABLED: "true"
+  SPRING_RABBITMQ_LISTENER_SIMPLE_OBSERVATION_ENABLED: "true"
 services:
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: donatrack-rabbitmq
+    restart: unless-stopped
     ports:
       - "5672:5672"
       - "15672:15672"
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASSWORD: guest
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:-donatrack-erlang-cookie}
     healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
+      test: [ "CMD", "gosu", "rabbitmq", "rabbitmq-diagnostics", "-q", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -38,7 +45,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 90s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -103,12 +110,13 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 90s
     depends_on:
       mysql:
         condition: service_healthy
     environment:
       <<: *vars-comunes
+      MANAGEMENT_HEALTH_RABBIT_ENABLED: "false"
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       MYSQL_HOST: mysql
@@ -152,7 +160,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 90s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -218,7 +226,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 90s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -262,7 +270,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 90s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -305,7 +313,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 90s
     depends_on:
       autenticacion-service:
         condition: service_started
@@ -319,6 +327,7 @@ services:
         condition: service_started
     environment:
       <<: *vars-comunes
+      MANAGEMENT_HEALTH_RABBIT_ENABLED: "false"
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
       SERVER_FORWARD_HEADERS_STRATEGY: native
@@ -350,6 +359,63 @@ services:
       AUTOHEAL_START_PERIOD: 60
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - donatrack
+
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: donatrack-loki
+    restart: unless-stopped
+    command: [ "-config.file=/etc/loki/local-config.yaml" ]
+    ports:
+      - "3100:3100"
+    networks:
+      - donatrack
+
+  prometheus:
+    image: prom/prometheus:v2.46.0
+    container_name: donatrack-prometheus
+    restart: unless-stopped
+    command:
+      - --enable-feature=exemplar-storage
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./docker/observabilidad/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - donatrack
+
+  tempo:
+    image: grafana/tempo:2.2.2
+    container_name: donatrack-tempo
+    restart: unless-stopped
+    command: [ "-config.file=/etc/tempo.yml" ]
+    volumes:
+      - ./docker/observabilidad/tempo/tempo.yml:/etc/tempo.yml:ro
+    ports:
+      - "3200:3200"
+      - "9411:9411"
+    networks:
+      - donatrack
+
+  grafana:
+    image: grafana/grafana:10.1.0
+    container_name: donatrack-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+    volumes:
+      - ./docker/observabilidad/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./docker/observabilidad/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+    ports:
+      - "3003:3000"
     networks:
       - donatrack
 

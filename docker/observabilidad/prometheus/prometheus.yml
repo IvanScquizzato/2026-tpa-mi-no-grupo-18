@@ -1,0 +1,46 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'front-end-app'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['front-end-app:8085']
+        labels:
+          application: 'front-end-app'
+
+  - job_name: 'donaciones-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['donaciones-service:8080']
+        labels:
+          application: 'donaciones-service'
+
+  - job_name: 'autenticacion-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['autenticacion-service:8084']
+        labels:
+          application: 'autenticacion-service'
+
+  - job_name: 'logistica-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['logistica-service:8083']
+        labels:
+          application: 'logistica-service'
+
+  - job_name: 'incentivos-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['incentivos-service:8081']
+        labels:
+          application: 'incentivos-service'
+
+  - job_name: 'notificacion-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['notificacion-service:8082']
+        labels:
+          application: 'notificacion-service'

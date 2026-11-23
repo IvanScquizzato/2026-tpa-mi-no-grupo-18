@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Archivo
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Notificacion;
 import jakarta.mail.internet.MimeMessage;
 import java.io.File;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -13,6 +15,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class JavaMailSenderAdapter implements AdapterEnviarMail {
+
+  private static final Logger log = LoggerFactory.getLogger(JavaMailSenderAdapter.class);
 
   @Autowired(required = false)
   private JavaMailSender mailSender;
@@ -26,8 +30,9 @@ public class JavaMailSenderAdapter implements AdapterEnviarMail {
 
   @Override
   public boolean enviar(Notificacion notificacion, String destinatario) {
+    long inicioMs = System.currentTimeMillis();
     if (mailSender == null) {
-      System.out.println("[MOCK] JavaMailSender no configurado. Email simulado a: " + destinatario);
+      log.info("[Flujo Resiliencia] [Mail-Adapter] JavaMailSender no configurado (modo simulado). Email simulado a '{}'.", destinatario);
       return true;
     }
 
@@ -55,10 +60,12 @@ public class JavaMailSenderAdapter implements AdapterEnviarMail {
       }
 
       mailSender.send(mimeMessage);
-      System.out.println("EMAIL (Real) enviado con éxito a " + destinatario);
+      log.info("[Flujo Resiliencia] [Mail-Adapter] Email enviado con éxito a '{}' en {} ms.",
+          destinatario, System.currentTimeMillis() - inicioMs);
       return true;
     } catch (Exception e) {
-      System.err.println("Error enviando email real en JavaMailSenderAdapter: " + e.getMessage());
+      log.warn("[Flujo Resiliencia] [Mail-Adapter] Error enviando email a '{}' ({} ms, degradación controlada): {}",
+          destinatario, System.currentTimeMillis() - inicioMs, e.getMessage());
       return false;
     }
   }

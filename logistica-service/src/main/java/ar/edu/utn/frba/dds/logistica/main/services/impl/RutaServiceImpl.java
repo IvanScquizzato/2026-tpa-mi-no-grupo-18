@@ -21,8 +21,10 @@ import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
 import ar.edu.utn.frba.dds.logistica.main.services.RutaService;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class RutaServiceImpl implements RutaService {
     private final RutaRepository repository;
@@ -61,6 +63,7 @@ public class RutaServiceImpl implements RutaService {
     public RutaResponse actualizarEstado(Long id, ActualizarEstadoRutaRequest request) {
         // En un futuro -> validar que el chofer exista
         Ruta ruta = repository.findById(id).orElseGet(() -> {
+            log.warn("[Flujo 5] Ruta id={} no encontrada al actualizar estado; creando registro local.", id);
             Ruta nueva = new Ruta();
             nueva.setId(id);
             repository.guardar(nueva);
@@ -70,12 +73,17 @@ public class RutaServiceImpl implements RutaService {
         TipoDeEstadoRuta nuevoTipo = TipoDeEstadoRuta.valueOf(request.nuevoEstado().toUpperCase());
         EstadoDeLaRuta nuevoEstado = new EstadoDeLaRuta(AppClock.now().toLocalDate(), nuevoTipo);
         ruta.agregarEstado(nuevoEstado);
+        log.info("[Flujo 5] Ruta #{} cambiando a estado {} (responsable='{}', paradas={}).",
+                ruta.getId(), nuevoTipo, request.responsableDelCambio(),
+                ruta.getParadas() != null ? ruta.getParadas().size() : 0);
 
         // Cuando la ruta comienza
         if (nuevoTipo == TipoDeEstadoRuta.VIAJE_COMENZADO) {
             ruta.getParadas().forEach(parada -> {
                 Entrega entrega = parada.getEntrega();
                 if (entrega != null) {
+                    log.debug("[Flujo 5] Pasando entrega #{} (parada #{}, entidad='{}') a estado EN_CAMINO.",
+                            entrega.getId(), parada.getNumeroDeParada(), entrega.getRazonSocialEntidadBeneficiaria());
                     ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                             "EN_CAMINO",
                             request.responsableDelCambio() + " inició la ruta.",
@@ -87,11 +95,14 @@ public class RutaServiceImpl implements RutaService {
                 inicioRutaEventPublisher.publicarInicioRuta(ruta);
             } catch (Exception e) {
                 // Si falla la publicación a RabbitMQ (por ej. colas no configuradas), no rompemos la operación de estado
+                log.warn("[Flujo 5] [Flujo Resiliencia] Error al publicar evento InicioRuta para ruta #{} (degradación funcional): {}",
+                        ruta.getId(), e.getMessage());
             }
         }
 
         // Si la ruta finaliza, manejamos las entregas que no fueron exitosas
         if (nuevoTipo == TipoDeEstadoRuta.VIAJE_FINALIZADO) {
+            log.info("[Flujo 5] Finalizando ruta #{}: revisando paradas pendientes o no recibidas.", ruta.getId());
             ruta.getParadas().forEach(parada -> {
                 Entrega entrega = parada.getEntrega();
                 if (entrega != null && entrega.getId() != null) {

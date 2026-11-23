@@ -11,10 +11,14 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class SimulationService {
+
+    private static final Logger log = LoggerFactory.getLogger(SimulationService.class);
 
     private static class SimulacionCamion {
         Long activeRutaId = 125L;
@@ -60,6 +64,7 @@ public class SimulationService {
 
     public synchronized void iniciarSimulacion(String camionKey, RouteResponseDto route, List<ParadaResponse> paradas) {
         if (route == null || route.getGeometry() == null || route.getGeometry().isEmpty()) {
+            log.warn("[Flujo 5] [Flujo 6] No se pudo iniciar simulación de recorrido para camionKey='{}': ruta o geometría vacía.", camionKey);
             return;
         }
         String key = (camionKey != null && !camionKey.isBlank()) ? camionKey : "default";
@@ -76,6 +81,9 @@ public class SimulationService {
         sim.currentParadaIndex = 0;
         sim.paradasSimuladas = mapearParadas(paradas, sim.currentGeometry);
         simulaciones.put(key, sim);
+        log.info("[Flujo 5] [Flujo 6] Simulación en tiempo real iniciada: camionKey='{}', camionId={}, rutaId={}, puntosGeometria={}, paradasMapeadas={}, distanciaKm={}, duracionMin={}.",
+                key, sim.camionId, sim.activeRutaId, sim.currentGeometry.size(), sim.paradasSimuladas.size(),
+                sim.totalDistanciaKm, sim.totalDuracionMin);
     }
 
     private List<ParadaSimulada> mapearParadas(List<ParadaResponse> paradas, List<double[]> geometry) {
@@ -120,6 +128,8 @@ public class SimulationService {
                         .build();
 
                 resultado.add(ps);
+                log.debug("[Flujo 5] [Flujo 6] Parada mapeada sobre geometría: idParada={}, idEntrega={}, numeroParada={}, destino='{}', geometryIndex={}, donacionesIds={}.",
+                        p.getId(), p.getEntrega().getId(), p.getNumeroDeParada(), direccion, bestIdx, ps.getDonacionesIds());
             }
         }
 
@@ -128,6 +138,7 @@ public class SimulationService {
     }
 
     public synchronized void detenerSimulacion() {
+        log.info("[Flujo 6] Deteniendo todas las simulaciones en curso (activas={}).", simulaciones.size());
         for (SimulacionCamion sim : simulaciones.values()) {
             sim.enCurso = false;
             sim.pausadoEnParada = false;
@@ -139,12 +150,14 @@ public class SimulationService {
             SimulacionCamion sim = simulaciones.get(camionKey);
             sim.enCurso = false;
             sim.pausadoEnParada = false;
+            log.info("[Flujo 6] Simulación detenida para camionKey='{}' (rutaId={}).", camionKey, sim.activeRutaId);
         } else {
             detenerSimulacion();
         }
     }
 
     public synchronized void marcarEntregado() {
+        log.info("[Flujo 6] Marcando simulaciones como entregadas (simulaciones={}).", simulaciones.size());
         for (SimulacionCamion sim : simulaciones.values()) {
             if (!sim.currentGeometry.isEmpty()) {
                 sim.currentIndex = sim.currentGeometry.size() - 1;
@@ -167,6 +180,9 @@ public class SimulationService {
                             if (sim.currentParadaIndex >= sim.paradasSimuladas.size() && sim.currentIndex >= sim.currentGeometry.size() - 1) {
                                 sim.enCurso = false;
                             }
+                            log.info("[Flujo 6] Parada confirmada en simulación por donacionId={}: rutaId={}, idParada={}, idEntrega={}, destino='{}', siguienteParadaIndex={}/{}, enCurso={}.",
+                                    donacionId, sim.activeRutaId, p.getIdParada(), p.getIdEntrega(), p.getNombreDestino(),
+                                    sim.currentParadaIndex, sim.paradasSimuladas.size(), sim.enCurso);
                             return true;
                         }
                     }
@@ -183,9 +199,12 @@ public class SimulationService {
                 if (sim.currentParadaIndex >= sim.paradasSimuladas.size() && sim.currentIndex >= sim.currentGeometry.size() - 1) {
                     sim.enCurso = false;
                 }
+                log.info("[Flujo 6] Parada activa confirmada por fallback en simulación (donacionId={}): rutaId={}, idParada={}, destino='{}', enCurso={}.",
+                        donacionId, sim.activeRutaId, p.getIdParada(), p.getNombreDestino(), sim.enCurso);
                 return true;
             }
         }
+        log.debug("[Flujo 6] No había parada pausada pendiente en simulación para donacionId={}.", donacionId);
         return false;
     }
 
@@ -202,12 +221,15 @@ public class SimulationService {
                             if (sim.currentParadaIndex >= sim.paradasSimuladas.size() && sim.currentIndex >= sim.currentGeometry.size() - 1) {
                                 sim.enCurso = false;
                             }
+                            log.info("[Flujo Error 3] Parada cancelada en simulación: rutaId={}, idParada={}, idEntrega={}, destino='{}', enCurso={}.",
+                                    sim.activeRutaId, p.getIdParada(), idEntrega, p.getNombreDestino(), sim.enCurso);
                             return true;
                         }
                     }
                 }
             }
         }
+        log.debug("[Flujo Error 3] No se encontró parada pausada en simulación para cancelar idEntrega={}.", idEntrega);
         return false;
     }
 
@@ -309,14 +331,22 @@ public class SimulationService {
 
         if (sim.currentIndex < targetIndex) {
             sim.currentIndex = Math.min(sim.currentIndex + 3, targetIndex);
+            log.debug("[Flujo 6] Vehículo avanzando en simulación: camionId={}, rutaId={}, punto={}/{}, paradaObjetivo={}.",
+                    sim.camionId, sim.activeRutaId, sim.currentIndex, sim.currentGeometry.size() - 1,
+                    siguienteParada != null ? siguienteParada.getNombreDestino() : "DESTINO_FINAL");
         }
 
         if (siguienteParada != null && sim.currentIndex >= targetIndex) {
             sim.currentIndex = targetIndex;
             sim.pausadoEnParada = true;
+            log.info("[Flujo 6] Vehículo llegó a parada (estado=EN_PARADA) esperando confirmación de entrega: camionId={}, rutaId={}, idParada={}, idEntrega={}, destino='{}', donacionesIds={}.",
+                    sim.camionId, sim.activeRutaId, siguienteParada.getIdParada(), siguienteParada.getIdEntrega(),
+                    siguienteParada.getNombreDestino(), siguienteParada.getDonacionesIds());
         } else if (siguienteParada == null && sim.currentIndex >= sim.currentGeometry.size() - 1) {
             sim.currentIndex = sim.currentGeometry.size() - 1;
             sim.enCurso = false;
+            log.info("[Flujo 6] Vehículo completó el recorrido simulado (estado=DESTINO_ALCANZADO): camionId={}, rutaId={}.",
+                    sim.camionId, sim.activeRutaId);
         }
 
         return construirPosicion(sim, sim.currentIndex);

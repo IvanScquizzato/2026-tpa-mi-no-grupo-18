@@ -79,9 +79,12 @@ public class LogisticaApiService {
     }
 
     public void iniciarViaje(String camionId) {
+        long inicioMs = System.currentTimeMillis();
         String urlEstado = logisticaServiceUrl + "/camiones/" + camionId + "/estado?estaEnDeposito=false";
-        log.info("Iniciando viaje (camión {} sale del depósito): {}", camionId, urlEstado);
+        log.info("[Flujo 5] Enviando PATCH de inicio de viaje (camión {} sale del depósito): {}", camionId, urlEstado);
         webApiCallerService.patch(urlEstado, CamionResponse.class);
+        log.debug("[Flujo 5] Inicio de viaje confirmado por logistica-service para camión {} en {} ms.",
+                camionId, System.currentTimeMillis() - inicioMs);
     }
 
     public void iniciarViaje(Long camionId) {
@@ -109,10 +112,10 @@ public class LogisticaApiService {
     public CamionResponse obtenerCamionPorUsuario(Long idUsuario) {
         try {
             String url = logisticaServiceUrl + "/camiones/usuario/" + idUsuario;
-            log.info("Llamando a logistica-service para obtener camión del usuario {}: {}", idUsuario, url);
+            log.debug("[Flujo 5] Consultando camión del chofer idUsuario={} en logistica-service: {}", idUsuario, url);
             return webApiCallerService.get(url, CamionResponse.class);
         } catch (Exception e) {
-            log.error("Error al obtener camión para el usuario {}: {}", idUsuario, e.getMessage());
+            log.warn("[Flujo 5] No se pudo obtener camión asignado al usuario {}: {}", idUsuario, e.getMessage());
             return null;
         }
     }
@@ -161,6 +164,7 @@ public class LogisticaApiService {
 
     public void confirmarEntregaExitosaPorDonacion(Long donacionId) {
         if (donacionId == null) return;
+        log.debug("[Flujo 6] Buscando entrega en logistica-service asociada a donacionId={} para marcarla EXITOSA.", donacionId);
         try {
             List<RutaResponse> rutas = obtenerRutas();
             Long fallbackEntregaId = null;
@@ -172,6 +176,8 @@ public class LogisticaApiService {
                                 && parada.getEntrega().getDonacionesIds().contains(donacionId)) {
                             String estadoEntrega = parada.getEntrega().getEstadoActual();
                             if ("EN_CAMINO".equalsIgnoreCase(estadoEntrega)) {
+                                log.info("[Flujo 6] Entrega EN_CAMINO encontrada en logistica-service: donacionId={} -> entregaId={}, rutaId={}.",
+                                        donacionId, parada.getEntrega().getId(), ruta.getId());
                                 confirmarEntregaExitosa(parada.getEntrega().getId());
                                 return;
                             }
@@ -183,45 +189,61 @@ public class LogisticaApiService {
                 }
             }
             if (fallbackEntregaId != null) {
+                log.info("[Flujo 6] Usando entrega fallback en logistica-service para donacionId={}: entregaId={}.",
+                        donacionId, fallbackEntregaId);
                 confirmarEntregaExitosa(fallbackEntregaId);
+            } else {
+                log.warn("[Flujo 6] No se encontró ninguna entrega activa en logistica-service que contenga donacionId={}.", donacionId);
             }
         } catch (Exception e) {
-            log.warn("No se pudo buscar entrega por donacion {} en logistica-service: {}", donacionId, e.getMessage());
+            log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo buscar entrega por donacionId={} en logistica-service: {}", donacionId, e.getMessage());
         }
     }
 
     public void cancelarEntrega(Long entregaId, String motivo) {
+        long inicioMs = System.currentTimeMillis();
         String url = logisticaServiceUrl + "/entregas/" + entregaId + "/estado";
-        log.info("Cancelando entrega {} con motivo: {}", entregaId, motivo);
+        log.info("[Flujo Error 3] Enviando PATCH de entrega no satisfactoria (CANCELADA) a logistica-service: entregaId={}, motivo='{}', url={}",
+                entregaId, motivo, url);
         ActualizarEstadoEntregaRequest request = new ActualizarEstadoEntregaRequest(
                 "CANCELADA",
                 motivo,
                 AppClock.now().toLocalDate()
         );
         webApiCallerService.patch(url, request, EntregaResponse.class);
+        log.debug("[Flujo Error 3] Entrega no satisfactoria confirmada por logistica-service para entregaId={} en {} ms.",
+                entregaId, System.currentTimeMillis() - inicioMs);
     }
 
     public void confirmarEntregaExitosa(Long entregaId) {
         if (entregaId == null) return;
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = logisticaServiceUrl + "/entregas/" + entregaId + "/estado";
-            log.info("Marcando entrega {} como EXITOSA en logistica-service", entregaId);
+            log.info("[Flujo 6] Enviando PATCH para marcar entregaId={} como EXITOSA en logistica-service: url={}", entregaId, url);
             ActualizarEstadoEntregaRequest request = new ActualizarEstadoEntregaRequest(
                     "EXITOSA",
                     "Entrega confirmada y recibida por la entidad con foto de constancia",
                     AppClock.now().toLocalDate()
             );
             webApiCallerService.patch(url, request, EntregaResponse.class);
+            log.debug("[Flujo 6] EntregaId={} marcada como EXITOSA en logistica-service en {} ms.",
+                    entregaId, System.currentTimeMillis() - inicioMs);
         } catch (Exception e) {
-            log.warn("No se pudo actualizar entrega {} en logistica-service: {}", entregaId, e.getMessage());
+            log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo actualizar entregaId={} a EXITOSA en logistica-service ({} ms): {}",
+                    entregaId, System.currentTimeMillis() - inicioMs, e.getMessage());
         }
     }
 
     public void registrarPesaje(Long donacionId, Double peso, Double volumen) {
+        long inicioMs = System.currentTimeMillis();
         String url = logisticaServiceUrl + "/recepcion/pesaje-donacion/" + donacionId;
-        log.info("Registrando pesaje para donacion {} en logistica-service: peso={}, volumen={}", donacionId, peso, volumen);
+        log.info("[Flujo 5] Enviando POST de pesaje para donacionId={} a logistica-service: peso={} kg, volumen={} m³, url={}",
+                donacionId, peso, volumen, url);
         PesajeDonacionRequest request = new PesajeDonacionRequest(peso, volumen);
         webApiCallerService.post(url, request, String.class);
+        log.debug("[Flujo 5] Pesaje confirmado por logistica-service para donacionId={} en {} ms.",
+                donacionId, System.currentTimeMillis() - inicioMs);
     }
     public PesajeResponse getPesaje(Long idDonacion){
         String url = logisticaServiceUrl + "/recepcion/pesaje-donacion/" + idDonacion;

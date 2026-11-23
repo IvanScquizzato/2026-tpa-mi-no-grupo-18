@@ -16,12 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LoginService {
+  private static final Logger log = LoggerFactory.getLogger(LoginService.class);
   private final UsuariosRepository usuariosRepository;
   private final RolRepository rolRepository;
   private final PermisosRepository permisosRepository;
@@ -41,14 +44,22 @@ public class LoginService {
   }
 
   public Usuario autenticarUsuario(String username, String password) {
+    log.debug("[Flujo 1] Buscando usuario '{}' en repositorio de autenticación.", username);
     Usuario usuario = usuariosRepository.findByNombreDeUsuario(username)
-        .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado: " + username));
+        .orElseThrow(() -> {
+          log.warn("[Flujo 1] Intento de login fallido: usuario '{}' no encontrado en base de datos.", username);
+          return new ResourceNotFoundException("Usuario no encontrado: " + username);
+        });
 
     // Verificar la contraseña usando BCrypt
     if (!passwordEncoder.matches(password, usuario.getContrasenia())) {
+      log.warn("[Flujo 1] Intento de login fallido: contraseña incorrecta para usuario '{}' (usuarioId={}).",
+          username, usuario.getId());
       throw new ResourceNotFoundException("Credenciales inválidas para: " + username);
     }
 
+    log.debug("[Flujo 1] Credenciales verificadas con BCrypt para usuario '{}' (usuarioId={}).",
+        username, usuario.getId());
     return usuario;
   }
 
@@ -185,16 +196,24 @@ public class LoginService {
   @Transactional
   public List<UsuarioResponseDTO> registrarUsuariosBatch(List<RegistroUsuarioDTO> dtos) {
     if (dtos == null || dtos.isEmpty()) {
+      log.warn("[Flujo 1] registrarUsuariosBatch recibió una lista nula o vacía.");
       return List.of();
     }
 
+    long inicioMs = System.currentTimeMillis();
     Rol rolDonante = rolRepository.findByTipoRol(TipoRol.DONANTE)
-        .orElseThrow(() -> new ResourceNotFoundException("Rol DONANTE no encontrado"));
+        .orElseThrow(() -> {
+          log.error("[Flujo 1] Configuración inconsistente: no se encontró el rol DONANTE en base de datos.");
+          return new ResourceNotFoundException("Rol DONANTE no encontrado");
+        });
 
     List<String> usernames = dtos.stream().map(RegistroUsuarioDTO::username).toList();
     Map<String, Usuario> existentes = usuariosRepository.findAllByNombreDeUsuarioIn(usernames)
         .stream()
         .collect(Collectors.toMap(Usuario::getNombreDeUsuario, u -> u, (a, b) -> a));
+    int cantidadYaExistentes = existentes.size();
+    log.debug("[Flujo 1] Verificación de batch en autenticacion-service: recibidos={}, yaExistentesEnDb={}.",
+        dtos.size(), cantidadYaExistentes);
 
     List<Usuario> nuevos = new ArrayList<>();
     for (RegistroUsuarioDTO dto : dtos) {
@@ -207,6 +226,7 @@ public class LoginService {
     }
 
     if (!nuevos.isEmpty()) {
+      log.debug("[Flujo 1] Persistiendo {} nuevos usuarios DONANTE con contraseñas encriptadas (BCrypt).", nuevos.size());
       for (Usuario guardado : usuariosRepository.saveAll(nuevos)) {
         existentes.put(guardado.getNombreDeUsuario(), guardado);
       }
@@ -218,6 +238,14 @@ public class LoginService {
       if (u != null && u.getId() != null) {
         resultado.add(new UsuarioResponseDTO(u.getId(), u.getNombreDeUsuario(), TipoRol.DONANTE.name()));
       }
+    }
+
+    long duracionMs = System.currentTimeMillis() - inicioMs;
+    log.info("[Flujo 1] Lote de usuarios procesado en autenticacion-service: recibidos={}, nuevosCreados={}, yaExistian={}, devueltos={}, tiempo={} ms.",
+        dtos.size(), nuevos.size(), cantidadYaExistentes, resultado.size(), duracionMs);
+    if (resultado.size() < dtos.size()) {
+      log.warn("[Flujo 1] Algunos usuarios del batch no obtuvieron ID persistido: devueltos={}/{}.",
+          resultado.size(), dtos.size());
     }
 
     return resultado;

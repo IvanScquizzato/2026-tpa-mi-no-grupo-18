@@ -23,8 +23,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class EntregaServiceImpl implements EntregaService {
     private final EntregaRepository repository;
@@ -63,13 +65,24 @@ public class EntregaServiceImpl implements EntregaService {
     @Override
     public EntregaResponse actualizarEstado(Long id, ActualizarEstadoEntregaRequest request) {
         Entrega entrega = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Entrega no encontrada con ID: " + id));
+                .orElseThrow(() -> {
+                    log.warn("[Flujo 5] Entrega no encontrada al actualizar estado: entregaId={}.", id);
+                    return new ResourceNotFoundException("Entrega no encontrada con ID: " + id);
+                });
 
         TipoDeEstadoEntrega nuevoTipo = TipoDeEstadoEntrega.valueOf(request.nuevoEstado().toUpperCase());
         LocalDate fecha = request.fecha() != null ? request.fecha() : AppClock.now().toLocalDate();
 
         EstadoEntrega nuevoEstado = new EstadoEntrega(request.observaciones(), fecha, nuevoTipo);
         entrega.agregarEstado(nuevoEstado);
+        String flujoTag = nuevoTipo == TipoDeEstadoEntrega.EXITOSA ? "[Flujo 6]"
+                : (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA
+                        || nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO
+                        || nuevoTipo == TipoDeEstadoEntrega.CANCELADA ? "[Flujo Error 3]" : "[Flujo 5]");
+        log.info("{} Entrega #{} (entidad='{}', donaciones={}) actualizada a estado {} (motivo='{}').",
+                flujoTag, entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(),
+                entrega.getDonacionesAEntregar() != null ? entrega.getDonacionesAEntregar().size() : 0,
+                nuevoTipo, request.observaciones());
 
         procesarAccionesPorCambioDeEstado(entrega, nuevoTipo, request);
 
@@ -81,10 +94,14 @@ public class EntregaServiceImpl implements EntregaService {
     private void procesarAccionesPorCambioDeEstado(Entrega entrega, TipoDeEstadoEntrega nuevoTipo,
             ActualizarEstadoEntregaRequest request) {
         if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
+            log.info("[Flujo 6] Procesando entrega EXITOSA #{}: marcando recepción por entidad '{}', publicando evento RabbitMQ y sincronizando {} donación(es).",
+                    entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(), entrega.getDonacionesAEntregar().size());
             entrega.setFueRecibidoPorLaEntidad(true);
             asegurarRazonSocialEntidad(entrega);
             entregaEventPublisher.publicarEntregaExitosa(entrega);
             entrega.getDonacionesAEntregar().forEach(donacionEnEntrega -> {
+                log.debug("[Flujo 6] Sincronizando donacionId={} como ENTREGADA en donaciones-service, DB local de logística e incentivos-service.",
+                        donacionEnEntrega.getId());
                 donacionesClient.actualizarEstado(donacionEnEntrega.getId(), "ENTREGADA",
                         "Entrega exitosa en logística", "Sistema Logistica");
 
@@ -103,9 +120,13 @@ public class EntregaServiceImpl implements EntregaService {
             });
         } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA || nuevoTipo == TipoDeEstadoEntrega.CANCELADA) {
             asegurarRazonSocialEntidad(entrega);
+            log.info("[Flujo Error 3] Procesando entrega {} #{}: publicando evento RabbitMQ, actualizando {} donación(es) a ENTREGA_FALLIDA y limpiando estado local (motivo='{}').",
+                    nuevoTipo, entrega.getId(), entrega.getDonacionesAEntregar().size(), request.observaciones());
             entregaEventPublisher.publicarEntregaNoSatisfactoria(entrega, request.observaciones());
             // notificar a Donaciones que hubo un fallo
             entrega.getDonacionesAEntregar().forEach(donacion -> {
+                log.debug("[Flujo Error 3] Marcando donacionId={} como ENTREGA_FALLIDA en donaciones-service y limpiando asignación local en logística.",
+                        donacion.getId());
                 donacionesClient.actualizarEstado(donacion.getId(), "ENTREGA_FALLIDA", request.observaciones(),
                         "Sistema Logistica");
 
@@ -120,9 +141,13 @@ public class EntregaServiceImpl implements EntregaService {
                     }
                     // Eliminar la donación local para que quede lista para una futura re-asignación desde cero
                     donacionRepository.eliminar(dLocal.getId());
+                    log.debug("[Flujo Error 3] DonacionId={} removida de logística para permitir futura re-planificación tras retorno al depósito.",
+                            dLocal.getId());
                 });
             });
         } else if (nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO) {
+            log.info("[Flujo Error 3] Entrega #{} marcada EN_DEPOSITO: limpiando {} donación(es) locales para permitir reingreso manual al depósito.",
+                    entrega.getId(), entrega.getDonacionesAEntregar().size());
             // La donación permanece en ENTREGA_FALLIDA en donaciones-service hasta que el Administrador la reingrese manualmente al depósito
             entrega.getDonacionesAEntregar().forEach(donacion -> {
                 // LIMPIEZA LOCAL EN LOGISTICA
@@ -133,12 +158,16 @@ public class EntregaServiceImpl implements EntregaService {
                 });
             });
         } else if (nuevoTipo == TipoDeEstadoEntrega.EN_CAMINO) {
+            log.info("[Flujo 5] Entrega #{} en camino: sincronizando {} donación(es) a estado EN_TRASLADO en donaciones-service.",
+                    entrega.getId(), entrega.getDonacionesAEntregar().size());
             entrega.getDonacionesAEntregar().forEach(donacion -> {
                 donacionesClient.actualizarEstado(donacion.getId(), "EN_TRASLADO", request.observaciones(),
                         "Sistema Logistica");
 
             });
         } else if (nuevoTipo == TipoDeEstadoEntrega.PENDIENTE) {
+            log.info("[Flujo 5] Entrega #{} vuelta a PENDIENTE: sincronizando {} donación(es) a estado LISTA_PARA_ENTREGAR en donaciones-service.",
+                    entrega.getId(), entrega.getDonacionesAEntregar().size());
             entrega.getDonacionesAEntregar().forEach(donacion -> {
                 donacionesClient.actualizarEstado(donacion.getId(), "LISTA_PARA_ENTREGAR", request.observaciones(),
                         "Sistema Logistica");

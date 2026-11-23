@@ -32,15 +32,17 @@ public class NotificacionEventListener {
     @RabbitListener(queues = {"${donatrack.events.queues.notificacion.critica}", "${donatrack.events.queues.notificacion.general}", "${donatrack.events.queues.notificacion.bulk}"})
     @PreAuthorize("hasAnyRole('DONACIONES_SERVICE', 'LOGISTICA_SERVICE', 'INCENTIVOS_SERVICE')")
     public void handleNotificacionEvent(NotificationDto notificationDto, @Header(AmqpHeaders.CONSUMER_QUEUE) String severity) {
-        log.info("Enviando la notificación de la queue {}", severity);
+        log.info("[RabbitMQ] Evento recibido en queue {}: eventId={}, tipo={}, destinatario='{}', idDestinatarioOrigen={}.",
+                severity, notificationDto.eventId(), notificationDto.eventsTypeEnum(), notificationDto.name(), notificationDto.idDestinatarioOrigen());
         if (notificationDto.eventsTypeEnum() == null) {
-            log.error("Evento sin tipo, id: {} en la cola {}", notificationDto.eventId(), severity);
+            log.error("[Flujo Resiliencia] [RabbitMQ] Evento sin tipo rechazado sin reencolar: eventId={}, queue={}.", notificationDto.eventId(), severity);
             throw new AmqpRejectAndDontRequeueException("Se recibió un evento sin tipo");
         }
         try {
             dispatchNotificacion(notificationDto);
         } catch (Exception e) {
-            log.error("Error enviando la notificación con id: {} de tipo {} en la cola {}", notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e);
+            log.error("[Flujo Resiliencia] [RabbitMQ] Error procesando notificación (enviando a DLQ/rechazo): eventId={}, tipo={}, queue={}: {}",
+                    notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e.getMessage(), e);
             throw new AmqpRejectAndDontRequeueException("Falló el envío de la notificación " + notificationDto.eventId(), e);
         }
     }
@@ -55,26 +57,47 @@ public class NotificacionEventListener {
                 notificacionService.notificarInactividad(idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()));
                 break;
             case EventsTypeEnum.ASIGNACION_ENTIDAD:
+                log.info("[Flujo 4] [Notificacion-Listener] Despachando evento ASIGNACION_ENTIDAD (eventId={}) para entidad '{}' (idDestinatario={}).",
+                        request.eventId(), request.name(), idDestinatario);
                 notificacionService.notificarAsignacionEntidad(
                     idDestinatario, request.name(), mapContactsMethod(request.contacts()), request.donationDetail());
                 break;
             case EventsTypeEnum.ASIGNACION_DONANTE:
+                log.info("[Flujo 4] [Notificacion-Listener] Despachando evento ASIGNACION_DONANTE (eventId={}) para donante '{}' (idDestinatario={}, entidad='{}').",
+                        request.eventId(), request.name(), idDestinatario, request.entityName());
                 notificacionService.notificarAsignacionDonante(
                     idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), request.donationDetail(), request.entityName());
                 break;
             case EventsTypeEnum.ENTREGA_FALLIDA:
+                log.info("[Flujo Error 3] [Notificacion-Listener] Despachando evento ENTREGA_FALLIDA (eventId={}) para '{}' (tipo={}, idDestinatario={}, entidad='{}', motivo='{}').",
+                        request.eventId(), request.name(), tipo, idDestinatario, request.entityName(), request.motivoFalla());
                 // Notificar al destinatario afectado (Donante o Entidad)
                 notificacionService.enviarNotificacionGeneral(
                     idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), mensaje);
                 // Generar una única alerta a todos los Administradores cuando se procesa el evento de la Entidad
                 if (tipo == TipoDestinatario.ENTIDAD) {
+                    log.info("[Flujo Error 3] [Notificacion-Listener] Disparando alerta de incidente ENTREGA_FALLIDA a todos los Administradores (entidad='{}', motivo='{}').",
+                            request.entityName(), request.motivoFalla());
                     notificacionService.notificarAdministradores("ALERTA ADMIN: " + mensaje);
                 }
                 break;
             case EventsTypeEnum.CATEGORIA_COMPLETADA:
             case EventsTypeEnum.MISION_COMPLETADA:
+                if (request.eventsTypeEnum() == EventsTypeEnum.CATEGORIA_COMPLETADA
+                        || request.eventsTypeEnum() == EventsTypeEnum.MISION_COMPLETADA) {
+                    log.info("[Flujo 8] [Notificacion-Listener] Despachando evento {} (eventId={}) para '{}' (tipo={}, idDestinatario={}).",
+                            request.eventsTypeEnum(), request.eventId(), request.name(), tipo, idDestinatario);
+                }
             case EventsTypeEnum.INICIO_RUTA:
+                if (request.eventsTypeEnum() == EventsTypeEnum.INICIO_RUTA) {
+                    log.info("[Flujo 5] [Notificacion-Listener] Despachando evento INICIO_RUTA (eventId={}) para '{}' (tipo={}, urlSeguimiento='{}').",
+                            request.eventId(), request.name(), tipo, request.urlSeguimiento());
+                }
             case EventsTypeEnum.ENTREGA_EXITO:
+                if (request.eventsTypeEnum() == EventsTypeEnum.ENTREGA_EXITO) {
+                    log.info("[Flujo 6] [Notificacion-Listener] Despachando evento ENTREGA_EXITO (eventId={}) para '{}' (tipo={}, entidad='{}', detalle='{}').",
+                            request.eventId(), request.name(), tipo, request.entityName(), request.donationDetail());
+                }
             case EventsTypeEnum.GENERAL:
             default:
                 notificacionService.enviarNotificacionGeneral(

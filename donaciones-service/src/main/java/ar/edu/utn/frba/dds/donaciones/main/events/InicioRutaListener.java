@@ -33,9 +33,20 @@ public class InicioRutaListener {
 
     @RabbitListener(queues = "${donatrack.events.queues.inicio-ruta}")
     public void onInicioRuta(InicioRutaEventDto event) {
-        log.info("Procesando inicio de ruta");
-        List<InicioRutaEventDtoSalida> dtoSalida = convertirDtoSalida(event);
-        donacionService.notificarInicioRuta(dtoSalida);
+        int cantDonantes = event.mensajeDonantes() != null ? event.mensajeDonantes().size() : 0;
+        int cantEntidades = event.mensajeEntidadesBeneficiarias() != null ? event.mensajeEntidadesBeneficiarias().size() : 0;
+        log.info("[Flujo 5] [RabbitMQ] Evento InicioRuta recibido en donaciones-service: rutaId={}, donantes={}, entidades={}.",
+                event.rutaId(), cantDonantes, cantEntidades);
+        try {
+            List<InicioRutaEventDtoSalida> dtoSalida = convertirDtoSalida(event);
+            log.debug("[Flujo 5] Contactos resueltos para rutaId={}: {} notificaciones listas para enviar.",
+                    event.rutaId(), dtoSalida.size());
+            donacionService.notificarInicioRuta(dtoSalida);
+        } catch (Exception e) {
+            log.error("[Flujo 5] Error al procesar evento InicioRuta para rutaId={}: {}",
+                    event.rutaId(), e.getMessage(), e);
+            throw e;
+        }
     }
 
     public List<InicioRutaEventDtoSalida> convertirDtoSalida(InicioRutaEventDto event) {

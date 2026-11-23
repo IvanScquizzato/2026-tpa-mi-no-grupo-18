@@ -18,8 +18,10 @@ import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.RecepcionDonacionService;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
   private final DonacionRepository donacionRepository;
@@ -43,6 +45,8 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
     EntidadBeneficiaria entidad = entidadRepository.findByIdEntidadDonacionesService(request.getEntidadId())
         .or(() -> entidadRepository.findById(request.getEntidadId()))
         .orElseGet(() -> {
+          log.debug("[Flujo 4] Entidad beneficiaria entidadId={} ('{}') no existía en logistica-service; creando réplica local.",
+              request.getEntidadId(), request.getRazonSocialEntidad());
           EntidadBeneficiaria nueva = new EntidadBeneficiaria();
           nueva.setId(request.getEntidadId());
           nueva.setIdUsuario(request.getEntidadIdUsuario());
@@ -109,12 +113,14 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
         System.out.println("MOCK ACTIVADO: Se creó automáticamente la Ruta 999");
 
         */
-    System.out.println("Logistica: Donacion " + donacion.getId() + " encolada");
+    log.info("[Flujo 4] Donación idDonacion={} encolada en logistica-service en estado PENDIENTE_DE_PESAJE para entidad '{}' (entidadId={}).",
+        donacion.getId(), entidad.getRazonSocial(), entidad.getId());
   }
 
   @Override
   public DonacionResponse cargarPesaje(PesajeDonacionRequest request, Long id){
     Donacion donacion = donacionRepository.findById(id).orElseGet(() -> {
+      log.warn("[Flujo 5] Donación id={} no encontrada previamente en logistica-service al cargar pesaje; creando registro local.", id);
       Donacion nueva = new Donacion();
       nueva.setId(id);
       nueva.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
@@ -127,6 +133,8 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
       donacion.setEstado(TipoDeEstadoDonacion.LISTA_PARA_PLANIFICAR);
     }
     donacionRepository.guardar(donacion);
+    log.info("[Flujo 5] Pesaje persistido para donacionId={}: peso={} kg, volumen={} m³, estadoActual={}.",
+        id, donacion.getPesoKg(), donacion.getVolumen(), donacion.getEstado());
 
     return this.donacionResponse(donacion);
   }

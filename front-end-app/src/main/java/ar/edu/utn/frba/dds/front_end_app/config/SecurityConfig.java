@@ -1,18 +1,24 @@
 package ar.edu.utn.frba.dds.front_end_app.config;
 
 import ar.edu.utn.frba.dds.front_end_app.providers.CustomAuthProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @EnableMethodSecurity(prePostEnabled = true)
 @Configuration
 public class SecurityConfig {
+
+  private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
   @Bean
   public AuthenticationManager authManager(HttpSecurity http, CustomAuthProvider provider) throws Exception {
@@ -91,13 +97,22 @@ public class SecurityConfig {
         )
         .exceptionHandling(ex -> ex
             // Usuario no autenticado → redirigir a login
-            .authenticationEntryPoint((request, response, authException) ->
-                response.sendRedirect("/login?unauthorized")
-            )
+            .authenticationEntryPoint((request, response, authException) -> {
+              log.warn("[Flujo Error 1] [Security] Acceso no autenticado a ruta protegida: method={}, uri={}, ip={} -> redirigiendo a /login?unauthorized (motivo={}).",
+                  request.getMethod(), request.getRequestURI(), request.getRemoteAddr(),
+                  authException != null ? authException.getMessage() : "sin sesión");
+              response.sendRedirect("/login?unauthorized");
+            })
             // Usuario autenticado pero sin rol/permiso suficiente → redirigir a página de error
-            .accessDeniedHandler((request, response, accessDeniedException) ->
-                response.sendRedirect("/403")
-            )
+            .accessDeniedHandler((request, response, accessDeniedException) -> {
+              Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+              String usuario = auth != null ? auth.getName() : "anonimo";
+              String authorities = auth != null ? auth.getAuthorities().toString() : "[]";
+              log.warn("[Flujo Error 1] [Security] Acceso denegado (HTTP 403) por rol/permiso insuficiente: usuario='{}', authorities={}, method={}, uri={}, ip={} -> redirigiendo a /403 (motivo={}).",
+                  usuario, authorities, request.getMethod(), request.getRequestURI(), request.getRemoteAddr(),
+                  accessDeniedException != null ? accessDeniedException.getMessage() : "forbidden");
+              response.sendRedirect("/403");
+            })
         );
 
     return http.build();

@@ -26,7 +26,7 @@ public class LogisticaRestAdapter implements LogisticaClient {
   public void donacionAsignada(Long idDonacion, Long idDonante, String subcategoriaDonacion, Double cantidad, LocalDate fechaVencimiento, String razonSocialEntidad, Long idEntidad,Long idEntidadUsuario, String direccionEntidad, Double latitud, Double longitud) {
     String crearDonacionAsignada = "/logistica-service/recepcion/asignacion";
     String uri = this.logisticaServiceUri + crearDonacionAsignada;
-    log.info("[LogisticaAdapter] Enviando donacion asignada a Logistica: idDonacion={}, idDonante={}, subcat={}, cantidad={}, entidad={}, uri={}",
+    log.info("[Flujo 4] [LogisticaAdapter] Enviando donación asignada a logistica-service: idDonacion={}, idDonante={}, subcat='{}', cantidad={}, entidad='{}', uri={}",
             idDonacion, idDonante, subcategoriaDonacion, cantidad, razonSocialEntidad, uri);
 
     int intentosActuales = 0;
@@ -48,11 +48,12 @@ public class LogisticaRestAdapter implements LogisticaClient {
                 longitud
         );
         restApiCallerService.post(uri, donacion, Void.class);
-        log.info("[LogisticaAdapter] Donacion asignada enviada con exito a Logistica: idDonacion={}", idDonacion);
+        log.info("[Flujo 4] [LogisticaAdapter] Donación asignada enviada con éxito a logistica-service: idDonacion={}", idDonacion);
         break;
       } catch (HttpServerErrorException e) {
         intentosActuales++;
-        log.warn("[LogisticaAdapter] Error servidor al enviar asignacion (intento {}/{}): {}", intentosActuales, intentosMaximos, e.getMessage());
+        log.warn("[Flujo 4] [Flujo Resiliencia] [LogisticaAdapter] Error 5xx al enviar asignación de donacionId={} (intento {}/{}): {}",
+            idDonacion, intentosActuales, intentosMaximos, e.getMessage());
         if (intentosActuales == intentosMaximos) {
           throw e;
         }
@@ -64,10 +65,11 @@ public class LogisticaRestAdapter implements LogisticaClient {
         }
         tiempoDeEspera *= 2;
       } catch (HttpClientErrorException e) {
-        log.error("[LogisticaAdapter] Error cliente 4xx al enviar asignacion a Logistica: {}", e.getMessage());
+        log.error("[Flujo 4] [LogisticaAdapter] Error 4xx al enviar asignación de donacionId={} a logistica-service: {}", idDonacion, e.getMessage());
         throw e;
       } catch (RuntimeException e) {
-        log.error("[LogisticaAdapter] Error de comunicacion con Logistica Service: {}", e.getMessage());
+        log.warn("[Flujo 4] [Flujo Resiliencia] [LogisticaAdapter] Servicio dependiente logistica-service no responde para donacionId={}. Aplicando degradación funcional: {}",
+            idDonacion, e.getMessage());
         break;
       }
     }

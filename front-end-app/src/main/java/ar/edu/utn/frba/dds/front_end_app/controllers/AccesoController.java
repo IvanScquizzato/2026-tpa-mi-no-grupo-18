@@ -25,15 +25,21 @@ public class AccesoController {
 
   @GetMapping({"/", "/acceso/main"})
   public String home(Model model) {
+    long inicioMs = System.currentTimeMillis();
     List<DonanteDto> donantes;
     boolean errorCarga = false;
     try {
       donantes = accesoServiceImpl.getAll();
     } catch (Exception e) {
+      log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo obtener listado de donantes para landing pública (fallback a lista vacía): {}",
+          e.getMessage());
       donantes = List.of();
     }
     List<CasoExitoDto> casosExito = donacionService.obtenerCasosExito();
     String casosExitoJson = "[]";
+    log.info("[Flujo 6] Landing pública (/) cargada para visitante anónimo: casosExito={}, donantes={}, tiempo={} ms.",
+        casosExito != null ? casosExito.size() : 0, donantes != null ? donantes.size() : 0,
+        System.currentTimeMillis() - inicioMs);
     model.addAttribute("titulo", "Página principal");
     model.addAttribute("vistaActual", "inicio");
     model.addAttribute("cantidadDonantes", (donantes != null && !donantes.isEmpty()) ? donantes.size() : 60);
@@ -80,6 +86,10 @@ public class AccesoController {
 
   @GetMapping("/403")
   public String accessDenied(Model model) {
+    var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    String usuario = auth != null ? auth.getName() : "anonimo";
+    log.warn("[Flujo Error 1] Renderizando página de acceso prohibido (/403) para usuario='{}' (authorities={}).",
+        usuario, auth != null ? auth.getAuthorities() : "[]");
     model.addAttribute("titulo", "Acceso Denegado");
     return "error/403";
   }

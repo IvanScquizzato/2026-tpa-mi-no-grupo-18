@@ -35,7 +35,7 @@ public class EntregaEventPublisher {
                 "Tu donación fue entregada con éxito",
                 "La donación asignada a su institución fue entregada con éxito"
         );
-        publicar(dto, routingKeyEntregaExito, "Entrega Exitosa");
+        publicar(dto, routingKeyEntregaExito, "[Flujo 6]", "Entrega Exitosa");
     }
 
     public void publicarEntregaNoSatisfactoria(Entrega entrega, String observaciones) {
@@ -45,15 +45,19 @@ public class EntregaEventPublisher {
                 "La entrega de tu donación no pudo realizarse" + detalle,
                 "La entrega de la donación asignada a su institución no pudo realizarse" + detalle
         );
-        publicar(dto, routingKeyEntregaNoSatisfactoria, "Entrega No Satisfactoria");
+        publicar(dto, routingKeyEntregaNoSatisfactoria, "[Flujo Error 3]", "Entrega No Satisfactoria");
     }
 
-    private void publicar(EntregaEventDto dto, String routingKey, String descripcion) {
+    private void publicar(EntregaEventDto dto, String routingKey, String flujoTag, String descripcion) {
         try {
             this.rabbitMessagePublisher.publish(routingKey, dto);
-            log.info("Evento de {} publicado", descripcion);
+            log.info("{} [RabbitMQ] Evento de {} publicado: entregaId={}, routingKey='{}', donantes={}, entidades={}.",
+                    flujoTag, descripcion, dto.entregaId(), routingKey,
+                    dto.mensajeDonantes() != null ? dto.mensajeDonantes().size() : 0,
+                    dto.mensajeEntidadesBeneficiarias() != null ? dto.mensajeEntidadesBeneficiarias().size() : 0);
         } catch (Exception e) {
-            log.error("Error publicando evento de {}", descripcion, e);
+            log.error("{} [RabbitMQ] Error publicando evento de {} (entregaId={}, routingKey='{}'): {}",
+                    flujoTag, descripcion, dto.entregaId(), routingKey, e.getMessage(), e);
             throw new RuntimeException(e);
         }
     }

@@ -9,6 +9,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.representante.RepresentanteDTO;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/donaciones-service/donantes")
 public class DonanteController {
@@ -75,6 +77,7 @@ public class DonanteController {
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('VER_DONANTES') " +
   "or @validadorDeAutorizacion.puedeObtenerDonanteConUsuario(#idUsuarioAuth, authentication)")
   public DonanteResponse obtenerDonantePorUsuarioAuth(@PathVariable Long idUsuarioAuth) {
+    log.debug("[Flujo 1] Solicitud GET /donaciones-service/donantes/usuario/{} recibida.", idUsuarioAuth);
     return this.donanteService.buscarPorIdUsuarioAuth(idUsuarioAuth);
   }
 
@@ -138,7 +141,19 @@ public class DonanteController {
   @PostMapping("/importar")
   @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('REGISTRAR_DONANTE')")
   public List<DonanteResponse> importarDonantesCsv(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
-    return this.importadorDonantesService.importarYPersistir(file);
+    long inicioMs = System.currentTimeMillis();
+    String nombreArchivo = file != null ? file.getOriginalFilename() : "null";
+    long tamanoBytes = file != null ? file.getSize() : 0L;
+    log.info("[Flujo 1] Solicitud POST /donaciones-service/donantes/importar recibida: archivo='{}', tamano={} bytes.",
+        nombreArchivo, tamanoBytes);
+    if (file == null || file.isEmpty()) {
+      log.warn("[Flujo 1] El archivo CSV recibido en /donantes/importar es nulo o está vacío (archivo='{}').", nombreArchivo);
+    }
+    List<DonanteResponse> resultado = this.importadorDonantesService.importarYPersistir(file);
+    long duracionMs = System.currentTimeMillis() - inicioMs;
+    log.info("[Flujo 1] Endpoint /donantes/importar completado: archivo='{}', donantesDevueltos={}, tiempoTotal={} ms.",
+        nombreArchivo, resultado != null ? resultado.size() : 0, duracionMs);
+    return resultado;
   }
 
 }

@@ -63,14 +63,19 @@ public class DonacionApiService {
     }
 
     public List<DonacionResponseEntidad> getDonacionesByNecesidad(Long idNecesidad) {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones?idNecesidad=" + idNecesidad;
-            log.info("Llamando a donaciones-service en: {}", url);
+            log.debug("[Flujo 7] Consultando donaciones asignadas/entregadas para necesidadId={} en: {}", idNecesidad, url);
 
             List<DonacionResponseEntidad> res = webApiCaller.getList(url, DonacionResponseEntidad.class);
-            return res != null ? res : List.of();
+            List<DonacionResponseEntidad> lista = res != null ? res : List.of();
+            log.debug("[Flujo 7] donaciones-service devolvió {} donación(es) asociadas a necesidadId={} en {} ms.",
+                    lista.size(), idNecesidad, System.currentTimeMillis() - inicioMs);
+            return lista;
         } catch (Exception e) {
-            log.error("Error al obtener donaciones de necesidad de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo 7] [Flujo Resiliencia] Error al obtener donaciones de necesidadId={} desde {} ({} ms): {}",
+                    idNecesidad, donacionesServiceUrl, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             return List.of();
         }
     }
@@ -95,6 +100,7 @@ public class DonacionApiService {
         if (donacionId == null) {
             throw new IllegalArgumentException("El id de la donación no puede ser nulo");
         }
+        long inicioMs = System.currentTimeMillis();
         CambiarEstadoRequest request = new CambiarEstadoRequest(
             "Reingresada al depósito por el administrador tras entrega fallida",
             AppClock.now().toLocalDate(),
@@ -103,35 +109,50 @@ public class DonacionApiService {
             null
         );
         String url = donacionesServiceUrl + "/donaciones/" + donacionId + "/estado";
-        log.info("Reingresando donación {} al depósito en: {}", donacionId, url);
+        log.info("[Flujo Error 3] Enviando PATCH de reingreso a DEPOSITO para donacionId={} en donaciones-service: url={}", donacionId, url);
         webApiCaller.patch(url, request, Void.class);
+        log.debug("[Flujo Error 3] Reingreso a DEPOSITO confirmado por donaciones-service para donacionId={} en {} ms.",
+                donacionId, System.currentTimeMillis() - inicioMs);
     }
 
     public List<SugerenciaMatchResponse> obtenerSugerenciasDeMatcheo() {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones/matcheador";
-            log.info("Obteniendo sugerencias de matcheo en: {}", url);
+            log.info("[Flujo 4] Obteniendo sugerencias de matchmaking desde donaciones-service: {}", url);
             List<SugerenciaMatchResponse> res = webApiCaller.getList(url, SugerenciaMatchResponse.class);
-            return res != null ? res : List.of();
+            List<SugerenciaMatchResponse> lista = res != null ? res : List.of();
+            log.debug("[Flujo 4] Sugerencias de matchmaking recibidas: {} registros en {} ms.",
+                    lista.size(), System.currentTimeMillis() - inicioMs);
+            return lista;
         } catch (Exception e) {
-            log.error("Error al obtener sugerencias de matcheo: {}", e.getMessage());
+            log.error("[Flujo 4] Error al obtener sugerencias de matcheo: {}", e.getMessage(), e);
             return List.of();
         }
     }
 
     public void ejecutarMatcheo() {
+        long inicioMs = System.currentTimeMillis();
         String url = donacionesServiceUrl + "/donaciones/matcheador/ejecutar";
-        log.info("Ejecutando matchmaking a demanda en: {}", url);
+        log.info("[Flujo 4] Enviando POST para ejecutar matchmaking a demanda en: {}", url);
         webApiCaller.post(url, Map.of(), Object.class);
+        log.debug("[Flujo 4] Matchmaking a demanda respondido OK por donaciones-service en {} ms.",
+                System.currentTimeMillis() - inicioMs);
     }
 
     public void seleccionarMatcheo(Long idMatcheo, Long idNecesidadRecibidora) {
         if (idMatcheo == null || idNecesidadRecibidora == null) {
+            log.warn("[Flujo 4] Selección de matcheo rechazada en front-end-app: idMatcheo={} o idNecesidad={} nulo.",
+                    idMatcheo, idNecesidadRecibidora);
             throw new IllegalArgumentException("Los IDs de matcheo y necesidad no pueden ser nulos");
         }
+        long inicioMs = System.currentTimeMillis();
         String url = donacionesServiceUrl + "/donaciones/matcheador/" + idMatcheo + "/" + idNecesidadRecibidora;
-        log.info("Seleccionando necesidad {} para matcheo {} en: {}", idNecesidadRecibidora, idMatcheo, url);
+        log.info("[Flujo 4] Enviando confirmación de asignación (POST) a donaciones-service: idMatcheo={}, idNecesidad={}, url={}",
+                idMatcheo, idNecesidadRecibidora, url);
         webApiCaller.post(url, Map.of("nombre", "Administrador"), Void.class);
+        log.debug("[Flujo 4] Confirmación de asignación respondida OK por donaciones-service (idMatcheo={}, idNecesidad={}) en {} ms.",
+                idMatcheo, idNecesidadRecibidora, System.currentTimeMillis() - inicioMs);
     }
 
     public List<SubcategoriaResponse> obtenerSubcategorias() {
@@ -166,17 +187,27 @@ public class DonacionApiService {
 
     public void registrarDonacionEnDeposito(ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request) {
         if (request == null || request.idDonante() == null) {
+            log.warn("[Flujo 3] [Flujo Error 2] Intento de registrar donación sin donante especificado.");
             throw new IllegalArgumentException("El donante es obligatorio");
         }
         String url = donacionesServiceUrl + "/donaciones";
-        log.info("Registrando donacion en deposito para donante {}: {}", request.idDonante(), url);
+        int cantidadBienes = request.bienes() != null ? request.bienes().size() : 0;
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 3] Enviando POST a donaciones-service para registrar donación en depósito: idDonante={}, bienes={}, url={}",
+                request.idDonante(), cantidadBienes, url);
         try {
             webApiCaller.post(url, request, Object.class);
+            log.debug("[Flujo 3] Respuesta OK de donaciones-service al registrar donación para idDonante={} en {} ms.",
+                    request.idDonante(), System.currentTimeMillis() - inicioMs);
         } catch (RuntimeException e) {
             String mensajeNegocio = extraerMensajeDeError400(e);
             if (mensajeNegocio != null) {
+                log.warn("[Flujo 3] [Flujo Error 2] donaciones-service rechazó el registro de donación (HTTP 400) para idDonante={}: {}",
+                        request.idDonante(), mensajeNegocio);
                 throw new IllegalArgumentException(mensajeNegocio, e);
             }
+            log.error("[Flujo 3] Error inesperado al registrar donación en donaciones-service para idDonante={}: {}",
+                    request.idDonante(), e.getMessage(), e);
             throw e;
         }
     }
@@ -227,6 +258,7 @@ public class DonacionApiService {
 
     public void registrarDonacionEnDeposito(Long idDonante, String descripcion, String bienesJson) {
         if (idDonante == null) {
+            log.warn("[Flujo 3] [Flujo Error 2] Registro de donación rechazado en front-end-app: idDonante nulo.");
             throw new IllegalArgumentException("Debe seleccionar un donante");
         }
         List<ar.edu.utn.frba.dds.front_end_app.dto.donante.BienRequest> bienes = new java.util.ArrayList<>();
@@ -234,12 +266,16 @@ public class DonacionApiService {
             try {
                 tools.jackson.databind.ObjectMapper mapper = new tools.jackson.databind.ObjectMapper();
                 bienes = mapper.readValue(bienesJson, new tools.jackson.core.type.TypeReference<List<ar.edu.utn.frba.dds.front_end_app.dto.donante.BienRequest>>() {});
+                long conFoto = bienes.stream().filter(b -> b.urlFoto() != null && !b.urlFoto().isBlank()).count();
+                log.debug("[Flujo 3] JSON de bienes deserializado para idDonante={}: {} bienes detectados ({} con foto adjunta).",
+                        idDonante, bienes.size(), conFoto);
             } catch (Exception e) {
-                log.error("Error al deserializar lista de bienes: {}", e.getMessage());
+                log.error("[Flujo 3] Error al deserializar lista de bienes para idDonante={}: {}", idDonante, e.getMessage(), e);
                 throw new IllegalArgumentException("Formato de bienes inválido: " + e.getMessage());
             }
         }
         if (bienes.isEmpty()) {
+            log.warn("[Flujo 3] [Flujo Error 2] Registro rechazado en front-end-app para idDonante={}: lista de bienes vacía.", idDonante);
             throw new IllegalArgumentException("Debe ingresar al menos un bien a donar");
         }
         ValidationException validationException = new ValidationException("Errores de validacion");
@@ -259,6 +295,8 @@ public class DonacionApiService {
                 validationException.addFieldError(b.nombre() + ": ", "El estado del bien debe ser Nuevo o Usado.");
             }
             if(b.fechaVencimiento() != null && b.fechaVencimiento().isBefore(AppClock.now().toLocalDate())){
+                log.warn("[Flujo 3] [Flujo Error 2] Bien perecedero vencido detectado en front-end-app: nombre='{}', fechaVencimiento={} (actual={}).",
+                        b.nombre(), b.fechaVencimiento(), AppClock.now().toLocalDate());
                 validationException.addFieldError(b.nombre() + ": ", "La fecha de vencimiento tiene que ser en el futuro.");
             }
             if(b.subcategoriaId() == null){
@@ -267,6 +305,8 @@ public class DonacionApiService {
 
         });
         if(validationException.hasFieldErrors()){
+            log.warn("[Flujo 3] [Flujo Error 2] Validación de bienes en front-end-app falló para idDonante={} con {} error(es): {}",
+                    idDonante, validationException.getFieldErrors().size(), validationException.getFieldErrors());
             throw validationException;
         }
         ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest request = new ar.edu.utn.frba.dds.front_end_app.dto.donante.CrearDonacionRequest(idDonante, descripcion, bienes);
@@ -274,20 +314,28 @@ public class DonacionApiService {
     }
 
     public void confirmarDonacion(Long donacionId, CambiarEstadoRequest request) {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones/" + donacionId.toString() + "/estado";
-            log.info("Llamando a donaciones-service en: {}", url);
+            boolean conFoto = request != null && request.fotoEntrega() != null && !request.fotoEntrega().isBlank();
+            log.info("[Flujo 6] Enviando PATCH de confirmación de entrega a donaciones-service: donacionId={}, nuevoEstado={}, conFoto={}, url={}",
+                    donacionId, request != null ? request.nuevoEstado() : null, conFoto, url);
 
             webApiCaller.patch(url, request, Void.class);
+            log.debug("[Flujo 6] Confirmación de entrega aceptada por donaciones-service para donacionId={} en {} ms.",
+                    donacionId, System.currentTimeMillis() - inicioMs);
         } catch (Exception e) {
-            log.error("Error al confirmar donacion: {}", e.getMessage());
+            log.error("[Flujo 6] Error al confirmar entrega de donacionId={} en donaciones-service ({} ms): {}",
+                    donacionId, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
 
     public List<CasoExitoDto> obtenerCasosExito() {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones/casos-exito";
+            log.debug("[Flujo 6] Consultando casos de éxito públicos en donaciones-service: url={}", url);
             org.springframework.web.reactive.function.client.ExchangeStrategies strategies =
                 org.springframework.web.reactive.function.client.ExchangeStrategies.builder()
                     .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(50 * 1024 * 1024))
@@ -301,9 +349,13 @@ public class DonacionApiService {
                 .bodyToFlux(CasoExitoDto.class)
                 .collectList()
                 .block();
-            return res != null ? res : List.of();
+            List<CasoExitoDto> resultado = res != null ? res : List.of();
+            log.info("[Flujo 6] Casos de éxito recuperados desde donaciones-service: {} entregas confirmadas en {} ms.",
+                    resultado.size(), System.currentTimeMillis() - inicioMs);
+            return resultado;
         } catch (Exception e) {
-            log.warn("No se pudieron cargar casos de éxito desde donaciones-service: {}", e.getMessage());
+            log.warn("[Flujo 6] [Flujo Resiliencia] No se pudieron cargar casos de éxito desde donaciones-service ({} ms, fallback a lista vacía): {}",
+                    System.currentTimeMillis() - inicioMs, e.getMessage());
             return List.of();
         }
     }
@@ -325,9 +377,10 @@ public class DonacionApiService {
     }
 
     public EntidadesAyudadasResponse contarEntidadesAyudadas(Long donanteId) {
+        long inicioMs = System.currentTimeMillis();
         try {
             String url = donacionesServiceUrl + "/donaciones/donante/" + donanteId + "/entidades-ayudadas-este-mes";
-            log.info("Llamando a donaciones-service en: {}", url);
+            log.debug("[Flujo 8] Consultando métricas de entidades ayudadas este mes para donanteId={} en: {}", donanteId, url);
 
             // Llamada delegada al servicio interceptor
             EntidadesAyudadasResponse response = webApiCaller.get(url, EntidadesAyudadasResponse.class);
@@ -335,11 +388,14 @@ public class DonacionApiService {
             if (response == null) {
                 throw new IllegalStateException("Respuesta vacía del conteo de entidades ayudadas");
             }
+            log.debug("[Flujo 8] Conteo de entidades ayudadas recibido para donanteId={}: cantidad={} en {} ms.",
+                    donanteId, response.cantidad(), System.currentTimeMillis() - inicioMs);
             return response;
         } catch (BackendNoDisponibleException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Error al obtener conteo de entidades ayudadas de {} para donante {}: {}", donacionesServiceUrl, donanteId, e.getMessage());
+            log.error("[Flujo 8] [Flujo Resiliencia] Error al obtener conteo de entidades ayudadas de {} para donanteId={} ({} ms): {}",
+                    donacionesServiceUrl, donanteId, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }

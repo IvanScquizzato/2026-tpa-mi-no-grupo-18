@@ -107,6 +107,8 @@ public class PersonaAdministradoraController {
     if(Objects.equals(estado, "baja")){
       if(auth.getAuthorities().stream()
           .noneMatch(a -> Objects.equals(a.getAuthority(), "VER_DONANTES_INACTIVOS"))){
+        log.warn("[Flujo Error 1] [Security] Usuario '{}' intentó consultar donantes inactivos sin permiso VER_DONANTES_INACTIVOS.",
+            auth.getName());
         throw new UnauthorizedException("No tiene permiso para ver donantes inactivos");
       }
     }
@@ -148,6 +150,8 @@ public class PersonaAdministradoraController {
   public String registroDeDonaciones(Model model) {
     List<SubcategoriaResponse> subcategorias = donacionApiService.obtenerSubcategorias();
     List<CategoriaResponseSinSubcategoria> categorias = donacionApiService.obtenerCategorias();
+    log.info("[Flujo 3] Acceso al formulario de registro de donaciones en depósito. Catálogo cargado: {} categorías, {} subcategorías.",
+        categorias.size(), subcategorias.size());
     model.addAttribute("donantes", List.of());
     model.addAttribute("subcategorias", subcategorias);
     model.addAttribute("categorias", categorias);
@@ -183,12 +187,19 @@ public class PersonaAdministradoraController {
   @ResponseBody
   @PreAuthorize("hasAuthority('REGISTRAR_DONANTE')")
   public ResponseEntity<?> subirFotoDeBien(@RequestParam("archivo") MultipartFile archivo) {
+    log.info("[Flujo 3] Solicitud POST /personaAdministradora/fotos recibida: archivo='{}', contentType='{}', tamaño={} bytes.",
+        archivo != null ? archivo.getOriginalFilename() : "null",
+        archivo != null ? archivo.getContentType() : "null",
+        archivo != null ? archivo.getSize() : 0);
     try {
-      return ResponseEntity.ok(java.util.Map.of("url", almacenamientoFotosService.guardar(archivo)));
+      String url = almacenamientoFotosService.guardar(archivo);
+      log.info("[Flujo 3] Foto de bien guardada exitosamente en '{}'.", url);
+      return ResponseEntity.ok(java.util.Map.of("url", url));
     } catch (IllegalArgumentException e) {
+      log.warn("[Flujo 3] [Flujo Error 2] Foto de bien rechazada: {}", e.getMessage());
       return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
     } catch (Exception e) {
-      log.error("Error al guardar la foto del bien: {}", e.getMessage());
+      log.error("[Flujo 3] Error inesperado al guardar la foto del bien: {}", e.getMessage(), e);
       return ResponseEntity.internalServerError().body(java.util.Map.of("error", "No se pudo guardar la imagen."));
     }
   }
@@ -204,22 +215,29 @@ public class PersonaAdministradoraController {
       @RequestParam(required = false) Double cantidadItem,
       @RequestParam(required = false) String estadoItem,
       RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    boolean modoJson = bienesJson != null && !bienesJson.isBlank();
+    log.info("[Flujo 3] Inicio de registro de donación en depósito desde front-end-app: idDonante={}, modo={}, descripción='{}'.",
+        idDonante, modoJson ? "lote-json" : "item-simple", descripcionDonacion);
     try {
-      if (bienesJson != null && !bienesJson.isBlank()) {
+      if (modoJson) {
         donacionApiService.registrarDonacionEnDeposito(idDonante, descripcionDonacion, bienesJson);
       } else {
         donacionApiService.registrarDonacionEnDeposito(idDonante, descripcionDonacion, nombreItem, cantidadItem, estadoItem);
       }
+      log.info("[Flujo 3] Donación registrada en depósito correctamente para idDonante={} en {} ms. Redirigiendo a asignación de donaciones.",
+          idDonante, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Donación registrada en depósito con éxito.");
       return "redirect:/personaAdministradora/asignacionDeDonaciones";
     }
     catch(ValidationException e){
+      log.warn("[Flujo 3] [Flujo Error 2] Validación fallida al registrar donación para idDonante={}: {}", idDonante, e.getFieldErrors());
       preservarEstadoFormularioDonacion(idDonante, fechaDonacion, descripcionDonacion, bienesJson, e.getFieldErrors(), redirectAttributes);
       redirectAttributes.addFlashAttribute("error", formatearErrores(e.getFieldErrors()));
       return "redirect:/personaAdministradora/registroDeDonaciones";
     }
     catch (Exception e) {
-      log.error("Error al registrar donación en depósito: {}", e.getMessage());
+      log.error("[Flujo 3] Error al registrar donación en depósito para idDonante={}: {}", idDonante, e.getMessage(), e);
       preservarEstadoFormularioDonacion(idDonante, fechaDonacion, descripcionDonacion, bienesJson, null, redirectAttributes);
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar la donación: " + e.getMessage());
       return "redirect:/personaAdministradora/registroDeDonaciones";
@@ -311,6 +329,8 @@ public class PersonaAdministradoraController {
     model.addAttribute("totalDonaciones", donaciones.size());
     model.addAttribute("titulo", "Asignación de donaciones");
     model.addAttribute("vistaActual", "asignacionDeDonaciones");
+    log.info("[Flujo 4] Acceso al panel de asignación y matchmaking (filtroEstado={}, filtroBuscar={}): {} donaciones mostradas, {} sugerencias de matcheo.",
+        estado, buscar, donaciones.size(), matcheos.size());
     return "personaAdministradora/asignacionDeDonaciones";
   }
 
@@ -318,10 +338,11 @@ public class PersonaAdministradoraController {
   @PreAuthorize("hasAuthority('CAMBIAR_ESTADO_DONACION')")
   public String vencerDonacion(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
     try {
+      log.info("[Flujo Error 2] Marcando donacionId={} como VENCIDA desde panel administrador.", id);
       donacionApiService.marcarComoVencida(id);
       redirectAttributes.addFlashAttribute("exito", "Donación #" + id + " marcada como vencida.");
     } catch (Exception e) {
-      log.error("Error al marcar donación como vencida: {}", e.getMessage());
+      log.error("[Flujo Error 2] Error al marcar donacionId={} como vencida: {}", id, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo marcar la donación como vencida: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
@@ -330,11 +351,16 @@ public class PersonaAdministradoraController {
   @PostMapping("/donaciones/{id}/reingresar")
   @PreAuthorize("hasAuthority('CAMBIAR_ESTADO_DONACION')")
   public String reingresarDonacionAlDeposito(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo Error 3] Administrador solicitando reingreso al depósito para donacionId={} (tras entrega fallida).", id);
     try {
       donacionApiService.reingresarAlDeposito(id);
+      log.info("[Flujo Error 3] DonacionId={} reingresada al depósito correctamente en {} ms; disponible para replanificación.",
+          id, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Donación #" + id + " reingresada al depósito con éxito y disponible para ser asignada nuevamente.");
     } catch (Exception e) {
-      log.error("Error al reingresar donación al depósito: {}", e.getMessage());
+      log.error("[Flujo Error 3] Error al reingresar donacionId={} al depósito ({} ms): {}",
+          id, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo reingresar la donación al depósito: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
@@ -347,6 +373,9 @@ public class PersonaAdministradoraController {
       @RequestParam("peso") Double peso,
       @RequestParam("volumen") Double volumen,
       RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 5] Solicitud de registro de pesaje desde front-end-app: donacionId={}, peso={} kg, volumen={} m³.",
+        id, peso, volumen);
     try {
       // Regla de negocio: La donación debe estar asignada previamente a una entidad
       List<DonacionResponseEntidad> todas = donacionApiService.obtenerTodasLasDonaciones();
@@ -354,14 +383,17 @@ public class PersonaAdministradoraController {
           .filter(d -> Objects.equals(d.id(), id))
           .findFirst().orElse(null);
       if (donacion != null && donacion.estado() != null && "DEPOSITO".equalsIgnoreCase(donacion.estado().name())) {
+        log.warn("[Flujo 5] Pesaje rechazado para donacionId={}: la donación aún está en estado DEPOSITO y no fue asignada.", id);
         redirectAttributes.addFlashAttribute("error", "No se puede registrar el pesaje de la Donación #" + id + " porque aún está en depósito. Primero debe asignarse a una entidad beneficiaria.");
         return "redirect:/personaAdministradora/asignacionDeDonaciones";
       }
 
       logisticaApiService.registrarPesaje(id, peso, volumen);
+      log.info("[Flujo 5] Pesaje registrado correctamente desde front-end-app para donacionId={} en {} ms. Lista para planificación.",
+          id, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Pesaje registrado con éxito para la Donación #" + id + " (" + peso + " kg, " + volumen + " m³). Donación lista para planificar ruta.");
     } catch (Exception e) {
-      log.error("Error al registrar pesaje para la donación #{}: {}", id, e.getMessage());
+      log.error("[Flujo 5] Error al registrar pesaje para la donación #{}: {}", id, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar el pesaje: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
@@ -370,11 +402,15 @@ public class PersonaAdministradoraController {
   @PostMapping("/matcheos/ejecutar")
   @PreAuthorize("hasAnyAuthority('VER_MATCHEOS', 'SELECCIONAR_MATCHEO')")
   public String ejecutarMatcheoADemanda(RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    log.info("[Flujo 4] Disparo manual de matchmaking a demanda solicitado desde front-end-app.");
     try {
       donacionApiService.ejecutarMatcheo();
+      log.info("[Flujo 4] Matchmaking a demanda completado desde front-end-app en {} ms.",
+          System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Matchmaking ejecutado a demanda con éxito. Se actualizaron las sugerencias de Compatibilidad Semántica y Prioridad Sub-atendidos.");
     } catch (Exception e) {
-      log.error("Error al ejecutar matchmaking a demanda: {}", e.getMessage());
+      log.error("[Flujo 4] Error al ejecutar matchmaking a demanda: {}", e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo ejecutar el matchmaking: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
@@ -387,15 +423,20 @@ public class PersonaAdministradoraController {
       @PathVariable(value = "idNecesidadPath", required = false) String idNecesidadPath,
       @RequestParam(value = "idNecesidad", required = false) Long idNecesidadParam,
       RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
     try {
       Long idNecesidad = idNecesidadParam;
       if (idNecesidad == null && idNecesidadPath != null) {
         idNecesidad = Long.parseLong(idNecesidadPath);
       }
+      log.info("[Flujo 4] Confirmación manual de asignación solicitada desde front-end-app: idMatcheo={}, idNecesidad={}.",
+          idMatcheo, idNecesidad);
       donacionApiService.seleccionarMatcheo(idMatcheo, idNecesidad);
+      log.info("[Flujo 4] Asignación confirmada desde front-end-app: idMatcheo={}, idNecesidad={} en {} ms.",
+          idMatcheo, idNecesidad, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Donación asignada correctamente a la entidad beneficiaria.");
     } catch (Exception e) {
-      log.error("Error al asignar matcheo: {}", e.getMessage());
+      log.error("[Flujo 4] Error al asignar matcheo idMatcheo={}: {}", idMatcheo, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo asignar la donación: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/asignacionDeDonaciones";
@@ -445,6 +486,7 @@ public class PersonaAdministradoraController {
       @RequestParam(required = false) Integer mes,
       @RequestParam(required = false) Integer anio,
       Model model) {
+    long inicioMs = System.currentTimeMillis();
     LocalDate hoy = AppClock.now().toLocalDate();
     int mesConsulta = hoy.getMonthValue();
     int anioConsulta = hoy.getYear();
@@ -511,6 +553,10 @@ public class PersonaAdministradoraController {
     model.addAttribute("anioSeleccionado", anioConsulta);
     model.addAttribute("titulo", "Ranking");
     model.addAttribute("vistaActual", "ranking");
+    String lider = ranking.isEmpty() ? "N/A"
+        : (ranking.get(0).nombreUsuario() + " (" + ranking.get(0).cantidadDonaciones() + " donaciones)");
+    log.info("[Flujo 8] Persona Administradora consultó ranking mensual (/personaAdministradora/ranking): periodo={}, totalDonantes={}, puesto1='{}', tiempo={} ms.",
+        periodoSeleccionado, totalDonantes, lider, System.currentTimeMillis() - inicioMs);
     return "personaAdministradora/ranking";
   }
 
@@ -583,21 +629,34 @@ public class PersonaAdministradoraController {
   public String importarDonantesCsv(
       @RequestParam("archivoCsv") MultipartFile archivoCsv,
       RedirectAttributes redirectAttributes) {
+    long inicioMs = System.currentTimeMillis();
+    String nombreArchivo = archivoCsv != null ? archivoCsv.getOriginalFilename() : "null";
+    long tamanoBytes = archivoCsv != null ? archivoCsv.getSize() : 0L;
+    log.info("[Flujo 1] Persona Administradora inició carga masiva CSV desde el panel: archivo='{}', tamano={} bytes.",
+        nombreArchivo, tamanoBytes);
     try {
       if (archivoCsv == null || archivoCsv.isEmpty()) {
+        log.warn("[Flujo 1] Carga masiva CSV cancelada: archivo nulo o vacío (archivo='{}').", nombreArchivo);
         redirectAttributes.addFlashAttribute("error", "Por favor seleccione un archivo CSV válido.");
         return "redirect:/personaAdministradora/registrarDonante";
       }
 
       List<DonanteDto> importados = donanteApiService.importarDonantesCsv(archivoCsv);
+      long duracionMs = System.currentTimeMillis() - inicioMs;
       if (importados != null && !importados.isEmpty()) {
+        log.info("[Flujo 1] Carga masiva CSV completada en panel administrador: archivo='{}', donantesImportados={}, tiempoTotal={} ms.",
+            nombreArchivo, importados.size(), duracionMs);
         redirectAttributes.addFlashAttribute("exito",
             "Se importaron exitosamente " + importados.size() + " donantes mediante OpenCSV en el backend y se generaron sus credenciales de acceso.");
       } else {
+        log.warn("[Flujo 1] El backend finalizó la importación de '{}' sin donantes importados ({} ms).",
+            nombreArchivo, duracionMs);
         redirectAttributes.addFlashAttribute("error", "No se pudo importar ningún donante del archivo.");
       }
     } catch (Exception e) {
-      log.error("Error al importar donantes desde CSV: {}", e.getMessage());
+      long duracionMs = System.currentTimeMillis() - inicioMs;
+      log.error("[Flujo 1] Error al importar donantes desde CSV '{}' ({} ms): {}",
+          nombreArchivo, duracionMs, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "Error al procesar el archivo CSV: " + e.getMessage());
     }
     return "redirect:/personaAdministradora/registrarDonante";

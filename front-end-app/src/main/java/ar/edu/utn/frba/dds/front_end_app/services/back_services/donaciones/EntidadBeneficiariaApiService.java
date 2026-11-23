@@ -51,25 +51,69 @@ public class EntidadBeneficiariaApiService {
     }
 
     public List<NecesidadVistaDto> getNecesidadesByIdEntidad(Long idEntidad) {
-        List<NecesidadDTO> response = webApiCallerService.getList(donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/necesidades", NecesidadDTO.class);
-        return NecesidadVistaMapper.aVista(response);
+        long inicioMs = System.currentTimeMillis();
+        String url = donacionesServiceUrl + "/entidades-beneficiarias/" + idEntidad.toString() + "/necesidades";
+        log.debug("[Flujo 2] [Flujo 7] Consultando necesidades y cobertura de entidadId={} en donaciones-service ({}).", idEntidad, url);
+        try {
+            List<NecesidadDTO> response = webApiCallerService.getList(url, NecesidadDTO.class);
+            List<NecesidadVistaDto> vista = NecesidadVistaMapper.aVista(response);
+            log.debug("[Flujo 2] [Flujo 7] donaciones-service devolvió {} necesidades para entidadId={} en {} ms.",
+                    vista.size(), idEntidad, System.currentTimeMillis() - inicioMs);
+            return vista;
+        } catch (Exception e) {
+            log.error("[Flujo 2] [Flujo 7] Error al consultar necesidades de entidadId={} en {} ({} ms): {}",
+                    idEntidad, url, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
+            throw e;
+        }
     }
 
     public List<CategoriaResponseSinSubcategoria> getCategorias() {
-        return webApiCallerService.getList(donacionesServiceUrl + "/categorias?incluirSubcategorias=false", CategoriaResponseSinSubcategoria.class);
+        String url = donacionesServiceUrl + "/categorias?incluirSubcategorias=false";
+        log.debug("[Flujo 2] Obteniendo categorías desde donaciones-service ({}).", url);
+        return webApiCallerService.getList(url, CategoriaResponseSinSubcategoria.class);
     }
 
     public NecesidadVistaDto getNecesidadById(Long idEntidad) {
-        NecesidadDTO response = webApiCallerService.get(donacionesServiceUrl + "/entidades-beneficiarias/necesidades/" + idEntidad.toString(), NecesidadDTO.class);
-        return NecesidadVistaMapper.aVista(response);
+        long inicioMs = System.currentTimeMillis();
+        String url = donacionesServiceUrl + "/entidades-beneficiarias/necesidades/" + idEntidad.toString();
+        log.debug("[Flujo 2] [Flujo 7] Consultando detalle y cobertura de necesidadId={} en donaciones-service ({}).", idEntidad, url);
+        try {
+            NecesidadDTO response = webApiCallerService.get(url, NecesidadDTO.class);
+            NecesidadVistaDto vista = NecesidadVistaMapper.aVista(response);
+            log.debug("[Flujo 2] [Flujo 7] Detalle de necesidadId={} obtenido en {} ms (cobertura={}%, satisfecha={}).",
+                    idEntidad, System.currentTimeMillis() - inicioMs,
+                    vista != null && vista.cobertura() != null ? vista.cobertura().porcentaje() : null,
+                    vista != null && vista.cobertura() != null ? vista.cobertura().satisfecha() : null);
+            return vista;
+        } catch (Exception e) {
+            log.error("[Flujo 2] [Flujo 7] Error al consultar detalle de necesidadId={} en {} ({} ms): {}",
+                    idEntidad, url, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
+            throw e;
+        }
     }
 
     public List<SubcategoriaResponse> getSubcategorias(Long categoriaId) {
-        return webApiCallerService.getList(donacionesServiceUrl + "/subcategorias?categoriaId=" + categoriaId.toString(), SubcategoriaResponse.class);
+        String url = donacionesServiceUrl + "/subcategorias?categoriaId=" + categoriaId.toString();
+        log.debug("[Flujo 2] Obteniendo subcategorías de categoriaId={} en {}.", categoriaId, url);
+        return webApiCallerService.getList(url, SubcategoriaResponse.class);
     }
 
     public void crearNecesidad(Long entidadId, NecesidadRequest necesidad) {
-        webApiCallerService.post(donacionesServiceUrl + "/entidades-beneficiarias/" + entidadId.toString() + "/necesidades", necesidad, Void.class);
+        String url = donacionesServiceUrl + "/entidades-beneficiarias/" + entidadId.toString() + "/necesidades";
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 2] Enviando nueva necesidad ({}) de entidadId={} a donaciones-service en {}.",
+            necesidad.getTipoNecesidad(), entidadId, url);
+        try {
+            webApiCallerService.post(url, necesidad, Void.class);
+            long duracionMs = System.currentTimeMillis() - inicioMs;
+            log.debug("[Flujo 2] donaciones-service confirmó creación de necesidad para entidadId={} en {} ms.",
+                entidadId, duracionMs);
+        } catch (Exception e) {
+            long duracionMs = System.currentTimeMillis() - inicioMs;
+            log.error("[Flujo 2] Error al crear necesidad para entidadId={} en {} ({} ms): {}",
+                entidadId, url, duracionMs, e.getMessage(), e);
+            throw e;
+        }
     }
 
     public List<DonacionResponseEntidad> getDonacionesByIdEntidad(Long idEntidad) {
@@ -100,7 +144,8 @@ public class EntidadBeneficiariaApiService {
 
             return EntidadVistaMapper.aVista(response != null ? response : List.of());
         } catch (Exception e) {
-            log.error("Error al obtener entidades beneficiarias de {}: {}", donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo Resiliencia] donaciones-service no disponible al consultar entidades beneficiarias ({}): {}",
+                    donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }
@@ -135,7 +180,8 @@ public class EntidadBeneficiariaApiService {
             // El webApiCaller lanza NotFoundException genérica ante un 404. La re-lanzamos con el mensaje custom.
             throw new NotFoundException("entidad beneficiaria", String.valueOf(id));
         } catch (Exception e) {
-            log.error("Error al obtener entidad beneficiaria {} de {}: {}", id, donacionesServiceUrl, e.getMessage());
+            log.error("[Flujo Resiliencia] donaciones-service no disponible al consultar entidadId={} ({}): {}",
+                    id, donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
     }

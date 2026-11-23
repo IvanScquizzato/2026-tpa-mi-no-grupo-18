@@ -32,9 +32,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class IncentivoServiceImpl implements IncentivoService {
 
@@ -64,7 +66,13 @@ public class IncentivoServiceImpl implements IncentivoService {
   ) {
     Donante donante = this.donanteService
       .findById(id)
-      .orElseThrow(() -> new BusinessException("No existe ese donante"));
+      .orElseThrow(() -> {
+        log.warn(
+          "[Flujo 8] Donante no encontrado al calcular métricas de impacto: donanteId={}.",
+          id
+        );
+        return new BusinessException("No existe ese donante");
+      });
 
     Map<String, Number> donacionesPorPeriodo = this.donacionesPorPeriodo(
       donante,
@@ -82,6 +90,15 @@ public class IncentivoServiceImpl implements IncentivoService {
     Number posicionEnRankingDeDonantes =
       this.rankingService.buscarPosicionDonanteEnRanking(id);
 
+    log.debug(
+      "[Flujo 8] Métricas calculadas para donanteId={} ('{}'): donacionesEfectivizadas={}, periodosHistoricos={}, organizacionesAyudadas={}, posicionRanking={}.",
+      id,
+      donante.getNombreUsuario(),
+      donante.getCantidadDonacionesEfectivizadas(),
+      donacionesPorPeriodo.size(),
+      numeroTotalDeOrganizacionesQueAyudo,
+      posicionEnRankingDeDonantes
+    );
     return new MetricasUsuarioResponse(
       donante.getCantidadDonacionesEfectivizadas(),
       posicionEnRankingDeDonantes,
@@ -200,6 +217,7 @@ public class IncentivoServiceImpl implements IncentivoService {
   public void reiniciarMisionesMensuales() {
     List<Donante> donantes = this.donanteService.findAll();
     YearMonth mesActual = YearMonth.now().minusMonths(1);
+    int reiniciadas = 0;
     for (Donante donante : donantes) {
       Mision misionActual = donante.getMisionActual();
       if (misionActual != null && misionActual.esDeRacha()) {
@@ -210,9 +228,22 @@ public class IncentivoServiceImpl implements IncentivoService {
             donante,
             IncentivoActualizadoPublisher.MOTIVO_MISION_REINICIADA
           );
+          reiniciadas++;
+          log.debug(
+            "[Flujo 8] Misión de racha reiniciada por falta de donación en {} para donanteId={} ('{}').",
+            mesActual,
+            donante.getId(),
+            donante.getNombreUsuario()
+          );
         }
       }
     }
+    log.info(
+      "[Flujo 8] Evaluación mensual de misiones de racha completada (mesEvaluado={}): donantesEvaluados={}, misionesReiniciadas={}.",
+      mesActual,
+      donantes.size(),
+      reiniciadas
+    );
   }
 
   @Override

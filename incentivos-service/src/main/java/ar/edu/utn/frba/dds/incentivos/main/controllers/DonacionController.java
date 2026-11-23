@@ -26,20 +26,24 @@ public class DonacionController {
     @PostMapping("")
     @PreAuthorize("hasRole('DONACIONES_SERVICE')")
     public Donacion crearDonacion(@RequestBody CrearDonacionRequest donacionReq) {
-        log.info("[Incentivos-Controller] POST /donacion recibido: idDonacion={}, idDonante={}, cantidad={}, subcat={}, cat={}",
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 3] [Incentivos-Controller] POST /donacion recibido: idDonacion={}, idDonante={}, cantidad={}, subcat={}, cat={}",
                 donacionReq.idDonacion(), donacionReq.idDonante(), donacionReq.CantidadDeBien(),
                 donacionReq.subcategoria(), donacionReq.categoria());
         Donacion resultado = this.donacionService.agregarDonacion(donacionReq);
-        log.info("[Incentivos-Controller] POST /donacion procesado con exito para idDonacion={}", donacionReq.idDonacion());
+        log.info("[Flujo 3] [Incentivos-Controller] POST /donacion procesado con éxito para idDonacion={} en {} ms",
+                donacionReq.idDonacion(), System.currentTimeMillis() - inicioMs);
         return resultado;
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('DONACIONES_SERVICE') or hasRole('LOGISTICA_SERVICE')")
     public Donacion marcarDonacionComoRecibida(@PathVariable("id") Long idDonacion, @RequestParam("nombreDeLaEntidad") String entidadId) {
-        log.info("[Incentivos-Controller] PUT /donacion/{} recibido: entidad={}", idDonacion, entidadId);
+        long inicioMs = System.currentTimeMillis();
+        log.info("[Flujo 4] [Flujo 6] [Incentivos-Controller] PUT /donacion/{} recibido: entidad='{}'", idDonacion, entidadId);
         Donacion resultado = this.donacionService.marcarDonacionComoRecibida(idDonacion, entidadId);
-        log.info("[Incentivos-Controller] PUT /donacion/{} procesado con exito", idDonacion);
+        log.info("[Flujo 4] [Flujo 6] [Incentivos-Controller] PUT /donacion/{} procesado con éxito en {} ms",
+                idDonacion, System.currentTimeMillis() - inicioMs);
         return resultado;
     }
 
