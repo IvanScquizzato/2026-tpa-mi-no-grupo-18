@@ -48,10 +48,20 @@ public class DonanteServiceImpl implements DonanteService {
         try {
             Optional<Donante> existing = this.donanteRepository.findByIdDonanteDonacionesService(donanteRequest.id())
                     .or(() -> this.donanteRepository.findById(donanteRequest.id()));
+
+            if (existing.isEmpty() && donanteRequest.idUsuarioAuth() != null) {
+                existing = this.donanteRepository.findByIdUsuarioAuth(donanteRequest.idUsuarioAuth());
+            }
+
             if(existing.isPresent()){
-                existing.get().setIdUsuarioAuth(donanteRequest.idUsuarioAuth());
-                this.donanteRepository.save(existing.get());
-                return mapToResponse(existing.get());
+                Donante donanteExistente = existing.get();
+                donanteExistente.setIdDonanteDonacionesService(donanteRequest.id());
+                donanteExistente.setIdUsuarioAuth(donanteRequest.idUsuarioAuth());
+                if (donanteRequest.nombreUsuario() != null) {
+                    donanteExistente.setNombreUsuario(donanteRequest.nombreUsuario());
+                }
+                this.donanteRepository.save(donanteExistente);
+                return mapToResponse(donanteExistente);
             }
 
             List<MedioDeContacto> contactos = null;
