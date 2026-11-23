@@ -105,19 +105,31 @@ public class RutaServiceImpl implements RutaService {
             log.info("[Flujo 5] Finalizando ruta #{}: revisando paradas pendientes o no recibidas.", ruta.getId());
             ruta.getParadas().forEach(parada -> {
                 Entrega entrega = parada.getEntrega();
-                if (entrega != null) {
-                    TipoDeEstadoEntrega estadoActual = entrega.getEstadosEntrega().isEmpty() ? null
-                            : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
+                if (entrega != null && entrega.getId() != null) {
+                    TipoDeEstadoEntrega estadoActual = null;
+                    boolean yaRecibida = Boolean.TRUE.equals(entrega.getFueRecibidoPorLaEntidad());
+                    try {
+                        EntregaResponse fresca = entregaService.buscarPorId(entrega.getId());
+                        if (fresca != null) {
+                            yaRecibida = yaRecibida || Boolean.TRUE.equals(fresca.getFueRecibidoPorLaEntidad());
+                            if (fresca.getEstadoActual() != null && !"SIN_ESTADO".equalsIgnoreCase(fresca.getEstadoActual())) {
+                                estadoActual = TipoDeEstadoEntrega.valueOf(fresca.getEstadoActual());
+                            }
+                        }
+                    } catch (Exception ignored) {
+                        estadoActual = entrega.getEstadosEntrega().isEmpty() ? null
+                                : entrega.getEstadosEntrega().getLast().getTipoEstadoEntrega();
+                    }
 
-                    if (estadoActual == TipoDeEstadoEntrega.EN_CAMINO) {
+                    if (!yaRecibida && estadoActual == TipoDeEstadoEntrega.EN_CAMINO) {
                         // El chofer no pudo terminar la ruta (entregas que quedaron pendientes)
                         ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                                 "PENDIENTE",
                                 "El chofer no pudo terminar la ruta. Vuelve a estar pendiente para planificación.",
                                 AppClock.now().toLocalDate());
                         entregaService.actualizarEstado(entrega.getId(), entregaRequest);
-                    } else if (estadoActual == TipoDeEstadoEntrega.NO_RECIBIDA) {
-                        // El intento de entrega falló (no recibida), por lo que vuelven al depósito
+                    } else if (!yaRecibida && (estadoActual == TipoDeEstadoEntrega.NO_RECIBIDA || estadoActual == TipoDeEstadoEntrega.CANCELADA)) {
+                        // El intento de entrega falló (no recibida o cancelada), por lo que vuelven al depósito
                         ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                                 "EN_DEPOSITO",
                                 "Devolución automática al depósito tras intento fallido de entrega.",
@@ -153,7 +165,15 @@ public class RutaServiceImpl implements RutaService {
     private ParadaResponse mapearParadaResponse(Parada parada) {
         EntregaResponse entregaResponse = null;
         if (parada.getEntrega() != null) {
-            entregaResponse = mapearEntrega(parada.getEntrega());
+            if (parada.getEntrega().getId() != null) {
+                try {
+                    entregaResponse = entregaService.buscarPorId(parada.getEntrega().getId());
+                } catch (Exception ignored) {
+                    entregaResponse = mapearEntrega(parada.getEntrega());
+                }
+            } else {
+                entregaResponse = mapearEntrega(parada.getEntrega());
+            }
         }
 
         return new ParadaResponse(

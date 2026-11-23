@@ -25,7 +25,10 @@ public class PaqueteServiceImpl implements PaqueteService {
   @Override
   @Transactional
   public void enviarPaquetes() {
-    List<Paquete> paquetes = repository.findByFueEnviadoFalse().stream().sorted(Comparator.comparing(Paquete::getFechaDeCreacion)).toList();
+    List<Paquete> paquetes = repository.findByFueEnviadoFalse().stream()
+        .filter(Paquete::puedeReintentarse)
+        .sorted(Comparator.comparing(Paquete::getFechaDeCreacion))
+        .toList();
     if (paquetes.isEmpty()) {
       log.debug("[Flujo 8] [Outbox] Sin paquetes pendientes de envío (notificaciones / difusión social).");
       return;
@@ -41,6 +44,9 @@ public class PaqueteServiceImpl implements PaqueteService {
         enviados++;
       }
       catch (Exception e){
+        // El adapter ya registró el intento fallido; persistimos para que no se pierda
+        // y NO marcamos el paquete como enviado. Se reintenta en el próximo ciclo.
+        repository.save(paquete);
         fallidos++;
         log.warn("[Flujo 8] [Flujo Resiliencia] [Outbox] Error al despachar paquete tipo={}: {}",
             paquete.getClass().getSimpleName(), e.getMessage());

@@ -120,7 +120,19 @@ public class DataInitializer implements CommandLineRunner {
                         entidadBeneficiariaRepository.guardar(merenderoSolNaciente);
                         System.out.println("2 Entidades beneficiarias creadas (Comedor El Sol y Merendero Sol Naciente).");
                 } else {
-                        System.out.println("Entidades beneficiarias ya existentes.");
+                        entidadBeneficiariaRepository.findById(1L).ifPresent(e -> {
+                                if (e.getIdUsuario() == null) {
+                                        e.setIdUsuario(3L);
+                                        entidadBeneficiariaRepository.guardar(e);
+                                }
+                        });
+                        entidadBeneficiariaRepository.findById(2L).ifPresent(e -> {
+                                if (e.getIdUsuario() == null) {
+                                        e.setIdUsuario(4L);
+                                        entidadBeneficiariaRepository.guardar(e);
+                                }
+                        });
+                        System.out.println("Entidades beneficiarias ya existentes (idUsuario verificado).");
                 }
 
                 /*

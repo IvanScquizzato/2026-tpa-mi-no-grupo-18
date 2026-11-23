@@ -28,6 +28,18 @@ public class DonacionRepositoryImpl implements DonacionRepository {
     }
 
     @Override
+    public List<Donacion> findAllById(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+
+        return datastore.find(Donacion.class)
+            .filter(Filters.in("id", ids))
+            .iterator()
+            .toList();
+    }
+
+    @Override
     public void guardar(Donacion donacion) {
         datastore.save(donacion);
     }

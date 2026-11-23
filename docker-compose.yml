@@ -178,10 +178,30 @@ services:
       MYSQL_PORT: "3306"
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: "123456"
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
       
     
     ports:
       - "8081:8081"
+    networks:
+      - donatrack
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: donatrack-n8n
+    profiles: ["n8n"]
+    restart: unless-stopped
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
     networks:
       - donatrack
 
@@ -310,11 +330,16 @@ services:
       MANAGEMENT_HEALTH_RABBIT_ENABLED: "false"
       TZ: America/Argentina/Buenos_Aires
       JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
+      SERVER_FORWARD_HEADERS_STRATEGY: native
       AUTH_SERVICE_URL: http://autenticacion-service:8084/api
       DONACIONES_SERVICE_URL: http://donaciones-service:8080/donaciones-service
       INCENTIVOS_SERVICE_URL: http://incentivos-service:8081
       LOGISTICA_SERVICE_URL: http://logistica-service:8083/logistica-service
       NOTIFICACIONES_SERVICE_URL: http://notificacion-service:8082
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
       JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
       DONANTE_DEMO_ID: ${DONANTE_DEMO_ID:-1}
       
@@ -400,3 +425,4 @@ networks:
 
 volumes:
   mysql-data:
+  n8n_data:

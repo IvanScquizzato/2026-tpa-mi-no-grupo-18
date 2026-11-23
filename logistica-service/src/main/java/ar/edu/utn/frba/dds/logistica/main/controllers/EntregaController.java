@@ -33,11 +33,11 @@ public class EntregaController {
     }
 
     @PatchMapping("/{id}/estado")
-    @PreAuthorize("(hasRole('CAMIONERO') and hasAuthority('CANCELAR_MI_ENTREGA')) or (hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA'))")
+    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('DONACIONES_SERVICE') or (hasRole('CAMIONERO') and hasAuthority('CANCELAR_MI_ENTREGA')) or (hasRole('ENTIDAD_BENEFICIARIA') and hasAuthority('CONFIRMAR_RECEPCION_DE_DONACION_ASIGNADA'))")
     public EntregaResponse actualizarEstado(@PathVariable Long id, @RequestBody ActualizarEstadoEntregaRequest request, Authentication authentication) {
         long inicioMs = System.currentTimeMillis();
-        String rol = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).filter(Objects::nonNull).filter(a->a.startsWith("ROLE_")).findFirst().get().substring(5);
-        Long idUsuarioAuth = ((Usuario) authentication.getPrincipal()).idUsuarioAuth();
+        String rol = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).filter(Objects::nonNull).filter(a->a.startsWith("ROLE_")).findFirst().map(a -> a.substring(5)).orElse("");
+        Long idUsuarioAuth = authentication.getPrincipal() instanceof Usuario usuario ? usuario.idUsuarioAuth() : null;
         String nuevoEstado = request != null ? request.nuevoEstado() : null;
         String flujoTag = "EXITOSA".equalsIgnoreCase(nuevoEstado) ? "[Flujo 6]" : "[Flujo Error 3]";
         log.info("{} Solicitud PATCH /logistica-service/entregas/{}/estado recibida: rol={}, usuarioAuthId={}, nuevoEstado={}, observaciones='{}'.",

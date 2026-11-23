@@ -21,8 +21,8 @@ public class GeneradorPaqueteDonanteCategoriaCompletadaBroker implements IGenera
   @Override
   public Optional<Paquete> generarPaqueteSiCorresponde(CategoriaCompletadaEvento categoriaCompletadaEvento) {
     Map<String, String> extraData = new HashMap<>();
-    if (categoriaCompletadaEvento.categoriaAnterior() != null && categoriaCompletadaEvento.categoriaAnterior().getCategoria() != null) {
-      extraData.put("categoria", categoriaCompletadaEvento.categoriaAnterior().getCategoria().getNombre());
+    if (categoriaCompletadaEvento.categoriaActual() != null) {
+      extraData.put("categoria", categoriaCompletadaEvento.categoriaActual().getNombre());
     }
     return paqueteNotificacionFactory.crear(EventsTypeEnum.CATEGORIA_COMPLETADA, categoriaCompletadaEvento.donante(), extraData);
   }

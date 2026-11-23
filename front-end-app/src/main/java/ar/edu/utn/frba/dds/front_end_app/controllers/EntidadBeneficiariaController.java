@@ -76,18 +76,6 @@ public class EntidadBeneficiariaController {
       } catch (Exception e) {
         log.warn("[Flujo 2] No se pudo obtener idEntidad desde backend para idUsuarioAuth={}: {}", idUsuarioObj, e.getMessage());
       }
-      try {
-        Long usuarioId = Long.parseLong(idUsuarioObj.toString());
-        if (usuarioId == 4L) {
-          session.setAttribute("idEntidad", 2L);
-          log.debug("[Flujo 2] Fallback aplicado: idUsuarioAuth=4 -> idEntidad=2.");
-          return 2L;
-        } else if (usuarioId == 3L) {
-          session.setAttribute("idEntidad", 1L);
-          log.debug("[Flujo 2] Fallback aplicado: idUsuarioAuth=3 -> idEntidad=1.");
-          return 1L;
-        }
-      } catch (Exception ignored) {}
     }
     log.debug("[Flujo 2] Usando idEntidad por defecto (1) al no existir atributo en sesión.");
     return 1L;
@@ -190,12 +178,14 @@ public class EntidadBeneficiariaController {
     List<DonacionResponseEntidad> donacionesEnTraslado = entidadBeneficiariaService.getDonacionesEnTraslado(id);
     var entidad = entidadBeneficiariaService.getEntidadById(id);
     String destNombre = (entidad != null && entidad.razonSocial() != null)
-        ? entidad.razonSocial() : "Comedor Rayito de Sol";
+        ? entidad.razonSocial() : "Entidad Beneficiaria";
     log.info("[Flujo 6] Entidad Beneficiaria '{}' (entidadId={}) abrió mapa de seguimiento en tiempo real (/entidadBeneficiaria/donacionesEnMovimiento): donacionesEnTraslado={}, viajeActivo={}.",
         destNombre, id, donacionesEnTraslado.size(), !donacionesEnTraslado.isEmpty());
 
-    double destLat = (id == 2L) ? -34.601500 : -34.617500;
-    double destLng = (id == 2L) ? -58.452000 : -58.367500;
+    double destLat = (entidad != null && entidad.direccion() != null && entidad.direccion().latitud() != null)
+        ? entidad.direccion().latitud() : -34.6037;
+    double destLng = (entidad != null && entidad.direccion() != null && entidad.direccion().longitud() != null)
+        ? entidad.direccion().longitud() : -58.3816;
 
     model.addAttribute("titulo", "Donaciones en movimiento");
     model.addAttribute("vistaActual", "donacionesEnMovimiento");

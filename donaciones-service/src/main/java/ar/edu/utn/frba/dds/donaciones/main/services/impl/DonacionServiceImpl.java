@@ -240,6 +240,14 @@ public class DonacionServiceImpl implements DonacionService {
         String flujoTag = nuevoTipo == TipoDeEstado.ENTREGADA ? "[Flujo 6]"
                 : (nuevoTipo == TipoDeEstado.ENTREGA_FALLIDA ? "[Flujo Error 3]" : "[Flujo 5]");
 
+        if (donacion.getUltimoEstado() == nuevoTipo) {
+            if (request.fotoEntrega() != null && !request.fotoEntrega().isBlank()) {
+                donacion.setFotoEntrega(request.fotoEntrega());
+                this.donacionRepository.save(donacion);
+            }
+            return this.mapearDonacionResponse(donacion);
+        }
+
         if (!donacion.puedeCambiarDeEstado(nuevoTipo)) {
             log.warn("{} Transición de estado inválida para donacionId={}: {} -> {} (autor='{}').",
                     flujoTag, id, estadoAnterior, nuevoTipo, request.autorDelCambio());

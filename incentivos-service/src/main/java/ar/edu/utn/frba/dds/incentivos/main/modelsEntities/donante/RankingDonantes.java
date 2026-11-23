@@ -23,51 +23,71 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity @Table(name = "ranking_de_donantes")
+@Entity
+@Table(name = "ranking_de_donantes")
 public class RankingDonantes {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "ranking_id", referencedColumnName = "id")
-    @OrderBy("puesto ASC")
-    private List<DonanteEnRanking> ranking;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(name = "fecha_ranking")
-    private LocalDate fechaRanking;
+  @OneToMany(cascade = CascadeType.ALL)
+  @JoinColumn(name = "ranking_id", referencedColumnName = "id")
+  @OrderBy("puesto ASC")
+  private List<DonanteEnRanking> ranking;
 
-    public RankingDonantes(LocalDate fechaRanking, List<Donante> donantes) {
-        this.fechaRanking = fechaRanking;
-        this.generarRanking(donantes);
-    }
+  @Column(name = "fecha_ranking")
+  private LocalDate fechaRanking;
 
-    public YearMonth getPeriodo(){
-        return YearMonth.from(this.fechaRanking);
+  public RankingDonantes(LocalDate fechaRanking, List<Donante> donantes) {
+    this.fechaRanking = fechaRanking;
+    this.generarRanking(donantes);
+  }
+
+  public YearMonth getPeriodo() {
+    return YearMonth.from(this.fechaRanking);
+  }
+
+  public int obtenerPosicion(Long idDonante) {
+    if (idDonante == null || ranking == null) return 0;
+    for (int i = 0; i < ranking.size(); i++) {
+      Donante d = ranking.get(i).getDonante();
+      if (
+        d != null &&
+        (idDonante.equals(d.getId()) ||
+          idDonante.equals(d.getIdDonanteDonacionesService()))
+      ) {
+        return i + 1;
+      }
     }
-    public int obtenerPosicion(Long idDonante) {
-        if (idDonante == null || ranking == null) return 0;
-        for (int i = 0; i < ranking.size(); i++) {
-            Donante d = ranking.get(i).getDonante();
-            if (d != null && (idDonante.equals(d.getId()) || idDonante.equals(d.getIdDonanteDonacionesService()))) {
-                return i + 1;
-            }
-        }
-        return 0;
+    return 0;
+  }
+
+  public void generarRanking(List<Donante> donantes) {
+    YearMonth periodo = this.getPeriodo();
+
+    Comparator<Donante> porMisiones = Comparator.comparingLong((Donante d) ->
+      d.getMisionesCompletadasEnPeriodo(periodo)
+    ).reversed();
+    Comparator<Donante> porDonaciones = Comparator.comparingLong((Donante d) ->
+      d.getDonacionesEnPeriodo(periodo)
+    ).reversed();
+    Comparator<Donante> porNombre = Comparator.comparing(
+      (Donante d) -> d.getNombreUsuario() != null ? d.getNombreUsuario() : "",
+      String.CASE_INSENSITIVE_ORDER
+    );
+
+    List<Donante> ordenados = donantes
+      .stream()
+      .filter(d -> d.getMisionesCompletadasEnPeriodo(periodo) > 0)
+      .sorted(porMisiones.thenComparing(porDonaciones).thenComparing(porNombre))
+      .toList();
+
+    List<DonanteEnRanking> items = new ArrayList<>();
+    int puesto = 1;
+    for (Donante donante : ordenados) {
+      items.add(new DonanteEnRanking(donante, puesto++));
     }
-    public void generarRanking(List<Donante> donantes){
-        AtomicInteger index = new AtomicInteger(1);
-        List<DonanteEnRanking> items = donantes.stream()
-            .sorted(Comparator.comparingLong(
-                (Donante d) -> {
-                    int dons = d.getDonacionesEnPeriodo(this.getPeriodo());
-                    if (dons > 0) return dons;
-                    long misiones = d.getMisionesCompletadasEnPeriodo(this.getPeriodo());
-                    if (misiones > 0) return misiones;
-                    return d.getCantidadDonaciones() != null ? d.getCantidadDonaciones() : 0L;
-                }
-            ).reversed())
-            .map(donante -> new DonanteEnRanking(donante, index.getAndIncrement()))
-            .toList();
-        this.ranking = new ArrayList<>(items);
-    }
+    this.ranking = items;
+  }
 }

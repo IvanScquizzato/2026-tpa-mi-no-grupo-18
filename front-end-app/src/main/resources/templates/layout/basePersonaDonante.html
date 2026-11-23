@@ -2,6 +2,7 @@
 <nav th:fragment="listaNavegacion" class="navegacionPrincipal" aria-label="Menú principal">
     <ul class="listaNavegacion">
         <li><a th:href="@{/personaDonante/misDonaciones}" class="enlaceNavegacion" th:classappend="${vistaActual == 'misDonaciones'} ? 'enlaceNavegacionActivo'">Mis donaciones</a></li>
+        <li><a th:href="@{/personaDonante/impacto}" class="enlaceNavegacion" th:classappend="${vistaActual == 'impacto'} ? 'enlaceNavegacionActivo'">Mi impacto</a></li>
         <li><a th:href="@{/personaDonante/entidadesBeneficiarias}" class="enlaceNavegacion" th:classappend="${vistaActual == 'entidadesBeneficiarias'} ? 'enlaceNavegacionActivo'">Entidades beneficiarias</a></li>
         <li><a th:href="@{/personaDonante/incentivos}" class="enlaceNavegacion" th:classappend="${vistaActual == 'incentivos'} ? 'enlaceNavegacionActivo'">Incentivos</a></li>
         <li><a th:href="@{/personaDonante/mapaDonaciones}" class="enlaceNavegacion" th:classappend="${vistaActual == 'mapaDonaciones'} ? 'enlaceNavegacionActivo'">Mapa de donaciones</a></li>
@@ -14,6 +15,9 @@
 <div th:fragment="perfilOpciones">
     <a th:href="@{/personaDonante/misDonaciones}" class="enlaceDesplegable">
         <i class="fas fa-receipt"></i> Mis donaciones
+    </a>
+    <a th:href="@{/personaDonante/impacto}" class="enlaceDesplegable">
+        <i class="fas fa-chart-column"></i> Mi impacto
     </a>
     <a th:href="@{/personaDonante/entidadesBeneficiarias}" class="enlaceDesplegable">
         <i class="fas fa-building-ngo"></i> Entidades
@@ -34,6 +38,7 @@
 
 <ul th:fragment="listaMovil" class="listaMovil">
     <li><a th:href="@{/personaDonante/misDonaciones}" class="enlaceMovil"><i class="fas fa-receipt"></i> Mis donaciones</a></li>
+    <li><a th:href="@{/personaDonante/impacto}" class="enlaceMovil"><i class="fas fa-chart-column"></i> Mi impacto</a></li>
     <li><a th:href="@{/personaDonante/entidadesBeneficiarias}" class="enlaceMovil"><i class="fas fa-building-ngo"></i> Entidades</a></li>
     <li><a th:href="@{/personaDonante/incentivos}" class="enlaceMovil"><i class="fas fa-gift"></i> Incentivos</a></li>
     <li><a th:href="@{/personaDonante/mapaDonaciones}" class="enlaceMovil"><i class="fas fa-map-location-dot"></i> Mapa de donaciones</a></li>

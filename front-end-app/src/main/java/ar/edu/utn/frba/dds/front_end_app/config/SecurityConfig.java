@@ -54,8 +54,9 @@ public class SecurityConfig {
                 "/img/**",
                 "/uploads/**",
                 "/ws-rutas/**",
-                "/api/**",
-                "/actuator/**"
+                "/actuator/**",
+                "/ws-incentivos/**",
+                "/api/**"
             ).permitAll()
             // Rutas protegidas por Rol
             .requestMatchers("/personaAdministradora/**").hasRole("ADMINISTRADOR")

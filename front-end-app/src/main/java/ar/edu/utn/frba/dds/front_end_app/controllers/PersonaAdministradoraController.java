@@ -6,6 +6,8 @@ import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.admin.DonacionConPesaje;
+import ar.edu.utn.frba.dds.front_end_app.dto.admin.PesajeResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.PaginaDonantesDto;
@@ -206,6 +208,7 @@ public class PersonaAdministradoraController {
   @PreAuthorize("hasAuthority('REGISTRAR_DONACION')")
   public String registrarDonacionEnDeposito(
       @RequestParam Long idDonante,
+      @RequestParam(required = false) String fechaDonacion,
       @RequestParam(required = false) String descripcionDonacion,
       @RequestParam(required = false) String bienesJson,
       @RequestParam(required = false) String nombreItem,
@@ -229,13 +232,57 @@ public class PersonaAdministradoraController {
     }
     catch(ValidationException e){
       log.warn("[Flujo 3] [Flujo Error 2] Validación fallida al registrar donación para idDonante={}: {}", idDonante, e.getFieldErrors());
+      preservarEstadoFormularioDonacion(idDonante, fechaDonacion, descripcionDonacion, bienesJson, e.getFieldErrors(), redirectAttributes);
       redirectAttributes.addFlashAttribute("error", formatearErrores(e.getFieldErrors()));
       return "redirect:/personaAdministradora/registroDeDonaciones";
     }
     catch (Exception e) {
       log.error("[Flujo 3] Error al registrar donación en depósito para idDonante={}: {}", idDonante, e.getMessage(), e);
+      preservarEstadoFormularioDonacion(idDonante, fechaDonacion, descripcionDonacion, bienesJson, null, redirectAttributes);
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar la donación: " + e.getMessage());
       return "redirect:/personaAdministradora/registroDeDonaciones";
+    }
+  }
+
+  private void preservarEstadoFormularioDonacion(
+      Long idDonante,
+      String fechaDonacion,
+      String descripcionDonacion,
+      String bienesJson,
+      Map<String, String> fieldErrors,
+      RedirectAttributes redirectAttributes) {
+    redirectAttributes.addFlashAttribute("idDonantePreseleccionado", idDonante);
+    redirectAttributes.addFlashAttribute("fechaDonacionPrevia", fechaDonacion);
+    redirectAttributes.addFlashAttribute("descripcionDonacionPrevia", descripcionDonacion);
+    if (idDonante != null) {
+      try {
+        DonanteDto donante = donanteApiService.obtenerPorId(idDonante);
+        if (donante != null) {
+          redirectAttributes.addFlashAttribute("donantePreseleccionado", donante);
+        }
+      } catch (Exception ignored) {
+      }
+    }
+    if (bienesJson != null && !bienesJson.isBlank()) {
+      String jsonConservar = bienesJson;
+      if (fieldErrors != null && !fieldErrors.isEmpty()) {
+        try {
+          tools.jackson.databind.ObjectMapper mapper = new tools.jackson.databind.ObjectMapper();
+          List<Map<String, Object>> lista = mapper.readValue(
+              bienesJson,
+              new tools.jackson.core.type.TypeReference<List<Map<String, Object>>>() {});
+          List<Map<String, Object>> validos = lista.stream()
+              .filter(item -> {
+                Object nombreObj = item.get("nombre");
+                String clave = (nombreObj != null ? nombreObj.toString() : "Bien sin nombre") + ": ";
+                return !fieldErrors.containsKey(clave);
+              })
+              .toList();
+          jsonConservar = mapper.writeValueAsString(validos);
+        } catch (Exception ignored) {
+        }
+      }
+      redirectAttributes.addFlashAttribute("bienesJsonPrevio", jsonConservar);
     }
   }
 
@@ -260,8 +307,22 @@ public class PersonaAdministradoraController {
                        (d.descripcionGeneral() != null && d.descripcionGeneral().toLowerCase().contains(b)))
           .toList();
     }
-
-    model.addAttribute("donaciones", donaciones);
+    List<PesajeResponse> pesajes = logisticaApiService.getPesajes(donaciones.stream().map(DonacionResponseEntidad::id).toList());
+    List<DonacionConPesaje> donacionConPesajes = donaciones.stream().map(d ->
+        new DonacionConPesaje(
+            d.id(),
+            d.bienes(),
+            d.cantidadDonada(),
+            d.descripcionGeneral(),
+            d.estado(),
+            d.ultimaActualizacion(),
+            d.subcategoria(),
+            d.NecesidadAsignadaId(),
+            d.PeriodoAsignadoId(),
+            d.fotoEntrega(),
+            d.nombreEntidad(),
+            pesajes.stream().filter(p-> Objects.equals(p.idDonacion(), d.id())).findFirst().orElse(null))).toList();
+    model.addAttribute("donaciones", donacionConPesajes);
     model.addAttribute("matcheos", matcheos);
     model.addAttribute("paramEstado", estado);
     model.addAttribute("paramBuscar", buscar);
@@ -429,36 +490,34 @@ public class PersonaAdministradoraController {
     LocalDate hoy = AppClock.now().toLocalDate();
     int mesConsulta = hoy.getMonthValue();
     int anioConsulta = hoy.getYear();
+    boolean periodoExplicito = false;
 
     if (periodo != null && periodo.matches("^\\d{4}-\\d{1,2}$")) {
       String[] partes = periodo.split("-");
       anioConsulta = Integer.parseInt(partes[0]);
       mesConsulta = Integer.parseInt(partes[1]);
+      periodoExplicito = true;
     } else {
       if (mes != null && mes >= 1 && mes <= 12) {
         mesConsulta = mes;
+        periodoExplicito = true;
       }
       if (anio != null && anio >= 2000) {
         anioConsulta = anio;
+        periodoExplicito = true;
+      }
+    }
+
+    if (!periodoExplicito) {
+      RankingResponseDto ultimo = incentivosApiService.obtenerRanking(null, null);
+      if (ultimo != null && ultimo.getTotal() > 0 && ultimo.mes() != null && ultimo.anio() != null) {
+        mesConsulta = ultimo.mes();
+        anioConsulta = ultimo.anio();
       }
     }
 
     RankingResponseDto rankingResponse = incentivosApiService.obtenerRanking(mesConsulta, anioConsulta);
-    List<DonanteRankingItemDto> rankingOriginal = rankingResponse != null ? rankingResponse.getDonantesOEmpty() : List.of();
-    List<DonanteRankingItemDto> rankingAux = new ArrayList<>(rankingOriginal);
-    rankingAux.sort(java.util.Comparator.comparingInt((DonanteRankingItemDto d) -> d.cantidadDonaciones() != null ? d.cantidadDonaciones() : 0).reversed());
-    List<DonanteRankingItemDto> ranking = new ArrayList<>();
-    int puestoCalc = 1;
-    for (DonanteRankingItemDto item : rankingAux) {
-        ranking.add(new DonanteRankingItemDto(
-            puestoCalc++,
-            item.idDonante(),
-            item.idDonanteDonacionesService(),
-            item.nombreUsuario(),
-            item.cantidadDonaciones(),
-            item.misionesCompletadas()
-        ));
-    }
+    List<DonanteRankingItemDto> ranking = rankingResponse != null ? rankingResponse.getDonantesOEmpty() : List.of();
     int totalDonantes = rankingResponse != null ? rankingResponse.getTotal() : ranking.size();
 
     String periodoSeleccionado = String.format("%04d-%02d", anioConsulta, mesConsulta);
@@ -478,6 +537,13 @@ public class PersonaAdministradoraController {
         cursor = cursor.minusMonths(1);
     }
 
+    // El período inicial puede ser anterior a la ventana de ocho meses.
+    boolean periodoEnOpciones = opcionesPeriodo.stream()
+        .anyMatch(opcion -> opcion.valor().equals(periodoSeleccionado));
+    if (!periodoEnOpciones) {
+      opcionesPeriodo.add(0, new PeriodoOpcion(periodoSeleccionado, periodoTexto));
+    }
+
     model.addAttribute("ranking", ranking);
     model.addAttribute("totalDonantes", totalDonantes);
     model.addAttribute("periodoSeleccionado", periodoSeleccionado);
@@ -492,6 +558,33 @@ public class PersonaAdministradoraController {
     log.info("[Flujo 8] Persona Administradora consultó ranking mensual (/personaAdministradora/ranking): periodo={}, totalDonantes={}, puesto1='{}', tiempo={} ms.",
         periodoSeleccionado, totalDonantes, lider, System.currentTimeMillis() - inicioMs);
     return "personaAdministradora/ranking";
+  }
+
+  @PostMapping("/ranking/generar")
+  @PreAuthorize("hasAuthority('VER_RANKING')")
+  public String generarRanking(
+      @RequestParam String periodo,
+      RedirectAttributes redirectAttributes) {
+    Integer mes = null;
+    Integer anio = null;
+    if (periodo != null && periodo.matches("^\\d{4}-\\d{1,2}$")) {
+      String[] partes = periodo.split("-");
+      anio = Integer.parseInt(partes[0]);
+      mes = Integer.parseInt(partes[1]);
+    }
+
+    if (mes == null || mes < 1 || mes > 12 || anio == null || anio < 2000) {
+      redirectAttributes.addFlashAttribute("error", "El período seleccionado no es válido.");
+      return "redirect:/personaAdministradora/ranking";
+    }
+
+    RankingResponseDto response = incentivosApiService.generarRanking(mes, anio);
+    if (response == null) {
+      redirectAttributes.addFlashAttribute("error", "No se pudo generar el ranking. Intentá de nuevo.");
+    } else {
+      redirectAttributes.addFlashAttribute("exito", "Ranking generado correctamente para " + periodo + ".");
+    }
+    return "redirect:/personaAdministradora/ranking?periodo=" + periodo;
   }
 
   public record PeriodoOpcion(String valor, String etiqueta) {}

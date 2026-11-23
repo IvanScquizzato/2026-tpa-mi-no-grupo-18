@@ -53,6 +53,7 @@ class DonanteTest {
   void setUp() {
     donante = new Donante();
     donante.setObserver(observerMock);
+    donante.setCategoria(categoriaMockA);
     donante.setMisionActual(misionActualMock);
   }
 
@@ -210,6 +211,32 @@ class DonanteTest {
     @Mock private Donacion donacion1;
     @Mock private Donacion donacion2;
     @Mock private Donacion donacion3;
+
+    @Test
+    @DisplayName("Donaciones efectivizadas: filtra no recibidas y deduplica por id de donaciones-service")
+    void getCantidadDonacionesEfectivizadasDeduplica() {
+      when(donacion1.getFueRecibida()).thenReturn(true);
+      when(donacion1.getIdDonacionDonacionesService()).thenReturn(1L);
+      when(donacion2.getFueRecibida()).thenReturn(true);
+      when(donacion2.getIdDonacionDonacionesService()).thenReturn(1L);
+      when(donacion3.getFueRecibida()).thenReturn(false);
+
+      donante.registrarDonacion(donacion1);
+      donante.registrarDonacion(donacion2);
+      donante.registrarDonacion(donacion3);
+
+      assertEquals(1, donante.getCantidadDonacionesEfectivizadas());
+    }
+
+    @Test
+    @DisplayName("Donaciones efectivizadas: una donación sin estado recibido no cuenta")
+    void getCantidadDonacionesEfectivizadasIgnoraPendientes() {
+      when(donacion1.getFueRecibida()).thenReturn(null);
+
+      donante.registrarDonacion(donacion1);
+
+      assertEquals(0, donante.getCantidadDonacionesEfectivizadas());
+    }
 
     @Test
     @DisplayName("Total de Entidades: Filtra 'no recibidas' y agrupa duplicados (Set)")

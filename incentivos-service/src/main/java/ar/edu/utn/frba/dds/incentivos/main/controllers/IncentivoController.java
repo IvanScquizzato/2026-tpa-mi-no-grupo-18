@@ -1,11 +1,11 @@
 package ar.edu.utn.frba.dds.incentivos.main.controllers;
 
 import ar.edu.utn.frba.dds.common.security.Usuario;
+import ar.edu.utn.frba.dds.incentivos.main.dtos.EstadoGeneralResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.InsigniaResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MetricasUsuarioResponse;
 import ar.edu.utn.frba.dds.incentivos.main.dtos.MisionResponse;
 import ar.edu.utn.frba.dds.incentivos.main.exceptions.UnauthorizedException;
-import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletada;
 import ar.edu.utn.frba.dds.incentivos.main.services.DonanteService;
 import ar.edu.utn.frba.dds.incentivos.main.services.IncentivoService;
@@ -33,16 +33,21 @@ public class IncentivoController {
     }
 
     @GetMapping("/{id}/metricas")
+    @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_DONACIONES')")
     public MetricasUsuarioResponse getMetricasDeActividad(
             @PathVariable Long id,
             // Fecha límite para realizar las métricas mensuales
             @RequestParam(name = "fechaLimite", required = false) String fechaLimite,
             // Comparar entre dos meses
             @RequestParam(name = "mesInicio", required = false) String mesInicio,
-            @RequestParam(name = "mesFin", required = false) String mesFin
-            // Comparar entre dos meses
-            ) throws InterruptedException {
+            @RequestParam(name = "mesFin", required = false) String mesFin,
+            Authentication authentication) throws InterruptedException {
         long inicioMs = System.currentTimeMillis();
+        if (!donanteService.validarUsuarioDeDonante(id, getIdUsuarioAuth(authentication))) {
+            log.warn("[Flujo 8] [Flujo Error 1] Acceso denegado en GET /incentivos/{}/metricas para usuarioAuthId={}.",
+                    id, getIdUsuarioAuth(authentication));
+            throw new UnauthorizedException("Un donante puede ver solo sus metricas");
+        }
         log.info("[Flujo 8] Solicitud GET /incentivos/{}/metricas recibida (fechaLimite={}, mesInicio={}, mesFin={}).",
                 id, fechaLimite, mesInicio, mesFin);
         YearMonth fechaParseada = fechaLimite != null ? YearMonth.parse(fechaLimite) : null;
@@ -56,7 +61,13 @@ public class IncentivoController {
     }
 
     @GetMapping("{id}/estadoGeneral")
-    public void getEstadoGeneralSistema(@PathVariable Long id) {}
+    @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_INCENTIVOS')")
+    public EstadoGeneralResponse getEstadoGeneralSistema(@PathVariable Long id, Authentication authentication) {
+        if (!donanteService.validarUsuarioDeDonante(id, getIdUsuarioAuth(authentication))) {
+            throw new UnauthorizedException("Un donante puede ver solo sus incentivos");
+        }
+        return incentivoService.getEstadoGeneral(id);
+    }
 
     @GetMapping("/{id}/misiones")
     @PreAuthorize("hasRole('DONANTE') and hasAuthority('VER_MIS_INCENTIVOS')")
@@ -83,11 +94,11 @@ public class IncentivoController {
                     id, getIdUsuarioAuth(authentication));
             throw new UnauthorizedException("Un donante puede ver solo sus incentivos");
         }
-        
-        List<Insignia> insignias = this.incentivoService.getInsigniasDonante(id);
+
+        List<InsigniaResponse> insignias = this.incentivoService.getInsigniasConPublicacion(id);
         log.info("[Flujo 8] Endpoint GET /incentivos/{}/insignias completado: {} insignias obtenidas en {} ms.",
                 id, insignias.size(), System.currentTimeMillis() - inicioMs);
-        return insignias.stream().map(InsigniaResponse::from).toList();
+        return insignias;
     }
 
     private Long getIdUsuarioAuth(Authentication authentication){

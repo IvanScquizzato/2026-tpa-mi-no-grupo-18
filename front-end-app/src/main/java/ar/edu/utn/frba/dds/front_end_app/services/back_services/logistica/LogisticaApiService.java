@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica;
 
 import ar.edu.utn.frba.dds.common.config.AppClock;
+import ar.edu.utn.frba.dds.front_end_app.dto.admin.PesajeResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
@@ -11,10 +12,12 @@ import ar.edu.utn.frba.dds.front_end_app.dto.logistica.RutaResponse;
 import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 public class LogisticaApiService {
@@ -164,20 +167,34 @@ public class LogisticaApiService {
         log.debug("[Flujo 6] Buscando entrega en logistica-service asociada a donacionId={} para marcarla EXITOSA.", donacionId);
         try {
             List<RutaResponse> rutas = obtenerRutas();
-            for (RutaResponse ruta : rutas) {
+            Long fallbackEntregaId = null;
+            for (int i = rutas.size() - 1; i >= 0; i--) {
+                RutaResponse ruta = rutas.get(i);
                 if (ruta.getParadas() != null) {
                     for (ParadaResponse parada : ruta.getParadas()) {
                         if (parada.getEntrega() != null && parada.getEntrega().getDonacionesIds() != null
                                 && parada.getEntrega().getDonacionesIds().contains(donacionId)) {
-                            log.info("[Flujo 6] Entrega asociada encontrada en logistica-service: donacionId={} -> entregaId={}, rutaId={}.",
-                                    donacionId, parada.getEntrega().getId(), ruta.getId());
-                            confirmarEntregaExitosa(parada.getEntrega().getId());
-                            return;
+                            String estadoEntrega = parada.getEntrega().getEstadoActual();
+                            if ("EN_CAMINO".equalsIgnoreCase(estadoEntrega)) {
+                                log.info("[Flujo 6] Entrega EN_CAMINO encontrada en logistica-service: donacionId={} -> entregaId={}, rutaId={}.",
+                                        donacionId, parada.getEntrega().getId(), ruta.getId());
+                                confirmarEntregaExitosa(parada.getEntrega().getId());
+                                return;
+                            }
+                            if (fallbackEntregaId == null && !"EXITOSA".equalsIgnoreCase(estadoEntrega)) {
+                                fallbackEntregaId = parada.getEntrega().getId();
+                            }
                         }
                     }
                 }
             }
-            log.warn("[Flujo 6] No se encontró ninguna entrega activa en logistica-service que contenga donacionId={}.", donacionId);
+            if (fallbackEntregaId != null) {
+                log.info("[Flujo 6] Usando entrega fallback en logistica-service para donacionId={}: entregaId={}.",
+                        donacionId, fallbackEntregaId);
+                confirmarEntregaExitosa(fallbackEntregaId);
+            } else {
+                log.warn("[Flujo 6] No se encontró ninguna entrega activa en logistica-service que contenga donacionId={}.", donacionId);
+            }
         } catch (Exception e) {
             log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo buscar entrega por donacionId={} en logistica-service: {}", donacionId, e.getMessage());
         }
@@ -227,5 +244,22 @@ public class LogisticaApiService {
         webApiCallerService.post(url, request, String.class);
         log.debug("[Flujo 5] Pesaje confirmado por logistica-service para donacionId={} en {} ms.",
                 donacionId, System.currentTimeMillis() - inicioMs);
+    }
+    public PesajeResponse getPesaje(Long idDonacion){
+        String url = logisticaServiceUrl + "/recepcion/pesaje-donacion/" + idDonacion;
+        return webApiCallerService.get(url,PesajeResponse.class);
+    }
+    public List<PesajeResponse> getPesajes(List<Long> idDonaciones){
+        if (idDonaciones == null || idDonaciones.isEmpty()) {
+            return List.of();
+        }
+
+        String idsParam = idDonaciones.stream()
+            .map(String::valueOf)
+            .collect(Collectors.joining(","));
+
+        String url = logisticaServiceUrl + "/recepcion/pesaje-donacion?ids=" + idsParam;
+
+        return webApiCallerService.getList(url,PesajeResponse.class);
     }
 }

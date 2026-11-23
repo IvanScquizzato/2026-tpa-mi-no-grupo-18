@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -60,6 +61,7 @@ class DonanteServiceImplTest {
 
         when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.empty());
         when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
+        lenient().when(donanteRepository.findByIdUsuarioAuth(100L)).thenReturn(Optional.empty());
         when(misionService.obtenerPrimeraMision()).thenReturn(Optional.empty());
 
         DonanteResponse response = donanteService.agregarDonante(req);
@@ -74,6 +76,25 @@ class DonanteServiceImplTest {
     }
 
     @Test
+    @DisplayName("agregarDonante actualiza donante si ya existe por idUsuarioAuth")
+    void agregarDonanteActualizaSiExistePorIdUsuarioAuth() {
+        CrearDonanteRequest req = new CrearDonanteRequest(14L, 2L, "Juan Perez", List.of());
+
+        when(donanteRepository.findByIdDonanteDonacionesService(14L)).thenReturn(Optional.empty());
+        when(donanteRepository.findById(14L)).thenReturn(Optional.empty());
+        when(donanteRepository.findByIdUsuarioAuth(2L)).thenReturn(Optional.of(donanteGuardado));
+
+        DonanteResponse response = donanteService.agregarDonante(req);
+
+        assertNotNull(response);
+        assertEquals(10L, response.idUsuario());
+        assertEquals(14L, response.idDonanteDonacionesService());
+        assertEquals(2L, donanteGuardado.getIdUsuarioAuth());
+        assertEquals(14L, donanteGuardado.getIdDonanteDonacionesService());
+        verify(donanteRepository, times(1)).save(donanteGuardado);
+    }
+
+    @Test
     @DisplayName("agregarDonante es idempotente si ya existe por idDonanteDonacionesService")
     void agregarDonanteIdempotenteSiExiste() {
         CrearDonanteRequest req = new CrearDonanteRequest(100L, 100L,null, List.of());
@@ -85,14 +106,15 @@ class DonanteServiceImplTest {
         assertNotNull(response);
         assertEquals(10L, response.idUsuario());
         assertEquals(100L, response.idDonanteDonacionesService());
-        verify(donanteRepository, never()).save(any());
+        assertEquals(100L, donanteGuardado.getIdUsuarioAuth());
+        verify(donanteRepository, times(1)).save(donanteGuardado);
     }
 
     @Test
     @DisplayName("findById busca por PK local y si no existe busca por idDonanteDonacionesService")
     void findByIdFallbackAIdOrigen() {
         // Cuando busca por el ID de origen (100L) que no coincide con la PK (10L):
-        when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
+        lenient().when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
         when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.of(donanteGuardado));
 
         Optional<Donante> resultado = donanteService.findById(100L);

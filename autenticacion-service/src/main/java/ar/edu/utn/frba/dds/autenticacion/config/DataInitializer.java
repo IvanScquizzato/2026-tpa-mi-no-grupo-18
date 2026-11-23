@@ -69,7 +69,9 @@ public class DataInitializer implements CommandLineRunner {
         "CREAR_NECESIDADES",
         "ELIMINAR_NECESIDADES",
         "DAR_DE_BAJA_DONATE",
-        "DAR_DE_ALTA_DONATE"
+        "DAR_DE_ALTA_DONATE",
+        "CARGAR_PESAJE",
+        "VER_PESAJE"
     ));
 
     // 2. Rol DONANTE y permisos

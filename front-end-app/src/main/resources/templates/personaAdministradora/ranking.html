@@ -11,7 +11,16 @@
 
   <div class="encabezadoVista">
     <h1>Ranking mensual de donantes</h1>
-    <p class="subtituloVista">Posiciones según la cantidad de donaciones registradas en el período seleccionado.</p>
+    <p class="subtituloVista">Posiciones según las misiones cumplidas en el período seleccionado.</p>
+  </div>
+
+  <div th:if="${exito}" class="alertaFormulario alertaExito" role="status">
+    <i class="fas fa-circle-check" aria-hidden="true"></i>
+    <span th:text="${exito}">Ranking generado correctamente.</span>
+  </div>
+  <div th:if="${error}" class="alertaFormulario alertaError" role="alert">
+    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+    <span th:text="${error}">No se pudo generar el ranking.</span>
   </div>
 
   <!-- ============ FILTROS ============ -->
@@ -21,7 +30,7 @@
         <i class="fas fa-calendar-days" aria-hidden="true"></i> Mes y año
       </label>
       <div class="cajaSelector">
-        <select id="filtroPeriodo" name="periodo" class="selectorFiltro" onchange="this.form.submit()">
+        <select id="filtroPeriodo" name="periodo" class="selectorFiltro">
           <option th:each="opcion : ${opcionesPeriodo}"
                   th:value="${opcion.valor}"
                   th:text="${opcion.etiqueta}"
@@ -40,10 +49,17 @@
     </div>
   </form>
 
+  <form class="formularioGenerarRanking" method="post" th:action="@{/personaAdministradora/ranking/generar}" aria-label="Generar ranking del período seleccionado">
+    <input type="hidden" name="periodo" id="periodoGenerar" th:value="${periodoSeleccionado}">
+    <button type="submit" class="botonOpcion">
+      <i class="fas fa-rotate" aria-hidden="true"></i> Generar ranking
+    </button>
+  </form>
+
   <p class="resumenFiltro">
     <span class="etiquetaPeriodo"><i class="fas fa-calendar-check" aria-hidden="true"></i> <span th:text="${periodoTexto}">Abril 2026</span></span>
-    <span th:if="${ranking != null and !ranking.isEmpty()}"><strong th:text="${totalDonantes}">0</strong> donante(s) registrado(s) en este período.</span>
-    <span th:if="${ranking == null or ranking.isEmpty()}">Sin donantes en este período.</span>
+    <span th:if="${ranking != null and !ranking.isEmpty()}"><strong th:text="${totalDonantes}">0</strong> donante(s) con misiones en este período.</span>
+    <span th:if="${ranking == null or ranking.isEmpty()}">Sin ranking generado para este período.</span>
   </p>
 
   <!-- ============ TABLA DEL RANKING ============ -->
@@ -51,11 +67,12 @@
 
     <div class="contenedorTabla" th:if="${ranking != null and !ranking.isEmpty()}">
       <table class="tablaRanking">
-        <caption th:text="'Ranking de donantes de ' + ${periodoTexto} + ', ordenado de mayor a menor cantidad de donaciones.'">Ranking de donantes de abril 2026, ordenado de mayor a menor cantidad de donaciones.</caption>
+        <caption th:text="'Ranking de donantes de ' + ${periodoTexto} + ', ordenado por misiones cumplidas en el período.'">Ranking de donantes de abril 2026, ordenado por misiones cumplidas en el período.</caption>
         <thead>
           <tr>
             <th scope="col" class="columnaPosicion">Posición</th>
             <th scope="col">Donante</th>
+            <th scope="col" class="columnaMisiones">Misiones</th>
             <th scope="col" class="columnaDonaciones">Donaciones</th>
           </tr>
         </thead>
@@ -75,6 +92,12 @@
                 </span>
               </div>
             </td>
+            <td class="celdaMisiones">
+              <span class="cantidadMisiones">
+                <i class="fas fa-medal" aria-hidden="true"></i>
+                <span th:text="${donante.misionesCompletadas}">0</span>
+              </span>
+            </td>
             <td class="celdaDonaciones">
               <span class="cantidadDonaciones">
                 <i class="fas fa-box-open" aria-hidden="true"></i>
@@ -86,10 +109,10 @@
       </table>
     </div>
 
-    <!-- Estado vacío: se muestra cuando el mes elegido no tiene donaciones o ranking -->
+    <!-- Estado vacío: se muestra cuando el mes elegido no tiene ranking -->
     <div class="estadoVacio" th:if="${ranking == null or ranking.isEmpty()}">
       <i class="fas fa-inbox" aria-hidden="true"></i>
-      <p>No hay ranking disponible para mostrar en el período seleccionado.</p>
+      <p>No hay ranking generado para este período. Usá el botón "Generar ranking" para calcularlo.</p>
     </div>
 
     <!-- ============ PAGINACIÓN (10 donantes por página o total) ============ -->
@@ -103,5 +126,18 @@
 <th:block th:fragment="estilosExtra">
     <link rel="stylesheet" href="/css/personaAdministradora/global.css">
     <link rel="stylesheet" href="/css/personaAdministradora/ranking.css">
+</th:block>
+<th:block th:fragment="scriptsExtra">
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const selectorPeriodo = document.getElementById('filtroPeriodo');
+      const periodoGenerar = document.getElementById('periodoGenerar');
+      if (selectorPeriodo && periodoGenerar) {
+        selectorPeriodo.addEventListener('change', function () {
+          periodoGenerar.value = selectorPeriodo.value;
+        });
+      }
+    });
+  </script>
 </th:block>
 </html>

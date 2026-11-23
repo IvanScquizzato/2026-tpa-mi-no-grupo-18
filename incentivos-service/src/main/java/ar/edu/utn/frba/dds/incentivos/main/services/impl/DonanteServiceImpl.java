@@ -48,10 +48,20 @@ public class DonanteServiceImpl implements DonanteService {
         try {
             Optional<Donante> existing = this.donanteRepository.findByIdDonanteDonacionesService(donanteRequest.id())
                     .or(() -> this.donanteRepository.findById(donanteRequest.id()));
+
+            if (existing.isEmpty() && donanteRequest.idUsuarioAuth() != null) {
+                existing = this.donanteRepository.findByIdUsuarioAuth(donanteRequest.idUsuarioAuth());
+            }
+
             if(existing.isPresent()){
-                existing.get().setIdUsuarioAuth(donanteRequest.idUsuarioAuth());
-                this.donanteRepository.save(existing.get());
-                return mapToResponse(existing.get());
+                Donante donanteExistente = existing.get();
+                donanteExistente.setIdDonanteDonacionesService(donanteRequest.id());
+                donanteExistente.setIdUsuarioAuth(donanteRequest.idUsuarioAuth());
+                if (donanteRequest.nombreUsuario() != null) {
+                    donanteExistente.setNombreUsuario(donanteRequest.nombreUsuario());
+                }
+                this.donanteRepository.save(donanteExistente);
+                return mapToResponse(donanteExistente);
             }
 
             List<MedioDeContacto> contactos = null;
@@ -92,8 +102,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public Optional<Donante> findById(Long id) {
         if (id == null) return Optional.empty();
-        return this.donanteRepository.findById(id)
-                .or(() -> this.donanteRepository.findByIdDonanteDonacionesService(id));
+        return this.donanteRepository.findByIdDonanteDonacionesService(id);
     }
 
     @Override
@@ -104,8 +113,19 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public Boolean validarUsuarioDeDonante(Long idDonante, Long idUsuarioAuth) {
         Donante donante = buscarPorCualquierId(idDonante)
-            .orElseThrow(() -> new ResourceNotFoundException("No existe donante con ese id"));
-        return idUsuarioAuth != null && Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
+            .orElseThrow(() -> {
+                System.out.println("[Incentivos-DonanteService] No existe donante en incentivos para idDonante=" + idDonante + " (idUsuarioAuth=" + idUsuarioAuth + ")");
+                return new ResourceNotFoundException("No existe donante con ese id");
+            });
+        boolean valido = idUsuarioAuth != null && Objects.equals(donante.getIdUsuarioAuth(), idUsuarioAuth);
+        if (!valido) {
+            System.out.println("[Incentivos-DonanteService] Fallo validarUsuarioDeDonante: idDonanteSolicitado=" + idDonante
+                + " | donanteEncontrado.id=" + donante.getId()
+                + " | donanteEncontrado.idDonanteDonacionesService=" + donante.getIdDonanteDonacionesService()
+                + " | donanteEncontrado.idUsuarioAuth=" + donante.getIdUsuarioAuth()
+                + " | jwt.idUsuarioAuth=" + idUsuarioAuth);
+        }
+        return valido;
     }
 
     @Override
@@ -135,7 +155,7 @@ public class DonanteServiceImpl implements DonanteService {
             donante.getDonaciones() != null ? donante.getDonaciones().stream().map(this::mapDonacion).toList() : List.of(),
             mapCategoria(donante.getCategoria()),
             donante.getInsignias().stream().map(this::mapInsignia).toList(),
-            donante.getMisionesCompletadas() != null ? donante.getMisionesCompletadas().stream().map(m -> new MisionResponse(m.getInsigniaOtorgada(), m.getFechaDeComplecion())).toList() : List.of(),
+            donante.getMisionesCompletadas() != null ? donante.getMisionesCompletadas().stream().map(MisionResponse::from).toList() : List.of(),
             mapMision(donante.getMisionActual()),
             donante.getCategoriasCompletadas() != null ? donante.getCategoriasCompletadas().stream().map(this::mapCategoriaCompletada).toList() : List.of(),
             mapProgresoMision(donante.getProgresoMisionActual()),
@@ -165,7 +185,7 @@ public class DonanteServiceImpl implements DonanteService {
 
     private MisionDto mapMision(Mision m) {
         if (m == null) return null;
-        return new MisionDto(m.getNombre(), m.getInsignia());
+        return new MisionDto(m.getNombre(), m.getInsignia() != null ? InsigniaResponse.from(m.getInsignia()) : null);
     }
 
     private CategoriaCompletadaDto mapCategoriaCompletada(CategoriaCompletada cc) {

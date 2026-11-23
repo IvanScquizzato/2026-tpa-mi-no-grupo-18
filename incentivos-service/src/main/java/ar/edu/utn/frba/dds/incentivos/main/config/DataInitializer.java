@@ -9,12 +9,15 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.MedioDeContact
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.RankingDonantes;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.TipoDeContacto;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionCompletitud;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionDonacionesExitosas;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.MisionRacha;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.CategoriaDonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.DonanteRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.MisionRepository;
 import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
@@ -51,40 +54,62 @@ public class DataInitializer implements CommandLineRunner {
         }
         System.out.println("Cargando datos iniciales de Incentivos...");
 
-        // 1. Crear insignias
+        // 1. Crear insignias para las cuatro misiones de la cadena
         Insignia insignia1 = new Insignia("Insignia de Donador Novato (1 donación exitosa)");
-        Insignia insignia2 = new Insignia("Insignia de Donador Avanzado (5 donaciones exitosas)");
+        Insignia insignia2 = new Insignia("Insignia de Racha Solidaria (3 meses consecutivos)");
+        Insignia insignia3 = new Insignia("Insignia de Donador Avanzado (5 donaciones exitosas)");
+        Insignia insignia4 = new Insignia("Insignia de Donante Integral (4 categorías distintas)");
 
         // 2. Crear y persistir categorías
-        CategoriaDonante catActivo = categoriaDonanteRepository.save(new CategoriaDonante("COLABORADOR_ACTIVO", null, 2));
-        CategoriaDonante catInicial = categoriaDonanteRepository.save(new CategoriaDonante("COLABORADOR_INICIAL", null, 1));
-        CategoriaDonante catLeyenda = categoriaDonanteRepository.save(new CategoriaDonante("COLABORADOR_LEYENDA", null, 3));
+        CategoriaDonante catColaborador = categoriaDonanteRepository.save(
+            new CategoriaDonante("COLABORADOR_INICIAL", null, 1));
+        CategoriaDonante catSostenedor = categoriaDonanteRepository.save(
+            new CategoriaDonante("COLABORADOR_ACTIVO", null, 2));
+        CategoriaDonante catTransformador = categoriaDonanteRepository.save(
+            new CategoriaDonante("COLABORADOR_LEYENDA", null, 1));
 
         // 3. Crear y persistir misiones
-        Mision mision1 = new Mision("Mision donaciones exitosas 1", insignia1, new MisionDonacionesExitosas(1.0));
-        Mision mision2 = new Mision("Mision donaciones exitosas 2", insignia2, new MisionDonacionesExitosas(5.0));
+        Mision mision1 = new Mision("Primera donación exitosa", insignia1, new MisionDonacionesExitosas(1.0));
+        Mision mision2 = new Mision("Racha solidaria", insignia2, new MisionRacha(3.0));
+        Mision mision3 = new Mision("Donador avanzado", insignia3, new MisionDonacionesExitosas(5.0));
+        Mision mision4 = new Mision("Donante integral", insignia4, new MisionCompletitud(4.0));
 
-        mision1.setCategoria(catActivo);
-        mision2.setCategoria(catActivo);
+        mision1.setCategoria(catColaborador);
+        mision2.setCategoria(catSostenedor);
+        mision3.setCategoria(catSostenedor);
+        mision4.setCategoria(catTransformador);
 
         mision1 = misionRepository.save(mision1);
         mision2 = misionRepository.save(mision2);
+        mision3 = misionRepository.save(mision3);
+        mision4 = misionRepository.save(mision4);
 
         // Enlazar misiones luego de persistirlas
         mision1.setMisionSiguiente(mision2);
         mision2.setMisionAnterior(mision1);
+        mision2.setMisionSiguiente(mision3);
+        mision3.setMisionAnterior(mision2);
+        mision3.setMisionSiguiente(mision4);
+        mision4.setMisionAnterior(mision3);
 
         mision1 = misionRepository.save(mision1);
         mision2 = misionRepository.save(mision2);
+        mision3 = misionRepository.save(mision3);
+        mision4 = misionRepository.save(mision4);
 
-        catActivo.setPrimeraMision(mision1);
-        categoriaDonanteRepository.save(catActivo);
+        catColaborador.setPrimeraMision(mision1);
+        catSostenedor.setPrimeraMision(mision2);
+        catTransformador.setPrimeraMision(mision4);
+        categoriaDonanteRepository.save(catColaborador);
+        categoriaDonanteRepository.save(catSostenedor);
+        categoriaDonanteRepository.save(catTransformador);
 
         // 4. Crear Donantes
         Donante donante1 = new Donante();
         donante1.setIdDonanteDonacionesService(1L);
+        donante1.setIdUsuarioAuth(2L);
         donante1.setNombreUsuario("Juan Pérez");
-        donante1.setCategoria(catActivo);
+        donante1.setCategoria(catColaborador);
         donante1.setMisionActual(mision1);
         donante1.setFechaInicioMisionActual(AppClock.now().toLocalDate().minusDays(10));
         donante1.setMedioContacto(new ArrayList<>(List.of(
@@ -95,23 +120,23 @@ public class DataInitializer implements CommandLineRunner {
         Donante donante2 = new Donante();
         donante2.setIdDonanteDonacionesService(2L);
         donante2.setNombreUsuario("María López");
-        donante2.setCategoria(catInicial);
+        donante2.setCategoria(catColaborador);
         donante2.setMisionActual(mision1);
         donante2.setFechaInicioMisionActual(AppClock.now().toLocalDate().minusDays(10));
         donante2.setMedioContacto(new ArrayList<>(List.of(
             new MedioDeContacto(TipoDeContacto.EMAIL, "maria.lopez@test.com")
         )));
- 
+
         Donante donante3 = new Donante();
         donante3.setIdDonanteDonacionesService(3L);
         donante3.setNombreUsuario("Carlos García");
-        donante3.setCategoria(catLeyenda);
-        donante3.setMisionActual(mision1);
+        donante3.setCategoria(catTransformador);
+        donante3.setMisionActual(mision4);
         donante3.setFechaInicioMisionActual(AppClock.now().toLocalDate().minusDays(10));
         donante3.setMedioContacto(new ArrayList<>(List.of(
             new MedioDeContacto(TipoDeContacto.SMS, "+5491166778899")
         )));
- 
+
         // 4. Crear Donaciones iniciales con IDs de prueba
         Donacion donacion1 = new Donacion(AppClock.now().toLocalDate().minusDays(5), 3.0, "ALIMENTOS", 901L, donante1, "Catedral");
         donacion1.setFueRecibida(true);
@@ -119,7 +144,7 @@ public class DataInitializer implements CommandLineRunner {
 
         Donacion donacion2 = new Donacion(AppClock.now().toLocalDate().minusDays(2), 2.0, "ROPA", 902L, donante1, null);
         donacion2.setFueRecibida(false);
-        
+
         Donacion donacion3 = new Donacion(AppClock.now().toLocalDate().minusDays(12), 10.0, "ALIMENTOS", 903L, donante2, "Hogar de Dia");
         donacion3.setFueRecibida(true);
         donacion3.setFechaDeRecepcion(AppClock.now().toLocalDate().minusDays(12));
@@ -142,13 +167,13 @@ public class DataInitializer implements CommandLineRunner {
         // Calcular progreso inicial
         donante1.setProgresoMisionActual(mision1.calcularProgreso(donante1));
         donante2.setProgresoMisionActual(mision1.calcularProgreso(donante2));
-        donante3.setProgresoMisionActual(mision1.calcularProgreso(donante3));
-        
+        donante3.setProgresoMisionActual(mision4.calcularProgreso(donante3));
+
         donante1 = donanteRepository.save(donante1);
         donante2 = donanteRepository.save(donante2);
         donante3 = donanteRepository.save(donante3);
 
-        // 5. Crear y guardar Ranking ordenado por mayor cantidad de donaciones
+        // 5. Crear y guardar el ranking del período; queda vacío hasta que haya misiones cumplidas
         RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), List.of(donante1, donante2, donante3));
         rankingRepository.save(ranking);
 
@@ -179,7 +204,9 @@ public class DataInitializer implements CommandLineRunner {
                     donantes = List.of(d1, d2, d3);
                 }
 
-                RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), donantes);
+                RankingDonantes ranking = new RankingDonantes(
+                        YearMonth.from(AppClock.now()).minusMonths(1).atDay(1),
+                        donantes);
                 rankingRepository.save(ranking);
                 System.out.println("Incentivos: Ranking inicial creado con " + donantes.size() + " donantes.");
             } else {

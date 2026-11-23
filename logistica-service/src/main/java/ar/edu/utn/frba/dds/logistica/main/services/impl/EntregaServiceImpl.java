@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
@@ -20,6 +21,7 @@ import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -95,6 +97,7 @@ public class EntregaServiceImpl implements EntregaService {
             log.info("[Flujo 6] Procesando entrega EXITOSA #{}: marcando recepción por entidad '{}', publicando evento RabbitMQ y sincronizando {} donación(es).",
                     entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(), entrega.getDonacionesAEntregar().size());
             entrega.setFueRecibidoPorLaEntidad(true);
+            asegurarRazonSocialEntidad(entrega);
             entregaEventPublisher.publicarEntregaExitosa(entrega);
             entrega.getDonacionesAEntregar().forEach(donacionEnEntrega -> {
                 log.debug("[Flujo 6] Sincronizando donacionId={} como ENTREGADA en donaciones-service, DB local de logística e incentivos-service.",
@@ -115,9 +118,10 @@ public class EntregaServiceImpl implements EntregaService {
                     incentivosClient.donacionRecibida(donacion.getId(), nombreEntidad);
                 });
             });
-        } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA) {
-            log.info("[Flujo Error 3] Procesando entrega NO_RECIBIDA #{}: publicando evento RabbitMQ, actualizando {} donación(es) a ENTREGA_FALLIDA y limpiando estado local (motivo='{}').",
-                    entrega.getId(), entrega.getDonacionesAEntregar().size(), request.observaciones());
+        } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA || nuevoTipo == TipoDeEstadoEntrega.CANCELADA) {
+            asegurarRazonSocialEntidad(entrega);
+            log.info("[Flujo Error 3] Procesando entrega {} #{}: publicando evento RabbitMQ, actualizando {} donación(es) a ENTREGA_FALLIDA y limpiando estado local (motivo='{}').",
+                    nuevoTipo, entrega.getId(), entrega.getDonacionesAEntregar().size(), request.observaciones());
             entregaEventPublisher.publicarEntregaNoSatisfactoria(entrega, request.observaciones());
             // notificar a Donaciones que hubo un fallo
             entrega.getDonacionesAEntregar().forEach(donacion -> {
@@ -168,6 +172,20 @@ public class EntregaServiceImpl implements EntregaService {
                 donacionesClient.actualizarEstado(donacion.getId(), "LISTA_PARA_ENTREGAR", request.observaciones(),
                         "Sistema Logistica");
             });
+        }
+    }
+
+    private void asegurarRazonSocialEntidad(Entrega entrega) {
+        if ((entrega.getRazonSocialEntidadBeneficiaria() == null || entrega.getRazonSocialEntidadBeneficiaria().isBlank())
+                && entrega.getDonacionesAEntregar() != null && !entrega.getDonacionesAEntregar().isEmpty()) {
+            entrega.getDonacionesAEntregar().stream()
+                    .map(d -> donacionRepository.findById(d.getId()).orElse(null))
+                    .filter(Objects::nonNull)
+                    .map(Donacion::getEntidadId)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .flatMap(entidadRepository::findById)
+                    .ifPresent(ent -> entrega.setRazonSocialEntidadBeneficiaria(ent.getRazonSocial()));
         }
     }
 

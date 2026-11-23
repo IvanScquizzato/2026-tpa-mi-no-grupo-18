@@ -17,6 +17,28 @@
 .encabezadoVista { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .subtituloVista { font-size: 1rem; color: var(--colorTextoMedio); max-width: 560px; }
 
+.alertaFormulario {
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.alertaExito {
+    background-color: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.alertaError {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
 .migasPan { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--colorTextoClaro); font-weight: 500; margin-top: 24px; }
 .migasPan a { color: var(--colorTextoMedio); text-decoration: none; transition: var(--transicionSuave); }
 .migasPan a:hover { color: var(--colorPrimario); }
@@ -63,6 +85,8 @@
 
 .accionesFiltro { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-wrap: wrap; }
 
+.formularioGenerarRanking { display: flex; justify-content: flex-end; }
+
 /* Resumen del filtro aplicado */
 .resumenFiltro {
     display: flex;
@@ -107,6 +131,7 @@
     white-space: nowrap;
 }
 .columnaPosicion { width: 110px; }
+.columnaMisiones { width: 130px; text-align: right; }
 .columnaDonaciones { width: 160px; text-align: right; }
 
 .tablaRanking tbody td { padding: 14px 24px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
@@ -142,6 +167,14 @@
 .datosDonante { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
 .nombreDonante { font-weight: 700; color: var(--colorTextoOscuro); }
 .metaDonante { font-size: 0.8rem; color: var(--colorTextoClaro); }
+
+/* Misiones */
+.celdaMisiones { text-align: right; white-space: nowrap; }
+.cantidadMisiones {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 1.05rem; font-weight: 800; color: var(--colorTextoOscuro);
+}
+.cantidadMisiones i { color: var(--colorPrimario); font-size: 0.9rem; }
 
 /* Donaciones */
 .celdaDonaciones { text-align: right; white-space: nowrap; }
@@ -212,7 +245,10 @@
     .tablaRanking thead th, .tablaRanking tbody td { padding: 12px 14px; }
     .tablaRanking caption { padding: 16px 14px 0 14px; }
     .columnaPosicion { width: 64px; }
+    .columnaMisiones { width: 90px; }
     .columnaDonaciones { width: 90px; }
+    .formularioGenerarRanking { justify-content: stretch; }
+    .formularioGenerarRanking .botonOpcion { width: 100%; }
     .metaDonante { display: none; }
     .avatarDonante { display: none; }
     .medallaPosicion { width: 34px; height: 34px; font-size: 0.85rem; }

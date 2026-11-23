@@ -2,14 +2,19 @@ package ar.edu.utn.frba.dds.logistica.main.controllers;
 
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.DonacionAsignadaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.PesajeResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.PesajeDonacionRequest;
 import ar.edu.utn.frba.dds.logistica.main.services.RecepcionDonacionService;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
@@ -34,6 +39,7 @@ public class DonacionAsignadaController {
     }
 
     @PostMapping("/pesaje-donacion/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('CARGAR_PESAJE')")
     public DonacionResponse cargarPesajeDonacion(@RequestBody PesajeDonacionRequest request, @PathVariable Long id){
         long inicioMs = System.currentTimeMillis();
         log.info("[Flujo 5] [Logistica-Controller] POST /logistica-service/recepcion/pesaje-donacion/{} recibido: peso={} kg, volumen={} m³",
@@ -43,4 +49,21 @@ public class DonacionAsignadaController {
                 id, System.currentTimeMillis() - inicioMs);
         return response;
     }
+    @GetMapping("/pesaje-donacion/{id}")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_PESAJE')")
+    public PesajeResponse getPesajeDonacion(@PathVariable Long id){
+        log.info("[Logistica-Controller] GET /logistica-service/recepcion/pesaje-donacion/{} ", id);
+        PesajeResponse response = service.getPesaje(id);
+        log.info("[Logistica-Controller] Pesaje obtenido con éxito para id={}", id);
+        return response;
+    }
+    @GetMapping("/pesaje-donacion")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_PESAJE')")
+    public List<PesajeResponse> getPesajeDonacion(@RequestParam List<Long> ids){
+        log.info("[Logistica-Controller] GET /logistica-service/recepcion/pesaje-donacion/?ids={} ", ids);
+        List<PesajeResponse> response = service.getPesajes(ids);
+        log.info("[Logistica-Controller] Pesaje obtenido con éxito para ids={}", ids);
+        return response;
+    }
+
 }

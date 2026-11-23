@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.donaciones;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
+import ar.edu.utn.frba.dds.front_end_app.dto.DireccionDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadDetalleVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.EntidadVistaDto;
@@ -183,5 +184,30 @@ public class EntidadBeneficiariaApiService {
                     id, donacionesServiceUrl, e.getMessage());
             throw new BackendNoDisponibleException("donaciones-service", e);
         }
+    }
+
+    public DireccionDto obtenerDireccionPorNombreEntidad(String razonSocial) {
+        if (razonSocial == null || razonSocial.isBlank()) {
+            return null;
+        }
+        try {
+            URI uri = construirUrl(donacionesServiceUrl, razonSocial.trim(), null);
+            List<EntidadBeneficiariaResponse> response = webApiCallerService.getList(uri, EntidadBeneficiariaResponse.class);
+            if (response != null) {
+                for (EntidadBeneficiariaResponse ent : response) {
+                    if (ent.razonSocial() != null && ent.razonSocial().equalsIgnoreCase(razonSocial.trim()) && ent.direccion() != null) {
+                        return ent.direccion();
+                    }
+                }
+                for (EntidadBeneficiariaResponse ent : response) {
+                    if (ent.direccion() != null) {
+                        return ent.direccion();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("No se pudo obtener direccion para entidad '{}': {}", razonSocial, e.getMessage());
+        }
+        return null;
     }
 }

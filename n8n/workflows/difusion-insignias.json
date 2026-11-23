@@ -1,0 +1,158 @@
+{
+  "id": "Krd6TiJU6EftgvLA",
+  "name": "Difusion automatica de insignias",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "insignias",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c3217774-5dc0-425e-b770-da67de614f53",
+      "name": "Webhook",
+      "webhookId": "fcd1d01c-1253-4d1e-bf68-fd6c76a5570a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f3efa08-3fd3-4497-8ebd-a27b99dbb651",
+              "name": "url_imagen_final",
+              "value": "=https://res.cloudinary.com/dswyt6cje/image/upload/w_800,h_800,c_fill,bo_8px_solid_gold/l_text:Arial_36_bold:{{encodeURI(\"¡Felicitaciones \" + $json.body.nombreUsuario + \"!\")}},co_white/fl_layer_apply,g_north,y_100/l_text:Arial_22_bold:NUEVA%20INSIGNIA%20DESBLOQUEADA,co_rgb:E0E0E0/fl_layer_apply,g_north,y_180/l_text:Arial_44_bold:{{encodeURI($json.body.nombreInsignia)}},co_rgb:FFD700/fl_layer_apply,g_north,y_650/l_text:Arial_18_italic:Mision%20{{encodeURI($json.body.tipoMision)}},co_rgb:B0B0B0/fl_layer_apply,g_north,y_730/{{ $json.body.nombreInsignia.toLowerCase().includes('legendario') ? 'bg_oro' : ($json.body.nombreInsignia.toLowerCase().includes('activo') ? 'bg_plata' : 'bg_bronce') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "eff31ff3-c198-407d-8385-ad51b5cc8afe",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "8034536629",
+        "file": "={{ $json.url_imagen_final }}",
+        "additionalFields": {
+          "caption": "=¡Felicitaciones a {{ $('Webhook').item.json.body.nombreUsuario }} por haber conseguido la insignia de {{ $('Webhook').item.json.body.nombreInsignia }}! 🎉"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "4e5c9e97-fe6d-4c67-868a-f095dc441217",
+      "name": "Send a photo message",
+      "webhookId": "d6fc61e0-d1e3-45e4-b455-081a43d570ea",
+      "credentials": {
+        "telegramApi": {
+          "id": "RDZXqphIcxIBrwIt",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $json.result ?? $json;\nconst chatId = data.chat?.id ?? data.chatId ?? 'unknown';\nconst messageId = data.message_id ?? data.messageId ?? 'unknown';\nreturn [{ json: { estado: 'ENVIADA', evidenciaUrl: `https://t.me/c/${chatId}/${messageId}` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "f5c0c5a1-0b6b-4f9e-9d2a-2f5f1a7c9d31",
+      "name": "Evidencia"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "a8f1c2d3-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a photo message": {
+      "main": [
+        [
+          {
+            "node": "Evidencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evidencia": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "332dd280-72bd-4e13-80e8-11a01d05d24c",
+  "tags": []
+}
