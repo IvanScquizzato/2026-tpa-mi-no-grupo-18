@@ -61,6 +61,7 @@ class DonanteServiceImplTest {
 
         when(donanteRepository.findByIdDonanteDonacionesService(100L)).thenReturn(Optional.empty());
         when(donanteRepository.findById(100L)).thenReturn(Optional.empty());
+        lenient().when(donanteRepository.findByIdUsuarioAuth(100L)).thenReturn(Optional.empty());
         when(misionService.obtenerPrimeraMision()).thenReturn(Optional.empty());
 
         DonanteResponse response = donanteService.agregarDonante(req);
@@ -72,6 +73,25 @@ class DonanteServiceImplTest {
         assertNull(guardado.getId(), "El ID local debe ser nulo para que la base de datos lo autogenere");
         assertEquals(100L, guardado.getIdDonanteDonacionesService(), "El ID de donaciones debe persistirse");
         assertEquals(100L, response.idDonanteDonacionesService());
+    }
+
+    @Test
+    @DisplayName("agregarDonante actualiza donante si ya existe por idUsuarioAuth")
+    void agregarDonanteActualizaSiExistePorIdUsuarioAuth() {
+        CrearDonanteRequest req = new CrearDonanteRequest(14L, 2L, "Juan Perez", List.of());
+
+        when(donanteRepository.findByIdDonanteDonacionesService(14L)).thenReturn(Optional.empty());
+        when(donanteRepository.findById(14L)).thenReturn(Optional.empty());
+        when(donanteRepository.findByIdUsuarioAuth(2L)).thenReturn(Optional.of(donanteGuardado));
+
+        DonanteResponse response = donanteService.agregarDonante(req);
+
+        assertNotNull(response);
+        assertEquals(10L, response.idUsuario());
+        assertEquals(14L, response.idDonanteDonacionesService());
+        assertEquals(2L, donanteGuardado.getIdUsuarioAuth());
+        assertEquals(14L, donanteGuardado.getIdDonanteDonacionesService());
+        verify(donanteRepository, times(1)).save(donanteGuardado);
     }
 
     @Test
