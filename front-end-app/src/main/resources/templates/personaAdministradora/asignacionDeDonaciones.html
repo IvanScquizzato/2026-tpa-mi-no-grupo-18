@@ -77,7 +77,7 @@
             <i th:unless="${donacion.bienes != null and !donacion.bienes.isEmpty() and donacion.bienes[0].urlFoto != null and !#strings.isEmpty(donacion.bienes[0].urlFoto)}"
                class="fas fa-box"></i>
           </div>
-          
+
           <div class="cuerpoTarjeta">
             <div class="encabezadoTarjeta">
               <h2 class="tituloDonacion" th:text="'Donación #' + ${donacion.id}">Donación #110</h2>
@@ -87,35 +87,50 @@
               <span th:if="${#strings.toString(donacion.estado) == 'DEPOSITO'}" class="estadoDonacion estadoPendiente">En Depósito</span>
               <span th:if="${#strings.toString(donacion.estado) != 'VENCIDO' and #strings.toString(donacion.estado) != 'ENTREGA_FALLIDA' and #strings.toString(donacion.estado) != 'ENTREGADA' and #strings.toString(donacion.estado) != 'DEPOSITO'}" class="estadoDonacion estadoPendiente" th:text="${donacion.estado}">Pendiente</span>
             </div>
-            
+
             <p class="datosDonanteTarjeta">
               <i class="fas fa-layer-group" aria-hidden="true"></i>
               <span th:text="${donacion.subcategoria != null ? donacion.subcategoria.nombre : (donacion.descripcionGeneral != null ? donacion.descripcionGeneral : 'Donación general')}">General</span>
             </p>
-            
-            <div class="detalleItemTarjeta">
+
+            <div class="detalleItemTarjeta" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
               <span th:if="${donacion.bienes != null and !donacion.bienes.isEmpty()}">
                 <strong>Bienes:</strong>
                 <span th:each="bien, iterStat : ${donacion.bienes}" th:text="(${iterStat.first ? '' : ', '} + (${bien.cantidad != null ? bien.cantidad + ' ' : ''}) + ${bien.nombre})">5 sillas</span>
               </span>
-              <span th:if="${donacion.bienes == null or donacion.bienes.isEmpty()}">
+                          <span th:if="${donacion.bienes == null or donacion.bienes.isEmpty()}">
                 <strong>Cantidad:</strong> <span th:text="${donacion.cantidadDonada != null ? donacion.cantidadDonada : 1}">1</span>
               </span>
+
               <span class="separadorDetalle">•</span>
               <span><strong>Fecha:</strong> <span th:text="${donacion.ultimaActualizacion != null ? donacion.ultimaActualizacion : 'Hoy'}">05/04/2026</span></span>
+
               <th:block th:if="${donacion.nombreEntidad != null}">
                 <span class="separadorDetalle">•</span>
                 <span>
-                    <i class="fas fa-building" style="margin-right: 4px; color: var(--colorSecundario);"></i>
-                    <strong>Entidad:</strong> <span th:text="${donacion.nombreEntidad}">Nombre Entidad</span>
-                    </span>
+                  <i class="fas fa-building" style="margin-right: 4px; color: var(--colorSecundario);" aria-hidden="true"></i>
+                  <strong>Entidad:</strong> <span th:text="${donacion.nombreEntidad}">Nombre Entidad</span>
+                </span>
+              </th:block>
+
+              <th:block th:if="${donacion.pesaje != null}">
+                <span class="separadorDetalle">•</span>
+                <span>
+                  <i class="fas fa-weight-scale" style="margin-right: 4px; color: var(--colorSecundario);" aria-hidden="true"></i>
+                  <strong>Peso:</strong> <span th:text="${donacion.pesaje.pesoKg} + ' kg'">25.5 kg</span>
+                </span>
+                <span class="separadorDetalle">•</span>
+                <span>
+                  <i class="fas fa-cubes" style="margin-right: 4px; color: var(--colorSecundario);" aria-hidden="true"></i>
+                  <strong>Volumen:</strong> <span th:text="${donacion.pesaje.volumen} + ' m³'">0.12 m³</span>
+                </span>
               </th:block>
             </div>
           </div>
 
           <div class="accionesTarjeta">
-            <!-- Botón registrar pesaje: Solo habilitado tras asignación -->
-            <a th:if="${#strings.toString(donacion.estado) == 'ASIGNACION_REALIZADA' or #strings.toString(donacion.estado) == 'LISTA_PARA_ENTREGAR'}"
+            <!-- Botón registrar pesaje -->
+            <a th:if="${donacion.pesaje == null and #strings.toString(donacion.estado) == 'ASIGNACION_REALIZADA'}"
                th:href="'#modalPesaje-' + ${donacion.id}"
                class="botonPesajeAccion"
                aria-haspopup="dialog"
@@ -125,11 +140,11 @@
             </a>
 
             <!-- Indicador para donaciones en depósito sin asignar -->
-            <span th:if="${#strings.toString(donacion.estado) == 'DEPOSITO'}"
+            <!--<span th:if="${#strings.toString(donacion.estado) == 'DEPOSITO'}"
                   class="badgeRequiereAsignacion"
                   title="Primero asigná la donación a una entidad para poder registrar su pesaje">
               <i class="fas fa-lock" style="font-size: 0.75rem;"></i> Asignar antes de pesar
-            </span>
+            </span>-->
 
             <!-- Botón vencer si está en depósito o con entrega fallida -->
             <form th:if="${#strings.toString(donacion.estado) == 'DEPOSITO' or #strings.toString(donacion.estado) == 'ENTREGA_FALLIDA'}" th:action="@{/personaAdministradora/donaciones/{id}/vencer(id=${donacion.id})}" method="POST" style="display:inline;">
@@ -197,7 +212,7 @@
 
             <fieldset class="grupoOpcionesBeneficiario">
               <legend class="visualmenteOculto">Entidades sugeridas por el algoritmo</legend>
-              
+
               <label th:each="nec, iter : ${match.necesidadesSugeridas}" class="opcionBeneficiario" th:for="'nec_' + ${match.id} + '_' + ${nec.id}">
                 <div class="contenedorRadio">
                   <input type="radio" name="idNecesidad" th:id="'nec_' + ${match.id} + '_' + ${nec.id}" th:value="${nec.id}" class="radioBeneficiario" th:checked="${iter.first}" required>
@@ -246,7 +261,7 @@
 
   <!-- ====================== MODALES: REGISTRAR PESAJE ====================== -->
   <div th:each="donacion : ${donaciones}"
-       th:if="${donaciones != null and (#strings.toString(donacion.estado) == 'ASIGNACION_REALIZADA' or #strings.toString(donacion.estado) == 'LISTA_PARA_ENTREGAR')}"
+       th:if="${donaciones != null and donacion.pesaje == null and #strings.toString(donacion.estado) == 'ASIGNACION_REALIZADA'}"
        class="capaModal"
        th:id="'modalPesaje-' + ${donacion.id}"
        role="dialog"

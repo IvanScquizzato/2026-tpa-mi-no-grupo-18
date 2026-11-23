@@ -8,7 +8,7 @@ public interface DonacionRepository {
     List<Donacion> findAll();
 
     Optional<Donacion> findById(Long id);
-
+    List<Donacion> findAllById(List<Long> ids);
     void guardar(Donacion donacion);
 
     void eliminar(Long id);

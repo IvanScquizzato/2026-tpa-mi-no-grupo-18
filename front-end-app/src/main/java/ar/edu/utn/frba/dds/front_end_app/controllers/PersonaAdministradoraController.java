@@ -6,6 +6,8 @@ import ar.edu.utn.frba.dds.front_end_app.dto.CategoriaResponseSinSubcategoria;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.UsuarioResponseDTO;
+import ar.edu.utn.frba.dds.front_end_app.dto.admin.DonacionConPesaje;
+import ar.edu.utn.frba.dds.front_end_app.dto.admin.PesajeResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonanteDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.PaginaDonantesDto;
@@ -287,8 +289,22 @@ public class PersonaAdministradoraController {
                        (d.descripcionGeneral() != null && d.descripcionGeneral().toLowerCase().contains(b)))
           .toList();
     }
-
-    model.addAttribute("donaciones", donaciones);
+    List<PesajeResponse> pesajes = logisticaApiService.getPesajes(donaciones.stream().map(DonacionResponseEntidad::id).toList());
+    List<DonacionConPesaje> donacionConPesajes = donaciones.stream().map(d ->
+        new DonacionConPesaje(
+            d.id(),
+            d.bienes(),
+            d.cantidadDonada(),
+            d.descripcionGeneral(),
+            d.estado(),
+            d.ultimaActualizacion(),
+            d.subcategoria(),
+            d.NecesidadAsignadaId(),
+            d.PeriodoAsignadoId(),
+            d.fotoEntrega(),
+            d.nombreEntidad(),
+            pesajes.stream().filter(p-> Objects.equals(p.idDonacion(), d.id())).findFirst().orElse(null))).toList();
+    model.addAttribute("donaciones", donacionConPesajes);
     model.addAttribute("matcheos", matcheos);
     model.addAttribute("paramEstado", estado);
     model.addAttribute("paramBuscar", buscar);

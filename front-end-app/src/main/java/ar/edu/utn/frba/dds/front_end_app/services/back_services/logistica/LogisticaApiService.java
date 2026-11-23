@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica;
 
 import ar.edu.utn.frba.dds.common.config.AppClock;
+import ar.edu.utn.frba.dds.front_end_app.dto.admin.PesajeResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
@@ -11,10 +12,12 @@ import ar.edu.utn.frba.dds.front_end_app.dto.logistica.RutaResponse;
 import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import ar.edu.utn.frba.dds.front_end_app.services.internal.WebApiCallerService;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 public class LogisticaApiService {
@@ -219,5 +222,22 @@ public class LogisticaApiService {
         log.info("Registrando pesaje para donacion {} en logistica-service: peso={}, volumen={}", donacionId, peso, volumen);
         PesajeDonacionRequest request = new PesajeDonacionRequest(peso, volumen);
         webApiCallerService.post(url, request, String.class);
+    }
+    public PesajeResponse getPesaje(Long idDonacion){
+        String url = logisticaServiceUrl + "/recepcion/pesaje-donacion/" + idDonacion;
+        return webApiCallerService.get(url,PesajeResponse.class);
+    }
+    public List<PesajeResponse> getPesajes(List<Long> idDonaciones){
+        if (idDonaciones == null || idDonaciones.isEmpty()) {
+            return List.of();
+        }
+
+        String idsParam = idDonaciones.stream()
+            .map(String::valueOf)
+            .collect(Collectors.joining(","));
+
+        String url = logisticaServiceUrl + "/recepcion/pesaje-donacion?ids=" + idsParam;
+
+        return webApiCallerService.getList(url,PesajeResponse.class);
     }
 }

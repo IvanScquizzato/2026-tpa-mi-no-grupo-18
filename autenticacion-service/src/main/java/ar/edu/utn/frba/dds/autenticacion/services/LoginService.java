@@ -134,7 +134,9 @@ public class LoginService {
           "CREAR_NECESIDADES",
           "ELIMINAR_NECESIDADES",
           "DAR_DE_BAJA_DONATE",
-          "DAR_DE_ALTA_DONATE"
+          "DAR_DE_ALTA_DONATE",
+          "CARGAR_PESAJE",
+          "VER_PESAJE"
       );
       case DONANTE -> List.of(
           "VER_MIS_DATOS",

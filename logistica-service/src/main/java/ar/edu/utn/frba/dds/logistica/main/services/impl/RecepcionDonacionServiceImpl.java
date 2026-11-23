@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.logistica.main.services.impl;
 
+import ar.edu.utn.frba.dds.common.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.DonacionAsignadaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.PesajeResponse;
 import ar.edu.utn.frba.dds.logistica.main.dtos.donacion.PesajeDonacionRequest;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
@@ -15,6 +17,7 @@ import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaReposi
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.RecepcionDonacionService;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -126,6 +129,23 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
     donacionRepository.guardar(donacion);
 
     return this.donacionResponse(donacion);
+  }
+
+  @Override
+  public PesajeResponse getPesaje(Long idDonacion) {
+
+    Donacion donacion = donacionRepository.findById(idDonacion).orElseThrow(()-> new ResourceNotFoundException("No se encontro la donación."));
+    if(donacion.requierePesaje()){
+      throw new ResourceNotFoundException("La donación no fue pesada");
+    }
+    return new PesajeResponse(donacion.getPesoKg(),donacion.getVolumen(), donacion.getId());
+  }
+
+  @Override
+  public List<PesajeResponse> getPesajes(List<Long> idDonaciones) {
+    List<Donacion> donaciones = donacionRepository.findAllById(idDonaciones);
+    return donaciones.stream().filter(d-> !d.requierePesaje())
+        .map(d->new PesajeResponse(d.getPesoKg(), d.getVolumen(), d.getId())).toList();
   }
 
   private DonacionResponse donacionResponse(Donacion donacion) {
