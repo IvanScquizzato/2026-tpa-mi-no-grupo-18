@@ -4,7 +4,26 @@ Este documento resume para que sirve cada tecnologia de observabilidad incorpora
 
 ---
 
-## 1. Para que sirve cada tecnologia
+## 1. Dashboard preconfigurado de DonaTrack (4 Golden Signals)
+
+Grafana ya carga automaticamente el dashboard **DonaTrack - 4 Golden Signals y Recursos** (archivo `docker/observabilidad/grafana/provisioning/dashboards/donatrack-golden-signals.json`):
+
+- **Acceso directo:** http://localhost:3003/d/donatrack-golden-signals/donatrack---4-golden-signals-y-recursos
+- **Desde el menu de Grafana:** **Dashboards** -> carpeta **DonaTrack** -> **DonaTrack - 4 Golden Signals y Recursos**.
+
+Incluye 47 paneles organizados en filas (con refresco automatico cada 10s):
+1. **Estado de Servicios (UP / DOWN):** indicador verde/rojo para cada uno de los 6 servicios.
+2. **Comparativa Global:** Trafico, Latencia promedio, RAM usada (MB) y CPU (%) comparando todos los servicios.
+3. **4 Golden Signals por cada servicio** (6 filas dedicadas: `front-end-app`, `donaciones-service`, `incentivos-service`, `logistica-service`, `notificacion-service` y `autenticacion-service`), con 4 graficos lado a lado por servicio:
+    - **Trafico:** requests HTTP de negocio por segundo (total y por `method + uri`, excluyendo `/actuator`).
+    - **Latencia:** promedio y maximo en milisegundos.
+    - **Errores:** tasa de respuestas HTTP `4xx`/`5xx` y logs `ERROR` por segundo.
+    - **Saturacion:** RAM usada en MB (eje izquierdo), porcentaje de Heap usado y CPU del proceso en porcentaje (eje derecho).
+4. **Infraestructura y Logs Recientes:** conexiones MySQL (HikariCP), mensajes publicados/consumidos en RabbitMQ, hilos JVM activos y panel en vivo de logs `ERROR` y `WARN` desde Loki.
+
+---
+
+## 2. Para que sirve cada tecnologia
 
 La observabilidad se apoya en tres pilares (**metricas**, **logs** y **trazas**) mas una capa de **visualizacion** unificada.
 
@@ -53,7 +72,7 @@ flowchart LR
 
 ---
 
-## 2. Tabla de endpoints de cada servicio
+## 3. Tabla de endpoints de cada servicio
 
 ### Servicios de observabilidad y soporte
 
@@ -78,24 +97,6 @@ flowchart LR
 | `autenticacion-service` | http://localhost:8084/actuator/health | http://localhost:8084/actuator/prometheus | http://localhost:8084/actuator/info |
 | `front-end-app` | http://localhost:8085/actuator/health | http://localhost:8085/actuator/prometheus | http://localhost:8085/actuator/info |
 
----
-
-## 3. Dashboard preconfigurado de DonaTrack (4 Golden Signals)
-
-Grafana ya carga automaticamente el dashboard **DonaTrack - 4 Golden Signals y Recursos** (archivo `docker/observabilidad/grafana/provisioning/dashboards/donatrack-golden-signals.json`):
-
-- **Acceso directo:** http://localhost:3003/d/donatrack-golden-signals/donatrack---4-golden-signals-y-recursos
-- **Desde el menu de Grafana:** **Dashboards** -> carpeta **DonaTrack** -> **DonaTrack - 4 Golden Signals y Recursos**.
-
-Incluye 47 paneles organizados en filas (con refresco automatico cada 10s):
-1. **Estado de Servicios (UP / DOWN):** indicador verde/rojo para cada uno de los 6 servicios.
-2. **Comparativa Global:** Trafico, Latencia promedio, RAM usada (MB) y CPU (%) comparando todos los servicios.
-3. **4 Golden Signals por cada servicio** (6 filas dedicadas: `front-end-app`, `donaciones-service`, `incentivos-service`, `logistica-service`, `notificacion-service` y `autenticacion-service`), con 4 graficos lado a lado por servicio:
-   - **Trafico:** requests HTTP de negocio por segundo (total y por `method + uri`, excluyendo `/actuator`).
-   - **Latencia:** promedio y maximo en milisegundos.
-   - **Errores:** tasa de respuestas HTTP `4xx`/`5xx` y logs `ERROR` por segundo.
-   - **Saturacion:** RAM usada en MB (eje izquierdo), porcentaje de Heap usado y CPU del proceso en porcentaje (eje derecho).
-4. **Infraestructura y Logs Recientes:** conexiones MySQL (HikariCP), mensajes publicados/consumidos en RabbitMQ, hilos JVM activos y panel en vivo de logs `ERROR` y `WARN` desde Loki.
 
 ---
 
