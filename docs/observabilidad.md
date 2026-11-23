@@ -13,7 +13,7 @@ flowchart LR
   subgraph Apps["Microservicios DonaTrack (6 servicios Spring Boot)"]
     A["Spring Boot Actuator\n+ Micrometer"]
     L4J["Logback + Loki4j"]
-    TR["Micrometer Tracing\n(OTel / Zipkin)"]
+    TR["Spring Boot Tracing\n(Brave / Zipkin)"]
   end
 
   A -- "scrape cada 5s\n/actuator/prometheus" --> P["Prometheus\n(Metricas)"]
@@ -41,7 +41,7 @@ flowchart LR
 | **Spring Boot Actuator** | Expone endpoints operativos en cada microservicio: `/actuator/health` (usado por Docker y `autoheal`), `/actuator/info` y `/actuator/prometheus`. |
 | **Micrometer + `micrometer-registry-prometheus`** | Recolecta automaticamente metricas de la JVM, Tomcat, Spring MVC, Spring Data, Spring Security, HikariCP, RabbitMQ y Logback, y las expone en formato Prometheus. |
 | **Loki4j (`loki-logback-appender`) + `common-lib/src/main/resources/logback-spring.xml`** | Configura Logback para que cada servicio envie sus logs tanto a consola como por HTTP a `http://loki:3100/loki/api/v1/push` con las etiquetas `application` y `level`, e incluyendo `traceId` y `spanId` en cada linea. |
-| **Micrometer Tracing (bridge OpenTelemetry + Zipkin exporter)** | Genera y propaga `traceId`/`spanId` entre llamadas y envia los spans a Tempo en `http://tempo:9411/api/v2/spans`. |
+| **`spring-boot-starter-zipkin` (Micrometer Tracing + Brave + Zipkin exporter)** | Genera y propaga `traceId`/`spanId` entre llamadas HTTP y RabbitMQ, inyecta ambos IDs en el MDC de los logs y envia los spans a Tempo en `http://tempo:9411/api/v2/spans`. |
 
 ### Herramientas complementarias del stack
 
@@ -62,7 +62,7 @@ flowchart LR
 | **Grafana** | `donatrack-grafana` | `3003 -> 3000` | http://localhost:3003 | `GET http://localhost:3003/d/donatrack-golden-signals/donatrack---4-golden-signals-y-recursos` (dashboard preconfigurado de 4 Golden Signals)<br>`GET http://localhost:3003/explore` (explorar metricas, logs y trazas)<br>`GET http://localhost:3003/dashboards` (lista de dashboards)<br>`GET http://localhost:3003/connections/datasources` (datasources aprovisionados)<br>`GET http://localhost:3003/api/health` (estado de Grafana) |
 | **Prometheus** | `donatrack-prometheus` | `9090 -> 9090` | http://localhost:9090 | `GET http://localhost:9090/graph` (consola PromQL y graficos)<br>`GET http://localhost:9090/targets` (verificar que los 6 microservicios esten `UP`)<br>`GET http://localhost:9090/tsdb-status` (total de series activas y cardinalidad)<br>`GET http://localhost:9090/api/v1/targets` (API JSON de targets)<br>`GET http://localhost:9090/api/v1/label/__name__/values` (lista de todas las metricas) |
 | **Loki** | `donatrack-loki` | `3100 -> 3100` | http://localhost:3100/ready *(sin UI propia; se usa desde Grafana)* | `GET http://localhost:3100/ready` (estado de disponibilidad)<br>`GET http://localhost:3100/loki/api/v1/labels` (etiquetas indexadas)<br>`GET http://localhost:3100/loki/api/v1/label/application/values` (servicios que enviaron logs)<br>`POST http://loki:3100/loki/api/v1/push` (ingesta interna desde los microservicios) |
-| **Tempo** | `donatrack-tempo` | `3200 -> 3200`<br>`9411 -> 9411` | http://localhost:3200/ready *(sin UI propia; se usa desde Grafana)* | `GET http://localhost:3200/ready` (estado de disponibilidad)<br>`GET http://localhost:3200/api/search` (busqueda de trazas por API)<br>`POST http://tempo:9411/api/v2/spans` (ingesta Zipkin interna desde los microservicios) |
+| **Tempo** | `donatrack-tempo` | `3200 -> 3200`<br>`9411 -> 9411` | http://localhost:3200/ready *(sin UI propia; se usa desde Grafana)* | `GET http://localhost:3200/ready` (estado de disponibilidad)<br>`GET http://localhost:3200/api/search` (busqueda de trazas por API)<br>`GET http://localhost:3200/api/search/tag/service.name/values` (servicios con trazas)<br>`POST http://tempo:9411/api/v2/spans` (ingesta Zipkin interna desde los microservicios) |
 | **RabbitMQ Management** | `donatrack-rabbitmq` | `15672 -> 15672`<br>`5672 -> 5672` | http://localhost:15672 *(usuario `guest` / clave `guest`)* | Interfaz web de colas, exchanges y conexiones AMQP |
 | **Mailpit** | `donatrack-mailpit` | `8025 -> 8025`<br>`1025 -> 1025` | http://localhost:8025 | Bandeja web de correos interceptados |
 | **DonaTrack Front-end** | `donatrack-front-end-app` | `8085 -> 8085` | http://localhost:8085 | Aplicacion web de DonaTrack |
@@ -244,8 +244,6 @@ Consultas LogQL listas para usar:
    - Usar **Search** para filtrar trazas por `Service Name`, `Span Name` o duracion minima.
    - O usar **TraceQL** / pegar un `Trace ID` directo.
 3. Si abris un log en **Loki** que contenga un valor en `traceId=...`, Grafana muestra automaticamente el campo derivado **TraceID** con un enlace directo para abrir la traza correspondiente en Tempo (configurado en `datasources.yml`).
-
-> Nota tecnica: el proyecto usa Spring Boot `4.0.5`, version donde las autoconfiguraciones de tracing se modularizaron en starters especificos (`spring-boot-starter-opentelemetry` / `spring-boot-starter-zipkin`). Si al probar peticiones HTTP notas que Tempo aparece vacio aunque los logs en Loki y las metricas en Prometheus funcionen, habra que sumar el starter de tracing de Spring Boot 4 en `common-lib/pom.xml`.
 
 ---
 
