@@ -37,7 +37,7 @@ public class DonacionAsignadaController {
     }
 
     @PostMapping("/pesaje-donacion/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasAuthority('CARGAR_PESAJE')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('CARGAR_PESAJE')")
     public DonacionResponse cargarPesajeDonacion(@RequestBody PesajeDonacionRequest request, @PathVariable Long id){
         log.info("[Logistica-Controller] POST /logistica-service/recepcion/pesaje-donacion/{} recibido: peso={}, volumen={}", id, request.peso(), request.volumen());
         DonacionResponse response = service.cargarPesaje(request, id);
@@ -45,7 +45,7 @@ public class DonacionAsignadaController {
         return response;
     }
     @GetMapping("/pesaje-donacion/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasAuthority('VER_PESAJE')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_PESAJE')")
     public PesajeResponse getPesajeDonacion(@PathVariable Long id){
         log.info("[Logistica-Controller] GET /logistica-service/recepcion/pesaje-donacion/{} ", id);
         PesajeResponse response = service.getPesaje(id);
@@ -53,7 +53,7 @@ public class DonacionAsignadaController {
         return response;
     }
     @GetMapping("/pesaje-donacion")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasAuthority('VER_PESAJE')")
+    @PreAuthorize("hasRole('ADMINISTRADOR') and hasAuthority('VER_PESAJE')")
     public List<PesajeResponse> getPesajeDonacion(@RequestParam List<Long> ids){
         log.info("[Logistica-Controller] GET /logistica-service/recepcion/pesaje-donacion/?ids={} ", ids);
         List<PesajeResponse> response = service.getPesajes(ids);
