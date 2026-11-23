@@ -338,6 +338,7 @@ services:
   loki:
     image: grafana/loki:3.0.0
     container_name: donatrack-loki
+    restart: unless-stopped
     command: [ "-config.file=/etc/loki/local-config.yaml" ]
     ports:
       - "3100:3100"
@@ -347,6 +348,7 @@ services:
   prometheus:
     image: prom/prometheus:v2.46.0
     container_name: donatrack-prometheus
+    restart: unless-stopped
     command:
       - --enable-feature=exemplar-storage
       - --config.file=/etc/prometheus/prometheus.yml
@@ -360,6 +362,7 @@ services:
   tempo:
     image: grafana/tempo:2.2.2
     container_name: donatrack-tempo
+    restart: unless-stopped
     command: [ "-config.file=/etc/tempo.yml" ]
     volumes:
       - ./docker/observabilidad/tempo/tempo.yml:/etc/tempo.yml:ro
@@ -372,6 +375,7 @@ services:
   grafana:
     image: grafana/grafana:10.1.0
     container_name: donatrack-grafana
+    restart: unless-stopped
     depends_on:
       - prometheus
       - loki
