@@ -117,8 +117,8 @@ public class RutaServiceImpl implements RutaService {
                                 "El chofer no pudo terminar la ruta. Vuelve a estar pendiente para planificación.",
                                 AppClock.now().toLocalDate());
                         entregaService.actualizarEstado(entrega.getId(), entregaRequest);
-                    } else if (!yaRecibida && estadoActual == TipoDeEstadoEntrega.NO_RECIBIDA) {
-                        // El intento de entrega falló (no recibida), por lo que vuelven al depósito
+                    } else if (!yaRecibida && (estadoActual == TipoDeEstadoEntrega.NO_RECIBIDA || estadoActual == TipoDeEstadoEntrega.CANCELADA)) {
+                        // El intento de entrega falló (no recibida o cancelada), por lo que vuelven al depósito
                         ActualizarEstadoEntregaRequest entregaRequest = new ActualizarEstadoEntregaRequest(
                                 "EN_DEPOSITO",
                                 "Devolución automática al depósito tras intento fallido de entrega.",

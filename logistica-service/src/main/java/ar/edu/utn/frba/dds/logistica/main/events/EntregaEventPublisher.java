@@ -62,9 +62,9 @@ public class EntregaEventPublisher {
         List<MensajeDonanteDto> mensajeDonanteDtos = entrega.getDonacionesAEntregar().stream()
                 .map(donacion -> new MensajeDonanteDto(donacion.getDonanteId(), mensajeDonante))
                 .toList();
-        List<MensajeEntidadBeneficiariaDto> mensajeEntidadDtos = List.of(
-                new MensajeEntidadBeneficiariaDto(entrega.getRazonSocialEntidadBeneficiaria(), mensajeEntidad)
-        );
+        List<MensajeEntidadBeneficiariaDto> mensajeEntidadDtos = (entrega.getRazonSocialEntidadBeneficiaria() != null && !entrega.getRazonSocialEntidadBeneficiaria().isBlank())
+                ? List.of(new MensajeEntidadBeneficiariaDto(entrega.getRazonSocialEntidadBeneficiaria(), mensajeEntidad))
+                : List.of();
         return new EntregaEventDto(entrega.getId(), mensajeEntidadDtos, mensajeDonanteDtos);
     }
 }

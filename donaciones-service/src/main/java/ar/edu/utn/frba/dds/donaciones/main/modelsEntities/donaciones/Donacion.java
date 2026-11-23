@@ -137,7 +137,7 @@ public class Donacion {
         return switch (this.getUltimoEstado()){
             case TipoDeEstado.DEPOSITO -> nuevoEstado == TipoDeEstado.VENCIDO || nuevoEstado == TipoDeEstado.ASIGNACION_REALIZADA;
             case TipoDeEstado.ASIGNACION_REALIZADA -> nuevoEstado == TipoDeEstado.LISTA_PARA_ENTREGAR || nuevoEstado == TipoDeEstado.EN_TRASLADO || nuevoEstado == TipoDeEstado.DEPOSITO;
-            case TipoDeEstado.LISTA_PARA_ENTREGAR -> nuevoEstado == TipoDeEstado.EN_TRASLADO || nuevoEstado == TipoDeEstado.DEPOSITO || nuevoEstado == TipoDeEstado.ASIGNACION_REALIZADA;
+            case TipoDeEstado.LISTA_PARA_ENTREGAR -> nuevoEstado == TipoDeEstado.EN_TRASLADO || nuevoEstado == TipoDeEstado.DEPOSITO || nuevoEstado == TipoDeEstado.ASIGNACION_REALIZADA || nuevoEstado == TipoDeEstado.ENTREGA_FALLIDA;
             case TipoDeEstado.EN_TRASLADO -> nuevoEstado == TipoDeEstado.ENTREGADA || nuevoEstado == TipoDeEstado.ENTREGA_FALLIDA || nuevoEstado == TipoDeEstado.DEPOSITO;
             case TipoDeEstado.ENTREGA_FALLIDA -> nuevoEstado == TipoDeEstado.DEPOSITO || nuevoEstado == TipoDeEstado.VENCIDO;
             case TipoDeEstado.ENTREGADA , TipoDeEstado.VENCIDO -> false;

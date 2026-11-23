@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.DonacionEnEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstadoDonacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
@@ -20,6 +21,7 @@ import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
@@ -80,6 +82,7 @@ public class EntregaServiceImpl implements EntregaService {
             ActualizarEstadoEntregaRequest request) {
         if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
             entrega.setFueRecibidoPorLaEntidad(true);
+            asegurarRazonSocialEntidad(entrega);
             entregaEventPublisher.publicarEntregaExitosa(entrega);
             entrega.getDonacionesAEntregar().forEach(donacionEnEntrega -> {
                 donacionesClient.actualizarEstado(donacionEnEntrega.getId(), "ENTREGADA",
@@ -98,7 +101,8 @@ public class EntregaServiceImpl implements EntregaService {
                     incentivosClient.donacionRecibida(donacion.getId(), nombreEntidad);
                 });
             });
-        } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA) {
+        } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA || nuevoTipo == TipoDeEstadoEntrega.CANCELADA) {
+            asegurarRazonSocialEntidad(entrega);
             entregaEventPublisher.publicarEntregaNoSatisfactoria(entrega, request.observaciones());
             // notificar a Donaciones que hubo un fallo
             entrega.getDonacionesAEntregar().forEach(donacion -> {
@@ -139,6 +143,20 @@ public class EntregaServiceImpl implements EntregaService {
                 donacionesClient.actualizarEstado(donacion.getId(), "LISTA_PARA_ENTREGAR", request.observaciones(),
                         "Sistema Logistica");
             });
+        }
+    }
+
+    private void asegurarRazonSocialEntidad(Entrega entrega) {
+        if ((entrega.getRazonSocialEntidadBeneficiaria() == null || entrega.getRazonSocialEntidadBeneficiaria().isBlank())
+                && entrega.getDonacionesAEntregar() != null && !entrega.getDonacionesAEntregar().isEmpty()) {
+            entrega.getDonacionesAEntregar().stream()
+                    .map(d -> donacionRepository.findById(d.getId()).orElse(null))
+                    .filter(Objects::nonNull)
+                    .map(Donacion::getEntidadId)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .flatMap(entidadRepository::findById)
+                    .ifPresent(ent -> entrega.setRazonSocialEntidadBeneficiaria(ent.getRazonSocial()));
         }
     }
 
