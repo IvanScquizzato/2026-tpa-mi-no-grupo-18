@@ -11,8 +11,10 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.support.AmqpHeaders;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -23,15 +25,25 @@ public class NotificacionEventListener {
     private static final Logger log = LoggerFactory.getLogger(NotificacionEventListener.class);
     private final NotificacionService notificacionService;
     private final NotificacionMessageBuilder messageBuilder;
+    private final NotificacionReintentoPublisher reintentoPublisher;
+    private final int maxIntentos;
 
-    public NotificacionEventListener(NotificacionService notificacionService, NotificacionMessageBuilder messageBuilder) {
+    public NotificacionEventListener(NotificacionService notificacionService,
+                                     NotificacionMessageBuilder messageBuilder,
+                                     NotificacionReintentoPublisher reintentoPublisher,
+                                     @Value("${donatrack.events.retry.max-intentos:3}") int maxIntentos) {
         this.notificacionService = notificacionService;
         this.messageBuilder = messageBuilder;
+        this.reintentoPublisher = reintentoPublisher;
+        this.maxIntentos = maxIntentos;
     }
 
-    @RabbitListener(queues = {"${donatrack.events.queues.notificacion.critica}", "${donatrack.events.queues.notificacion.general}", "${donatrack.events.queues.notificacion.bulk}"})
+    @RabbitListener(
+        queues = {"${donatrack.events.queues.notificacion.critica}", "${donatrack.events.queues.notificacion.general}", "${donatrack.events.queues.notificacion.bulk}"},
+        containerFactory = "notificacionRabbitListenerContainerFactory")
     @PreAuthorize("hasAnyRole('DONACIONES_SERVICE', 'LOGISTICA_SERVICE', 'INCENTIVOS_SERVICE')")
-    public void handleNotificacionEvent(NotificationDto notificationDto, @Header(AmqpHeaders.CONSUMER_QUEUE) String severity) {
+    public void handleNotificacionEvent(NotificationDto notificationDto, Message message,
+                                         @Header(AmqpHeaders.CONSUMER_QUEUE) String severity) {
         log.info("[RabbitMQ] Evento recibido en queue {}: eventId={}, tipo={}, destinatario='{}', idDestinatarioOrigen={}.",
                 severity, notificationDto.eventId(), notificationDto.eventsTypeEnum(), notificationDto.name(), notificationDto.idDestinatarioOrigen());
         if (notificationDto.eventsTypeEnum() == null) {
@@ -41,9 +53,16 @@ public class NotificacionEventListener {
         try {
             dispatchNotificacion(notificationDto);
         } catch (Exception e) {
-            log.error("[Flujo Resiliencia] [RabbitMQ] Error procesando notificación (enviando a DLQ/rechazo): eventId={}, tipo={}, queue={}: {}",
-                    notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e.getMessage(), e);
-            throw new AmqpRejectAndDontRequeueException("Falló el envío de la notificación " + notificationDto.eventId(), e);
+            int intentos = NotificacionReintentoPolicy.intentosDesdeHeader(message);
+            int siguienteIntento = intentos + 1;
+            if (NotificacionReintentoPolicy.debeParkear(siguienteIntento, maxIntentos)) {
+                log.error("[Flujo Resiliencia] [RabbitMQ] Se agotaron los intentos ({} de {}): el mensaje se rechaza para que el broker lo derive a la DLQ. eventId={}, tipo={}, queue={}: {}",
+                        siguienteIntento, maxIntentos, notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e.getMessage());
+                throw new AmqpRejectAndDontRequeueException("Falló el envío de la notificación " + notificationDto.eventId(), e);
+            }
+            reintentoPublisher.reintentar(message, siguienteIntento);
+            log.warn("[Flujo Resiliencia] [RabbitMQ] Error procesando notificación (reprogramado para retry {} de {}): eventId={}, tipo={}, queue={}: {}",
+                    siguienteIntento, maxIntentos, notificationDto.eventId(), notificationDto.eventsTypeEnum(), severity, e.getMessage(), e);
         }
     }
 
@@ -54,31 +73,30 @@ public class NotificacionEventListener {
 
         switch (request.eventsTypeEnum()) {
             case EventsTypeEnum.INACTIVIDAD:
-                notificacionService.notificarInactividad(idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()));
+                notificacionService.notificarInactividad(request.eventId(), idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()));
                 break;
             case EventsTypeEnum.ASIGNACION_ENTIDAD:
                 log.info("[Flujo 4] [Notificacion-Listener] Despachando evento ASIGNACION_ENTIDAD (eventId={}) para entidad '{}' (idDestinatario={}).",
                         request.eventId(), request.name(), idDestinatario);
                 notificacionService.notificarAsignacionEntidad(
-                    idDestinatario, request.name(), mapContactsMethod(request.contacts()), request.donationDetail());
+                        request.eventId(), idDestinatario, request.name(), mapContactsMethod(request.contacts()), request.donationDetail());
                 break;
             case EventsTypeEnum.ASIGNACION_DONANTE:
                 log.info("[Flujo 4] [Notificacion-Listener] Despachando evento ASIGNACION_DONANTE (eventId={}) para donante '{}' (idDestinatario={}, entidad='{}').",
                         request.eventId(), request.name(), idDestinatario, request.entityName());
                 notificacionService.notificarAsignacionDonante(
-                    idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), request.donationDetail(), request.entityName());
+                        request.eventId(), idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()),
+                        request.donationDetail(), request.entityName());
                 break;
             case EventsTypeEnum.ENTREGA_FALLIDA:
                 log.info("[Flujo Error 3] [Notificacion-Listener] Despachando evento ENTREGA_FALLIDA (eventId={}) para '{}' (tipo={}, idDestinatario={}, entidad='{}', motivo='{}').",
                         request.eventId(), request.name(), tipo, idDestinatario, request.entityName(), request.motivoFalla());
-                // Notificar al destinatario afectado (Donante o Entidad)
                 notificacionService.enviarNotificacionGeneral(
-                    idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), mensaje);
-                // Generar una única alerta a todos los Administradores cuando se procesa el evento de la Entidad
+                        request.eventId(), idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), mensaje);
                 if (tipo == TipoDestinatario.ENTIDAD) {
                     log.info("[Flujo Error 3] [Notificacion-Listener] Disparando alerta de incidente ENTREGA_FALLIDA a todos los Administradores (entidad='{}', motivo='{}').",
                             request.entityName(), request.motivoFalla());
-                    notificacionService.notificarAdministradores("ALERTA ADMIN: " + mensaje);
+                    notificacionService.notificarAdministradores(request.eventId(), "ALERTA ADMIN: " + mensaje);
                 }
                 break;
             case EventsTypeEnum.CATEGORIA_COMPLETADA:
@@ -101,7 +119,7 @@ public class NotificacionEventListener {
             case EventsTypeEnum.GENERAL:
             default:
                 notificacionService.enviarNotificacionGeneral(
-                    idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), mensaje);
+                        request.eventId(), idDestinatario, tipo, request.name(), mapContactsMethod(request.contacts()), mensaje);
                 break;
         }
     }
