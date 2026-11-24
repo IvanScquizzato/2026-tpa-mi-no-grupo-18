@@ -52,7 +52,7 @@ public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
 
       log.debug("[WhatsApp-Adapter] Enviando WhatsApp a '{}' desde '{}'.", cleanDest, cleanFrom);
 
-      MessageCreator creator;
+      Message message = null;
 
       // Verificamos si la notificación tiene una plantilla con SID de Twilio para usar la Content API
       if (notificacion.getPlantillaCanal() != null && notificacion.getPlantillaCanal().getNombrePlantilla() != null) {
@@ -60,36 +60,41 @@ public class TwilioWhatsappAdapter implements AdapterEnviarWhatsapp {
         String nombreSid = notificacion.getPlantillaCanal().getNombrePlantilla();
         String variablesJson = notificacion.getPlantillaCanal().getVariablesAsJson();
 
-        if("DONACION_ASIGNADA_ENTIDAD".equals(nombreSid)){
+        if ("DONACION_ASIGNADA_ENTIDAD".equals(nombreSid)) {
           contentSid = env.getProperty("TWILIO_DONACION_ASIGNADA_ENTIDAD");
-        }else if("DONACION_ASIGNADA_DONANTE".equals(nombreSid)){
+        } else if ("DONACION_ASIGNADA_DONANTE".equals(nombreSid)) {
           contentSid = env.getProperty("TWILIO_DONACION_ASIGNADA_DONANTE");
         }
 
-        if (contentSid != null) {
+        if (contentSid != null && !contentSid.isBlank()) {
           log.debug("[WhatsApp-Adapter] Usando Content API de Twilio (templateSid={}).", contentSid);
-          creator = Message.creator(
-                  new PhoneNumber(cleanDest),
-                  new PhoneNumber(cleanFrom),
-                  ""
-              )
-              .setContentSid(contentSid)
-              .setContentVariables(variablesJson);
+          try {
+            message = Message.creator(
+                    new PhoneNumber(cleanDest),
+                    new PhoneNumber(cleanFrom),
+                    ""
+                )
+                .setContentSid(contentSid.trim())
+                .setContentVariables(variablesJson)
+                .create();
+          } catch (Exception templateEx) {
+            log.warn("[WhatsApp-Adapter] Falló envío con Content SID '{}' ({}); reintentando con mensaje de texto default.",
+                contentSid, templateEx.getMessage());
+          }
         } else {
-          log.warn("[WhatsApp-Adapter] No se encontró Content SID para '{}'; usando texto plano.", nombreSid);
-          creator = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(cleanFrom), notificacion.getMensaje());
+          log.debug("[WhatsApp-Adapter] Sin Content SID configurado para '{}'; usando mensaje de texto default.", nombreSid);
         }
-      } else {
-        // Si no hay SID, enviamos un mensaje de texto tradicional
+      }
+
+      if (message == null) {
         log.debug("[WhatsApp-Adapter] Usando WhatsApp tradicional de texto plano.");
-        creator = Message.creator(
+        MessageCreator creator = Message.creator(
             new PhoneNumber(cleanDest),
             new PhoneNumber(cleanFrom),
             notificacion.getMensaje()
         );
+        message = creator.create();
       }
-
-      Message message = creator.create();
       log.info("[Flujo Resiliencia] [WhatsApp-Adapter] WhatsApp enviado con éxito a '{}' (SID={}, tiempo={} ms).",
           cleanDest, message.getSid(), System.currentTimeMillis() - inicioMs);
       return true;

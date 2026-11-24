@@ -148,7 +148,7 @@ public class DataInitializer {
 
                     String emailUser = (nombre + "." + apellido).toLowerCase()
                             .replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u") + "@example.com";
-                    String telefono = "+54911" + (41000000 + i * 11571);
+                    String telefono = (i == 0) ? "+5491150599077" : ("+54911" + (41000000 + i * 11571));
 
                     List<MedioDeContactoDTO> contactos = new ArrayList<>();
                     contactos.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, emailUser));
@@ -228,7 +228,8 @@ public class DataInitializer {
 
                 List<MedioDeContactoDTO> contactosEntidadTest = new ArrayList<>();
                 contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "comedor.sol@example.com", true));
-                contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202"));
+                contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "+5491150599077"));
+                contactosEntidadTest.add(new MedioDeContactoDTO(TipoDeContacto.WHATSAPP, "+5491150599077"));
 
                 // Comedor El Sol (idUsuarioAuth = 3L) - Necesita Leche, Arroz, Sillas y Fideos
                 Long idEntidadBajitos = entidadService.crear(new EntidadBeneficiariaRequest("Comedor El Sol", "COMEDOR", "Av. Paseo Colón", 850, contactosEntidadTest, new ArrayList<>(), 3L)).id();
@@ -239,7 +240,8 @@ public class DataInitializer {
 
                 List<MedioDeContactoDTO> contactosMerenderoTest = new ArrayList<>();
                 contactosMerenderoTest.add(new MedioDeContactoDTO(TipoDeContacto.EMAIL, "merendero.sol@example.com", true));
-                contactosMerenderoTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393203"));
+                contactosMerenderoTest.add(new MedioDeContactoDTO(TipoDeContacto.SMS, "+5491150599077"));
+                contactosMerenderoTest.add(new MedioDeContactoDTO(TipoDeContacto.WHATSAPP, "+5491150599077"));
 
                 // Merendero Sol Naciente (idUsuarioAuth = 4L) - Necesita Camperas
                 Long idEntidadVida = entidadService.crear(new EntidadBeneficiariaRequest("Merendero Sol Naciente", "COMEDOR", "Av. San Martín", 2890, contactosMerenderoTest, new ArrayList<>(), 4L)).id();
@@ -253,7 +255,7 @@ public class DataInitializer {
                 ));
 
                 List<RepresentanteDTO> representantesTest = new ArrayList<>();
-                representantesTest.add(new RepresentanteDTO("Representante Test", new MedioDeContactoDTO(TipoDeContacto.SMS, "5491139393202")));
+                representantesTest.add(new RepresentanteDTO("Representante Test", new MedioDeContactoDTO(TipoDeContacto.SMS, "+5491150599077")));
 
                 Long idEntidadPostman = entidadService.crear(new EntidadBeneficiariaRequest("Entidad de Prueba Postman", "ONG", "Calle de Prueba", 1, contactosEntidadTest, representantesTest, 102L)).id();
                 entidadService.agregarNecesidad(idEntidadPostman, new NecesidadRequest(
@@ -303,6 +305,30 @@ public class DataInitializer {
                 }
                 entidadBeneficiariaRepository.save(ebVida);
             }
+
+            // Asegurar que todas las entidades beneficiarias tengan SMS y WhatsApp configurados con +5491150599077
+            List<EntidadBeneficiaria> todasLasEntidades = entidadBeneficiariaRepository.findAll();
+            for (EntidadBeneficiaria eb : todasLasEntidades) {
+                if (eb.getContactos() != null) {
+                    eb.getContactos().removeIf(c -> c.getTipoDeContacto() == TipoDeContacto.SMS || c.getTipoDeContacto() == TipoDeContacto.WHATSAPP);
+                    eb.getContactos().add(new MedioDeContacto(TipoDeContacto.SMS, "+5491150599077", false));
+                    eb.getContactos().add(new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491150599077", false));
+                    entidadBeneficiariaRepository.save(eb);
+                }
+            }
+
+            // Asegurar que Juan Perez (idUsuarioAuth = 2L) tenga SMS y WhatsApp configurados con +5491150599077
+            donanteRepository.findAll().stream()
+                .filter(d -> d.getIdUsuarioAuth() != null && d.getIdUsuarioAuth().equals(2L))
+                .findFirst()
+                .ifPresent(d -> {
+                    if (d.getContactos() != null) {
+                        d.getContactos().removeIf(c -> c.getTipoDeContacto() == TipoDeContacto.SMS || c.getTipoDeContacto() == TipoDeContacto.WHATSAPP);
+                        d.getContactos().add(new MedioDeContacto(TipoDeContacto.SMS, "+5491150599077", false));
+                        d.getContactos().add(new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491150599077", false));
+                        donanteRepository.save(d);
+                    }
+                });
 
             // 3. Cargar Donaciones en Depósito
             if (donacionRepository.findAll().isEmpty()) {

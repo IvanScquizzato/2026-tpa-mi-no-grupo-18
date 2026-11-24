@@ -115,7 +115,8 @@ public class DataInitializer implements CommandLineRunner {
         donante1.setFechaInicioMisionActual(AppClock.now().toLocalDate().minusDays(10));
         donante1.setMedioContacto(new ArrayList<>(List.of(
             new MedioDeContacto(TipoDeContacto.EMAIL, "juan.perez@test.com"),
-            new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491122334455")
+            new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491150599077"),
+            new MedioDeContacto(TipoDeContacto.SMS, "+5491150599077")
         )));
 
         Donante donante2 = new Donante();

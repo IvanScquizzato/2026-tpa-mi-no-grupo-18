@@ -105,7 +105,8 @@ public class DataInitializer implements CommandLineRunner {
                         Direccion direccionBajitos = new Direccion("Av. Paseo Colón", 850, ciudadCaba, -34.6175, -58.3675);
                         comedorLosBajitos.setDireccion(direccionBajitos);
                         comedorLosBajitos.agregarContacto(new MedioDeContacto("contacto@losbajitos.org", TipoDeContacto.EMAIL));
-                        comedorLosBajitos.agregarContacto(new MedioDeContacto("+5491139393202", TipoDeContacto.WHATSAPP));
+                        comedorLosBajitos.agregarContacto(new MedioDeContacto("+5491150599077", TipoDeContacto.WHATSAPP));
+                        comedorLosBajitos.agregarContacto(new MedioDeContacto("+5491150599077", TipoDeContacto.SMS));
 
                         EntidadBeneficiaria merenderoSolNaciente = new EntidadBeneficiaria();
                         merenderoSolNaciente.setId(2L);
@@ -114,7 +115,9 @@ public class DataInitializer implements CommandLineRunner {
                         merenderoSolNaciente.setRazonSocial("Merendero Sol Naciente");
                         Direccion direccionSolNaciente = new Direccion("Av. San Martín", 2890, ciudadCaba, -34.6015, -58.4520);
                         merenderoSolNaciente.setDireccion(direccionSolNaciente);
-                        merenderoSolNaciente.agregarContacto(new MedioDeContacto("1144445555", TipoDeContacto.SMS));
+                        merenderoSolNaciente.agregarContacto(new MedioDeContacto("contacto@solnaciente.org", TipoDeContacto.EMAIL));
+                        merenderoSolNaciente.agregarContacto(new MedioDeContacto("+5491150599077", TipoDeContacto.WHATSAPP));
+                        merenderoSolNaciente.agregarContacto(new MedioDeContacto("+5491150599077", TipoDeContacto.SMS));
 
                         entidadBeneficiariaRepository.guardar(comedorLosBajitos);
                         entidadBeneficiariaRepository.guardar(merenderoSolNaciente);
@@ -131,6 +134,14 @@ public class DataInitializer implements CommandLineRunner {
                                         e.setIdUsuario(4L);
                                         entidadBeneficiariaRepository.guardar(e);
                                 }
+                        });
+                        entidadBeneficiariaRepository.findAll().forEach(e -> {
+                            if (e.getContactos() != null) {
+                                e.getContactos().removeIf(c -> c.getTipo() == TipoDeContacto.SMS || c.getTipo() == TipoDeContacto.WHATSAPP);
+                                e.agregarContacto(new MedioDeContacto("+5491150599077", TipoDeContacto.WHATSAPP));
+                                e.agregarContacto(new MedioDeContacto("+5491150599077", TipoDeContacto.SMS));
+                                entidadBeneficiariaRepository.guardar(e);
+                            }
                         });
                         System.out.println("Entidades beneficiarias ya existentes (idUsuario verificado).");
                 }

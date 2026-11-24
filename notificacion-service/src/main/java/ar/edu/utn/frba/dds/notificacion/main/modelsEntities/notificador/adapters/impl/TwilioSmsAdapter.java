@@ -50,7 +50,7 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
 
       log.debug("[SMS-Adapter] Enviando SMS a '{}' desde '{}'.", cleanDest, fromNumber);
 
-      MessageCreator creator;
+      Message message = null;
 
       // Verificamos si la notificación tiene una plantilla con SID de Twilio para usar la Content API
       if (notificacion.getPlantillaCanal() != null && notificacion.getPlantillaCanal().getNombrePlantilla() != null) {
@@ -58,31 +58,37 @@ public class TwilioSmsAdapter implements AdapterEnviarSms {
         String nombreSid = notificacion.getPlantillaCanal().getNombrePlantilla();
         String variablesJson = notificacion.getPlantillaCanal().getVariablesAsJson();
 
-        if("DONACION_ASIGNADA_ENTIDAD".equals(nombreSid)){
+        if ("DONACION_ASIGNADA_ENTIDAD".equals(nombreSid)) {
           contentSid = env.getProperty("TWILIO_DONACION_ASIGNADA_ENTIDAD");
-        }else if("DONACION_ASIGNADA_DONANTE".equals(nombreSid)){
+        } else if ("DONACION_ASIGNADA_DONANTE".equals(nombreSid)) {
           contentSid = env.getProperty("TWILIO_DONACION_ASIGNADA_DONANTE");
         }
 
-        if (contentSid != null) {
+        if (contentSid != null && !contentSid.isBlank()) {
           log.debug("[SMS-Adapter] Usando Content API de Twilio (templateSid={}).", contentSid);
-          creator = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(fromNumber), "")
-              .setContentSid(contentSid)
-              .setContentVariables(variablesJson);
+          try {
+            message = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(fromNumber), "")
+                .setContentSid(contentSid.trim())
+                .setContentVariables(variablesJson)
+                .create();
+          } catch (Exception templateEx) {
+            log.warn("[SMS-Adapter] Falló envío con Content SID '{}' ({}); reintentando con mensaje de texto default.",
+                contentSid, templateEx.getMessage());
+          }
         } else {
-          creator = Message.creator(new PhoneNumber(cleanDest), new PhoneNumber(fromNumber), notificacion.getMensaje());
+          log.debug("[SMS-Adapter] Sin Content SID configurado para '{}'; usando mensaje de texto default.", nombreSid);
         }
-      } else {
-          // Si no hay SID, enviamos un mensaje de texto tradicional
-          log.debug("[SMS-Adapter] Usando SMS tradicional de texto plano.");
-          creator = Message.creator(
-              new PhoneNumber(cleanDest),
-              new PhoneNumber(fromNumber),
-              notificacion.getMensaje()
-          );
       }
 
-      Message message = creator.create();
+      if (message == null) {
+        log.debug("[SMS-Adapter] Usando SMS tradicional de texto plano.");
+        MessageCreator creator = Message.creator(
+            new PhoneNumber(cleanDest),
+            new PhoneNumber(fromNumber),
+            notificacion.getMensaje()
+        );
+        message = creator.create();
+      }
 
       log.info("[Flujo Resiliencia] [SMS-Adapter] SMS enviado con éxito a '{}' (SID={}, tiempo={} ms).",
           cleanDest, message.getSid(), System.currentTimeMillis() - inicioMs);
