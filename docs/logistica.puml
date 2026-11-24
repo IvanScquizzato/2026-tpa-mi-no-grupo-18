@@ -5,7 +5,7 @@ class Camion{
 -Double capacidadEnKg
 -Double volumen
 -Double altura
--Boolen estaEnDeposito
+-Boolean estaEnDeposito
 -List<Ruta> ruta
 -String nombreChofer
 
@@ -26,7 +26,7 @@ class EstadoDeLaRuta{
 }
 
 enum TipoDeEstadoRuta{
-RUTA_ASIGANADA,
+RUTA_ASIGNADA,
 VIAJE_COMENZADO,
 VIAJE_FINALIZADO
 }
@@ -43,7 +43,7 @@ class EntregaODelivery{
 -String direccionEntidad
 -Double latitud
 -Double longitud
--Boolen fueRecibidoPorLaEntidad
+-Boolean fueRecibidoPorLaEntidad
 -List<Donacion> donacionesAEntregar
 -List<EstadoEntrega> estadosEntrega
 }
@@ -58,6 +58,7 @@ enum TipoDeEstadoEntrega{
 EN_CAMINO,
 EXITOSA,
 NO_RECIBIDA,
+CANCELADA,
 PENDIENTE,
 EN_DEPOSITO
 }

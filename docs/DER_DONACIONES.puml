@@ -23,6 +23,7 @@
     entity "Donantes" as donantes {
       *id_donante : BIGINT <<PK>>
       --
+      id_usuario_auth : BIGINT
       tipoPersona : VARCHAR(255)
       ' -- Embebido Humana --
       nombre : VARCHAR(255)
@@ -112,6 +113,7 @@
     entity "EntidadesBeneficiarias" as entidadesBeneficiarias {
       *id_entidadBeneficiaria : BIGINT <<PK>>
       --
+      id_usuario_auth : BIGINT
       razonSocial : VARCHAR(255)
       ' -- Embebido TipoEntidad --
       tipoEntidadBeneficiaria : VARCHAR(255)
@@ -160,7 +162,7 @@
     categoria ||..o{ subcategoria
 
     ' Relaciones de Donantes
-    donantes ||..|| formulario_de_donacion
+    donantes ||..o{ formulario_de_donacion
     donantes ||..o{ mediosDeContacto
     donantes ||..o{ representantes
 
@@ -181,8 +183,8 @@
     ' Relaciones de Donaciones
     donaciones ||..o{ bien
     donaciones ||..o{ estadosDeDonaciones
-    donaciones ||..|| necesidades
-    donaciones ||..|| periodos
+    necesidades ||..o{ donaciones
+    periodos ||..o{ donaciones
 
     ' Relaciones de Necesidades
     necesidades ||..o{ periodos

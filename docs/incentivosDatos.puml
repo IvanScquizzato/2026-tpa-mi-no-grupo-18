@@ -14,6 +14,7 @@ entity donante{
     * id: BIGINT <<PK>>
     * id_donante_donaciones_service: BIGINT <<UNIQUE>>
     * nombre_usuario: VARCHAR
+    id_usuario_auth: BIGINT
     * categoria_id: BIGINT <<FK>>
     * mision_actual_id: BIGINT <<FK>>
     * progreso_mision_actual: DOUBLE
