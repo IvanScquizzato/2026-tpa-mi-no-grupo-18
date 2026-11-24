@@ -66,11 +66,11 @@ public class RankingDonantes {
   public void generarRanking(List<Donante> donantes) {
     YearMonth periodo = this.getPeriodo();
 
-    Comparator<Donante> porMisiones = Comparator.comparingLong((Donante d) ->
-      d.getMisionesCompletadasEnPeriodo(periodo)
-    ).reversed();
     Comparator<Donante> porDonaciones = Comparator.comparingLong((Donante d) ->
       d.getDonacionesEnPeriodo(periodo)
+    ).reversed();
+    Comparator<Donante> porMisiones = Comparator.comparingLong((Donante d) ->
+      d.getMisionesCompletadasEnPeriodo(periodo)
     ).reversed();
     Comparator<Donante> porNombre = Comparator.comparing(
       (Donante d) -> d.getNombreUsuario() != null ? d.getNombreUsuario() : "",
@@ -79,8 +79,8 @@ public class RankingDonantes {
 
     List<Donante> ordenados = donantes
       .stream()
-      .filter(d -> d.getMisionesCompletadasEnPeriodo(periodo) > 0)
-      .sorted(porMisiones.thenComparing(porDonaciones).thenComparing(porNombre))
+      .filter(d -> d.getDonacionesEnPeriodo(periodo) > 0 || d.getMisionesCompletadasEnPeriodo(periodo) > 0)
+      .sorted(porDonaciones.thenComparing(porMisiones).thenComparing(porNombre))
       .toList();
 
     List<DonanteEnRanking> items = new ArrayList<>();

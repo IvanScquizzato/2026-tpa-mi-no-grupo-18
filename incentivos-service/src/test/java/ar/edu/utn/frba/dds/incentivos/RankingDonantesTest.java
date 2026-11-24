@@ -44,12 +44,12 @@ class RankingDonantesTest {
   }
 
   @Test
-  @DisplayName("Ordena por misiones completadas en el período, de mayor a menor")
-  void ordenaPorMisionesDelPeriodo() {
-    Donante dosMisiones = donante(1L, "Ana", 2, 1);
-    Donante unaMision = donante(2L, "Beto", 1, 5);
+  @DisplayName("Ordena por donaciones realizadas en el período, de mayor a menor")
+  void ordenaPorDonacionesDelPeriodo() {
+    Donante masDonaciones = donante(1L, "Ana", 1, 5);
+    Donante menosDonaciones = donante(2L, "Beto", 2, 1);
 
-    RankingDonantes ranking = new RankingDonantes(PRIMER_DIA_OCTUBRE, List.of(unaMision, dosMisiones));
+    RankingDonantes ranking = new RankingDonantes(PRIMER_DIA_OCTUBRE, List.of(menosDonaciones, masDonaciones));
 
     List<DonanteEnRanking> items = ranking.getRanking();
     assertEquals(2, items.size());
@@ -60,19 +60,19 @@ class RankingDonantesTest {
   }
 
   @Test
-  @DisplayName("Desempata por donaciones del período cuando hay igual cantidad de misiones")
-  void desempataPorDonaciones() {
-    Donante masDonaciones = donante(1L, "Ana", 1, 3);
-    Donante menosDonaciones = donante(2L, "Beto", 1, 1);
+  @DisplayName("Desempata por misiones del período cuando hay igual cantidad de donaciones")
+  void desempataPorMisiones() {
+    Donante masMisiones = donante(1L, "Ana", 3, 1);
+    Donante menosMisiones = donante(2L, "Beto", 1, 1);
 
-    RankingDonantes ranking = new RankingDonantes(PRIMER_DIA_OCTUBRE, List.of(menosDonaciones, masDonaciones));
+    RankingDonantes ranking = new RankingDonantes(PRIMER_DIA_OCTUBRE, List.of(menosMisiones, masMisiones));
 
     assertEquals("Ana", ranking.getRanking().get(0).getDonante().getNombreUsuario());
     assertEquals("Beto", ranking.getRanking().get(1).getDonante().getNombreUsuario());
   }
 
   @Test
-  @DisplayName("Desempata por nombre cuando misiones y donaciones son iguales")
+  @DisplayName("Desempata por nombre cuando donaciones y misiones son iguales")
   void desempataPorNombre() {
     Donante beto = donante(1L, "Beto", 1, 1);
     Donante ana = donante(2L, "Ana", 1, 1);
@@ -84,38 +84,37 @@ class RankingDonantesTest {
   }
 
   @Test
-  @DisplayName("Excluye donantes sin misiones en el período")
-  void excluyeDonantesSinMisiones() {
-    Donante conMision = donante(1L, "Ana", 1, 0);
-    Donante sinMisiones = donante(2L, "Beto", 0, 10);
+  @DisplayName("Excluye donantes sin actividad en el período")
+  void excluyeDonantesSinActividad() {
+    Donante conDonacion = donante(1L, "Ana", 0, 1);
+    Donante sinActividad = donante(2L, "Beto", 0, 0);
 
-    RankingDonantes ranking = new RankingDonantes(PRIMER_DIA_OCTUBRE, List.of(conMision, sinMisiones));
+    RankingDonantes ranking = new RankingDonantes(PRIMER_DIA_OCTUBRE, List.of(conDonacion, sinActividad));
 
     assertEquals(1, ranking.getRanking().size());
     assertEquals("Ana", ranking.getRanking().get(0).getDonante().getNombreUsuario());
   }
 
   @Test
-  @DisplayName("No incluye misiones de otro período")
-  void excluyeMisionesDeOtroPeriodo() {
-    Donante donante = donante(1L, "Ana", 1, 0);
-    MisionCompletada misionDeSeptiembre = new MisionCompletada();
-    misionDeSeptiembre.setFechaDeComplecion(LocalDate.of(2026, 9, 30));
-    donante.getMisionesCompletadas().add(misionDeSeptiembre);
+  @DisplayName("No incluye donaciones de otro período")
+  void excluyeDonacionesDeOtroPeriodo() {
+    Donante donante = donante(1L, "Ana", 0, 0);
+    Donacion donacionDeSeptiembre = new Donacion();
+    donacionDeSeptiembre.setFechaDeCreacion(LocalDate.of(2026, 9, 30));
+    donante.getDonaciones().add(donacionDeSeptiembre);
 
     RankingDonantes ranking = new RankingDonantes(PRIMER_DIA_OCTUBRE, List.of(donante));
 
-    assertEquals(1, ranking.getRanking().size());
-    assertEquals(1, ranking.getRanking().get(0).getPuesto());
+    assertEquals(0, ranking.getRanking().size());
     assertEquals(YearMonth.of(2026, 10), ranking.getPeriodo());
   }
 
   @Test
   @DisplayName("Asigna puestos consecutivos desde 1")
   void asignaPuestosConsecutivos() {
-    Donante primero = donante(1L, "Ana", 3, 0);
-    Donante segundo = donante(2L, "Beto", 2, 0);
-    Donante tercero = donante(3L, "Carla", 1, 0);
+    Donante primero = donante(1L, "Ana", 0, 3);
+    Donante segundo = donante(2L, "Beto", 0, 2);
+    Donante tercero = donante(3L, "Carla", 0, 1);
 
     RankingDonantes ranking = new RankingDonantes(PRIMER_DIA_OCTUBRE, List.of(tercero, primero, segundo));
 

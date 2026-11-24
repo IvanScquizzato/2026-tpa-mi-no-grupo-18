@@ -21,6 +21,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -173,44 +174,40 @@ public class DataInitializer implements CommandLineRunner {
         donante2 = donanteRepository.save(donante2);
         donante3 = donanteRepository.save(donante3);
 
-        // 5. Crear y guardar el ranking del período; queda vacío hasta que haya misiones cumplidas
+        // 5. Crear y guardar el ranking del período
         RankingDonantes ranking = new RankingDonantes(AppClock.now().toLocalDate(), List.of(donante1, donante2, donante3));
         rankingRepository.save(ranking);
 
-        System.out.println("Incentivos: Datos iniciales cargados correctamente (3 Donantes, 4 Donaciones, 1 Ranking y Misiones).");
+        RankingDonantes rankingAnterior = new RankingDonantes(
+                YearMonth.from(AppClock.now()).minusMonths(1).atDay(1),
+                List.of(donante1, donante2, donante3));
+        rankingRepository.save(rankingAnterior);
+
+        System.out.println("Incentivos: Datos iniciales cargados correctamente (3 Donantes, 4 Donaciones, Rankings y Misiones).");
     }
 
     private void asegurarRankingInicial() {
         try {
-            if (rankingRepository.count() == 0) {
-                System.out.println("Incentivos: No se encontro ranking persistido. Asegurando ranking inicial...");
+            List<RankingDonantes> conDatos = rankingRepository.findConDatos(PageRequest.of(0, 1));
+            if (conDatos.isEmpty()) {
+                System.out.println("Incentivos: No se encontro ranking con datos persistido. Asegurando ranking...");
                 List<Donante> donantes = donanteRepository.findAll();
-                if (donantes.isEmpty()) {
-                    Donante d1 = new Donante();
-                    d1.setIdDonanteDonacionesService(9991L);
-                    d1.setNombreUsuario("Juan Perez");
-                    d1 = donanteRepository.save(d1);
+                YearMonth periodoActual = YearMonth.from(AppClock.now());
 
-                    Donante d2 = new Donante();
-                    d2.setIdDonanteDonacionesService(9992L);
-                    d2.setNombreUsuario("Maria Lopez");
-                    d2 = donanteRepository.save(d2);
+                List<RankingDonantes> existActual = rankingRepository.findByAnioAndMes(periodoActual.getYear(), periodoActual.getMonthValue());
+                existActual.forEach(rankingRepository::delete);
 
-                    Donante d3 = new Donante();
-                    d3.setIdDonanteDonacionesService(9993L);
-                    d3.setNombreUsuario("Carlos Garcia");
-                    d3 = donanteRepository.save(d3);
+                RankingDonantes rActual = new RankingDonantes(periodoActual.atDay(1), donantes);
+                rankingRepository.save(rActual);
 
-                    donantes = List.of(d1, d2, d3);
-                }
+                List<RankingDonantes> existAnt = rankingRepository.findByAnioAndMes(periodoActual.minusMonths(1).getYear(), periodoActual.minusMonths(1).getMonthValue());
+                existAnt.forEach(rankingRepository::delete);
 
-                RankingDonantes ranking = new RankingDonantes(
-                        YearMonth.from(AppClock.now()).minusMonths(1).atDay(1),
-                        donantes);
-                rankingRepository.save(ranking);
-                System.out.println("Incentivos: Ranking inicial creado con " + donantes.size() + " donantes.");
+                RankingDonantes rAnterior = new RankingDonantes(periodoActual.minusMonths(1).atDay(1), donantes);
+                rankingRepository.save(rAnterior);
+                System.out.println("Incentivos: Ranking inicial asegurado para " + periodoActual + " y " + periodoActual.minusMonths(1) + " con " + rActual.getRanking().size() + " donantes.");
             } else {
-                System.out.println("Incentivos: Ranking ya existe en base de datos.");
+                System.out.println("Incentivos: Ranking ya existe en base de datos con datos persistidos.");
             }
         } catch (Exception e) {
             System.err.println("Incentivos: Advertencia al asegurar ranking inicial: " + e.getMessage());

@@ -30,7 +30,7 @@
         <i class="fas fa-calendar-days" aria-hidden="true"></i> Mes y año
       </label>
       <div class="cajaSelector">
-        <select id="filtroPeriodo" name="periodo" class="selectorFiltro">
+        <select id="filtroPeriodo" name="periodo" class="selectorFiltro" onchange="document.getElementById('periodoGenerar').value = this.value; this.form.submit();">
           <option th:each="opcion : ${opcionesPeriodo}"
                   th:value="${opcion.valor}"
                   th:text="${opcion.etiqueta}"
@@ -58,7 +58,7 @@
 
   <p class="resumenFiltro">
     <span class="etiquetaPeriodo"><i class="fas fa-calendar-check" aria-hidden="true"></i> <span th:text="${periodoTexto}">Abril 2026</span></span>
-    <span th:if="${ranking != null and !ranking.isEmpty()}"><strong th:text="${totalDonantes}">0</strong> donante(s) con misiones en este período.</span>
+    <span th:if="${ranking != null and !ranking.isEmpty()}"><strong th:text="${totalDonantes}">0</strong> donante(s) en este período.</span>
     <span th:if="${ranking == null or ranking.isEmpty()}">Sin ranking generado para este período.</span>
   </p>
 
