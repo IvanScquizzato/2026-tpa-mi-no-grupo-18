@@ -58,7 +58,7 @@ public class InicioRutaListener {
                             Long idAuth = donante != null ? donante.getIdUsuarioAuth() : null;
                             String nombre = (donante instanceof Humana h) ? h.getNombre() + " " + h.getApellido() : (donante instanceof Juridica j ? j.getRazonSocial() : "Donante");
                             String tipo = (donante instanceof Juridica) ? "PERSONA_JURIDICA" : "PERSONA_FISICA";
-                            return new InicioRutaEventDtoSalida(contacto, mensajeDonanteDto.mensaje(), idAuth, tipo, nombre);
+                            return new InicioRutaEventDtoSalida(contacto, mensajeDonanteDto.mensaje(), idAuth, tipo, nombre, event.rutaId());
                         }
                 ),
                 event.mensajeEntidadesBeneficiarias().stream().map(
@@ -66,7 +66,7 @@ public class InicioRutaListener {
                             EntidadBeneficiaria ent = entidadBeneficiariaService.findByRazonSocial(mensajeEntidadBeneficiariaDto.razonSocial());
                             MedioDeContacto contacto = donacionService.recuperarMedioContactoEntidadBeneficiaria(mensajeEntidadBeneficiariaDto.razonSocial());
                             Long idAuth = ent != null ? ent.getIdUsuarioAuth() : null;
-                            return new InicioRutaEventDtoSalida(contacto, mensajeEntidadBeneficiariaDto.mensaje(), idAuth, "ENTIDAD", mensajeEntidadBeneficiariaDto.razonSocial());
+                            return new InicioRutaEventDtoSalida(contacto, mensajeEntidadBeneficiariaDto.mensaje(), idAuth, "ENTIDAD", mensajeEntidadBeneficiariaDto.razonSocial(), event.rutaId());
                         }
                 )
         ).toList();

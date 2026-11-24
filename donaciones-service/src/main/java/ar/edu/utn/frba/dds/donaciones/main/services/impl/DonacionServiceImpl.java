@@ -341,7 +341,8 @@ public class DonacionServiceImpl implements DonacionService {
                             contactosDonante,
                             donacion.getDescripcionGeneral(),
                             razonSocial,
-                            "Camión de Logística"
+                            "Camión de Logística",
+                            donacion.getId()
                     );
                 }
 
@@ -361,7 +362,8 @@ public class DonacionServiceImpl implements DonacionService {
                             contactosEnt,
                             donacion.getDescripcionGeneral(),
                             razonSocial,
-                            "Camión de Logística"
+                            "Camión de Logística",
+                            donacion.getId()
                     );
                 }
             } catch (Exception e) {
@@ -706,7 +708,7 @@ public class DonacionServiceImpl implements DonacionService {
                 Long idUsuarioAuthEntidad = necesidad.getEntidadBeneficiaria() != null ? necesidad.getEntidadBeneficiaria().getIdUsuarioAuth() : null;
                 log.info("[Flujo 4] Encolando notificación de asignación para Entidad Beneficiaria '{}' (idUsuarioAuth={}, canales={}).",
                         razonSocialEntidad, idUsuarioAuthEntidad, contactosEntidad.size());
-                notificacionClient.notificarAsignacionEntidad(idUsuarioAuthEntidad, necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
+                notificacionClient.notificarAsignacionEntidad(idUsuarioAuthEntidad, necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral(), donacion.getId());
             } else {
                 log.warn("[Flujo 4] Entidad Beneficiaria '{}' sin medios de contacto; se omite notificación de asignación para donacionId={}.",
                         razonSocialEntidad, donacion.getId());
@@ -730,7 +732,8 @@ public class DonacionServiceImpl implements DonacionService {
                                 nombreDonante,
                                 contactosDonante,
                                 donacion.getDescripcionGeneral(),
-                                necesidad.getEntidadBeneficiaria().getRazonSocial()
+                                necesidad.getEntidadBeneficiaria().getRazonSocial(),
+                                donacion.getId()
                         );
                     } else {
                         log.warn("[Flujo 4] Persona Donante '{}' (donanteId={}) sin medios de contacto; se omite notificación de asignación.",
@@ -763,7 +766,8 @@ public class DonacionServiceImpl implements DonacionService {
                     dto.tipoDestinatario() != null ? dto.tipoDestinatario() : "PERSONA_FISICA",
                     dto.nombre() != null ? dto.nombre() : "",
                     contactos,
-                    dto.mensaje());
+                    dto.mensaje(),
+                    dto.eventoOrigenId());
         }
     }
 
@@ -793,7 +797,8 @@ public class DonacionServiceImpl implements DonacionService {
                     dto.nombre() != null ? dto.nombre() : "",
                     contactos,
                     urlSeguimiento,
-                    dto.mensaje());
+                    dto.mensaje(),
+                    dto.eventoOrigenId());
         }
     }
 
@@ -833,7 +838,8 @@ public class DonacionServiceImpl implements DonacionService {
                     contactos,
                     "ENTIDAD".equalsIgnoreCase(tipoDest) ? nombre : nombreEntidadReal,
                     motivoLimpio,
-                    dto.mensaje());
+                    dto.mensaje(),
+                    dto.eventoOrigenId());
         }
     }
 

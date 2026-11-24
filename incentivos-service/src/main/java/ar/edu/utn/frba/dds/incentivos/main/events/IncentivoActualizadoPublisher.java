@@ -68,7 +68,7 @@ public class IncentivoActualizadoPublisher {
         AppClock.now());
 
     try {
-      messagePublisher.publish(routingKey, evento);
+      messagePublisher.publishNow(routingKey, evento);
     } catch (Exception e) {
       // La actualización en vivo es best-effort: no debe romper la operación de negocio
       // ni dejar una transacción ya confirmada como si hubiera fallado.

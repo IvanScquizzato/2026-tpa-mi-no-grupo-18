@@ -1,14 +1,18 @@
 package ar.edu.utn.frba.dds.donaciones.main.infrastructure.impl;
 
 import ar.edu.utn.frba.dds.common.messaging.ContactMethodDto;
+import ar.edu.utn.frba.dds.common.messaging.EventIdGenerator;
 import ar.edu.utn.frba.dds.common.messaging.EventsTypeEnum;
 import ar.edu.utn.frba.dds.common.messaging.MessagePublisher;
 import ar.edu.utn.frba.dds.common.messaging.NotificationDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -33,163 +37,265 @@ public class NotificacionRabbitAdapter implements NotificacionClient {
 
     @Override
     public void notificarInactividad(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos) {
-        messagePublisher.notifyUser(SEVERIDAD_BULK,
-                armar(EventsTypeEnum.INACTIVIDAD, idUsuarioAuth, tipoDestinatario, nombre, contactos, null, null, null));
+        List<ContactMethodDto> contactosEvento = mapear(contactos);
+        UUID eventId = EventIdGenerator.generarConPeriodoMensual(
+            ORIGEN, EventsTypeEnum.INACTIVIDAD, idUsuarioAuth, nombre);
+        NotificationDto dto = new NotificationDto(
+            eventId,
+            EventsTypeEnum.INACTIVIDAD,
+            ORIGEN,
+            LocalDateTime.now(),
+            idUsuarioAuth,
+            tipoDestinatario,
+            nombre,
+            contactosEvento,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        );
+        publicar(SEVERIDAD_BULK, dto, nombre, idUsuarioAuth);
     }
 
     @Override
     public void notificarAsignacionEntidad(String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion) {
-        notificarAsignacionEntidad(null, nombre, contactos, detalleDonacion);
+        notificarAsignacionEntidad(null, nombre, contactos, detalleDonacion, null);
     }
 
     @Override
     public void notificarAsignacionEntidad(Long idUsuarioAuth, String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion) {
-        NotificationDto dto = armar(EventsTypeEnum.ASIGNACION_ENTIDAD, idUsuarioAuth, "ENTIDAD", nombre, contactos, detalleDonacion, nombre, null);
-        log.info("[Flujo 4] [RabbitMQ] Publicando evento {} (eventId={}) en severidad={} para Entidad '{}' (idUsuarioAuth={}, contactos={}).",
-                dto.eventsTypeEnum(), dto.eventId(), SEVERIDAD_GENERAL, nombre, idUsuarioAuth,
-                dto.contacts() != null ? dto.contacts().size() : 0);
-        messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
+        notificarAsignacionEntidad(idUsuarioAuth, nombre, contactos, detalleDonacion, null);
+    }
+
+    @Override
+    public void notificarAsignacionEntidad(Long idUsuarioAuth, String nombre, List<MedioDeContactoDto> contactos,
+                                           String detalleDonacion, Long referenciaEvento) {
+        List<ContactMethodDto> contactosEvento = mapear(contactos);
+        UUID eventId = eventId(EventsTypeEnum.ASIGNACION_ENTIDAD, idUsuarioAuth, referenciaEvento, nombre, detalleDonacion);
+        NotificationDto dto = new NotificationDto(
+            eventId,
+            EventsTypeEnum.ASIGNACION_ENTIDAD,
+            ORIGEN,
+            LocalDateTime.now(),
+            idUsuarioAuth,
+            "ENTIDAD",
+            nombre,
+            contactosEvento,
+            detalleDonacion,
+            nombre,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        );
+        publicar(SEVERIDAD_GENERAL, dto, nombre, idUsuarioAuth);
     }
 
     @Override
     public void notificarAsignacionDonante(String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad) {
-        notificarAsignacionDonante(null, "PERSONA_FISICA", nombre, contactos, detalleDonacion, nombreEntidad);
+        notificarAsignacionDonante(null, "PERSONA_FISICA", nombre, contactos, detalleDonacion, nombreEntidad, null);
     }
 
     @Override
-    public void notificarAsignacionDonante(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad) {
-        NotificationDto dto = armar(EventsTypeEnum.ASIGNACION_DONANTE, idUsuarioAuth, tipoDestinatario, nombre, contactos, detalleDonacion, nombreEntidad, null);
-        log.info("[Flujo 4] [RabbitMQ] Publicando evento {} (eventId={}) en severidad={} para Donante '{}' (idUsuarioAuth={}, entidad='{}', contactos={}).",
-                dto.eventsTypeEnum(), dto.eventId(), SEVERIDAD_GENERAL, nombre, idUsuarioAuth, nombreEntidad,
-                dto.contacts() != null ? dto.contacts().size() : 0);
-        messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
+    public void notificarAsignacionDonante(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                           List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad) {
+        notificarAsignacionDonante(idUsuarioAuth, tipoDestinatario, nombre, contactos, detalleDonacion, nombreEntidad, null);
+    }
+
+    @Override
+    public void notificarAsignacionDonante(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                           List<MedioDeContactoDto> contactos, String detalleDonacion,
+                                           String nombreEntidad, Long referenciaEvento) {
+        List<ContactMethodDto> contactosEvento = mapear(contactos);
+        UUID eventId = eventId(EventsTypeEnum.ASIGNACION_DONANTE, idUsuarioAuth, referenciaEvento,
+            nombre, detalleDonacion, nombreEntidad);
+        NotificationDto dto = new NotificationDto(
+            eventId,
+            EventsTypeEnum.ASIGNACION_DONANTE,
+            ORIGEN,
+            LocalDateTime.now(),
+            idUsuarioAuth,
+            tipoDestinatario,
+            nombre,
+            contactosEvento,
+            detalleDonacion,
+            nombreEntidad,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        );
+        publicar(SEVERIDAD_GENERAL, dto, nombre, idUsuarioAuth);
     }
 
     @Override
     public void enviarNotificacionGeneral(String nombre, List<MedioDeContactoDto> contactos, String mensaje) {
-        enviarNotificacionGeneral(null, "PERSONA_FISICA", nombre, contactos, mensaje);
+        enviarNotificacionGeneral(null, "PERSONA_FISICA", nombre, contactos, mensaje, null);
     }
 
     @Override
-    public void enviarNotificacionGeneral(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String mensaje) {
-        List<ContactMethodDto> contactosEvento = contactos == null ? List.of()
-                : contactos.stream().map(c -> new ContactMethodDto(c.getValor(), c.getTipo())).toList();
+    public void enviarNotificacionGeneral(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                          List<MedioDeContactoDto> contactos, String mensaje) {
+        enviarNotificacionGeneral(idUsuarioAuth, tipoDestinatario, nombre, contactos, mensaje, null);
+    }
+
+    @Override
+    public void enviarNotificacionGeneral(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                          List<MedioDeContactoDto> contactos, String mensaje, Long referenciaEvento) {
+        List<ContactMethodDto> contactosEvento = mapear(contactos);
+        UUID eventId = eventId(EventsTypeEnum.GENERAL, idUsuarioAuth, referenciaEvento, nombre, mensaje);
         NotificationDto dto = new NotificationDto(
-                UUID.randomUUID(),
-                EventsTypeEnum.GENERAL,
-                ORIGEN,
-                LocalDateTime.now(),
-                idUsuarioAuth,
-                tipoDestinatario,
-                nombre,
-                contactosEvento,
-                mensaje,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                mensaje != null ? java.util.Map.of("mensaje", mensaje) : null
+            eventId,
+            EventsTypeEnum.GENERAL,
+            ORIGEN,
+            LocalDateTime.now(),
+            idUsuarioAuth,
+            tipoDestinatario,
+            nombre,
+            contactosEvento,
+            mensaje,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            mensaje != null ? Map.of("mensaje", mensaje) : null
         );
-        log.debug("[Flujo 6] [RabbitMQ] Publicando evento GENERAL (eventId={}) en severidad={} para '{}' (tipo={}, idUsuarioAuth={}).",
-                dto.eventId(), SEVERIDAD_GENERAL, nombre, tipoDestinatario, idUsuarioAuth);
-        messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
+        publicar(SEVERIDAD_GENERAL, dto, nombre, idUsuarioAuth);
     }
 
     @Override
-    public void notificarInicioRuta(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String urlSeguimiento, String mensaje) {
-        List<ContactMethodDto> contactosEvento = contactos == null ? List.of()
-                : contactos.stream().map(c -> new ContactMethodDto(c.getValor(), c.getTipo())).toList();
+    public void notificarInicioRuta(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                    List<MedioDeContactoDto> contactos, String urlSeguimiento, String mensaje) {
+        notificarInicioRuta(idUsuarioAuth, tipoDestinatario, nombre, contactos, urlSeguimiento, mensaje, null);
+    }
+
+    @Override
+    public void notificarInicioRuta(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                    List<MedioDeContactoDto> contactos, String urlSeguimiento, String mensaje,
+                                    Long referenciaEvento) {
+        List<ContactMethodDto> contactosEvento = mapear(contactos);
+        UUID eventId = eventId(EventsTypeEnum.INICIO_RUTA, idUsuarioAuth, referenciaEvento,
+            tipoDestinatario, urlSeguimiento, mensaje);
         NotificationDto dto = new NotificationDto(
-                UUID.randomUUID(),
-                EventsTypeEnum.INICIO_RUTA,
-                ORIGEN,
-                LocalDateTime.now(),
-                idUsuarioAuth,
-                tipoDestinatario,
-                nombre,
-                contactosEvento,
-                mensaje,
-                null,
-                null,
-                null,
-                urlSeguimiento,
-                null,
-                null,
-                mensaje != null ? java.util.Map.of("mensaje", mensaje) : null
+            eventId,
+            EventsTypeEnum.INICIO_RUTA,
+            ORIGEN,
+            LocalDateTime.now(),
+            idUsuarioAuth,
+            tipoDestinatario,
+            nombre,
+            contactosEvento,
+            mensaje,
+            null,
+            null,
+            null,
+            urlSeguimiento,
+            null,
+            null,
+            mensaje != null ? Map.of("mensaje", mensaje) : null
         );
-        log.info("[Flujo 5] [RabbitMQ] Publicando evento INICIO_RUTA (eventId={}) en severidad={} para '{}' (tipo={}, idUsuarioAuth={}, urlSeguimiento='{}').",
-                dto.eventId(), SEVERIDAD_GENERAL, nombre, tipoDestinatario, idUsuarioAuth, urlSeguimiento);
-        messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
+        publicar(SEVERIDAD_GENERAL, dto, nombre, idUsuarioAuth);
     }
 
     @Override
-    public void notificarEntregaFallida(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String nombreEntidad, String motivoFalla, String mensaje) {
-        List<ContactMethodDto> contactosEvento = contactos == null ? List.of()
-                : contactos.stream().map(c -> new ContactMethodDto(c.getValor(), c.getTipo())).toList();
+    public void notificarEntregaFallida(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                        List<MedioDeContactoDto> contactos, String nombreEntidad,
+                                        String motivoFalla, String mensaje) {
+        notificarEntregaFallida(idUsuarioAuth, tipoDestinatario, nombre, contactos, nombreEntidad, motivoFalla, mensaje, null);
+    }
+
+    @Override
+    public void notificarEntregaFallida(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                        List<MedioDeContactoDto> contactos, String nombreEntidad,
+                                        String motivoFalla, String mensaje, Long referenciaEvento) {
+        List<ContactMethodDto> contactosEvento = mapear(contactos);
+        UUID eventId = eventId(EventsTypeEnum.ENTREGA_FALLIDA, idUsuarioAuth, referenciaEvento,
+            nombreEntidad, motivoFalla, mensaje);
         NotificationDto dto = new NotificationDto(
-                UUID.randomUUID(),
-                EventsTypeEnum.ENTREGA_FALLIDA,
-                ORIGEN,
-                LocalDateTime.now(),
-                idUsuarioAuth,
-                tipoDestinatario,
-                nombre,
-                contactosEvento,
-                mensaje,
-                nombreEntidad,
-                null,
-                null,
-                null,
-                null,
-                motivoFalla,
-                mensaje != null ? java.util.Map.of("mensaje", mensaje) : null
+            eventId,
+            EventsTypeEnum.ENTREGA_FALLIDA,
+            ORIGEN,
+            LocalDateTime.now(),
+            idUsuarioAuth,
+            tipoDestinatario,
+            nombre,
+            contactosEvento,
+            mensaje,
+            nombreEntidad,
+            null,
+            null,
+            null,
+            null,
+            motivoFalla,
+            mensaje != null ? Map.of("mensaje", mensaje) : null
         );
-        log.info("[Flujo Error 3] [RabbitMQ] Publicando evento ENTREGA_FALLIDA (eventId={}) en severidad={} para '{}' (tipo={}, idUsuarioAuth={}, entidad='{}', motivo='{}', contactos={}).",
-                dto.eventId(), SEVERIDAD_GENERAL, nombre, tipoDestinatario, idUsuarioAuth, nombreEntidad, motivoFalla,
-                dto.contacts() != null ? dto.contacts().size() : 0);
-        messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
+        publicar(SEVERIDAD_GENERAL, dto, nombre, idUsuarioAuth);
     }
 
     @Override
-    public void notificarEntregaExitosa(Long idUsuarioAuth, String tipoDestinatario, String nombre, List<MedioDeContactoDto> contactos, String detalleDonacion, String nombreEntidad, String camionInfo) {
-        NotificationDto dto = armar(EventsTypeEnum.ENTREGA_EXITO, idUsuarioAuth, tipoDestinatario, nombre, contactos, detalleDonacion, nombreEntidad, camionInfo);
-        log.info("[Flujo 6] [RabbitMQ] Publicando evento ENTREGA_EXITO (eventId={}) en severidad={} para '{}' (tipo={}, idUsuarioAuth={}, entidad='{}', contactos={}).",
-                dto.eventId(), SEVERIDAD_GENERAL, nombre, tipoDestinatario, idUsuarioAuth, nombreEntidad,
-                dto.contacts() != null ? dto.contacts().size() : 0);
-        messagePublisher.notifyUser(SEVERIDAD_GENERAL, dto);
+    public void notificarEntregaExitosa(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                        List<MedioDeContactoDto> contactos, String detalleDonacion,
+                                        String nombreEntidad, String camionInfo) {
+        notificarEntregaExitosa(idUsuarioAuth, tipoDestinatario, nombre, contactos, detalleDonacion, nombreEntidad, camionInfo, null);
     }
 
-    private NotificationDto armar(
-            EventsTypeEnum tipo,
-            Long idDestinatarioOrigen,
-            String tipoDestinatario,
-            String nombre,
-            List<MedioDeContactoDto> contactos,
-            String detalleDonacion,
-            String nombreEntidad,
-            String camionInfo
-    ) {
-        List<ContactMethodDto> contactosEvento = contactos == null ? List.of()
-                : contactos.stream().map(c -> new ContactMethodDto(c.getValor(), c.getTipo())).toList();
-        return new NotificationDto(
-                UUID.randomUUID(),
-                tipo,
-                ORIGEN,
-                LocalDateTime.now(),
-                idDestinatarioOrigen,
-                tipoDestinatario,
-                nombre,
-                contactosEvento,
-                detalleDonacion,
-                nombreEntidad,
-                null,
-                null,
-                null,
-                camionInfo,
-                null,
-                null
+    @Override
+    public void notificarEntregaExitosa(Long idUsuarioAuth, String tipoDestinatario, String nombre,
+                                        List<MedioDeContactoDto> contactos, String detalleDonacion,
+                                        String nombreEntidad, String camionInfo, Long referenciaEvento) {
+        List<ContactMethodDto> contactosEvento = mapear(contactos);
+        UUID eventId = eventId(EventsTypeEnum.ENTREGA_EXITO, idUsuarioAuth, referenciaEvento,
+            detalleDonacion, nombreEntidad, camionInfo);
+        NotificationDto dto = new NotificationDto(
+            eventId,
+            EventsTypeEnum.ENTREGA_EXITO,
+            ORIGEN,
+            LocalDateTime.now(),
+            idUsuarioAuth,
+            tipoDestinatario,
+            nombre,
+            contactosEvento,
+            detalleDonacion,
+            nombreEntidad,
+            null,
+            null,
+            null,
+            camionInfo,
+            null,
+            null
         );
+        publicar(SEVERIDAD_GENERAL, dto, nombre, idUsuarioAuth);
+    }
+
+    private void publicar(String severidad, NotificationDto dto, String nombre, Long idUsuarioAuth) {
+        log.info("[RabbitMQ] Publicando evento {} (eventId={}) en severidad={} para '{}' (idUsuarioAuth={}).",
+            dto.eventsTypeEnum(), dto.eventId(), severidad, nombre, idUsuarioAuth);
+        messagePublisher.notifyUser(severidad, dto);
+    }
+
+    private List<ContactMethodDto> mapear(List<MedioDeContactoDto> contactos) {
+        return contactos == null ? List.of()
+            : contactos.stream().map(c -> new ContactMethodDto(c.getValor(), c.getTipo())).toList();
+    }
+
+    private UUID eventId(EventsTypeEnum tipo, Long idDestinatarioOrigen, Long referenciaEvento, String... partes) {
+        String base = (referenciaEvento != null ? referenciaEvento + "|" : "") + unir(partes);
+        return EventIdGenerator.generar(ORIGEN, tipo, idDestinatarioOrigen, base);
+    }
+
+    private String unir(String... partes) {
+        return Arrays.stream(partes)
+            .map(parte -> parte == null ? "" : parte)
+            .collect(Collectors.joining("|"));
     }
 }
