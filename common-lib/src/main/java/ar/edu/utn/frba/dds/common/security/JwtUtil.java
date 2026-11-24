@@ -23,6 +23,7 @@ public final class JwtUtil {
   public static final String TYPE_REFRESH = "refresh";
 
   private static final long ACCESS_TOKEN_VALIDITY = 15 * 60 * 1000; // 15 min
+  private static final long ASYNC_ACCESS_TOKEN_VALIDITY = 7L * 24 * 60 * 60 * 1000; // 7 días
   private static final long REFRESH_TOKEN_VALIDITY = 7 * 24 * 60 * 60 * 1000; // 7 días
 
   private final Key key;
@@ -36,6 +37,24 @@ public final class JwtUtil {
    */
   public String generarAccessToken(
       Long usuarioId, String username, String rol, List<String> permisos) {
+    return generarAccessTokenConVigencia(
+        usuarioId, username, rol, permisos, ACCESS_TOKEN_VALIDITY);
+  }
+
+  public String generarAccessToken(String username, String rol, List<String> permisos) {
+    return generarAccessToken(null, username, rol, permisos);
+  }
+
+  /**
+   * Token de servicio para mensajes asíncronos. Sobrevive a una caída del consumidor
+   * mayor a la vigencia del access token interactivo (15 minutos).
+   */
+  public String generarAccessTokenAsync(String username, String rol, List<String> permisos) {
+    return generarAccessTokenConVigencia(null, username, rol, permisos, ASYNC_ACCESS_TOKEN_VALIDITY);
+  }
+
+  String generarAccessTokenConVigencia(
+      Long usuarioId, String username, String rol, List<String> permisos, long vigenciaMs) {
     var builder = Jwts.builder()
         .setSubject(username)
         .setIssuer("autenticacion-service")
@@ -48,13 +67,9 @@ public final class JwtUtil {
 
     return builder
         .setIssuedAt(new Date())
-        .setExpiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALIDITY))
+        .setExpiration(new Date(System.currentTimeMillis() + vigenciaMs))
         .signWith(key, SignatureAlgorithm.HS256)
         .compact();
-  }
-
-  public String generarAccessToken(String username, String rol, List<String> permisos) {
-    return generarAccessToken(null, username, rol, permisos);
   }
 
   /**
