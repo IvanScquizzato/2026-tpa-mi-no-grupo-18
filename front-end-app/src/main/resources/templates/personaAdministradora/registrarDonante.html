@@ -236,9 +236,15 @@
             <!-- Botones de Acción -->
             <div class="accionesImportacion">
               <a th:href="@{/personaAdministradora/gestionDeDonantes}" class="botonOpcion">Cancelar</a>
-              <button type="submit" class="botonPrimario">
+              <button type="submit" class="botonPrimario" id="btnImportarCsv">
                 <i class="fas fa-file-import" aria-hidden="true"></i> Iniciar importación
               </button>
+            </div>
+
+            <!-- Indicador de procesamiento -->
+            <div id="indicadorProcesandoCsv" style="display: none; margin-top: 15px; padding: 12px; background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; color: #1e40af; font-size: 0.9rem; text-align: center;">
+              <i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i>
+              <strong>Procesando archivo CSV...</strong> Esto puede demorar unos segundos. Por favor espere.
             </div>
 
           </div>
@@ -259,6 +265,25 @@
             labelTexto.textContent = 'Archivo seleccionado: ' + this.files[0].name;
             labelTexto.style.fontWeight = 'bold';
             labelTexto.style.color = 'var(--colorPrimario)';
+          }
+        });
+      }
+
+      const formImportacion = document.querySelector('.formularioImportacion');
+      const btnImportarCsv = document.getElementById('btnImportarCsv');
+      const indicadorProcesando = document.getElementById('indicadorProcesandoCsv');
+
+      if (formImportacion && btnImportarCsv) {
+        formImportacion.addEventListener('submit', function () {
+          btnImportarCsv.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Procesando...';
+          btnImportarCsv.style.pointerEvents = 'none';
+          btnImportarCsv.style.opacity = '0.75';
+          btnImportarCsv.style.cursor = 'wait';
+          setTimeout(function () {
+            btnImportarCsv.disabled = true;
+          }, 0);
+          if (indicadorProcesando) {
+            indicadorProcesando.style.display = 'block';
           }
         });
       }
