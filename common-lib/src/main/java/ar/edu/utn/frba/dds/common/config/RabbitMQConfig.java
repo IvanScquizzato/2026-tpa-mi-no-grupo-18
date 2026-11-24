@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.common.config;
 
+import ar.edu.utn.frba.dds.common.messaging.RabbitReturnsLogger;
 import ar.edu.utn.frba.dds.common.security.JwtUtil;
 import ar.edu.utn.frba.dds.common.security.RabbitJwtSecurityInterceptor;
 import org.springframework.amqp.core.DirectExchange;
@@ -34,9 +35,12 @@ public class RabbitMQConfig {
 
     @Bean
     // RabbitTemplate va a ser quien nos permite hacer la conexión directamente con RabbitMQ, es quien nos permite mandarle el mensaje al broker
-    public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory, MessageConverter messageConverter) {
+    public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory, MessageConverter messageConverter,
+                                         RabbitReturnsLogger returnsLogger) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(messageConverter);
+        template.setMandatory(true);
+        template.setReturnsCallback(returnsLogger);
         return template;
     }
 

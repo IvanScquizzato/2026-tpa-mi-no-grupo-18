@@ -5,6 +5,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Component
 @ConditionalOnProperty(name = "donatrack.events.exchange")
@@ -34,6 +36,31 @@ public class RabbitMessagePublisher implements MessagePublisher {
 
     @Override
     public void publish(String routingKey, Object dto) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    try {
+                        doPublish(routingKey, dto);
+                    } catch (Exception e) {
+                        log.error("[Flujo Resiliencia] [RabbitMQ] Falló la publicación diferida en exchange='{}', routingKey='{}': {}",
+                                exchange, routingKey, e.getMessage(), e);
+                    }
+                }
+            });
+            log.debug("[Flujo Resiliencia] [RabbitMQ] Publicación diferida hasta el commit de la transacción (exchange='{}', routingKey='{}').",
+                    exchange, routingKey);
+            return;
+        }
+        doPublish(routingKey, dto);
+    }
+
+    @Override
+    public void publishNow(String routingKey, Object dto) {
+        doPublish(routingKey, dto);
+    }
+
+    private void doPublish(String routingKey, Object dto) {
         long inicioMs = System.currentTimeMillis();
         try {
             this.rabbitTemplate.convertAndSend(this.exchange, routingKey, dto, message ->{
