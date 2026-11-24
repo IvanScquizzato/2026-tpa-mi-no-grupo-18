@@ -36,7 +36,7 @@ public class ImportadorDonantesService {
   @PersistenceContext
   private EntityManager entityManager;
 
-  private static final int BATCH_SIZE = 100;
+  private static final int BATCH_SIZE = 1000;
 
   // Constructor para tests unitarios
   public ImportadorDonantesService(LectorDonantes lectorDonantes) {
@@ -185,7 +185,8 @@ public class ImportadorDonantesService {
       String username = !doc.isBlank()
           ? "donante_" + doc
           : "donante_" + normalizarTexto(nombreCompleto);
-      String password = !doc.isBlank() ? "Donante." + doc : "Donante.1234";
+      // Contraseña unificada para carga masiva (aprovecha cache BCrypt precalculado)
+      String password = "Donante.1234";
 
       usuariosBatch.add(Map.of(
           "username", username,

@@ -15,6 +15,7 @@ import ar.edu.utn.frba.dds.common.security.JwtUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,7 @@ public class LoginService {
   private final PermisosRepository permisosRepository;
   private final BCryptPasswordEncoder passwordEncoder;
   private final JwtUtil jwtUtil;
+  private final Map<String, String> passwordHashCache = new ConcurrentHashMap<>();
 
   public LoginService(
       UsuariosRepository usuariosRepository,
@@ -219,7 +221,8 @@ public class LoginService {
     for (RegistroUsuarioDTO dto : dtos) {
       if (!existentes.containsKey(dto.username())) {
         String nombre = (dto.nombre() != null && !dto.nombre().isBlank()) ? dto.nombre() : dto.username();
-        Usuario nuevoUsuario = new Usuario(null, rolDonante, nombre, dto.username(), passwordEncoder.encode(dto.password()));
+        String contraseniaHasheada = passwordHashCache.computeIfAbsent(dto.password(), passwordEncoder::encode);
+        Usuario nuevoUsuario = new Usuario(null, rolDonante, nombre, dto.username(), contraseniaHasheada);
         nuevos.add(nuevoUsuario);
         existentes.put(dto.username(), nuevoUsuario);
       }
