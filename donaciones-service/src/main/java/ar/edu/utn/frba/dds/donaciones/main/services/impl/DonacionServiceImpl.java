@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CambiarEstadoRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CasoExitoResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionFiltro;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasResponse;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
@@ -40,6 +41,7 @@ import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.matcheadorDonaciones.M
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Necesidad;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.necesidades.Periodo;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
+import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionSpecs;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.SugerenciaMatchRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
@@ -48,10 +50,12 @@ import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -84,6 +88,29 @@ public class DonacionServiceImpl implements DonacionService {
     @Override
     public List<DonacionResponse> obtenerTodas() {
         return donacionRepository.findAll().stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<DonacionResponse> obtenerDonacionesFiltradas(DonacionFiltro filtro) {
+        DonacionFiltro f = filtro != null ? filtro : new DonacionFiltro(null, null, null, null, null, null, null);
+        Specification<Donacion> spec = DonacionSpecs.porDonante(f.idDonante())
+                .and(DonacionSpecs.porEstadoActual(f.estado()))
+                .and(DonacionSpecs.porCategorias(f.categoriaIds()))
+                .and(DonacionSpecs.porSubcategorias(f.subcategoriaIds()))
+                .and(DonacionSpecs.porNecesidad(f.idNecesidad()))
+                .and(DonacionSpecs.porRangoDeFecha(parsearFecha(f.fechaDesde(), "fechaDesde"), parsearFecha(f.fechaHasta(), "fechaHasta")));
+        return donacionRepository.findAll(spec).stream().map(this::mapearDonacionResponse).collect(Collectors.toList());
+    }
+
+    private LocalDate parsearFecha(String texto, String campo) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(texto);
+        } catch (DateTimeParseException e) {
+            throw new BusinessException("El campo " + campo + " debe tener formato yyyy-MM-dd");
+        }
     }
 
     @Override

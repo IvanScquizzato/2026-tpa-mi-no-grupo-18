@@ -1,0 +1,56 @@
+"Consultas de solo lectura del Servicio de Donaciones."
+type Query {
+  "Donaciones filtradas dinamicamente. Todos los campos del filtro son opcionales."
+  donaciones(filtro: DonacionFiltro): [Donacion!]!
+}
+
+input DonacionFiltro {
+  idDonante: ID
+  "Estado actual de la donacion"
+  estado: EstadoDonacion
+  categoriaIds: [ID!]
+  subcategoriaIds: [ID!]
+  idNecesidad: ID
+  "Fecha de creacion minima, formato yyyy-MM-dd"
+  fechaDesde: String
+  "Fecha de creacion maxima, formato yyyy-MM-dd"
+  fechaHasta: String
+}
+
+enum EstadoDonacion {
+  DEPOSITO
+  ASIGNACION_REALIZADA
+  LISTA_PARA_ENTREGAR
+  EN_TRASLADO
+  ENTREGADA
+  ENTREGA_FALLIDA
+  VENCIDO
+}
+
+type Donacion {
+  id: ID!
+  descripcionGeneral: String
+  cantidadDonada: Float
+  estado: EstadoDonacion
+  "Fecha del ultimo cambio de estado, formato yyyy-MM-dd"
+  ultimaActualizacion: String
+  subcategoria: Subcategoria
+  bienes: [Bien!]!
+  nombreEntidad: String
+  fotoEntrega: String
+}
+
+type Subcategoria {
+  id: ID!
+  nombre: String
+  categoriaId: ID
+  categoriaNombre: String
+  unidadDeMedida: String
+}
+
+type Bien {
+  nombre: String
+  cantidad: Float
+  descripcion: String
+  urlFoto: String
+}
