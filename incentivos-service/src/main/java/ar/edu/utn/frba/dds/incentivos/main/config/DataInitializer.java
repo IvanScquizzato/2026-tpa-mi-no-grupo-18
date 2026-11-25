@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donacion.Donacion;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Insignia;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.MedioDeContacto;
+import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.ProgresoMision;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.RankingDonantes;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.TipoDeContacto;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.mision.Mision;
@@ -20,6 +21,7 @@ import ar.edu.utn.frba.dds.incentivos.main.repositories.RankingRepository;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
@@ -51,11 +53,13 @@ public class DataInitializer implements CommandLineRunner {
         if (donanteRepository.count() > 0 || categoriaDonanteRepository.count() > 0) {
             System.out.println("Incentivos: Los datos iniciales ya existen.");
             asegurarRankingInicial();
+            asegurarMisionDonanteJuan();
             return;
         }
         System.out.println("Cargando datos iniciales de Incentivos...");
 
-        // 1. Crear insignias para las cuatro misiones de la cadena
+        // 1. Crear insignias para las misiones de la cadena
+        Insignia insignia0 = new Insignia("Insignia de Donador Solidario (1 donación exitosa)");
         Insignia insignia1 = new Insignia("Insignia de Donador Novato (1 donación exitosa)");
         Insignia insignia2 = new Insignia("Insignia de Racha Solidaria (3 meses consecutivos)");
         Insignia insignia3 = new Insignia("Insignia de Donador Avanzado (5 donaciones exitosas)");
@@ -70,22 +74,27 @@ public class DataInitializer implements CommandLineRunner {
             new CategoriaDonante("COLABORADOR_LEYENDA", null, 1));
 
         // 3. Crear y persistir misiones
+        Mision mision0 = new Mision("Misión Solidaria: Donación Activa", insignia0, new MisionDonacionesExitosas(1.0));
         Mision mision1 = new Mision("Primera donación exitosa", insignia1, new MisionDonacionesExitosas(1.0));
         Mision mision2 = new Mision("Racha solidaria", insignia2, new MisionRacha(3.0));
         Mision mision3 = new Mision("Donador avanzado", insignia3, new MisionDonacionesExitosas(5.0));
         Mision mision4 = new Mision("Donante integral", insignia4, new MisionCompletitud(4.0));
 
+        mision0.setCategoria(catColaborador);
         mision1.setCategoria(catColaborador);
         mision2.setCategoria(catSostenedor);
         mision3.setCategoria(catSostenedor);
         mision4.setCategoria(catTransformador);
 
+        mision0 = misionRepository.save(mision0);
         mision1 = misionRepository.save(mision1);
         mision2 = misionRepository.save(mision2);
         mision3 = misionRepository.save(mision3);
         mision4 = misionRepository.save(mision4);
 
         // Enlazar misiones luego de persistirlas
+        mision0.setMisionSiguiente(mision1);
+        mision1.setMisionAnterior(mision0);
         mision1.setMisionSiguiente(mision2);
         mision2.setMisionAnterior(mision1);
         mision2.setMisionSiguiente(mision3);
@@ -93,12 +102,13 @@ public class DataInitializer implements CommandLineRunner {
         mision3.setMisionSiguiente(mision4);
         mision4.setMisionAnterior(mision3);
 
+        mision0 = misionRepository.save(mision0);
         mision1 = misionRepository.save(mision1);
         mision2 = misionRepository.save(mision2);
         mision3 = misionRepository.save(mision3);
         mision4 = misionRepository.save(mision4);
 
-        catColaborador.setPrimeraMision(mision1);
+        catColaborador.setPrimeraMision(mision0);
         catSostenedor.setPrimeraMision(mision2);
         catTransformador.setPrimeraMision(mision4);
         categoriaDonanteRepository.save(catColaborador);
@@ -111,8 +121,8 @@ public class DataInitializer implements CommandLineRunner {
         donante1.setIdUsuarioAuth(2L);
         donante1.setNombreUsuario("Juan Pérez");
         donante1.setCategoria(catColaborador);
-        donante1.setMisionActual(mision1);
-        donante1.setFechaInicioMisionActual(AppClock.now().toLocalDate().minusDays(10));
+        donante1.setMisionActual(mision0);
+        donante1.setFechaInicioMisionActual(AppClock.now().toLocalDate());
         donante1.setMedioContacto(new ArrayList<>(List.of(
             new MedioDeContacto(TipoDeContacto.EMAIL, "juan.perez@test.com"),
             new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491150599077"),
@@ -167,7 +177,7 @@ public class DataInitializer implements CommandLineRunner {
         donante3 = donanteRepository.save(donante3);
 
         // Calcular progreso inicial
-        donante1.setProgresoMisionActual(mision1.calcularProgreso(donante1));
+        donante1.setProgresoMisionActual(mision0.calcularProgreso(donante1));
         donante2.setProgresoMisionActual(mision1.calcularProgreso(donante2));
         donante3.setProgresoMisionActual(mision4.calcularProgreso(donante3));
 
@@ -185,6 +195,67 @@ public class DataInitializer implements CommandLineRunner {
         rankingRepository.save(rankingAnterior);
 
         System.out.println("Incentivos: Datos iniciales cargados correctamente (3 Donantes, 4 Donaciones, Rankings y Misiones).");
+    }
+
+    private void asegurarMisionDonanteJuan() {
+        try {
+            Optional<Donante> donanteOpt = donanteRepository.findByIdDonanteDonacionesService(1L)
+                .or(() -> donanteRepository.findById(1L));
+            if (donanteOpt.isPresent()) {
+                Donante donante = donanteOpt.get();
+
+                // Asegurar contactos actualizados (+5491150599077)
+                if (donante.getMedioContacto() == null) {
+                    donante.setMedioContacto(new ArrayList<>());
+                }
+                boolean hasWhatsapp = donante.getMedioContacto().stream()
+                    .anyMatch(c -> c.getTipo() == TipoDeContacto.WHATSAPP);
+                boolean hasSms = donante.getMedioContacto().stream()
+                    .anyMatch(c -> c.getTipo() == TipoDeContacto.SMS);
+                for (MedioDeContacto mc : donante.getMedioContacto()) {
+                    if (mc.getTipo() == TipoDeContacto.WHATSAPP || mc.getTipo() == TipoDeContacto.SMS) {
+                        mc.setValor("+5491150599077");
+                    }
+                }
+                if (!hasWhatsapp) {
+                    donante.getMedioContacto().add(new MedioDeContacto(TipoDeContacto.WHATSAPP, "+5491150599077"));
+                }
+                if (!hasSms) {
+                    donante.getMedioContacto().add(new MedioDeContacto(TipoDeContacto.SMS, "+5491150599077"));
+                }
+
+                String nombreMisionNueva = "Misión Solidaria: Donación Activa";
+                boolean yaTieneMision = donante.getMisionActual() != null 
+                    && nombreMisionNueva.equals(donante.getMisionActual().getNombre());
+
+                if (!yaTieneMision) {
+                    System.out.println("Incentivos: Asignando nueva misión '" + nombreMisionNueva + "' a " + donante.getNombreUsuario());
+                    Insignia insignia = new Insignia("Insignia de Donador Solidario (1 donación exitosa)");
+                    Mision nuevaMision = new Mision(nombreMisionNueva, insignia, new MisionDonacionesExitosas(1.0));
+                    
+                    CategoriaDonante cat = donante.getCategoria();
+                    if (cat == null) {
+                        cat = categoriaDonanteRepository.findAll().stream().findFirst().orElse(null);
+                        donante.setCategoria(cat);
+                    }
+                    nuevaMision.setCategoria(cat);
+
+                    if (donante.getMisionActual() != null) {
+                        nuevaMision.setMisionSiguiente(donante.getMisionActual());
+                    }
+                    nuevaMision = misionRepository.save(nuevaMision);
+                    donante.setMisionActual(nuevaMision);
+                    donante.setFechaInicioMisionActual(AppClock.now().toLocalDate());
+                    donante.setProgresoMisionActual(new ProgresoMision(0.0, 0.0, 1.0));
+                    donanteRepository.save(donante);
+                    System.out.println("Incentivos: Nueva misión asignada con éxito a " + donante.getNombreUsuario());
+                } else {
+                    donanteRepository.save(donante);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Incentivos: Advertencia al asegurar misión de Juan: " + e.getMessage());
+        }
     }
 
     private void asegurarRankingInicial() {
