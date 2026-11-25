@@ -33,7 +33,7 @@ class DonacionFiltradasServiceTest {
   void setUp() {
     donacionRepository = Mockito.mock(DonacionRepository.class);
     donacionService = new DonacionServiceImpl(donacionRepository, null, null, null, null, null,
-        null, null, Clock.system(ZoneId.of("America/Argentina/Buenos_Aires")));
+        null, Clock.system(ZoneId.of("America/Argentina/Buenos_Aires")));
   }
 
   @Test
