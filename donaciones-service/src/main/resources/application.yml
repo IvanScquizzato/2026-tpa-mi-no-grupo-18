@@ -70,6 +70,15 @@ donatrack:
       inicio-ruta: donaciones.inicio-ruta.queue
       entrega-exito: donaciones.entrega-exito.queue
       entrega-no-satisfactoria: donaciones.entrega-no-satisfactoria.queue
+  outbox:
+    scheduler:
+      fixed-delay-ms: ${OUTBOX_SCHEDULER_FIXED_DELAY_MS:30000}
+    incentivos:
+      intentos: ${OUTBOX_INCENTIVOS_INTENTOS:3}
+      espera-base-ms: ${OUTBOX_INCENTIVOS_ESPERA_BASE_MS:1000}
+    logistica:
+      intentos: ${OUTBOX_LOGISTICA_INTENTOS:3}
+      espera-base-ms: ${OUTBOX_LOGISTICA_ESPERA_BASE_MS:1000}
 
 jwt:
   secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}

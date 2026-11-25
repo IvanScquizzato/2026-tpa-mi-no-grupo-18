@@ -7,9 +7,15 @@ public record InicioRutaEventDtoSalida(
     String mensaje,
     Long idUsuarioAuth,
     String tipoDestinatario,
-    String nombre
+    String nombre,
+    Long eventoOrigenId
 ) {
     public InicioRutaEventDtoSalida(MedioDeContacto medioDeContacto, String mensaje) {
-        this(medioDeContacto, mensaje, null, "PERSONA_FISICA", "");
+        this(medioDeContacto, mensaje, null, "PERSONA_FISICA", "", null);
+    }
+
+    public InicioRutaEventDtoSalida(MedioDeContacto medioDeContacto, String mensaje, Long idUsuarioAuth,
+                                    String tipoDestinatario, String nombre) {
+        this(medioDeContacto, mensaje, idUsuarioAuth, tipoDestinatario, nombre, null);
     }
 }

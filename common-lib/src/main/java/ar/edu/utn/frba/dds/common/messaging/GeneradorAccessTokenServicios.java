@@ -19,6 +19,6 @@ public class GeneradorAccessTokenServicios {
     this.jwtUtil = jwtUtil;
   }
   public String generarAccessToken(){
-    return jwtUtil.generarAccessToken(serviceUsername, serviceRole, List.of());
+    return jwtUtil.generarAccessTokenAsync(serviceUsername, serviceRole, List.of());
   }
 }

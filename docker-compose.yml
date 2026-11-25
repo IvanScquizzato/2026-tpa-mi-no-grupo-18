@@ -135,16 +135,16 @@ services:
     image: mongo:7.0
     container_name: donatrack-mongo
     restart: always
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-donatrack}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-donatrack}
+    command: ["--replSet", "rs0", "--bind_ip_all"]
     ports:
       - "27018:27017"
     healthcheck:
-      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
+      test:
+        - "CMD-SHELL"
+        - "mongosh --quiet --eval 'try { rs.status(); } catch (e) { rs.initiate({_id:\"rs0\", members:[{_id:0, host:\"mongo:27017\"}]}); }; if (!db.hello().isWritablePrimary) { quit(1); }'"
       interval: 10s
-      timeout: 5s
-      retries: 5
+      timeout: 10s
+      retries: 10
       start_period: 30s
     networks:
       - donatrack
@@ -290,10 +290,9 @@ services:
       CLIENT_SECRET: ${CLIENT_SECRET}
       MONGO_HOST: mongo
       MONGO_PORT: "27017"
-      MONGO_USERNAME: ${MONGO_ROOT_USER:-donatrack}
-      MONGO_PASSWORD: ${MONGO_ROOT_PASSWORD:-donatrack}
       MONGO_DATABASE: logistica
-      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_ROOT_USER:-donatrack}:${MONGO_ROOT_PASSWORD:-donatrack}@mongo:27017/logistica?authSource=admin
+      MONGO_REPLICA_SET: rs0
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/logistica?replicaSet=rs0
       
     
     ports:

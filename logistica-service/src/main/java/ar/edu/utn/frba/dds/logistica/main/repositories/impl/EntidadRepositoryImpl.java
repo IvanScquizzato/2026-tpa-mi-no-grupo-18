@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
+import dev.morphia.transactions.MorphiaSession;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -36,6 +37,11 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     }
 
     @Override
+    public Optional<EntidadBeneficiaria> findById(Long id, MorphiaSession session) {
+        return Optional.ofNullable(session.find(EntidadBeneficiaria.class).filter(Filters.eq("id", id)).first());
+    }
+
+    @Override
     public Optional<EntidadBeneficiaria> findByIdEntidadDonacionesService(Long idEntidadDonacionesService) {
         return Optional.ofNullable(
                 datastore.find(EntidadBeneficiaria.class)
@@ -47,6 +53,11 @@ public class EntidadRepositoryImpl implements EntidadBeneficiariaRepository {
     @Override
     public void guardar(EntidadBeneficiaria entidad) {
         datastore.save(entidad);
+    }
+
+    @Override
+    public void guardar(EntidadBeneficiaria entidad, MorphiaSession session) {
+        session.save(entidad);
     }
 
     @Override

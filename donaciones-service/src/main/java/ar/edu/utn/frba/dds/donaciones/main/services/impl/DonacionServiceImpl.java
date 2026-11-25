@@ -16,10 +16,9 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasRespon
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.outbox.AsignacionPayload;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDtoSalida;
-import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
-import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
@@ -46,6 +45,7 @@ import ar.edu.utn.frba.dds.donaciones.main.repositories.SugerenciaMatchRepositor
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.dds.donaciones.main.services.OutboxService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -68,20 +68,18 @@ public class DonacionServiceImpl implements DonacionService {
     private final EntidadBeneficiariaService entidadBeneficiariaService;
     private final SubcategoriaService subcategoriaService;
     private final SugerenciaMatchRepository sugerenciaMatchRepository;
-    private final IncentivosClient incentivosClient;
+    private final OutboxService outboxService;
     private final NotificacionClient notificacionClient;
-    private final LogisticaClient logisticaClient;
     private final Clock clock;
 
-    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, Clock clock) {
+    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, OutboxService outboxService, NotificacionClient notificacionClient, Clock clock) {
         this.donacionRepository = donacionRepository;
         this.donanteService = donanteService;
         this.entidadBeneficiariaService = entidadBeneficiariaService;
         this.subcategoriaService = subcategoriaService;
         this.sugerenciaMatchRepository = sugerenciaMatchRepository;
-        this.incentivosClient = incentivosClient;
+        this.outboxService = outboxService;
         this.notificacionClient = notificacionClient;
-        this.logisticaClient = logisticaClient;
         this.clock = clock;
     }
 
@@ -230,22 +228,17 @@ public class DonacionServiceImpl implements DonacionService {
                     guardada.getId(), request.idDonante(), subcategoriaNombre, categoriaNombre, donacion.getCantidad(),
                     donacion.getBienes() != null ? donacion.getBienes().size() : 0, guardada.getUltimoEstado());
 
-            try {
-                log.debug("[Flujo 3] Notificando creación de donacionId={} (donanteId={}) a incentivos-service...",
-                        guardada.getId(), request.idDonante());
-                this.incentivosClient.agregarDonacion(
-                        guardada.getId(),
-                        request.idDonante(),
-                        donacion.getCantidad(),
-                        subcategoriaNombre,
-                        categoriaNombre,
-                        donacion.getFechaDeCreacion(),
-                        null
-                );
-            } catch (Exception e) {
-                log.warn("[Flujo 3] [Flujo Resiliencia] Servicio dependiente incentivos-service no responde al registrar donacionId={}. Ejecutando degradación funcional (fallback): {}",
-                        guardada.getId(), e.getMessage());
-            }
+            Long eventoId = this.outboxService.encolarDonacionCreada(
+                    guardada.getId(),
+                    request.idDonante(),
+                    donacion.getCantidad(),
+                    subcategoriaNombre,
+                    categoriaNombre,
+                    donacion.getFechaDeCreacion(),
+                    null
+            );
+            log.debug("[Flujo 3] Evento de outbox {} encolado para donacionId={} (donanteId={}).",
+                    eventoId, guardada.getId(), request.idDonante());
         });
 
         return donaciones.stream()
@@ -272,6 +265,12 @@ public class DonacionServiceImpl implements DonacionService {
                 donacion.setFotoEntrega(request.fotoEntrega());
                 this.donacionRepository.save(donacion);
             }
+            return this.mapearDonacionResponse(donacion);
+        }
+
+        if (esTerminal(donacion.getUltimoEstado())) {
+            log.info("{} DonacionId={} ya está en estado terminal {}; se ignora el estado {} (no-op).",
+                    flujoTag, id, estadoAnterior, nuevoTipo);
             return this.mapearDonacionResponse(donacion);
         }
 
@@ -315,14 +314,9 @@ public class DonacionServiceImpl implements DonacionService {
             String razonSocial = (donacion.getNecesidad() != null && donacion.getNecesidad().getEntidadBeneficiaria() != null)
                     ? donacion.getNecesidad().getEntidadBeneficiaria().getRazonSocial()
                     : "Entidad Beneficiaria";
-            log.info("[Flujo 6] DonacionId={} confirmada como ENTREGADA a '{}': actualizando incentivos-service y despachando notificaciones ENTREGA_EXITO.",
+            log.info("[Flujo 6] DonacionId={} confirmada como ENTREGADA a '{}': encolando actualización de incentivos-service y despachando notificaciones ENTREGA_EXITO.",
                     donacion.getId(), razonSocial);
-            try {
-                incentivosClient.actualizarDonacion(donacion.getId(), razonSocial);
-            } catch (Exception e) {
-                log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo notificar recepción de donacionId={} a incentivos-service (degradación funcional): {}",
-                        donacion.getId(), e.getMessage());
-            }
+            this.outboxService.encolarDonacionActualizada(donacion.getId(), razonSocial);
 
             try {
                 Donante donante = donanteService.obtenerDonante(donacion.getIdDonante());
@@ -341,7 +335,8 @@ public class DonacionServiceImpl implements DonacionService {
                             contactosDonante,
                             donacion.getDescripcionGeneral(),
                             razonSocial,
-                            "Camión de Logística"
+                            "Camión de Logística",
+                            donacion.getId()
                     );
                 }
 
@@ -361,7 +356,8 @@ public class DonacionServiceImpl implements DonacionService {
                             contactosEnt,
                             donacion.getDescripcionGeneral(),
                             razonSocial,
-                            "Camión de Logística"
+                            "Camión de Logística",
+                            donacion.getId()
                     );
                 }
             } catch (Exception e) {
@@ -380,6 +376,10 @@ public class DonacionServiceImpl implements DonacionService {
         }
 
         return this.mapearDonacionResponse(donacion);
+    }
+
+    private boolean esTerminal(TipoDeEstado estado) {
+        return estado == TipoDeEstado.ENTREGADA || estado == TipoDeEstado.VENCIDO;
     }
 
     private Bien mapearBien(BienRequest request) {
@@ -662,34 +662,26 @@ public class DonacionServiceImpl implements DonacionService {
         log.info("[Flujo 4] Asignación confirmada: Donación #{} pasó a estado ASIGNACION_REALIZADA -> Entidad '{}' (necesidadId={}, matcheoId={}).",
                 donacion.getId(), razonSocialEntidad, idNecesidadRecibidora, idMatcheo);
 
-        try {
-            log.debug("[Flujo 4] Actualizando asignación de donacionId={} en incentivos-service (entidad='{}')...",
-                    donacion.getId(), razonSocialEntidad);
-            incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
-        } catch (Exception e) {
-            log.warn("[Flujo 4] [Flujo Resiliencia] Servicio dependiente incentivos-service no responde al actualizar donacionId={}. Aplicando degradación funcional: {}",
-                    donacion.getId(), e.getMessage());
-        }
+        log.debug("[Flujo 4] Encolando actualización de donacionId={} para incentivos-service (entidad='{}')...",
+                donacion.getId(), razonSocialEntidad);
+        this.outboxService.encolarDonacionActualizada(
+                donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
 
-        try {
-            log.debug("[Flujo 4] Notificando asignación de donacionId={} a logistica-service para planificación...", donacion.getId());
-            logisticaClient.donacionAsignada(
-                    donacion.getId(),
-                    donacion.getIdDonante(),
-                    donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría",
-                    donacion.getCantidad(),
-                    donacion.fechaMasProximaDeVencimiento(),
-                    necesidad.getEntidadBeneficiaria().getRazonSocial(),
-                    necesidad.getEntidadBeneficiaria().getId(),
-                    necesidad.getEntidadBeneficiaria().getIdUsuarioAuth(),
-                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
-                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
-                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null
-            );
-        } catch (Exception e) {
-            log.warn("[Flujo 4] [Flujo Resiliencia] Servicio dependiente logistica-service no responde al notificar donacionId={}. Aplicando degradación funcional: {}",
-                    donacion.getId(), e.getMessage());
-        }
+        AsignacionPayload asignacion = new AsignacionPayload(
+                donacion.getId(),
+                donacion.getIdDonante(),
+                donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría",
+                donacion.getCantidad(),
+                donacion.fechaMasProximaDeVencimiento(),
+                necesidad.getEntidadBeneficiaria().getRazonSocial(),
+                necesidad.getEntidadBeneficiaria().getId(),
+                necesidad.getEntidadBeneficiaria().getIdUsuarioAuth(),
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null
+        );
+        log.debug("[Flujo 4] Encolando asignación de donacionId={} para logistica-service...", donacion.getId());
+        this.outboxService.encolarAsignacion(asignacion);
 
         // Notificaciones de asignación (Casos 2 y 3)
         try {
@@ -706,7 +698,7 @@ public class DonacionServiceImpl implements DonacionService {
                 Long idUsuarioAuthEntidad = necesidad.getEntidadBeneficiaria() != null ? necesidad.getEntidadBeneficiaria().getIdUsuarioAuth() : null;
                 log.info("[Flujo 4] Encolando notificación de asignación para Entidad Beneficiaria '{}' (idUsuarioAuth={}, canales={}).",
                         razonSocialEntidad, idUsuarioAuthEntidad, contactosEntidad.size());
-                notificacionClient.notificarAsignacionEntidad(idUsuarioAuthEntidad, necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral());
+                notificacionClient.notificarAsignacionEntidad(idUsuarioAuthEntidad, necesidad.getEntidadBeneficiaria().getRazonSocial(), contactosEntidad, donacion.getDescripcionGeneral(), donacion.getId());
             } else {
                 log.warn("[Flujo 4] Entidad Beneficiaria '{}' sin medios de contacto; se omite notificación de asignación para donacionId={}.",
                         razonSocialEntidad, donacion.getId());
@@ -730,7 +722,8 @@ public class DonacionServiceImpl implements DonacionService {
                                 nombreDonante,
                                 contactosDonante,
                                 donacion.getDescripcionGeneral(),
-                                necesidad.getEntidadBeneficiaria().getRazonSocial()
+                                necesidad.getEntidadBeneficiaria().getRazonSocial(),
+                                donacion.getId()
                         );
                     } else {
                         log.warn("[Flujo 4] Persona Donante '{}' (donanteId={}) sin medios de contacto; se omite notificación de asignación.",
@@ -763,7 +756,8 @@ public class DonacionServiceImpl implements DonacionService {
                     dto.tipoDestinatario() != null ? dto.tipoDestinatario() : "PERSONA_FISICA",
                     dto.nombre() != null ? dto.nombre() : "",
                     contactos,
-                    dto.mensaje());
+                    dto.mensaje(),
+                    dto.eventoOrigenId());
         }
     }
 
@@ -793,7 +787,8 @@ public class DonacionServiceImpl implements DonacionService {
                     dto.nombre() != null ? dto.nombre() : "",
                     contactos,
                     urlSeguimiento,
-                    dto.mensaje());
+                    dto.mensaje(),
+                    dto.eventoOrigenId());
         }
     }
 
@@ -833,7 +828,8 @@ public class DonacionServiceImpl implements DonacionService {
                     contactos,
                     "ENTIDAD".equalsIgnoreCase(tipoDest) ? nombre : nombreEntidadReal,
                     motivoLimpio,
-                    dto.mensaje());
+                    dto.mensaje(),
+                    dto.eventoOrigenId());
         }
     }
 

@@ -39,7 +39,7 @@ class DonacionConteoServiceTest {
                 Instant.parse("2026-10-15T12:00:00Z"),
                 ZoneId.of("America/Argentina/Buenos_Aires"));
         donacionService = new DonacionServiceImpl(
-                donacionRepository, donanteService, null, null, null, null, null, null, clockFijo);
+                donacionRepository, donanteService, null, null, null, null, null, clockFijo);
     }
 
     @Test

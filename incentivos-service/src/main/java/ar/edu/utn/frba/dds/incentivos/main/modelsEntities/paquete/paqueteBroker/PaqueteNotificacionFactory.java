@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.incentivos.main.modelsEntities.paquete.paqueteBroker;
 
 import ar.edu.utn.frba.dds.common.messaging.ContactMethodDto;
+import ar.edu.utn.frba.dds.common.messaging.EventIdGenerator;
 import ar.edu.utn.frba.dds.common.messaging.EventsTypeEnum;
 import ar.edu.utn.frba.dds.common.messaging.NotificationDto;
 import ar.edu.utn.frba.dds.incentivos.main.modelsEntities.donante.Donante;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -32,9 +34,11 @@ public class PaqueteNotificacionFactory {
       return Optional.empty();
     }
 
-    UUID eventId = UUID.randomUUID();
     String mision = extraData != null ? extraData.get("mision") : null;
     String categoria = extraData != null ? extraData.get("categoria") : null;
+
+    UUID eventId = EventIdGenerator.generar(ORIGEN, tipo, donante.getIdUsuarioAuth(),
+        referencia(donante, mision, categoria, extraData));
 
     NotificationDto dto = new NotificationDto(
         eventId,
@@ -62,5 +66,17 @@ public class PaqueteNotificacionFactory {
 
   private ContactMethodDto mapContacto(MedioDeContacto contacto) {
     return new ContactMethodDto(contacto.getValor(), contacto.getTipo() != null ? contacto.getTipo().name() : null);
+  }
+
+  private String referencia(Donante donante, String mision, String categoria, Map<String, String> extraData) {
+    String extra = extraData == null ? "" : extraData.entrySet().stream()
+        .sorted(Map.Entry.comparingByKey())
+        .map(entry -> entry.getKey() + "=" + entry.getValue())
+        .collect(Collectors.joining("&"));
+    return String.join("|",
+        donante.getNombreUsuario() != null ? donante.getNombreUsuario() : "",
+        mision != null ? mision : "",
+        categoria != null ? categoria : "",
+        extra);
   }
 }

@@ -27,7 +27,7 @@ public class PaqueteBrokerAdapter implements IPaqueteAdapter<PaqueteBroker> {
     log.info("[Flujo 8] [RabbitMQ] Publicando evento {} (eventId={}) en severidad={} (routingKey='{}') para destinatario='{}' (idDestinatario={}).",
         notificacion.eventsTypeEnum(), notificacion.eventId(), severidad, routingKey,
         notificacion.name(), notificacion.idDestinatarioOrigen());
-    messagePublisher.notifyUser(severidad, notificacion);
+    messagePublisher.publishNow(routingKey, notificacion);
   }
 
   @Override

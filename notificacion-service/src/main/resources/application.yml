@@ -36,6 +36,9 @@ spring:
           auth: ${SPRING_MAIL_SMTP_AUTH:false}
           starttls:
             enable: ${SPRING_MAIL_STARTTLS:false}
+          connectiontimeout: ${SPRING_MAIL_CONNECTION_TIMEOUT:5000}
+          timeout: ${SPRING_MAIL_TIMEOUT:5000}
+          writetimeout: ${SPRING_MAIL_WRITE_TIMEOUT:5000}
 
 service:
   role: ROLE_NOTIFICACION_SERVICE
@@ -44,6 +47,16 @@ service:
 donatrack:
   events:
     exchange: eventos
+    retry:
+      exchange: notificaciones.retry.exchange
+      ttl-ms: ${NOTIFICACIONES_RETRY_TTL_MS:30000}
+      max-intentos: ${NOTIFICACIONES_RETRY_MAX_INTENTOS:3}
+    dlq:
+      exchange: notificaciones.dlq.exchange
+    scheduler:
+      fixed-delay-ms: ${NOTIFICACIONES_SCHEDULER_DELAY_MS:60000}
+      max-intentos: ${NOTIFICACIONES_SCHEDULER_MAX_INTENTOS:5}
+      backoff-base-ms: ${NOTIFICACIONES_SCHEDULER_BACKOFF_MS:30000}
     routing-keys:
       notificacion:
         critica: notificacion.critica

@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.dds.logistica.main.infrastructure.impl;
 
-import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.common.messaging.RestApiCallerService;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.dtos.CambiarEstadoRequest;
+import java.time.LocalDate;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -20,7 +20,12 @@ public class DonacionesRestAdapter implements DonacionesClient {
     }
 
     @Override
-    public void actualizarEstado(Long donacionId, String nuevoEstado, String motivo, String autor) {
+    public void actualizarEstado(
+        Long donacionId,
+        String nuevoEstado,
+        String motivo,
+        String autor,
+        LocalDate fecha) {
         String base = this.donacionesServiceUri.endsWith("/donaciones-service")
             ? this.donacionesServiceUri
             : this.donacionesServiceUri + "/donaciones-service";
@@ -28,7 +33,7 @@ public class DonacionesRestAdapter implements DonacionesClient {
 
         CambiarEstadoRequest request = new CambiarEstadoRequest(
             motivo,
-            AppClock.now().toLocalDate(),
+            fecha,
             nuevoEstado,
             autor
         );
@@ -37,13 +42,8 @@ public class DonacionesRestAdapter implements DonacionesClient {
                 : ("ENTREGA_FALLIDA".equalsIgnoreCase(nuevoEstado) ? "[Flujo Error 3]" : "[Flujo 5]");
         log.info("{} [DonacionesAdapter] Sincronizando estado de donacionId={} -> {} en donaciones-service (motivo='{}', uri={}).",
                 flujoTag, donacionId, nuevoEstado, motivo, uri);
-        try {
-            restApiCallerService.patch(uri, request, Void.class);
-            log.debug("{} [DonacionesAdapter] Estado {} sincronizado en donaciones-service para donacionId={} en {} ms.",
-                    flujoTag, nuevoEstado, donacionId, System.currentTimeMillis() - inicioMs);
-        } catch (Exception e) {
-            log.warn("{} [Flujo Resiliencia] [DonacionesAdapter] Error al comunicar cambio de estado {} de donacionId={} a donaciones-service: {}",
-                    flujoTag, nuevoEstado, donacionId, e.getMessage());
-        }
+        restApiCallerService.patch(uri, request, Void.class);
+        log.debug("{} [DonacionesAdapter] Estado {} sincronizado en donaciones-service para donacionId={} en {} ms.",
+                flujoTag, nuevoEstado, donacionId, System.currentTimeMillis() - inicioMs);
     }
 }
