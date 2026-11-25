@@ -18,7 +18,6 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDtoSalida;
-import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
@@ -46,6 +45,7 @@ import ar.edu.utn.frba.dds.donaciones.main.repositories.SugerenciaMatchRepositor
 import ar.edu.utn.frba.dds.donaciones.main.services.DonacionService;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
 import ar.edu.utn.frba.dds.donaciones.main.services.EntidadBeneficiariaService;
+import ar.edu.utn.frba.dds.donaciones.main.services.OutboxService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -68,18 +68,18 @@ public class DonacionServiceImpl implements DonacionService {
     private final EntidadBeneficiariaService entidadBeneficiariaService;
     private final SubcategoriaService subcategoriaService;
     private final SugerenciaMatchRepository sugerenciaMatchRepository;
-    private final IncentivosClient incentivosClient;
+    private final OutboxService outboxService;
     private final NotificacionClient notificacionClient;
     private final LogisticaClient logisticaClient;
     private final Clock clock;
 
-    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, IncentivosClient incentivosClient, NotificacionClient notificacionClient, LogisticaClient logisticaClient, Clock clock) {
+    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, OutboxService outboxService, NotificacionClient notificacionClient, LogisticaClient logisticaClient, Clock clock) {
         this.donacionRepository = donacionRepository;
         this.donanteService = donanteService;
         this.entidadBeneficiariaService = entidadBeneficiariaService;
         this.subcategoriaService = subcategoriaService;
         this.sugerenciaMatchRepository = sugerenciaMatchRepository;
-        this.incentivosClient = incentivosClient;
+        this.outboxService = outboxService;
         this.notificacionClient = notificacionClient;
         this.logisticaClient = logisticaClient;
         this.clock = clock;
@@ -230,22 +230,17 @@ public class DonacionServiceImpl implements DonacionService {
                     guardada.getId(), request.idDonante(), subcategoriaNombre, categoriaNombre, donacion.getCantidad(),
                     donacion.getBienes() != null ? donacion.getBienes().size() : 0, guardada.getUltimoEstado());
 
-            try {
-                log.debug("[Flujo 3] Notificando creación de donacionId={} (donanteId={}) a incentivos-service...",
-                        guardada.getId(), request.idDonante());
-                this.incentivosClient.agregarDonacion(
-                        guardada.getId(),
-                        request.idDonante(),
-                        donacion.getCantidad(),
-                        subcategoriaNombre,
-                        categoriaNombre,
-                        donacion.getFechaDeCreacion(),
-                        null
-                );
-            } catch (Exception e) {
-                log.warn("[Flujo 3] [Flujo Resiliencia] Servicio dependiente incentivos-service no responde al registrar donacionId={}. Ejecutando degradación funcional (fallback): {}",
-                        guardada.getId(), e.getMessage());
-            }
+            Long eventoId = this.outboxService.encolarDonacionCreada(
+                    guardada.getId(),
+                    request.idDonante(),
+                    donacion.getCantidad(),
+                    subcategoriaNombre,
+                    categoriaNombre,
+                    donacion.getFechaDeCreacion(),
+                    null
+            );
+            log.debug("[Flujo 3] Evento de outbox {} encolado para donacionId={} (donanteId={}).",
+                    eventoId, guardada.getId(), request.idDonante());
         });
 
         return donaciones.stream()
@@ -315,14 +310,9 @@ public class DonacionServiceImpl implements DonacionService {
             String razonSocial = (donacion.getNecesidad() != null && donacion.getNecesidad().getEntidadBeneficiaria() != null)
                     ? donacion.getNecesidad().getEntidadBeneficiaria().getRazonSocial()
                     : "Entidad Beneficiaria";
-            log.info("[Flujo 6] DonacionId={} confirmada como ENTREGADA a '{}': actualizando incentivos-service y despachando notificaciones ENTREGA_EXITO.",
+            log.info("[Flujo 6] DonacionId={} confirmada como ENTREGADA a '{}': encolando actualización de incentivos-service y despachando notificaciones ENTREGA_EXITO.",
                     donacion.getId(), razonSocial);
-            try {
-                incentivosClient.actualizarDonacion(donacion.getId(), razonSocial);
-            } catch (Exception e) {
-                log.warn("[Flujo 6] [Flujo Resiliencia] No se pudo notificar recepción de donacionId={} a incentivos-service (degradación funcional): {}",
-                        donacion.getId(), e.getMessage());
-            }
+            this.outboxService.encolarDonacionActualizada(donacion.getId(), razonSocial);
 
             try {
                 Donante donante = donanteService.obtenerDonante(donacion.getIdDonante());
@@ -664,14 +654,10 @@ public class DonacionServiceImpl implements DonacionService {
         log.info("[Flujo 4] Asignación confirmada: Donación #{} pasó a estado ASIGNACION_REALIZADA -> Entidad '{}' (necesidadId={}, matcheoId={}).",
                 donacion.getId(), razonSocialEntidad, idNecesidadRecibidora, idMatcheo);
 
-        try {
-            log.debug("[Flujo 4] Actualizando asignación de donacionId={} en incentivos-service (entidad='{}')...",
-                    donacion.getId(), razonSocialEntidad);
-            incentivosClient.actualizarDonacion(donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
-        } catch (Exception e) {
-            log.warn("[Flujo 4] [Flujo Resiliencia] Servicio dependiente incentivos-service no responde al actualizar donacionId={}. Aplicando degradación funcional: {}",
-                    donacion.getId(), e.getMessage());
-        }
+        log.debug("[Flujo 4] Encolando actualización de donacionId={} para incentivos-service (entidad='{}')...",
+                donacion.getId(), razonSocialEntidad);
+        this.outboxService.encolarDonacionActualizada(
+                donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
 
         try {
             log.debug("[Flujo 4] Notificando asignación de donacionId={} a logistica-service para planificación...", donacion.getId());

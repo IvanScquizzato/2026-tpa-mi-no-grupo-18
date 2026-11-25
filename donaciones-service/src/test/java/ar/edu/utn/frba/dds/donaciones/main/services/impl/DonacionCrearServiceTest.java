@@ -16,13 +16,13 @@ import ar.edu.utn.frba.dds.common.exceptions.BusinessException;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.BienRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.CrearDonacionRequest;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.DonacionResponse;
-import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.categorias.Subcategoria;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.donantes.Humana;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.estadoDonaciones.TipoDeEstado;
 import ar.edu.utn.frba.dds.donaciones.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.donaciones.main.services.DonanteService;
+import ar.edu.utn.frba.dds.donaciones.main.services.OutboxService;
 import ar.edu.utn.frba.dds.donaciones.main.services.SubcategoriaService;
 import java.time.Clock;
 import java.time.Instant;
@@ -41,7 +41,7 @@ class DonacionCrearServiceTest {
     private DonacionRepository donacionRepository;
     private DonanteService donanteService;
     private SubcategoriaService subcategoriaService;
-    private IncentivosClient incentivosClient;
+    private OutboxService outboxService;
     private DonacionServiceImpl donacionService;
 
     @BeforeEach
@@ -49,7 +49,7 @@ class DonacionCrearServiceTest {
         donacionRepository = Mockito.mock(DonacionRepository.class);
         donanteService = Mockito.mock(DonanteService.class);
         subcategoriaService = Mockito.mock(SubcategoriaService.class);
-        incentivosClient = Mockito.mock(IncentivosClient.class);
+        outboxService = Mockito.mock(OutboxService.class);
         //15 de octubre de 2026 en la zona del negocio
         Clock clockFijo = Clock.fixed(Instant.parse("2026-10-15T12:00:00Z"), ZoneId.of("America/Argentina/Buenos_Aires"));
 
@@ -62,7 +62,7 @@ class DonacionCrearServiceTest {
         when(donacionRepository.save(any(Donacion.class))).thenAnswer(inv -> inv.getArgument(0));
 
         donacionService = new DonacionServiceImpl(
-                donacionRepository, donanteService, null, subcategoriaService, null, incentivosClient, null, null, clockFijo);
+                donacionRepository, donanteService, null, subcategoriaService, null, outboxService, null, null, clockFijo);
     }
 
     @Test
@@ -78,7 +78,7 @@ class DonacionCrearServiceTest {
         assertTrue(ex.getMessage().contains("Leche vencida"));
         assertTrue(ex.getMessage().contains("2026-10-14"));
         verify(donacionRepository, never()).save(any());
-        verifyNoInteractions(incentivosClient);
+        verifyNoInteractions(outboxService);
     }
 
     @Test
@@ -92,7 +92,7 @@ class DonacionCrearServiceTest {
         assertThrows(BusinessException.class, () -> donacionService.crearDonacion(request));
 
         verify(donacionRepository, never()).save(any());
-        verifyNoInteractions(incentivosClient);
+        verifyNoInteractions(outboxService);
     }
 
     @Test
