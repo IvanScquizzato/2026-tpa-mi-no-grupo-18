@@ -62,7 +62,7 @@ class DonacionCrearServiceTest {
         when(donacionRepository.save(any(Donacion.class))).thenAnswer(inv -> inv.getArgument(0));
 
         donacionService = new DonacionServiceImpl(
-                donacionRepository, donanteService, null, subcategoriaService, null, outboxService, null, null, clockFijo);
+                donacionRepository, donanteService, null, subcategoriaService, null, outboxService, null, clockFijo);
     }
 
     @Test

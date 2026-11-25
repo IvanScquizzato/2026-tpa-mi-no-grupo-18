@@ -16,9 +16,9 @@ import ar.edu.utn.frba.dds.donaciones.main.dtos.donacion.EntidadesAyudadasRespon
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.NecesidadDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.entidadBeneficiaria.PeriodoDto;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.notificacion.MedioDeContactoDto;
+import ar.edu.utn.frba.dds.donaciones.main.dtos.outbox.AsignacionPayload;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.sugerenciaMatch.SugerenciaMatchResponse;
 import ar.edu.utn.frba.dds.donaciones.main.events.dtos.InicioRutaEventDtoSalida;
-import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.NotificacionClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.CompatibilidadSemantica;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.algoritmosEvaluacion.impl.PrioridadSubAtendidos;
@@ -70,10 +70,9 @@ public class DonacionServiceImpl implements DonacionService {
     private final SugerenciaMatchRepository sugerenciaMatchRepository;
     private final OutboxService outboxService;
     private final NotificacionClient notificacionClient;
-    private final LogisticaClient logisticaClient;
     private final Clock clock;
 
-    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, OutboxService outboxService, NotificacionClient notificacionClient, LogisticaClient logisticaClient, Clock clock) {
+    public DonacionServiceImpl(DonacionRepository donacionRepository, DonanteService donanteService, EntidadBeneficiariaService entidadBeneficiariaService, SubcategoriaService subcategoriaService, SugerenciaMatchRepository sugerenciaMatchRepository, OutboxService outboxService, NotificacionClient notificacionClient, Clock clock) {
         this.donacionRepository = donacionRepository;
         this.donanteService = donanteService;
         this.entidadBeneficiariaService = entidadBeneficiariaService;
@@ -81,7 +80,6 @@ public class DonacionServiceImpl implements DonacionService {
         this.sugerenciaMatchRepository = sugerenciaMatchRepository;
         this.outboxService = outboxService;
         this.notificacionClient = notificacionClient;
-        this.logisticaClient = logisticaClient;
         this.clock = clock;
     }
 
@@ -659,25 +657,21 @@ public class DonacionServiceImpl implements DonacionService {
         this.outboxService.encolarDonacionActualizada(
                 donacion.getId(), necesidad.getEntidadBeneficiaria().getRazonSocial());
 
-        try {
-            log.debug("[Flujo 4] Notificando asignación de donacionId={} a logistica-service para planificación...", donacion.getId());
-            logisticaClient.donacionAsignada(
-                    donacion.getId(),
-                    donacion.getIdDonante(),
-                    donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría",
-                    donacion.getCantidad(),
-                    donacion.fechaMasProximaDeVencimiento(),
-                    necesidad.getEntidadBeneficiaria().getRazonSocial(),
-                    necesidad.getEntidadBeneficiaria().getId(),
-                    necesidad.getEntidadBeneficiaria().getIdUsuarioAuth(),
-                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
-                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
-                    necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null
-            );
-        } catch (Exception e) {
-            log.warn("[Flujo 4] [Flujo Resiliencia] Servicio dependiente logistica-service no responde al notificar donacionId={}. Aplicando degradación funcional: {}",
-                    donacion.getId(), e.getMessage());
-        }
+        AsignacionPayload asignacion = new AsignacionPayload(
+                donacion.getId(),
+                donacion.getIdDonante(),
+                donacion.getSubcategoria() != null ? donacion.getSubcategoria().getNombre() : "Sin subcategoría",
+                donacion.getCantidad(),
+                donacion.fechaMasProximaDeVencimiento(),
+                necesidad.getEntidadBeneficiaria().getRazonSocial(),
+                necesidad.getEntidadBeneficiaria().getId(),
+                necesidad.getEntidadBeneficiaria().getIdUsuarioAuth(),
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getCalle() : "",
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLatitud() : null,
+                necesidad.getEntidadBeneficiaria().getDireccion() != null ? necesidad.getEntidadBeneficiaria().getDireccion().getLongitud() : null
+        );
+        log.debug("[Flujo 4] Encolando asignación de donacionId={} para logistica-service...", donacion.getId());
+        this.outboxService.encolarAsignacion(asignacion);
 
         // Notificaciones de asignación (Casos 2 y 3)
         try {

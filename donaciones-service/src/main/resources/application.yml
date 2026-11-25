@@ -76,6 +76,9 @@ donatrack:
     incentivos:
       intentos: ${OUTBOX_INCENTIVOS_INTENTOS:3}
       espera-base-ms: ${OUTBOX_INCENTIVOS_ESPERA_BASE_MS:1000}
+    logistica:
+      intentos: ${OUTBOX_LOGISTICA_INTENTOS:3}
+      espera-base-ms: ${OUTBOX_LOGISTICA_ESPERA_BASE_MS:1000}
 
 jwt:
   secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}

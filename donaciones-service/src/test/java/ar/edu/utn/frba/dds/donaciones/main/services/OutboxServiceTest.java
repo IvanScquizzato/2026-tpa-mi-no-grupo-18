@@ -2,15 +2,19 @@ package ar.edu.utn.frba.dds.donaciones.main.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.outbox.AsignacionPayload;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.outbox.DonacionActualizadaPayload;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.outbox.DonacionCreadaPayload;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
+import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.outbox.DestinoEvento;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.outbox.EstadoEventoPendiente;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.outbox.EventoPendiente;
@@ -40,6 +44,7 @@ import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -50,6 +55,7 @@ class OutboxServiceTest {
   private EventoPendienteRepository repository;
   private TransactionTemplate transactionTemplate;
   private IncentivosClient incentivosClient;
+  private LogisticaClient logisticaClient;
   private ObjectMapper objectMapper;
   private OutboxService outboxService;
 
@@ -73,11 +79,13 @@ class OutboxServiceTest {
 
     objectMapper = JsonMapper.builder().findAndAddModules().build();
     incentivosClient = Mockito.mock(IncentivosClient.class);
+    logisticaClient = Mockito.mock(LogisticaClient.class);
     Clock clock = Clock.fixed(
         Instant.parse("2026-10-15T12:00:00Z"),
         ZoneId.of("America/Argentina/Buenos_Aires"));
     outboxService = new OutboxService(
-        repository, objectMapper, incentivosClient, transactionManager, clock);
+        repository, objectMapper, incentivosClient, logisticaClient,
+        transactionManager, clock);
   }
 
   @BeforeEach
@@ -87,6 +95,7 @@ class OutboxServiceTest {
       return null;
     });
     Mockito.reset(incentivosClient);
+    Mockito.reset(logisticaClient);
   }
 
   @AfterAll
@@ -121,6 +130,71 @@ class OutboxServiceTest {
     Long cantidad = transactionTemplate.execute(status -> repository.count());
     assertEquals(0L, cantidad);
     verifyNoInteractions(incentivosClient);
+  }
+
+  @Test
+  @DisplayName("El commit de una asignación la persiste y dispara el intento inmediato a logística")
+  void testCommitAsignacionPersisteYDispara() {
+    Long eventoId = transactionTemplate.execute(status ->
+        outboxService.encolarAsignacion(asignacionPayload()));
+
+    assertNotNull(eventoId);
+    EventoPendiente evento = buscar(eventoId);
+    assertEquals(DestinoEvento.LOGISTICA, evento.getDestino());
+    assertEquals(TipoEventoOutbox.ASIGNACION, evento.getTipo());
+    assertEquals(EstadoEventoPendiente.ENTREGADO, evento.getEstado());
+    verify(logisticaClient).donacionAsignada(
+        10L, 5L, "Lácteos", 2.0, LocalDate.of(2026, 10, 15),
+        "Comedor", 7L, 9L, "Calle 1", -34.6, -58.3);
+  }
+
+  @Test
+  @DisplayName("El rollback de una asignación no persiste el evento ni llama a logística")
+  void testRollbackAsignacionNoPersisteNiDispara() {
+    transactionTemplate.execute(status -> {
+      outboxService.encolarAsignacion(asignacionPayload());
+      status.setRollbackOnly();
+      return null;
+    });
+
+    Long cantidad = transactionTemplate.execute(status -> repository.count());
+    assertEquals(0L, cantidad);
+    verifyNoInteractions(logisticaClient);
+  }
+
+  @Test
+  @DisplayName("ASIGNACION exitosa deserializa el payload y llama a logística")
+  void testEntregaAsignacion() {
+    Long eventoId = guardarEvento(
+        DestinoEvento.LOGISTICA,
+        TipoEventoOutbox.ASIGNACION,
+        objectMapper.writeValueAsString(asignacionPayload()));
+
+    outboxService.intentar(eventoId);
+
+    assertEquals(EstadoEventoPendiente.ENTREGADO, buscar(eventoId).getEstado());
+    verify(logisticaClient).donacionAsignada(
+        10L, 5L, "Lácteos", 2.0, LocalDate.of(2026, 10, 15),
+        "Comedor", 7L, 9L, "Calle 1", -34.6, -58.3);
+  }
+
+  @Test
+  @DisplayName("Un fallo transitorio de logística deja el evento PENDIENTE sin propagar")
+  void testAsignacionErrorTransitorioNoRompe() {
+    Long eventoId = guardarEvento(
+        DestinoEvento.LOGISTICA,
+        TipoEventoOutbox.ASIGNACION,
+        objectMapper.writeValueAsString(asignacionPayload()));
+    doThrow(new ResourceAccessException("Connection refused"))
+        .when(logisticaClient).donacionAsignada(
+            anyLong(), anyLong(), anyString(), anyDouble(), any(), anyString(),
+            anyLong(), anyLong(), anyString(), anyDouble(), anyDouble());
+
+    outboxService.intentar(eventoId);
+
+    EventoPendiente evento = buscar(eventoId);
+    assertEquals(EstadoEventoPendiente.PENDIENTE, evento.getEstado());
+    assertNotNull(evento.getUltimoError());
   }
 
   @Test
@@ -223,15 +297,37 @@ class OutboxServiceTest {
   }
 
   private Long guardarEvento(TipoEventoOutbox tipo, String payload) {
+    return guardarEvento(DestinoEvento.INCENTIVOS, tipo, payload);
+  }
+
+  private Long guardarEvento(
+      DestinoEvento destino,
+      TipoEventoOutbox tipo,
+      String payload) {
     EventoPendiente evento = new EventoPendiente(
         null,
-        DestinoEvento.INCENTIVOS,
+        destino,
         tipo,
         payload,
         EstadoEventoPendiente.PENDIENTE,
         LocalDateTime.now(),
         null);
     return transactionTemplate.execute(status -> repository.save(evento).getId());
+  }
+
+  private AsignacionPayload asignacionPayload() {
+    return new AsignacionPayload(
+        10L,
+        5L,
+        "Lácteos",
+        2.0,
+        LocalDate.of(2026, 10, 15),
+        "Comedor",
+        7L,
+        9L,
+        "Calle 1",
+        -34.6,
+        -58.3);
   }
 
   private EventoPendiente buscar(Long eventoId) {

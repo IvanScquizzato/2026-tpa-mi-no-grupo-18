@@ -65,19 +65,22 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
       entidad.setIdEntidadDonacionesService(request.getEntidadId());
     }
 
-    // 2. Creamos la donación local en estado PENDIENTE_DE_PESAJE a la espera de balanza/cubicaje
-    Donacion donacion = new Donacion();
-    donacion.setId(request.getDonacionId());
+    // 2. Upsert por donacionId: si ya existe, solo completamos los datos de la asignación
+    Donacion donacion = donacionRepository.findById(request.getDonacionId()).orElse(null);
+    if (donacion == null) {
+      donacion = new Donacion();
+      donacion.setId(request.getDonacionId());
+      donacion.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
+    } else if (donacion.getEstado() == null) {
+      donacion.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
+    }
     donacion.setDonanteId(request.getDonanteId());
     donacion.setSubcategoria(request.getSubcategoria());
     donacion.setCantidad(request.getCantidad());
     donacion.setFechaVencimiento(request.getFechaVencimiento());
     donacion.setEntidadId(request.getEntidadId());
-    donacion.setEstado(TipoDeEstadoDonacion.PENDIENTE_DE_PESAJE);
-    donacion.setPesoKg(null);
-    donacion.setVolumen(null);
-
     donacionRepository.guardar(donacion);
+
     entidad.removerDonacionAsignada(donacion.getId());
     entidad.agregarDonacionAsignada(donacion);
     entidadRepository.guardar(entidad);
@@ -113,8 +116,8 @@ public class RecepcionDonacionServiceImpl implements RecepcionDonacionService {
         System.out.println("MOCK ACTIVADO: Se creó automáticamente la Ruta 999");
 
         */
-    log.info("[Flujo 4] Donación idDonacion={} encolada en logistica-service en estado PENDIENTE_DE_PESAJE para entidad '{}' (entidadId={}).",
-        donacion.getId(), entidad.getRazonSocial(), entidad.getId());
+    log.info("[Flujo 4] Donación idDonacion={} registrada en logistica-service en estado {} para entidad '{}' (entidadId={}).",
+        donacion.getId(), donacion.getEstado(), entidad.getRazonSocial(), entidad.getId());
   }
 
   @Override

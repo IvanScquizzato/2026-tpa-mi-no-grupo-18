@@ -1,10 +1,12 @@
 package ar.edu.utn.frba.dds.donaciones.main.services;
 
+import ar.edu.utn.frba.dds.donaciones.main.dtos.outbox.AsignacionPayload;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.outbox.DonacionActualizadaPayload;
 import ar.edu.utn.frba.dds.donaciones.main.dtos.outbox.DonacionCreadaPayload;
 import ar.edu.utn.frba.dds.donaciones.main.exceptions.ErrorPermanenteDeEntregaException;
 import ar.edu.utn.frba.dds.donaciones.main.exceptions.ErrorTransitorioDeEntregaException;
 import ar.edu.utn.frba.dds.donaciones.main.infrastructure.IncentivosClient;
+import ar.edu.utn.frba.dds.donaciones.main.infrastructure.LogisticaClient;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.outbox.DestinoEvento;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.outbox.EstadoEventoPendiente;
 import ar.edu.utn.frba.dds.donaciones.main.modelsEntities.outbox.EventoPendiente;
@@ -35,6 +37,7 @@ public class OutboxService {
   private final EventoPendienteRepository eventoPendienteRepository;
   private final ObjectMapper objectMapper;
   private final IncentivosClient incentivosClient;
+  private final LogisticaClient logisticaClient;
   private final TransactionTemplate transactionTemplate;
   private final Clock clock;
 
@@ -42,12 +45,14 @@ public class OutboxService {
     EventoPendienteRepository eventoPendienteRepository,
     ObjectMapper objectMapper,
     IncentivosClient incentivosClient,
+    LogisticaClient logisticaClient,
     PlatformTransactionManager transactionManager,
     Clock clock
   ) {
     this.eventoPendienteRepository = eventoPendienteRepository;
     this.objectMapper = objectMapper;
     this.incentivosClient = incentivosClient;
+    this.logisticaClient = logisticaClient;
     this.clock = clock;
     this.transactionTemplate = new TransactionTemplate(transactionManager);
     this.transactionTemplate.setPropagationBehavior(
@@ -74,7 +79,11 @@ public class OutboxService {
       fecha,
       idEntidadBeneficiaria
     );
-    return guardar(TipoEventoOutbox.DONACION_CREADA, payload);
+    return guardar(
+      DestinoEvento.INCENTIVOS,
+      TipoEventoOutbox.DONACION_CREADA,
+      payload
+    );
   }
 
   @Transactional(propagation = Propagation.MANDATORY)
@@ -83,18 +92,28 @@ public class OutboxService {
     String razonSocialEntidadBeneficiaria
   ) {
     return guardar(
+      DestinoEvento.INCENTIVOS,
       TipoEventoOutbox.DONACION_ACTUALIZADA,
       new DonacionActualizadaPayload(idDonacion, razonSocialEntidadBeneficiaria)
     );
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public Long encolarAsignacion(AsignacionPayload payload) {
+    return guardar(DestinoEvento.LOGISTICA, TipoEventoOutbox.ASIGNACION, payload);
   }
 
   public void intentar(Long eventoId) {
     transactionTemplate.executeWithoutResult(status -> procesar(eventoId));
   }
 
-  private Long guardar(TipoEventoOutbox tipo, Object payload) {
+  private Long guardar(
+    DestinoEvento destino,
+    TipoEventoOutbox tipo,
+    Object payload
+  ) {
     EventoPendiente evento = new EventoPendiente();
-    evento.setDestino(DestinoEvento.INCENTIVOS);
+    evento.setDestino(destino);
     evento.setTipo(tipo);
     evento.setPayload(serializar(payload));
     evento.setEstado(EstadoEventoPendiente.PENDIENTE);
@@ -173,6 +192,7 @@ public class OutboxService {
       switch (evento.getTipo()) {
         case DONACION_CREADA -> enviarDonacionCreada(evento);
         case DONACION_ACTUALIZADA -> enviarDonacionActualizada(evento);
+        case ASIGNACION -> enviarAsignacion(evento);
         default -> throw new ErrorPermanenteDeEntregaException(
           "Tipo de evento no soportado: " + evento.getTipo()
         );
@@ -238,6 +258,30 @@ public class OutboxService {
     incentivosClient.actualizarDonacion(
       payload.idDonacion(),
       payload.razonSocialEntidadBeneficiaria()
+    );
+  }
+
+  private void enviarAsignacion(EventoPendiente evento) {
+    AsignacionPayload payload = objectMapper.readValue(
+      evento.getPayload(),
+      AsignacionPayload.class
+    );
+    log.debug(
+      "[Outbox] Enviando ASIGNACION idDonacion={} a logistica.",
+      payload.idDonacion()
+    );
+    logisticaClient.donacionAsignada(
+      payload.idDonacion(),
+      payload.idDonante(),
+      payload.subcategoria(),
+      payload.cantidad(),
+      payload.fechaVencimiento(),
+      payload.razonSocialEntidad(),
+      payload.idEntidad(),
+      payload.idEntidadUsuario(),
+      payload.direccionEntidad(),
+      payload.latitud(),
+      payload.longitud()
     );
   }
 
