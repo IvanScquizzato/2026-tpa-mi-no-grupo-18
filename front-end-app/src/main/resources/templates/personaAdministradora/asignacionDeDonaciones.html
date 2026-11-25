@@ -168,12 +168,12 @@
 
   <!-- ====================== MODALES: ASIGNAR DONACIÓN ====================== -->
   <div th:each="donacion : ${donaciones}" th:if="${donaciones != null and #strings.toString(donacion.estado) == 'DEPOSITO'}" class="capaModal" th:id="'modalMatch-' + ${donacion.id}" role="dialog" aria-modal="true">
-    <a href="#" class="fondoModal" aria-label="Cerrar el modal" tabindex="-1"></a>
+    <a href="#!" class="fondoModal" aria-label="Cerrar el modal" tabindex="-1"></a>
 
     <div class="contenidoModal">
       <header class="cabeceraModal">
         <h2 class="tituloModal">Seleccionar Beneficiario</h2>
-        <a href="#" class="botonCerrarModal" aria-label="Cerrar modal">
+        <a href="#!" class="botonCerrarModal" aria-label="Cerrar modal">
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </a>
       </header>
@@ -188,7 +188,7 @@
           </div>
           <p style="text-align: center; color: var(--colorTextoMedio); padding: 24px;">No hay sugerencias de matcheo automáticas para esta donación en este momento.</p>
           <div class="pieModal">
-            <a href="#" class="botonOpcion">Cerrar</a>
+            <a href="#!" class="botonOpcion">Cerrar</a>
           </div>
         </div>
 
@@ -251,7 +251,7 @@
           </div>
 
           <div class="pieModal">
-            <a href="#" class="botonOpcion">Cancelar</a>
+            <a href="#!" class="botonOpcion">Cancelar</a>
             <button th:if="${!#lists.isEmpty(match.necesidadesSugeridas)}" type="submit" class="botonPrimarioNegro">Asignar Donación</button>
           </div>
         </form>
@@ -266,15 +266,14 @@
        th:id="'modalPesaje-' + ${donacion.id}"
        role="dialog"
        aria-modal="true">
-    <a href="#" class="fondoModal" aria-label="Cerrar el modal" tabindex="-1"></a>
-
+    <a href="#!" class="fondoModal" aria-label="Cerrar el modal" tabindex="-1"></a>
     <div class="contenidoModal modalPesajeContenido">
       <header class="cabeceraModal">
         <h2 class="tituloModal">
           <i class="fas fa-weight-scale" style="color: var(--colorPrimario); margin-right: 8px;"></i>
           Registrar Pesaje - Donación #<span th:text="${donacion.id}">1</span>
         </h2>
-        <a href="#" class="botonCerrarModal" aria-label="Cerrar modal">
+        <a href="#!" class="botonCerrarModal" aria-label="Cerrar modal">
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </a>
       </header>
@@ -325,7 +324,7 @@
           </div>
 
           <div class="pieModal" style="margin-top: 24px;">
-            <a href="#" class="botonOpcion">Cancelar</a>
+            <a href="#!" class="botonOpcion">Cancelar</a>
             <button type="submit" class="botonPrimario">
               <i class="fas fa-check" aria-hidden="true"></i> Guardar Pesaje
             </button>

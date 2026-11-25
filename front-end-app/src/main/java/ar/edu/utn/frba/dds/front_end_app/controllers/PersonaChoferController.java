@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.front_end_app.controllers;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.ParadaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.rutas.RouteResponseDto;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.logistica.LogisticaApiService;
 import ar.edu.utn.frba.dds.front_end_app.services.rutas.OsrmService;
 import ar.edu.utn.frba.dds.front_end_app.services.rutas.SimulationService;
@@ -147,6 +148,8 @@ public class PersonaChoferController {
             log.info("[Flujo 5] Viaje iniciado exitosamente para camión {} en {} ms. Donaciones en estado EN_TRASLADO.",
                     idCamion, System.currentTimeMillis() - inicioMs);
             redirectAttributes.addFlashAttribute("mensajeExito", "¡Viaje iniciado con éxito! El camión ha salido del depósito y las donaciones asociadas pasaron a estado 'En traslado'.");
+        } catch (BackendNoDisponibleException e) {
+            throw e;
         } catch (Exception e) {
             log.error("[Flujo 5] Error al iniciar viaje del camión {}: {}", idCamion, e.getMessage(), e);
             redirectAttributes.addFlashAttribute("mensajeError", "No se pudo iniciar el viaje: " + e.getMessage());
@@ -162,6 +165,8 @@ public class PersonaChoferController {
             logisticaApiService.finalizarViaje(idCamion);
             simulationService.detenerSimulacion(idCamion);
             redirectAttributes.addFlashAttribute("mensajeExito", "¡Viaje finalizado con éxito! El camión ha regresado al depósito y las paradas pendientes fueron cerradas por falta de tiempo.");
+        } catch (BackendNoDisponibleException e) {
+            throw e;
         } catch (Exception e) {
             log.error("[Flujo 5] Error al finalizar viaje del camión {}: {}", idCamion, e.getMessage(), e);
             redirectAttributes.addFlashAttribute("mensajeError", "No se pudo finalizar el viaje: " + e.getMessage());
@@ -182,6 +187,8 @@ public class PersonaChoferController {
             log.info("[Flujo Error 3] Entrega no satisfactoria registrada para entregaId={} en {} ms (paradaCanceladaEnSimulacion={}).",
                     idEntrega, System.currentTimeMillis() - inicioMs, paradaCancelada);
             redirectAttributes.addFlashAttribute("mensajeExito", "La entrega #" + idEntrega + " fue cancelada correctamente.");
+        } catch (BackendNoDisponibleException e) {
+            throw e;
         } catch (Exception e) {
             log.error("[Flujo Error 3] Error al registrar entrega no satisfactoria para entregaId={} ({} ms): {}",
                     idEntrega, System.currentTimeMillis() - inicioMs, e.getMessage(), e);

@@ -335,6 +335,8 @@ public class PersonaDonanteController {
         if (donacionSeleccionada == null && !donacionesEnRuta.isEmpty()) {
           donacionSeleccionada = donacionesEnRuta.get(0);
         }
+      } catch (BackendNoDisponibleException e) {
+        throw e;
       } catch (Exception e) {
         log.warn("[Flujo 6] [Flujo Resiliencia] Error al consultar donaciones en ruta para mapa de donanteId={}: {}",
             donanteId, e.getMessage());

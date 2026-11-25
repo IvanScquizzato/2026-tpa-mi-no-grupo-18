@@ -125,14 +125,14 @@
 
       <!-- Modal de Advertencia para Eliminar Camión (Uno por fila) -->
       <div class="capaModal" th:id="'modalEliminarCamion-' + ${camion.id}" role="dialog" aria-modal="true">
-        <a href="#" class="fondoModal" aria-label="Cancelar eliminación" tabindex="-1"></a>
+        <a href="#!" class="fondoModal" aria-label="Cancelar eliminación" tabindex="-1"></a>
         <div class="contenidoModal contenidoModalAngosto">
           <header class="cabeceraModal">
             <div class="titulosModal">
               <h2 class="tituloModal">Eliminar camión</h2>
               <p class="subtituloModalInfo" th:text="'Patente: ' + ${camion.patente}"></p>
             </div>
-            <a href="#" class="botonCerrarModal" aria-label="Cancelar eliminación">
+            <a href="#!" class="botonCerrarModal" aria-label="Cancelar eliminación">
               <i class="fas fa-xmark" aria-hidden="true"></i>
             </a>
           </header>
@@ -145,7 +145,7 @@
               </p>
             </div>
             <div class="pieModal">
-              <a href="#" class="botonOpcion">Cancelar</a>
+              <a href="#!" class="botonOpcion">Cancelar</a>
               <button type="submit" class="botonOpcionCancelar">
                 <i class="fas fa-trash-can" aria-hidden="true"></i> Eliminar
               </button>
@@ -154,14 +154,14 @@
         </div>
       </div>
       <div th:if="${camion.rutaActiva != null}" class="capaModal" th:id="'modalRutaActiva-' + ${camion.id}" role="dialog" aria-modal="true">
-        <a href="#" class="fondoModal" aria-label="Cerrar modal de ruta activa" tabindex="-1"></a>
+        <a href="#!" class="fondoModal" aria-label="Cerrar modal de ruta activa" tabindex="-1"></a>
         <div class="contenidoModal">
           <header class="cabeceraModal">
             <div class="titulosModal">
               <h2 class="tituloModal">Ruta Activa - Entregas</h2>
               <p class="subtituloModalInfo" th:text="'Camión: ' + ${camion.patente} + ' | Estado: ' + ${camion.rutaActiva.estadoActual}"></p>
             </div>
-            <a href="#" class="botonCerrarModal" aria-label="Cerrar modal">
+            <a href="#!" class="botonCerrarModal" aria-label="Cerrar modal">
               <i class="fas fa-xmark" aria-hidden="true"></i>
             </a>
           </header>
@@ -258,7 +258,7 @@
           </div>
 
           <div class="pieModal">
-            <a href="#" class="botonOpcion">Cerrar</a>
+            <a href="#!" class="botonOpcion">Cerrar</a>
           </div>
         </div>
       </div>
@@ -270,14 +270,14 @@
        MODAL: AGREGAR CAMIÓN
        ====================================================================== -->
   <div class="capaModal" id="modalAgregarCamion" role="dialog" aria-modal="true" aria-labelledby="tituloModalAgregarCamion">
-    <a href="#" class="fondoModal" aria-label="Cerrar modal de agregar camión" tabindex="-1"></a>
+    <a href="#!" class="fondoModal" aria-label="Cerrar modal de agregar camión" tabindex="-1"></a>
     <div class="contenidoModal">
       <header class="cabeceraModal">
         <div class="titulosModal">
           <h2 class="tituloModal" id="tituloModalAgregarCamion">Agregar camión</h2>
           <p class="subtituloModalInfo">Ingresá los datos del nuevo vehículo para la flota</p>
         </div>
-        <a href="#" class="botonCerrarModal" aria-label="Cerrar modal">
+        <a href="#!" class="botonCerrarModal" aria-label="Cerrar modal">
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </a>
       </header>
@@ -327,7 +327,7 @@
         </div>
 
         <div class="pieModal">
-          <a href="#" class="botonOpcion">Cancelar</a>
+          <a href="#!" class="botonOpcion">Cancelar</a>
           <button type="submit" class="botonPrimario">
             <i class="fas fa-plus" aria-hidden="true"></i> Guardar camión
           </button>

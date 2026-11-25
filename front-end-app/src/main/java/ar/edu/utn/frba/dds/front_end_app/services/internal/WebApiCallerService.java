@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.front_end_app.services.internal;
 
 import ar.edu.utn.frba.dds.front_end_app.dto.AuthResponseDTO;
 import ar.edu.utn.frba.dds.front_end_app.dto.RefreshTokenDTO;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ExpiredTokenException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +16,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 /**
@@ -76,7 +78,11 @@ public class WebApiCallerService {
       log.warn("[Flujo Error 1] [WebApiCaller] Backend devolvió error HTTP {}: {}", e.getStatusCode().value(), e.getMessage());
       throw new RuntimeException("Error en llamada al API: " + e.getMessage(), e);
     } catch (Exception e) {
-      throw new RuntimeException("Error de conexión con el servicio: " + e.getMessage(), e);
+      String servicio = (e instanceof WebClientRequestException wre && wre.getUri() != null)
+          ? wre.getUri().getHost() + ":" + wre.getUri().getPort()
+          : "el servicio backend";
+      log.error("[Flujo Resiliencia] [WebApiCaller] No se pudo contactar a {}: {}", servicio, e.getMessage());
+      throw new BackendNoDisponibleException(servicio, e);
     }
   }
 

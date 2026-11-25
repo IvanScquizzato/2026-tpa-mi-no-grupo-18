@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.NecesidadVistaDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.SubcategoriaResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.donante.DonacionResponseEntidad;
 import ar.edu.utn.frba.dds.front_end_app.dto.entidad_beneficiaria.NecesidadRequest;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.DonacionService;
 import ar.edu.utn.frba.dds.front_end_app.services.EntidadBeneficiariaServiceImpl;
@@ -73,6 +74,8 @@ public class EntidadBeneficiariaController {
           log.debug("[Flujo 2] idEntidad={} resuelto y guardado en sesión para idUsuarioAuth={}.", entId, usuarioId);
           return entId;
         }
+      } catch (BackendNoDisponibleException e) {
+        throw e;
       } catch (Exception e) {
         log.warn("[Flujo 2] No se pudo obtener idEntidad desde backend para idUsuarioAuth={}: {}", idUsuarioObj, e.getMessage());
       }
@@ -231,6 +234,8 @@ public class EntidadBeneficiariaController {
       log.info("[Flujo 6] Recepción de donacionId={} confirmada por entidadId={} (paradaAvanzadaEnSimulacion={}, tiempo={} ms).",
           idDonacion, idEntidad, paradaAvanzada, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("mensajeExito", "¡Recepción de la donación confirmada con éxito!");
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("[Flujo 6] Error al confirmar recepción de donacionId={} ({} ms): {}",
           idDonacion, System.currentTimeMillis() - inicioMs, e.getMessage(), e);

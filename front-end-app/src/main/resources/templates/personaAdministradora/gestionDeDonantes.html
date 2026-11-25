@@ -139,14 +139,14 @@
 
 <!-- Modales de Baja y Alta (Generados por fila) -->
 <div class="capaModal" th:id="'modalBajaDonante-' + ${donante.id}" role="dialog" aria-modal="true" style="text-align: left; white-space: normal;">
-  <a href="#" class="fondoModal" aria-label="Cancelar la baja del donante" tabindex="-1"></a>
+  <a href="#!" class="fondoModal" aria-label="Cancelar la baja del donante" tabindex="-1"></a>
   <div class="contenidoModal contenidoModalAngosto">
     <header class="cabeceraModal">
       <div class="titulosModal">
         <h2 class="tituloModal">Dar de baja</h2>
         <p class="subtituloModalInfo" th:text="${donante.nombre}"></p>
       </div>
-      <a href="#" class="botonCerrarModal" aria-label="Cancelar la baja del donante">
+      <a href="#!" class="botonCerrarModal" aria-label="Cancelar la baja del donante">
         <i class="fas fa-xmark" aria-hidden="true"></i>
       </a>
     </header>
@@ -175,7 +175,7 @@
         </div>
       </div>
       <div class="pieModal">
-        <a href="#" class="botonOpcion">Cancelar</a>
+        <a href="#!" class="botonOpcion">Cancelar</a>
         <button type="submit" class="botonOpcionCancelar">
           <i class="fas fa-user-slash" aria-hidden="true"></i> Dar de baja
         </button>
@@ -185,14 +185,14 @@
 </div>
 
 <div class="capaModal" th:id="'modalAltaDonante-' + ${donante.id}" role="dialog" aria-modal="true" style="text-align: left; white-space: normal;">
-  <a href="#" class="fondoModal" aria-label="Cancelar el alta del donante" tabindex="-1"></a>
+  <a href="#!" class="fondoModal" aria-label="Cancelar el alta del donante" tabindex="-1"></a>
   <div class="contenidoModal contenidoModalAngosto">
     <header class="cabeceraModal">
       <div class="titulosModal">
         <h2 class="tituloModal">Dar de alta</h2>
         <p class="subtituloModalInfo" th:text="${donante.nombre}"></p>
       </div>
-      <a href="#" class="botonCerrarModal" aria-label="Cancelar el alta del donante">
+      <a href="#!" class="botonCerrarModal" aria-label="Cancelar el alta del donante">
         <i class="fas fa-xmark" aria-hidden="true"></i>
       </a>
     </header>
@@ -206,7 +206,7 @@
         </p>
       </div>
       <div class="pieModal">
-        <a href="#" class="botonOpcion">Cancelar</a>
+        <a href="#!" class="botonOpcion">Cancelar</a>
         <button type="submit" class="botonOpcionCancelar" style="background-color: #28a745; color: white;">
           <i class="fas fa-user-check" aria-hidden="true"></i> Dar de alta
         </button>
@@ -221,7 +221,7 @@
 <th:block th:if="${donante.tipo != null and #strings.containsIgnoreCase(donante.tipo, 'jur')}">
   <!-- MODAL 3: LISTADO DE REPRESENTANTES -->
   <div class="capaModal" th:id="'modalRepresentantes-' + ${donante.id}" role="dialog" aria-modal="true" style="text-align: left; white-space: normal;">
-    <a href="#" class="fondoModal" aria-label="Cerrar panel de representantes" tabindex="-1"></a>
+    <a href="#!" class="fondoModal" aria-label="Cerrar panel de representantes" tabindex="-1"></a>
 
     <div class="contenidoModal">
       <header class="cabeceraModal">
@@ -229,7 +229,7 @@
           <h2 class="tituloModal">Representantes</h2>
           <p class="subtituloModalInfo" th:text="${donante.nombre} + ' (ID ' + ${donante.id} + ')'">Persona Jurídica</p>
         </div>
-        <a href="#" class="botonCerrarModal" aria-label="Cerrar panel de representantes">
+        <a href="#!" class="botonCerrarModal" aria-label="Cerrar panel de representantes">
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </a>
       </header>
@@ -273,7 +273,7 @@
       </div>
 
       <div class="pieModal">
-        <a href="#" class="botonPrimario">Hecho</a>
+        <a href="#!" class="botonPrimario">Hecho</a>
       </div>
     </div>
   </div>
@@ -462,7 +462,7 @@
        MODAL 1: EDITAR DATOS PÚBLICOS DEL DONANTE
        ====================================================================== -->
   <div class="capaModal" id="modalEditarDonante" role="dialog" aria-modal="true" aria-labelledby="tituloModalEditarDonante">
-    <a href="#" class="fondoModal" aria-label="Cerrar edición de donante" tabindex="-1"></a>
+    <a href="#!" class="fondoModal" aria-label="Cerrar edición de donante" tabindex="-1"></a>
 
     <div class="contenidoModal">
       <header class="cabeceraModal">
@@ -470,7 +470,7 @@
           <h2 class="tituloModal" id="tituloModalEditarDonante">Editar datos públicos</h2>
           <p class="subtituloModalInfo">Supermercado La Familia (CUIT 30-71054321-9)</p>
         </div>
-        <a href="#" class="botonCerrarModal" aria-label="Cerrar edición de donante">
+        <a href="#!" class="botonCerrarModal" aria-label="Cerrar edición de donante">
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </a>
       </header>
@@ -546,7 +546,7 @@
         </div>
 
         <div class="pieModal">
-          <a href="#" class="botonOpcion">Cancelar</a>
+          <a href="#!" class="botonOpcion">Cancelar</a>
           <button type="submit" class="botonPrimario">
             <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar cambios
           </button>

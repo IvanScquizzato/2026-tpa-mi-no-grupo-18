@@ -19,6 +19,7 @@ import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionRequest;
 import ar.edu.utn.frba.dds.front_end_app.dto.logistica.CamionResponse;
 import ar.edu.utn.frba.dds.front_end_app.dto.ranking.DonanteRankingItemDto;
 import ar.edu.utn.frba.dds.front_end_app.dto.ranking.RankingResponseDto;
+import ar.edu.utn.frba.dds.front_end_app.exceptions.BackendNoDisponibleException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.UnauthorizedException;
 import ar.edu.utn.frba.dds.front_end_app.exceptions.ValidationException;
 import ar.edu.utn.frba.dds.front_end_app.services.back_services.auth.AuthApiService;
@@ -236,6 +237,9 @@ public class PersonaAdministradoraController {
       redirectAttributes.addFlashAttribute("error", formatearErrores(e.getFieldErrors()));
       return "redirect:/personaAdministradora/registroDeDonaciones";
     }
+    catch (BackendNoDisponibleException e) {
+      throw e;
+    }
     catch (Exception e) {
       log.error("[Flujo 3] Error al registrar donación en depósito para idDonante={}: {}", idDonante, e.getMessage(), e);
       preservarEstadoFormularioDonacion(idDonante, fechaDonacion, descripcionDonacion, bienesJson, null, redirectAttributes);
@@ -341,6 +345,8 @@ public class PersonaAdministradoraController {
       log.info("[Flujo Error 2] Marcando donacionId={} como VENCIDA desde panel administrador.", id);
       donacionApiService.marcarComoVencida(id);
       redirectAttributes.addFlashAttribute("exito", "Donación #" + id + " marcada como vencida.");
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("[Flujo Error 2] Error al marcar donacionId={} como vencida: {}", id, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo marcar la donación como vencida: " + e.getMessage());
@@ -358,6 +364,8 @@ public class PersonaAdministradoraController {
       log.info("[Flujo Error 3] DonacionId={} reingresada al depósito correctamente en {} ms; disponible para replanificación.",
           id, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Donación #" + id + " reingresada al depósito con éxito y disponible para ser asignada nuevamente.");
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("[Flujo Error 3] Error al reingresar donacionId={} al depósito ({} ms): {}",
           id, System.currentTimeMillis() - inicioMs, e.getMessage(), e);
@@ -392,6 +400,8 @@ public class PersonaAdministradoraController {
       log.info("[Flujo 5] Pesaje registrado correctamente desde front-end-app para donacionId={} en {} ms. Lista para planificación.",
           id, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Pesaje registrado con éxito para la Donación #" + id + " (" + peso + " kg, " + volumen + " m³). Donación lista para planificar ruta.");
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("[Flujo 5] Error al registrar pesaje para la donación #{}: {}", id, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar el pesaje: " + e.getMessage());
@@ -409,6 +419,8 @@ public class PersonaAdministradoraController {
       log.info("[Flujo 4] Matchmaking a demanda completado desde front-end-app en {} ms.",
           System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Matchmaking ejecutado a demanda con éxito. Se actualizaron las sugerencias de Compatibilidad Semántica y Prioridad Sub-atendidos.");
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("[Flujo 4] Error al ejecutar matchmaking a demanda: {}", e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo ejecutar el matchmaking: " + e.getMessage());
@@ -435,6 +447,8 @@ public class PersonaAdministradoraController {
       log.info("[Flujo 4] Asignación confirmada desde front-end-app: idMatcheo={}, idNecesidad={} en {} ms.",
           idMatcheo, idNecesidad, System.currentTimeMillis() - inicioMs);
       redirectAttributes.addFlashAttribute("exito", "Donación asignada correctamente a la entidad beneficiaria.");
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("[Flujo 4] Error al asignar matcheo idMatcheo={}: {}", idMatcheo, e.getMessage(), e);
       redirectAttributes.addFlashAttribute("error", "No se pudo asignar la donación: " + e.getMessage());
@@ -459,6 +473,8 @@ public class PersonaAdministradoraController {
       try {
           logisticaApiService.agregarCamion(request);
           redirectAttributes.addFlashAttribute("mensajeExito", "Camión registrado con éxito.");
+      } catch (BackendNoDisponibleException e) {
+          throw e;
       } catch (Exception e) {
           redirectAttributes.addFlashAttribute("mensajeError", "Error al agregar camión: " + e.getMessage());
       }
@@ -471,6 +487,8 @@ public class PersonaAdministradoraController {
       try {
           logisticaApiService.eliminarCamion(id);
           redirectAttributes.addFlashAttribute("mensajeExito", "Camión eliminado correctamente.");
+      } catch (BackendNoDisponibleException e) {
+          throw e;
       } catch (Exception e) {
           redirectAttributes.addFlashAttribute("mensajeError", "No se pudo eliminar el camión: " + e.getMessage());
       }
@@ -617,6 +635,8 @@ public class PersonaAdministradoraController {
         redirectAttributes.addFlashAttribute("exito",
             "El donante \"" + form.nombreRazonSocial() + "\" se registró correctamente.");
       }
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("Error al registrar donante: {}", e.getMessage());
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar el donante: " + e.getMessage());
@@ -653,6 +673,8 @@ public class PersonaAdministradoraController {
             nombreArchivo, duracionMs);
         redirectAttributes.addFlashAttribute("error", "No se pudo importar ningún donante del archivo.");
       }
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       long duracionMs = System.currentTimeMillis() - inicioMs;
       log.error("[Flujo 1] Error al importar donantes desde CSV '{}' ({} ms): {}",
@@ -680,6 +702,8 @@ public class PersonaAdministradoraController {
       model.addAttribute("titulo", "Registrar representante");
       model.addAttribute("vistaActual", "registrarRepresentante");
       return "personaAdministradora/registrarRepresentante";
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("Error al cargar persona jurídica {} para registrar representante: {}", idDonante, e.getMessage());
       redirectAttributes.addFlashAttribute("error", "No se pudo encontrar la persona jurídica seleccionada.");
@@ -700,6 +724,8 @@ public class PersonaAdministradoraController {
       donanteApiService.agregarRepresentante(idDonante, nombreRepresentante, apellidoRepresentante, emailRepresentante, telefonoRepresentante);
       redirectAttributes.addFlashAttribute("exito", "Representante registrado correctamente.");
       return "redirect:/personaAdministradora/gestionDeDonantes#modalRepresentantes-" + idDonante;
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("Error al registrar representante para donante {}: {}", idDonante, e.getMessage());
       redirectAttributes.addFlashAttribute("error", "No se pudo registrar el representante: " + e.getMessage());
@@ -720,6 +746,8 @@ public class PersonaAdministradoraController {
     try {
       donanteApiService.editarRepresentante(idDonante, idRepresentante, nombreRepresentante, apellidoRepresentante, correoRepresentante, telefonoRepresentante);
       redirectAttributes.addFlashAttribute("exito", "Representante actualizado correctamente.");
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("Error al editar representante {} del donante {}: {}", idRepresentante, idDonante, e.getMessage());
       redirectAttributes.addFlashAttribute("error", "No se pudo editar el representante: " + e.getMessage());
@@ -736,6 +764,8 @@ public class PersonaAdministradoraController {
     try {
       donanteApiService.eliminarRepresentante(idDonante, idRepresentante);
       redirectAttributes.addFlashAttribute("exito", "Representante eliminado correctamente.");
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("Error al eliminar representante {} del donante {}: {}", idRepresentante, idDonante, e.getMessage());
       redirectAttributes.addFlashAttribute("error", "No se pudo eliminar el representante: " + e.getMessage());
@@ -766,6 +796,8 @@ public class PersonaAdministradoraController {
       redirectAttributes.addFlashAttribute("exito",
           "La entidad \"" + entidad.razonSocial() + "\" se registró correctamente.");
       return "redirect:/personaAdministradora/registrarEntidadBeneficiaria";
+    } catch (BackendNoDisponibleException e) {
+      throw e;
     } catch (Exception e) {
       log.error("Error al registrar entidad beneficiaria: {}", e.getMessage());
       model.addAttribute("titulo", "Registrar entidad beneficiaria");

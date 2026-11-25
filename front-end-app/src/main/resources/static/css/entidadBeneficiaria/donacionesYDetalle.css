@@ -111,3 +111,38 @@ section h2 { text-align: center; margin: 40px 24px 24px 24px; font-size: 1.8rem;
 .input-foto-entrega {
     display: none;
 }
+
+.estado-vacio-asignadas {
+    background-color: var(--colorSuperficie, #ffffff);
+    border-radius: var(--radioBorde, 16px);
+    padding: 28px 24px;
+    border: 1px dashed #cbd5e1;
+    box-shadow: var(--sombraSuave);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 560px;
+    margin: 24px auto;
+}
+
+.icono-vacio-asignadas {
+    font-size: 2rem;
+    color: var(--colorSecundario, #f97316);
+    margin-bottom: 4px;
+}
+
+.estado-vacio-asignadas h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--colorTextoOscuro, #0f172a);
+    margin: 0;
+}
+
+.estado-vacio-asignadas p {
+    font-size: 0.88rem;
+    color: var(--colorTextoMedio, #475569);
+    line-height: 1.45;
+    margin: 0;
+}
