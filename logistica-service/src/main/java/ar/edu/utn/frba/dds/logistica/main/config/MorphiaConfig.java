@@ -22,16 +22,43 @@ public class MorphiaConfig {
   private String password;
   @Value("${mongo.database}")
   private String database;
+  @Value("${mongo.replica-set:}")
+  private String replicaSet;
 
   @Bean
   public MongoClient mongoClient() {
-    String connectionString;
-    if (username != null && !username.trim().isEmpty() && password != null && !password.trim().isEmpty()) {
-      connectionString = String.format("mongodb://%s:%s@%s:%s", username, password, host, port);
-    } else {
-      connectionString = String.format("mongodb://%s:%s", host, port);
+    return MongoClients.create(connectionString());
+  }
+
+  String connectionString() {
+    String options = buildConnectionOptions();
+    if (hasCredentials()) {
+      return String.format(
+          "mongodb://%s:%s@%s:%s/%s%s",
+          username, password, host, port, database, options);
     }
-    return MongoClients.create(connectionString);
+    return String.format(
+        "mongodb://%s:%s/%s%s",
+        host, port, database, options);
+  }
+
+  private boolean hasCredentials() {
+    return username != null && !username.trim().isEmpty()
+        && password != null && !password.trim().isEmpty();
+  }
+
+  private String buildConnectionOptions() {
+    StringBuilder options = new StringBuilder();
+    if (hasCredentials()) {
+      options.append("authSource=admin");
+    }
+    if (replicaSet != null && !replicaSet.isBlank()) {
+      if (!options.isEmpty()) {
+        options.append("&");
+      }
+      options.append("replicaSet=").append(replicaSet);
+    }
+    return options.isEmpty() ? "" : "?" + options;
   }
 
   @Bean
