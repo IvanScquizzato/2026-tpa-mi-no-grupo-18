@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador;
+package ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificador;
 
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.TipoDeContacto;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Notificacion;

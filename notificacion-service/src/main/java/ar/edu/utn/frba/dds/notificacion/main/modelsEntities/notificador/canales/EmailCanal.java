@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.canales;
+package ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificador.canales;
 
-import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.Notificador;
+import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificador.Notificador;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.Notificador.adapters.AdapterEnviarMail;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.medioDeContacto.TipoDeContacto;
 import ar.edu.utn.frba.dds.notificacion.main.modelsEntities.notificacion.Notificacion;
