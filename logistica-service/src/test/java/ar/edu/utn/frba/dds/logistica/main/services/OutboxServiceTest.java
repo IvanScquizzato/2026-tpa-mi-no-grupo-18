@@ -14,7 +14,9 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.DestinoEvento;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.EstadoEventoPendiente;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.EventoPendiente;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.TipoEventoOutbox;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EventoPendienteRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.morphia.Datastore;
 import dev.morphia.transactions.MorphiaSession;
 import dev.morphia.transactions.MorphiaTransaction;
@@ -41,7 +43,12 @@ class OutboxServiceTest {
     session = mock(MorphiaSession.class);
     Clock clock = Clock.fixed(
         Instant.parse("2026-11-25T12:00:00Z"), ZoneOffset.UTC);
-    service = new OutboxService(datastore, repository, clock);
+    service = new OutboxService(
+        datastore,
+        repository,
+        mock(DonacionesClient.class),
+        new ObjectMapper(),
+        clock);
     when(datastore.withTransaction(
         ArgumentMatchers.<MorphiaTransaction<Object>>any()))
         .thenAnswer(invocation -> {

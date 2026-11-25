@@ -268,6 +268,12 @@ public class DonacionServiceImpl implements DonacionService {
             return this.mapearDonacionResponse(donacion);
         }
 
+        if (esTerminal(donacion.getUltimoEstado())) {
+            log.info("{} DonacionId={} ya está en estado terminal {}; se ignora el estado {} (no-op).",
+                    flujoTag, id, estadoAnterior, nuevoTipo);
+            return this.mapearDonacionResponse(donacion);
+        }
+
         if (!donacion.puedeCambiarDeEstado(nuevoTipo)) {
             log.warn("{} Transición de estado inválida para donacionId={}: {} -> {} (autor='{}').",
                     flujoTag, id, estadoAnterior, nuevoTipo, request.autorDelCambio());
@@ -370,6 +376,10 @@ public class DonacionServiceImpl implements DonacionService {
         }
 
         return this.mapearDonacionResponse(donacion);
+    }
+
+    private boolean esTerminal(TipoDeEstado estado) {
+        return estado == TipoDeEstado.ENTREGADA || estado == TipoDeEstado.VENCIDO;
     }
 
     private Bien mapearBien(BienRequest request) {

@@ -47,8 +47,8 @@ warehouse:
 mongo:
   host: ${MONGO_HOST:localhost}
   port: ${MONGO_PORT:27017}
-  username: ${MONGO_USERNAME:-donatrack}
-  password: ${MONGO_PASSWORD:-donatrack}
+  username: ${MONGO_USERNAME:}
+  password: ${MONGO_PASSWORD:}
   database: ${MONGO_DATABASE:-logistica}
   replica-set: ${MONGO_REPLICA_SET:rs0}
 

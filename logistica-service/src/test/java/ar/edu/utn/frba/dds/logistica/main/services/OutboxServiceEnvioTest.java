@@ -11,15 +11,20 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import ar.edu.utn.frba.dds.logistica.main.dtos.outbox.EstadoDonacionPayload;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.DestinoEvento;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.EstadoEventoPendiente;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.EventoPendiente;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.TipoEventoOutbox;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EventoPendienteRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import dev.morphia.Datastore;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,13 +35,21 @@ import org.springframework.web.client.ResourceAccessException;
 
 class OutboxServiceEnvioTest {
   private EventoPendienteRepository repository;
+  private DonacionesClient donacionesClient;
+  private ObjectMapper objectMapper;
   private OutboxService service;
 
   @BeforeEach
   void setUp() {
     repository = mock(EventoPendienteRepository.class);
+    donacionesClient = mock(DonacionesClient.class);
+    objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
     service = spy(new OutboxService(
-        mock(Datastore.class), repository, Clock.systemUTC()));
+        mock(Datastore.class),
+        repository,
+        donacionesClient,
+        objectMapper,
+        Clock.systemUTC()));
   }
 
   @Test
@@ -50,6 +63,29 @@ class OutboxServiceEnvioTest {
 
     assertEquals(EstadoEventoPendiente.ENTREGADO, evento.getEstado());
     verify(repository).guardar(evento);
+  }
+
+  @Test
+  @DisplayName("Un evento ESTADO deserializa el payload y llama a donaciones")
+  void testEstadoSeEnviaADonaciones() throws Exception {
+    EventoPendiente evento = evento(EstadoEventoPendiente.PENDIENTE);
+    evento.setPayload(objectMapper.writeValueAsString(new EstadoDonacionPayload(
+        10L,
+        "ENTREGADA",
+        "Entrega exitosa",
+        "Sistema Logistica",
+        LocalDate.of(2026, 11, 25))));
+    when(repository.findById("1")).thenReturn(Optional.of(evento));
+
+    service.intentar("1");
+
+    assertEquals(EstadoEventoPendiente.ENTREGADO, evento.getEstado());
+    verify(donacionesClient).actualizarEstado(
+        10L,
+        "ENTREGADA",
+        "Entrega exitosa",
+        "Sistema Logistica",
+        LocalDate.of(2026, 11, 25));
   }
 
   @Test
@@ -94,13 +130,15 @@ class OutboxServiceEnvioTest {
   }
 
   @Test
-  @DisplayName("Un tipo de evento no soportado queda FALLIDO")
-  void testTipoNoSoportado() {
+  @DisplayName("Un evento sin tipo queda FALLIDO")
+  void testEventoSinTipo() {
     EventoPendiente evento = evento(EstadoEventoPendiente.PENDIENTE);
+    evento.setTipo(null);
     when(repository.findById("1")).thenReturn(Optional.of(evento));
 
-    new OutboxService(mock(Datastore.class), repository, Clock.systemUTC())
-        .intentar("1");
+    OutboxService realService = new OutboxService(
+        mock(Datastore.class), repository, donacionesClient, objectMapper, Clock.systemUTC());
+    realService.intentar("1");
 
     assertEquals(EstadoEventoPendiente.FALLIDO, evento.getEstado());
   }

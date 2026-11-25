@@ -1,12 +1,15 @@
 package ar.edu.utn.frba.dds.logistica.main.services;
 
+import ar.edu.utn.frba.dds.logistica.main.dtos.outbox.EstadoDonacionPayload;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ErrorPermanenteDeEntregaException;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.DestinoEvento;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.EstadoEventoPendiente;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.EventoPendiente;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.TipoEventoOutbox;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EventoPendienteRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.morphia.Datastore;
 import dev.morphia.transactions.MorphiaSession;
 import java.time.Clock;
@@ -24,15 +27,29 @@ public class OutboxService {
 
   private final Datastore datastore;
   private final EventoPendienteRepository eventoPendienteRepository;
+  private final DonacionesClient donacionesClient;
+  private final ObjectMapper objectMapper;
   private final Clock clock;
 
   public OutboxService(
       Datastore datastore,
       EventoPendienteRepository eventoPendienteRepository,
+      DonacionesClient donacionesClient,
+      ObjectMapper objectMapper,
       Clock clock) {
     this.datastore = datastore;
     this.eventoPendienteRepository = eventoPendienteRepository;
+    this.donacionesClient = donacionesClient;
+    this.objectMapper = objectMapper;
     this.clock = clock;
+  }
+
+  public String guardarConEvento(
+      Consumer<MorphiaSession> trabajo,
+      DestinoEvento destino,
+      TipoEventoOutbox tipo,
+      Object payload) {
+    return guardarConEvento(trabajo, destino, tipo, serializar(payload));
   }
 
   public String guardarConEvento(
@@ -57,6 +74,13 @@ public class OutboxService {
     });
 
     return evento.getId();
+  }
+
+  public void ejecutarEnTransaccion(Consumer<MorphiaSession> trabajo) {
+    datastore.withTransaction(session -> {
+      trabajo.accept(session);
+      return null;
+    });
   }
 
   public void intentar(String eventoId) {
@@ -92,8 +116,32 @@ public class OutboxService {
     }
 
     switch (evento.getTipo()) {
+      case ESTADO -> enviarEstadoDonacion(evento);
       default -> throw new ErrorPermanenteDeEntregaException(
           "Tipo de evento no soportado: " + evento.getTipo());
+    }
+  }
+
+  private void enviarEstadoDonacion(EventoPendiente evento)
+      throws JsonProcessingException {
+    EstadoDonacionPayload payload = objectMapper.readValue(
+        evento.getPayload(), EstadoDonacionPayload.class);
+    log.debug(
+        "[Outbox] Enviando ESTADO idDonacion={} estado={} a donaciones.",
+        payload.idDonacion(), payload.nuevoEstado());
+    donacionesClient.actualizarEstado(
+        payload.idDonacion(),
+        payload.nuevoEstado(),
+        payload.motivo(),
+        payload.autor(),
+        payload.fecha());
+  }
+
+  private String serializar(Object payload) {
+    try {
+      return objectMapper.writeValueAsString(payload);
+    } catch (JsonProcessingException e) {
+      throw new IllegalStateException("No se pudo serializar el payload del outbox", e);
     }
   }
 

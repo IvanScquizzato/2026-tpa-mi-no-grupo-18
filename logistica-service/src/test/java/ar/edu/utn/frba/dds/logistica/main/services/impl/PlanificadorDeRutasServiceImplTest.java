@@ -37,6 +37,7 @@ import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaReposi
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.PlanificadorRutasRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
+import ar.edu.utn.frba.dds.logistica.main.services.OutboxService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,6 +60,7 @@ class PlanificadorDeRutasServiceImplTest {
     @Mock private DonacionRepository donacionRepository;
     @Mock private EntregaRepository entregaRepository;
     @Mock private RutaRepository rutaRepository;
+    @Mock private OutboxService outboxService;
     @Mock private OptimizadorRutasAdapter optimizadorRutasAdapter;
 
     private PlanificadorDeRutasServiceImpl service;
@@ -67,8 +69,8 @@ class PlanificadorDeRutasServiceImplTest {
     void setUp() {
         service = new PlanificadorDeRutasServiceImpl(
                 camionRepository, planificadorRutasRepository, entidadBeneficiariaRepository,
-                donacionRepository, entregaRepository, rutaRepository, optimizadorRutasAdapter,
-                "Av. Deposito 123", -34.6, -58.4, 8, 18
+                donacionRepository, entregaRepository, rutaRepository, outboxService,
+                optimizadorRutasAdapter, "Av. Deposito 123", -34.6, -58.4, 8, 18
         );
     }
 

@@ -3,15 +3,18 @@ package ar.edu.utn.frba.dds.logistica.main.repositories;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.DestinoEvento;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.EstadoEventoPendiente;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.EventoPendiente;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.TipoEventoOutbox;
+import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.repositories.impl.DonacionRepositoryImpl;
 import ar.edu.utn.frba.dds.logistica.main.repositories.impl.EventoPendienteRepositoryImpl;
 import ar.edu.utn.frba.dds.logistica.main.services.OutboxService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import dev.morphia.Datastore;
@@ -47,7 +50,11 @@ class OutboxTransactionIntegrationTest {
     eventoRepository = new EventoPendienteRepositoryImpl(datastore);
     donacionRepository = new DonacionRepositoryImpl(datastore);
     outboxService = new OutboxService(
-        datastore, eventoRepository, Clock.systemUTC());
+        datastore,
+        eventoRepository,
+        mock(DonacionesClient.class),
+        new ObjectMapper(),
+        Clock.systemUTC());
   }
 
   @AfterAll

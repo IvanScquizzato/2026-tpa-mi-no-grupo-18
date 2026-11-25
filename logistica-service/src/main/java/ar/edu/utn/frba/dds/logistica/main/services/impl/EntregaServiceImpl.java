@@ -3,9 +3,9 @@ package ar.edu.utn.frba.dds.logistica.main.services.impl;
 import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.ActualizarEstadoEntregaRequest;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.EntregaResponse;
+import ar.edu.utn.frba.dds.logistica.main.dtos.outbox.EstadoDonacionPayload;
 import ar.edu.utn.frba.dds.logistica.main.events.EntregaEventPublisher;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.IncentivosClient;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.actores.EntidadBeneficiaria;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.Donacion;
@@ -14,12 +14,16 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstado
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.DestinoEvento;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.TipoEventoOutbox;
 import ar.edu.utn.frba.dds.logistica.main.repositories.DonacionRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.services.CamionService;
 import ar.edu.utn.frba.dds.logistica.main.services.EntregaService;
+import ar.edu.utn.frba.dds.logistica.main.services.OutboxService;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -30,25 +34,27 @@ import org.springframework.stereotype.Service;
 @Service
 public class EntregaServiceImpl implements EntregaService {
     private final EntregaRepository repository;
-    private final DonacionesClient donacionesClient;
     private final IncentivosClient incentivosClient;
     private final DonacionRepository donacionRepository;
     private final EntidadBeneficiariaRepository entidadRepository;
     private final EntregaEventPublisher entregaEventPublisher;
     private final CamionService camionService;
+    private final OutboxService outboxService;
+
     public EntregaServiceImpl(EntregaRepository repository,
-                              DonacionesClient donacionesClient,
                               IncentivosClient incentivosClient,
                               DonacionRepository donacionRepository,
                               EntidadBeneficiariaRepository entidadRepository,
-                              EntregaEventPublisher entregaEventPublisher, CamionService camionService) {
+                              EntregaEventPublisher entregaEventPublisher,
+                              CamionService camionService,
+                              OutboxService outboxService) {
         this.repository = repository;
-        this.donacionesClient = donacionesClient;
         this.incentivosClient = incentivosClient;
         this.donacionRepository = donacionRepository;
         this.entidadRepository = entidadRepository;
         this.entregaEventPublisher = entregaEventPublisher;
         this.camionService = camionService;
+        this.outboxService = outboxService;
     }
 
     @Override
@@ -75,104 +81,193 @@ public class EntregaServiceImpl implements EntregaService {
 
         EstadoEntrega nuevoEstado = new EstadoEntrega(request.observaciones(), fecha, nuevoTipo);
         entrega.agregarEstado(nuevoEstado);
-        String flujoTag = nuevoTipo == TipoDeEstadoEntrega.EXITOSA ? "[Flujo 6]"
-                : (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA
-                        || nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO
-                        || nuevoTipo == TipoDeEstadoEntrega.CANCELADA ? "[Flujo Error 3]" : "[Flujo 5]");
+        String flujoTag = flujoTag(nuevoTipo);
         log.info("{} Entrega #{} (entidad='{}', donaciones={}) actualizada a estado {} (motivo='{}').",
                 flujoTag, entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(),
                 entrega.getDonacionesAEntregar() != null ? entrega.getDonacionesAEntregar().size() : 0,
                 nuevoTipo, request.observaciones());
 
-        procesarAccionesPorCambioDeEstado(entrega, nuevoTipo, request);
+        asegurarRazonSocialEntidad(entrega);
 
-        repository.guardar(entrega);
-        //camionService.cambiarEstadoSiTerminoRuta(camionService.getCamionDeEntrega(entrega));
+        List<String> eventoIds = new ArrayList<>();
+        List<DonacionRecibida> donacionesRecibidas = new ArrayList<>();
+        procesarAccionesPorCambioDeEstado(entrega, nuevoTipo, request, fecha, eventoIds, donacionesRecibidas);
+
+        // La Entrega se guarda en su propia transacción, sin evento. Sus
+        // donaciones se replican con los eventos anteriores.
+        outboxService.ejecutarEnTransaccion(session -> repository.guardar(entrega, session));
+
+        for (String eventoId : eventoIds) {
+            try {
+                outboxService.intentar(eventoId);
+            } catch (RuntimeException e) {
+                log.error("[Outbox] No se pudo intentar el evento {}; queda para el dispatcher: {}",
+                        eventoId, e.getMessage());
+            }
+        }
+
+        if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
+            entregaEventPublisher.publicarEntregaExitosa(entrega);
+            for (DonacionRecibida donacion : donacionesRecibidas) {
+                incentivosClient.donacionRecibida(donacion.id(), donacion.nombreEntidad());
+            }
+        } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA
+                || nuevoTipo == TipoDeEstadoEntrega.CANCELADA) {
+            entregaEventPublisher.publicarEntregaNoSatisfactoria(
+                    entrega, request.observaciones());
+        }
+
         return mapearEntrega(entrega);
     }
 
-    private void procesarAccionesPorCambioDeEstado(Entrega entrega, TipoDeEstadoEntrega nuevoTipo,
-            ActualizarEstadoEntregaRequest request) {
-        if (nuevoTipo == TipoDeEstadoEntrega.EXITOSA) {
-            log.info("[Flujo 6] Procesando entrega EXITOSA #{}: marcando recepción por entidad '{}', publicando evento RabbitMQ y sincronizando {} donación(es).",
-                    entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(), entrega.getDonacionesAEntregar().size());
-            entrega.setFueRecibidoPorLaEntidad(true);
-            asegurarRazonSocialEntidad(entrega);
-            entregaEventPublisher.publicarEntregaExitosa(entrega);
-            entrega.getDonacionesAEntregar().forEach(donacionEnEntrega -> {
-                log.debug("[Flujo 6] Sincronizando donacionId={} como ENTREGADA en donaciones-service, DB local de logística e incentivos-service.",
-                        donacionEnEntrega.getId());
-                donacionesClient.actualizarEstado(donacionEnEntrega.getId(), "ENTREGADA",
-                        "Entrega exitosa en logística", "Sistema Logistica");
-
-                donacionRepository.findById(donacionEnEntrega.getId()).ifPresent(donacion -> {
-                    donacion.cambiarEstado(TipoDeEstadoDonacion.ENTREGADA);
-                    donacionRepository.guardar(donacion);
-
-                    String nombreEntidad = "";
-                    if (donacion.getEntidadId() != null) {
-                        nombreEntidad = entidadRepository.findById(donacion.getEntidadId())
-                                .map(EntidadBeneficiaria::getRazonSocial)
-                                .orElse("Entidad Desconocida");
-                    }
-                    incentivosClient.donacionRecibida(donacion.getId(), nombreEntidad);
-                });
-            });
-        } else if (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA || nuevoTipo == TipoDeEstadoEntrega.CANCELADA) {
-            asegurarRazonSocialEntidad(entrega);
-            log.info("[Flujo Error 3] Procesando entrega {} #{}: publicando evento RabbitMQ, actualizando {} donación(es) a ENTREGA_FALLIDA y limpiando estado local (motivo='{}').",
-                    nuevoTipo, entrega.getId(), entrega.getDonacionesAEntregar().size(), request.observaciones());
-            entregaEventPublisher.publicarEntregaNoSatisfactoria(entrega, request.observaciones());
-            // notificar a Donaciones que hubo un fallo
-            entrega.getDonacionesAEntregar().forEach(donacion -> {
-                log.debug("[Flujo Error 3] Marcando donacionId={} como ENTREGA_FALLIDA en donaciones-service y limpiando asignación local en logística.",
-                        donacion.getId());
-                donacionesClient.actualizarEstado(donacion.getId(), "ENTREGA_FALLIDA", request.observaciones(),
-                        "Sistema Logistica");
-
-                // LIMPIEZA LOCAL EN LOGISTICA
-                donacionRepository.findById(donacion.getId()).ifPresent(dLocal -> {
-                    // quitar de la lista de la entidad en logistica
-                    if (dLocal.getEntidadId() != null) {
-                        entidadRepository.findById(dLocal.getEntidadId()).ifPresent(entidad -> {
-                            entidad.removerDonacionAsignada(dLocal.getId());
-                            entidadRepository.guardar(entidad);
-                        });
-                    }
-                    // Eliminar la donación local para que quede lista para una futura re-asignación desde cero
-                    donacionRepository.eliminar(dLocal.getId());
-                    log.debug("[Flujo Error 3] DonacionId={} removida de logística para permitir futura re-planificación tras retorno al depósito.",
-                            dLocal.getId());
-                });
-            });
-        } else if (nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO) {
-            log.info("[Flujo Error 3] Entrega #{} marcada EN_DEPOSITO: limpiando {} donación(es) locales para permitir reingreso manual al depósito.",
-                    entrega.getId(), entrega.getDonacionesAEntregar().size());
-            // La donación permanece en ENTREGA_FALLIDA en donaciones-service hasta que el Administrador la reingrese manualmente al depósito
-            entrega.getDonacionesAEntregar().forEach(donacion -> {
-                // LIMPIEZA LOCAL EN LOGISTICA
-                donacionRepository.findById(donacion.getId()).ifPresent(dLocal -> {
-                    // eliminar la donación de mi servicio para evitar duplicados en futuras
-                    // asignaciones
-                    donacionRepository.eliminar(dLocal.getId());
-                });
-            });
-        } else if (nuevoTipo == TipoDeEstadoEntrega.EN_CAMINO) {
-            log.info("[Flujo 5] Entrega #{} en camino: sincronizando {} donación(es) a estado EN_TRASLADO en donaciones-service.",
-                    entrega.getId(), entrega.getDonacionesAEntregar().size());
-            entrega.getDonacionesAEntregar().forEach(donacion -> {
-                donacionesClient.actualizarEstado(donacion.getId(), "EN_TRASLADO", request.observaciones(),
-                        "Sistema Logistica");
-
-            });
-        } else if (nuevoTipo == TipoDeEstadoEntrega.PENDIENTE) {
-            log.info("[Flujo 5] Entrega #{} vuelta a PENDIENTE: sincronizando {} donación(es) a estado LISTA_PARA_ENTREGAR en donaciones-service.",
-                    entrega.getId(), entrega.getDonacionesAEntregar().size());
-            entrega.getDonacionesAEntregar().forEach(donacion -> {
-                donacionesClient.actualizarEstado(donacion.getId(), "LISTA_PARA_ENTREGAR", request.observaciones(),
-                        "Sistema Logistica");
-            });
+    private void procesarAccionesPorCambioDeEstado(
+            Entrega entrega,
+            TipoDeEstadoEntrega nuevoTipo,
+            ActualizarEstadoEntregaRequest request,
+            LocalDate fecha,
+            List<String> eventoIds,
+            List<DonacionRecibida> donacionesRecibidas) {
+        switch (nuevoTipo) {
+            case EXITOSA -> procesarExitosa(entrega, fecha, eventoIds, donacionesRecibidas);
+            case NO_RECIBIDA, CANCELADA -> procesarNoSatisfactoria(
+                    entrega, request, fecha, eventoIds);
+            case EN_DEPOSITO -> procesarEnDeposito(entrega);
+            case EN_CAMINO -> encolarEstado(
+                    entrega, "EN_TRASLADO", request, fecha, eventoIds);
+            case PENDIENTE -> encolarEstado(
+                    entrega, "LISTA_PARA_ENTREGAR", request, fecha, eventoIds);
         }
+    }
+
+    private void procesarExitosa(
+            Entrega entrega,
+            LocalDate fecha,
+            List<String> eventoIds,
+            List<DonacionRecibida> donacionesRecibidas) {
+        log.info("[Flujo 6] Procesando entrega EXITOSA #{}: marcando recepción por entidad '{}' y encolando {} donación(es).",
+                entrega.getId(), entrega.getRazonSocialEntidadBeneficiaria(),
+                entrega.getDonacionesAEntregar().size());
+        entrega.setFueRecibidoPorLaEntidad(true);
+
+        for (DonacionEnEntrega donacionEnEntrega : entrega.getDonacionesAEntregar()) {
+            Donacion donacion = donacionRepository.findById(donacionEnEntrega.getId())
+                    .orElse(null);
+            if (donacion == null) {
+                log.warn("[Flujo 6] DonacionId={} no existe localmente; se omite la actualización local.",
+                        donacionEnEntrega.getId());
+                continue;
+            }
+
+            donacion.cambiarEstado(TipoDeEstadoDonacion.ENTREGADA);
+            String eventoId = outboxService.guardarConEvento(
+                    session -> donacionRepository.guardar(donacion, session),
+                    DestinoEvento.DONACIONES,
+                    TipoEventoOutbox.ESTADO,
+                    payload(donacion.getId(), "ENTREGADA",
+                            "Entrega exitosa en logística", fecha));
+            eventoIds.add(eventoId);
+            donacionesRecibidas.add(new DonacionRecibida(
+                    donacion.getId(), nombreEntidad(donacion)));
+        }
+    }
+
+    private void procesarNoSatisfactoria(
+            Entrega entrega,
+            ActualizarEstadoEntregaRequest request,
+            LocalDate fecha,
+            List<String> eventoIds) {
+        log.info("[Flujo Error 3] Procesando entrega #{}: encolando {} donación(es) como ENTREGA_FALLIDA y limpiando estado local (motivo='{}').",
+                entrega.getId(), entrega.getDonacionesAEntregar().size(), request.observaciones());
+
+        for (DonacionEnEntrega donacionEnEntrega : entrega.getDonacionesAEntregar()) {
+            Donacion donacion = donacionRepository.findById(donacionEnEntrega.getId())
+                    .orElse(null);
+            if (donacion == null) {
+                eventoIds.add(outboxService.guardarConEvento(
+                        session -> { },
+                        DestinoEvento.DONACIONES,
+                        TipoEventoOutbox.ESTADO,
+                        payload(donacionEnEntrega.getId(), "ENTREGA_FALLIDA",
+                                request.observaciones(), fecha)));
+                continue;
+            }
+
+            Long donacionId = donacion.getId();
+            Long entidadId = donacion.getEntidadId();
+            String eventoId = outboxService.guardarConEvento(
+                    session -> {
+                        if (entidadId != null) {
+                            entidadRepository.findById(entidadId, session).ifPresent(entidad -> {
+                                entidad.removerDonacionAsignada(donacionId);
+                                entidadRepository.guardar(entidad, session);
+                            });
+                        }
+                        donacionRepository.eliminar(donacionId, session);
+                    },
+                    DestinoEvento.DONACIONES,
+                    TipoEventoOutbox.ESTADO,
+                    payload(donacionId, "ENTREGA_FALLIDA",
+                            request.observaciones(), fecha));
+            eventoIds.add(eventoId);
+            log.debug("[Flujo Error 3] DonacionId={} removida de logística para permitir futura re-planificación.",
+                    donacionId);
+        }
+    }
+
+    private void procesarEnDeposito(Entrega entrega) {
+        log.info("[Flujo Error 3] Entrega #{} marcada EN_DEPOSITO: limpiando {} donación(es) locales.",
+                entrega.getId(), entrega.getDonacionesAEntregar().size());
+        for (DonacionEnEntrega donacionEnEntrega : entrega.getDonacionesAEntregar()) {
+            Donacion donacion = donacionRepository.findById(donacionEnEntrega.getId())
+                    .orElse(null);
+            if (donacion != null) {
+                outboxService.ejecutarEnTransaccion(
+                        session -> donacionRepository.eliminar(donacion.getId(), session));
+            }
+        }
+    }
+
+    private void encolarEstado(
+            Entrega entrega,
+            String estado,
+            ActualizarEstadoEntregaRequest request,
+            LocalDate fecha,
+            List<String> eventoIds) {
+        log.info("[Flujo 5] Entrega #{}: encolando {} donación(es) a estado {} en donaciones-service.",
+                entrega.getId(), entrega.getDonacionesAEntregar().size(), estado);
+        for (DonacionEnEntrega donacion : entrega.getDonacionesAEntregar()) {
+            eventoIds.add(outboxService.guardarConEvento(
+                    session -> { },
+                    DestinoEvento.DONACIONES,
+                    TipoEventoOutbox.ESTADO,
+                    payload(donacion.getId(), estado, request.observaciones(), fecha)));
+        }
+    }
+
+    private EstadoDonacionPayload payload(
+            Long donacionId,
+            String estado,
+            String motivo,
+            LocalDate fecha) {
+        return new EstadoDonacionPayload(
+                donacionId, estado, motivo, "Sistema Logistica", fecha);
+    }
+
+    private String nombreEntidad(Donacion donacion) {
+        if (donacion.getEntidadId() == null) {
+            return "";
+        }
+        return entidadRepository.findById(donacion.getEntidadId())
+                .map(EntidadBeneficiaria::getRazonSocial)
+                .orElse("Entidad Desconocida");
+    }
+
+    private String flujoTag(TipoDeEstadoEntrega nuevoTipo) {
+        return nuevoTipo == TipoDeEstadoEntrega.EXITOSA ? "[Flujo 6]"
+                : (nuevoTipo == TipoDeEstadoEntrega.NO_RECIBIDA
+                        || nuevoTipo == TipoDeEstadoEntrega.EN_DEPOSITO
+                        || nuevoTipo == TipoDeEstadoEntrega.CANCELADA
+                        ? "[Flujo Error 3]" : "[Flujo 5]");
     }
 
     private void asegurarRazonSocialEntidad(Entrega entrega) {
@@ -205,4 +300,6 @@ public class EntregaServiceImpl implements EntregaService {
                 ultimoEstado,
                 donacionesIds);
     }
+
+    private record DonacionRecibida(Long id, String nombreEntidad) {}
 }

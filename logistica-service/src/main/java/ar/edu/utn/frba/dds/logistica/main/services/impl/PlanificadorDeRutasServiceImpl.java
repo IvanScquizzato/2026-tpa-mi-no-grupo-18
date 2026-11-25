@@ -4,8 +4,8 @@ import ar.edu.utn.frba.dds.common.config.AppClock;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.PollingRoutingResult;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.RoutingResult;
 import ar.edu.utn.frba.dds.logistica.main.dtos.entrega.UnassignedDelivery;
+import ar.edu.utn.frba.dds.logistica.main.dtos.outbox.EstadoDonacionPayload;
 import ar.edu.utn.frba.dds.logistica.main.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.dds.logistica.main.infrastructure.DonacionesClient;
 import ar.edu.utn.frba.dds.logistica.main.infrastructure.OptimizadorRutasAdapter;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.DeliveryYDonaciones;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.PlanificadorRutaRequest;
@@ -15,6 +15,8 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.donaciones.TipoDeEstado
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.Entrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.EstadoEntrega;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEntrega;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.DestinoEvento;
+import ar.edu.utn.frba.dds.logistica.main.modelsEntities.outbox.TipoEventoOutbox;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Camion;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.Parada;
 import ar.edu.utn.frba.dds.logistica.main.modelsEntities.transporte.PlanificadorDeRutasDeEntrega;
@@ -25,6 +27,7 @@ import ar.edu.utn.frba.dds.logistica.main.repositories.EntidadBeneficiariaReposi
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.PlanificadorRutasRepository;
 import ar.edu.utn.frba.dds.logistica.main.repositories.RutaRepository;
+import ar.edu.utn.frba.dds.logistica.main.services.OutboxService;
 import ar.edu.utn.frba.dds.logistica.main.services.PlanificadorDeRutasService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -45,7 +48,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
     private final DonacionRepository donacionRepository;
     private final EntregaRepository entregaRepository;
     private final RutaRepository rutaRepository;
-    private final DonacionesClient donacionesClient;
+    private final OutboxService outboxService;
     @Getter
     private final PlanificadorDeRutasDeEntrega planificadorDominio;
     private final String warehouseAddress;
@@ -62,7 +65,7 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
             DonacionRepository donacionRepository,
             EntregaRepository entregaRepository,
             RutaRepository rutaRepository,
-            DonacionesClient donacionesClient,
+            OutboxService outboxService,
             OptimizadorRutasAdapter optimizadorRutasAdapter,
             @Value("${warehouse.address}") String warehouseAddress,
             @Value("${warehouse.latitude}") Double warehouseLatitude,
@@ -75,32 +78,13 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
         this.donacionRepository = donacionRepository;
         this.entregaRepository = entregaRepository;
         this.rutaRepository = rutaRepository;
-        this.donacionesClient = donacionesClient;
+        this.outboxService = outboxService;
         this.planificadorDominio = new PlanificadorDeRutasDeEntrega(optimizadorRutasAdapter, 100);
         this.warehouseAddress = warehouseAddress;
         this.warehouseLatitude = warehouseLatitude;
         this.warehouseLongitude = warehouseLongitude;
         this.horarioComienzo = horarioComienzo;
         this.horarioFin = horarioFin;
-    }
-
-    public PlanificadorDeRutasServiceImpl(
-            CamionRepository camionRepository,
-            PlanificadorRutasRepository planificadorRutasRepository,
-            EntidadBeneficiariaRepository entidadBeneficiariaRepository,
-            DonacionRepository donacionRepository,
-            EntregaRepository entregaRepository,
-            RutaRepository rutaRepository,
-            OptimizadorRutasAdapter optimizadorRutasAdapter,
-            String warehouseAddress,
-            Double warehouseLatitude,
-            Double warehouseLongitude,
-            Integer horarioComienzo,
-            Integer horarioFin) {
-        this(camionRepository, planificadorRutasRepository, entidadBeneficiariaRepository,
-                donacionRepository, entregaRepository, rutaRepository, null,
-                optimizadorRutasAdapter, warehouseAddress, warehouseLatitude, warehouseLongitude,
-                horarioComienzo, horarioFin);
     }
 
     public void setMaximoPorLote(int maximoPorLote) {
@@ -148,16 +132,22 @@ public class PlanificadorDeRutasServiceImpl implements PlanificadorDeRutasServic
                         deliveryActual.getDonaciones().forEach(d -> {
                             Donacion donacionDb = donacionRepository.findById(d.getId()).orElse(d);
                             donacionDb.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
-                            donacionRepository.guardar(donacionDb);
                             d.cambiarEstado(TipoDeEstadoDonacion.ASIGNADA_A_RUTA);
+                            String eventoId = outboxService.guardarConEvento(
+                                    session -> donacionRepository.guardar(donacionDb, session),
+                                    DestinoEvento.DONACIONES,
+                                    TipoEventoOutbox.ESTADO,
+                                    new EstadoDonacionPayload(
+                                            d.getId(),
+                                            "LISTA_PARA_ENTREGAR",
+                                            "Asignada a ruta de entrega",
+                                            "Sistema Logistica",
+                                            AppClock.now().toLocalDate()));
                             try {
-                                if (donacionesClient != null) {
-                                    log.debug("[Flujo 5] Sincronizando estado LISTA_PARA_ENTREGAR en donaciones-service para donacionId={}.", d.getId());
-                                    donacionesClient.actualizarEstado(d.getId(), "LISTA_PARA_ENTREGAR", "Asignada a ruta de entrega", "Sistema Logistica");
-                                }
-                            } catch (Exception e) {
-                                log.warn("[Flujo 5] [Flujo Resiliencia] No se pudo sincronizar estado LISTA_PARA_ENTREGAR en donaciones-service para donacionId={}: {}",
-                                        d.getId(), e.getMessage());
+                                outboxService.intentar(eventoId);
+                            } catch (RuntimeException e) {
+                                log.error("[Flujo 5] No se pudo intentar el evento {} de la donacionId={}; queda para el dispatcher: {}",
+                                        eventoId, d.getId(), e.getMessage());
                             }
                         });
                     }
