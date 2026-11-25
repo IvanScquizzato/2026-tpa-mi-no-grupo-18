@@ -31,6 +31,9 @@ donatrack:
       cambio-evento: cambio.evento
       entrega-exito: entrega.exito
       entrega-no-satisfactoria: entrega.no.satisfactoria
+  outbox:
+    scheduler:
+      fixed-delay-ms: ${OUTBOX_SCHEDULER_FIXED_DELAY_MS:30000}
 
 rutasApi:
   url: https://api-ddsi-route-generator.dds.apps.disilab.ar/api
@@ -47,6 +50,7 @@ mongo:
   username: ${MONGO_USERNAME:-donatrack}
   password: ${MONGO_PASSWORD:-donatrack}
   database: ${MONGO_DATABASE:-logistica}
+  replica-set: ${MONGO_REPLICA_SET:rs0}
 
 horario:
   comienzo: 9

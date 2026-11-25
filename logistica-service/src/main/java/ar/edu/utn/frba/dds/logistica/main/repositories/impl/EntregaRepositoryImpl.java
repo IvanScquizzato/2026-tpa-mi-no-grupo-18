@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.logistica.main.modelsEntities.entrega.TipoDeEstadoEnt
 import ar.edu.utn.frba.dds.logistica.main.repositories.EntregaRepository;
 import dev.morphia.Datastore;
 import dev.morphia.query.filters.Filters;
+import dev.morphia.transactions.MorphiaSession;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -26,6 +27,11 @@ public class EntregaRepositoryImpl implements EntregaRepository {
     @Override
     public Optional<Entrega> findById(Long id) {
         return Optional.ofNullable(datastore.find(Entrega.class).filter(Filters.eq("id", id)).first());
+    }
+
+    @Override
+    public Optional<Entrega> findById(Long id, MorphiaSession session) {
+        return Optional.ofNullable(session.find(Entrega.class).filter(Filters.eq("id", id)).first());
     }
 
     @Override
@@ -52,6 +58,19 @@ public class EntregaRepositoryImpl implements EntregaRepository {
             entrega.setId(maxId + 1);
         }
         datastore.save(entrega);
+        return entrega.getId();
+    }
+
+    @Override
+    public synchronized Long guardar(Entrega entrega, MorphiaSession session) {
+        if (entrega.getId() == null) {
+            long maxId = session.find(Entrega.class).iterator().toList().stream()
+                    .mapToLong(e -> e.getId() != null ? e.getId() : 0L)
+                    .max()
+                    .orElse(0L);
+            entrega.setId(maxId + 1);
+        }
+        session.save(entrega);
         return entrega.getId();
     }
 
