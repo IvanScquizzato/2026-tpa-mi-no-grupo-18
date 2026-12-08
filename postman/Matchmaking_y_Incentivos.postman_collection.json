@@ -1,0 +1,128 @@
+{
+	"info": {
+		"_postman_id": "8c35b5a6-993d-4952-b1d5-26a1dfbd5882",
+		"name": "Matchmaking e Incentivos (Flujo Donacion)",
+		"description": "Colección de Postman para probar el flujo donde un donante dona en donaciones-service (puerto 8080), lo cual automáticamente genera una llamada POST /donacion a incentivos-service (puerto 8081) impactando en su progreso de misión e insignias.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Ver Donantes Registrados (donaciones-service)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/donaciones-service/donantes",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"donaciones-service",
+						"donantes"
+					]
+				},
+				"description": "Consulta todos los donantes registrados en el servicio de donaciones. Toma nota de los IDs (por ejemplo, ID 3 para Facundo)."
+			},
+			"response": []
+		},
+		{
+			"name": "2. Crear una nueva Donación (donaciones-service)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"idDonante\": 3,\n    \"descripcionGeneral\": \"Donación de pruebas para incentivos\",\n    \"bienes\": [\n        {\n            \"nombre\": \"Arroz\",\n            \"descripcion\": \"5kg de arroz blanco\",\n            \"cantidad\": 1.0,\n            \"unidadDeMedida\": \"KG\",\n            \"subcategoria\": \"Arroz Blanco\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2026-12-31\"\n        }\n    ]\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/donaciones-service/donaciones",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"donaciones-service",
+						"donaciones"
+					]
+				},
+				"description": "Registra una donación en donaciones-service. Esto automáticamente enviará un POST /donacion al servicio de incentivos (puerto 8081)."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Consultar Métricas en Incentivos (incentivos-service)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8081/incentivos/3/metricas",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"incentivos",
+						"3",
+						"metricas"
+					]
+				},
+				"description": "Consulta las métricas en incentivos-service (puerto 8081) para el donante (ID 3). Muestra total de donaciones, progreso de misión, etc."
+			},
+			"response": []
+		},
+		{
+			"name": "4. Consultar Misiones Completadas en Incentivos",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8081/incentivos/3/misiones",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"incentivos",
+						"3",
+						"misiones"
+					]
+				},
+				"description": "Consulta qué misiones ha completado el donante en el servicio de incentivos."
+			},
+			"response": []
+		},
+		{
+			"name": "5. Consultar Insignias del Donante en Incentivos",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8081/incentivos/3/insignias",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"incentivos",
+						"3",
+						"insignias"
+					]
+				},
+				"description": "Muestra las insignias obtenidas por el donante."
+			},
+			"response": []
+		}
+	]
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="donatrack-service"/>
+    <springProperty scope="context" name="lokiUrl" source="management.loki.url" defaultValue=""/>
+
+    <appender name="LOKI" class="ar.edu.utn.frba.dds.common.logging.ConditionalLoki4jAppender">
+        <lokiUrl>${lokiUrl}</lokiUrl>
+        <http>
+            <url>${lokiUrl}</url>
+        </http>
+        <format>
+            <label>
+                <pattern>application=${appName},level=%level</pattern>
+            </label>
+            <message>
+                <pattern>[${appName},traceId=%X{traceId:-},spanId=%X{spanId:-}] %-5level %logger{36} - %msg%n</pattern>
+            </message>
+            <sortByTime>true</sortByTime>
+        </format>
+    </appender>
+
+    <logger name="ar.edu.utn.frba.dds" level="DEBUG"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="LOKI"/>
+    </root>
+</configuration>

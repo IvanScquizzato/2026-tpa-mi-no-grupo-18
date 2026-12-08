@@ -1,0 +1,88 @@
+<header th:fragment="header" class="cabeceraPrincipal" xmlns:sec="http://www.w3.org/1999/xhtml">
+    <div class="contenedorCabecera">
+        <a th:href="@{/}" class="logotipo" id="logotipoPrincipal" aria-label="Volver a página principal de DonaTrack">
+            <i class="fas fa-heart-pulse iconoCorazon"></i>
+            <span>DonaTrack</span>
+        </a>
+
+        <!-- Navegación para pantallas grandes -->
+        <nav th:replace="~{:: listaNavegacion ?: ~{}}" ></nav>
+
+        <!-- Botón de CTA y Perfil -->
+        <div class="grupoCabeceraDerecha">
+            <div th:replace="~{:: botonUnirse ?: ~{}}"></div>
+
+            <!-- Campanita de Notificaciones interactiva (Solo usuarios autenticados) -->
+            <div class="notificacionesContenedor" sec:authorize="isAuthenticated()">
+                <button class="botonNotificaciones" id="botonCampanita" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Notificaciones" title="Notificaciones">
+                    <i class="fas fa-bell"></i>
+                    <span id="badgeNotificaciones" style="display: none; position: absolute; top: -3px; right: -3px; background-color: var(--colorError); color: white; font-size: 0.65rem; font-weight: 700; border-radius: 9999px; min-width: 18px; height: 18px; line-height: 18px; text-align: center; padding: 0 4px; box-shadow: 0 0 0 2px white;">0</span>
+                </button>
+
+                <!-- Popover flotante de Notificaciones -->
+                <div class="menuNotificaciones" id="menuNotificaciones" style="display: none; position: absolute; right: 0; top: calc(100% + 10px); width: 360px; max-width: 90vw; background-color: var(--colorSuperficie); border-radius: var(--radioBorde); box-shadow: var(--sombraElevada); border: 1px solid rgba(0,0,0,0.08); z-index: 200; overflow: hidden; flex-direction: column;">
+                    <div style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background-color: #f8fafc;">
+                        <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--colorTextoOscuro); display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-bell" style="color: var(--colorPrimario);"></i> Notificaciones
+                        </h4>
+                        <span id="contadorNotificacionesTexto" style="font-size: 0.75rem; color: var(--colorTextoClaro); font-weight: 600;">0 recibidas</span>
+                    </div>
+                    <div id="listaNotificacionesContenedor" style="overflow-y: auto; max-height: 340px; padding: 4px 0;">
+                        <div id="spinnerNotificaciones" style="text-align: center; padding: 24px; color: var(--colorTextoClaro); font-size: 0.9rem;">
+                            <i class="fas fa-spinner fa-spin" style="margin-right: 6px;"></i> Cargando...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenedor del perfil de usuario con dropdown (CSS Puro Hover) -->
+            <div class="perfilContenedor">
+                <button class="botonPerfil" id="botonMenuUsuario" aria-expanded="false" aria-haspopup="true" aria-label="Menú del usuario">
+                    <span class="iconoPerfilRemplazo"><i class="fas fa-user-circle"></i></span>
+                </button>
+                <div class="menuDesplegable" id="menuUsuario" aria-labelledby="botonMenuUsuario">
+                    <!-- Cabecera dinámica de usuario logueado -->
+                    <div class="menuDesplegableCabecera" sec:authorize="isAuthenticated()">
+                        <p class="nombreUsuario" sec:authentication="name">Usuario</p>
+                        <p class="correoUsuario" sec:authorize="hasRole('ADMINISTRADOR')">Administrador</p>
+                        <p class="correoUsuario" sec:authorize="hasRole('DONANTE')">Donante</p>
+                        <p class="correoUsuario" sec:authorize="hasRole('ENTIDAD_BENEFICIARIA')">Entidad Beneficiaria</p>
+                        <p class="correoUsuario" sec:authorize="hasRole('CAMIONERO')">Chofer</p>
+                    </div>
+
+                    <!-- Cabecera si no ha iniciado sesión -->
+                    <div class="menuDesplegableCabecera" sec:authorize="isAnonymous()">
+                        <p class="nombreUsuario">Invitado</p>
+                        <p class="correoUsuario">Inicia sesión en DonaTrack</p>
+                    </div>
+
+                    <!-- Opciones de perfil según el layout activo -->
+                    <div th:replace="~{:: perfilOpciones}"></div>
+                </div>
+            </div>
+
+            <!-- Botón Menú responsive -->
+            <a href="#menuLateralMovil" class="botonHamburguesa" aria-label="Abrir menú de navegación móvil">
+                <i class="fas fa-bars"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Menú lateral móvil -->
+    <div class="menuLateralMovil" id="menuLateralMovil">
+        <div class="cabeceraMenuMovil">
+            <a th:href="@{/}" class="logotipo">
+                <i class="fas fa-heart-pulse iconoCorazon"></i>
+                <span>DonaTrack</span>
+            </a>
+            <a th:href="@{|${requestURI}|}" class="botonCerrarMenuMovil" aria-label="Cerrar menú móvil">
+                <i class="fas fa-times"></i>
+            </a>
+        </div>
+        <ul th:replace="~{:: listaMovil ?: ~{}}" ></ul>
+
+        <div th:replace="~{:: botonUnirseMovil ?: ~{}}"></div>
+    </div>
+
+    <script sec:authorize="isAuthenticated()" th:src="@{/js/notificaciones.js}"></script>
+</header>

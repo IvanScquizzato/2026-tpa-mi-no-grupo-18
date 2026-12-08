@@ -1,0 +1,427 @@
+x-variables-comunes: &vars-comunes
+  APP_TIEMPO_FALSO: ${TIEMPO_FALSO_GLOBAL:-}
+  SPRING_PROFILES_ACTIVE: ${ACTIVE_PROFILE:-}
+  DATABASE_MODE: ${DATABASE_MODE:-update}
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,prometheus"
+  MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: "always"
+  MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: "http://tempo:9411/api/v2/spans"
+  MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+  MANAGEMENT_LOKI_URL: "http://loki:3100/loki/api/v1/push"
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_USER: guest
+  SPRING_RABBITMQ_PASSWORD: guest
+  SPRING_RABBITMQ_TEMPLATE_OBSERVATION_ENABLED: "true"
+  SPRING_RABBITMQ_LISTENER_SIMPLE_OBSERVATION_ENABLED: "true"
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: donatrack-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASSWORD: guest
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:-donatrack-erlang-cookie}
+    healthcheck:
+      test: [ "CMD", "gosu", "rabbitmq", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - donatrack
+
+  donaciones-service:
+    build:
+      context: .
+      dockerfile: donaciones-service/Dockerfile
+    container_name: donatrack-donaciones-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      incentivos-service:
+        condition: service_started
+      logistica-service:
+        condition: service_started
+      autenticacion-service:
+        condition: service_started
+    environment:
+      <<: *vars-comunes
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: "123456"
+      SERVICES_INCENTIVOS_URL: http://incentivos-service:8081
+      SERVICES_LOGISTICA_URL: http://logistica-service:8083
+      
+    
+    ports:
+      - "8080:8080"
+    networks:
+      - donatrack
+
+  mysql:
+    image: mysql:8.0
+    container_name: donatrack-mysql
+    restart: always
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      MYSQL_ROOT_PASSWORD: "123456"
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql:/docker-entrypoint-initdb.d
+    networks:
+      - donatrack
+
+  autenticacion-service:
+    build:
+      context: .
+      dockerfile: autenticacion-service/Dockerfile
+    container_name: donatrack-autenticacion-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8084/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      <<: *vars-comunes
+      MANAGEMENT_HEALTH_RABBIT_ENABLED: "false"
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: "123456"
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+      
+    
+    ports:
+      - "8084:8084"
+    networks:
+      - donatrack
+
+  mongo:
+    image: mongo:7.0
+    container_name: donatrack-mongo
+    restart: always
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27018:27017"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "mongosh --quiet --eval 'try { rs.status(); } catch (e) { rs.initiate({_id:\"rs0\", members:[{_id:0, host:\"mongo:27017\"}]}); }; if (!db.hello().isWritablePrimary) { quit(1); }'"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - donatrack
+
+  incentivos-service:
+    build:
+      context: .
+      dockerfile: incentivos-service/Dockerfile
+    container_name: donatrack-incentivos-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8081/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    environment:
+      <<: *vars-comunes
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: "123456"
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+      
+    
+    ports:
+      - "8081:8081"
+    networks:
+      - donatrack
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: donatrack-n8n
+    profiles: ["n8n"]
+    restart: unless-stopped
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    networks:
+      - donatrack
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: donatrack-mailpit
+    restart: always
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - donatrack
+
+  notificacion-service:
+    build:
+      context: .
+      dockerfile: notificacion-service/Dockerfile
+    container_name: donatrack-notificacion-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8082/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      <<: *vars-comunes
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: "123456"
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8085}
+      
+      
+    
+    env_file:
+      - .env.twilio.local
+    ports:
+      - "8082:8082"
+    networks:
+      - donatrack
+
+  logistica-service:
+    build:
+      context: .
+      dockerfile: logistica-service/Dockerfile
+    container_name: donatrack-logistica-service
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8083/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    environment:
+      <<: *vars-comunes
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USER: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      SERVICES_DONACIONES_URL: http://donaciones-service:8080
+      SERVICES_INCENTIVOS_URL: http://incentivos-service:8081
+      XSIGNATURE: ${XSIGNATURE}
+      CLIENT_SECRET: ${CLIENT_SECRET}
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      MONGO_DATABASE: logistica
+      MONGO_REPLICA_SET: rs0
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/logistica?replicaSet=rs0
+      
+    
+    ports:
+      - "8083:8083"
+      - "5005:5005"
+    networks:
+      - donatrack
+
+  front-end-app:
+    build:
+      context: .
+      dockerfile: front-end-app/Dockerfile
+    container_name: donatrack-front-end-app
+    restart: on-failure:5
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8085/actuator/health" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      autenticacion-service:
+        condition: service_started
+      donaciones-service:
+        condition: service_started
+      incentivos-service:
+        condition: service_started
+      logistica-service:
+        condition: service_started
+      notificacion-service:
+        condition: service_started
+    environment:
+      <<: *vars-comunes
+      MANAGEMENT_HEALTH_RABBIT_ENABLED: "false"
+      TZ: America/Argentina/Buenos_Aires
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Argentina/Buenos_Aires"
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      AUTH_SERVICE_URL: http://autenticacion-service:8084/api
+      DONACIONES_SERVICE_URL: http://donaciones-service:8080/donaciones-service
+      INCENTIVOS_SERVICE_URL: http://incentivos-service:8081
+      LOGISTICA_SERVICE_URL: http://logistica-service:8083/logistica-service
+      NOTIFICACIONES_SERVICE_URL: http://notificacion-service:8082
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      JWT_SECRET: ${JWT_SECRET:-/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+      DONANTE_DEMO_ID: ${DONANTE_DEMO_ID:-1}
+      
+    
+    ports:
+      - "8085:8085"
+    networks:
+      - donatrack
+
+  autoheal:
+    image: willfarrell/autoheal:latest
+    container_name: donatrack-autoheal
+    restart: always
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: all
+      AUTOHEAL_INTERVAL: 10
+      AUTOHEAL_START_PERIOD: 60
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - donatrack
+
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: donatrack-loki
+    restart: unless-stopped
+    command: [ "-config.file=/etc/loki/local-config.yaml" ]
+    ports:
+      - "3100:3100"
+    networks:
+      - donatrack
+
+  prometheus:
+    image: prom/prometheus:v2.46.0
+    container_name: donatrack-prometheus
+    restart: unless-stopped
+    command:
+      - --enable-feature=exemplar-storage
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./docker/observabilidad/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - donatrack
+
+  tempo:
+    image: grafana/tempo:2.2.2
+    container_name: donatrack-tempo
+    restart: unless-stopped
+    command: [ "-config.file=/etc/tempo.yml" ]
+    volumes:
+      - ./docker/observabilidad/tempo/tempo.yml:/etc/tempo.yml:ro
+    ports:
+      - "3200:3200"
+      - "9411:9411"
+    networks:
+      - donatrack
+
+  grafana:
+    image: grafana/grafana:10.1.0
+    container_name: donatrack-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+    volumes:
+      - ./docker/observabilidad/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./docker/observabilidad/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+    ports:
+      - "3003:3000"
+    networks:
+      - donatrack
+
+networks:
+  donatrack:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  n8n_data:

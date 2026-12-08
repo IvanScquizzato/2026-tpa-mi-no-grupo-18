@@ -15,6 +15,49 @@
 ### 🏗️ Diagrama de despliegue
 🔗 [Ver documento](https://docs.google.com/document/d/1NygFBmFC_y125-28ArhdnoBOQlyiMP66yODs3qrzpEE/edit?tab=t.0)
 
+# 📦 Segunda Entrega
+
+## 📄 Documentación
+
+### 🧠 Justificaciones de diseño
+🔗 [Ver documento](https://docs.google.com/document/d/19rORTOxkmNYhtd7YTDCpgPRDEcNbxiYt9ySJgT2Cl0A/edit?usp=sharing)
+
+---
+
+### 🎯 Casos de uso
+🔗 [Ver documento](https://docs.google.com/document/d/1-tTqx0vQFXZ4gWh-hVl49m4ikwCO2jKvEw99f-XWHSc/edit?usp=sharing)
+
+---
+
+### 🏗️ Diagrama de despliegue
+🔗 [Ver documento](https://docs.google.com/document/d/1NygFBmFC_y125-28ArhdnoBOQlyiMP66yODs3qrzpEE/edit?tab=t.0)
+
+
+# 📦 Tercera Entrega
+
+## 📄 Documentación
+
+### 🧠 Justificaciones de diseño
+🔗 [Ver documento](https://docs.google.com/document/d/1F2OYmsj8Syu1PL1G8X6M_cwHPLdfckqWGt5ohmuOKD8/edit?usp=sharing)
+
+---
+
+### 🎯 Casos de uso
+🔗 [Ver documento](https://docs.google.com/document/d/1F2OYmsj8Syu1PL1G8X6M_cwHPLdfckqWGt5ohmuOKD8/edit?usp=sharing)
+
+---
+
+### 🏗️ Diagrama de despliegue
+🔗 [Ver documento](https://docs.google.com/document/d/1NygFBmFC_y125-28ArhdnoBOQlyiMP66yODs3qrzpEE/edit?tab=t.0)
+
+
+# 📦 Cuarta Entrega
+
+## 📄 Documentación
+
+### Justificaciones de Diseño
+🔗 [Ver documento](https://docs.google.com/document/d/1R7mYfkQNDO-iCJk4SIzsZGX5Z62m-fTK8wQ9e5iFG1g/edit?tab=t.0)
+
 
 
 # java-base-project

@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "Webhook Test Dinamico",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Test Webhook Rutas",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "var clientSecret = '3aa60bd2cc0f1179b77975f3bcbeefd396057109005ac02bc36f56f43fc70172';",
+              "var body = pm.request.body.raw;",
+              "var hmac = CryptoJS.HmacSHA256(body, clientSecret);",
+              "var hex = hmac.toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({key: 'X-Signature', value: 'sha256=' + hex});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\":\"evt-123\",\"event_type\":\"routing-completed\",\"request_id\":\"REEMPLAZAR_POR_EL_ID_DE_LA_CONSOLA\",\"timestamp\":\"2026-07-01T09:00:00Z\",\"data\":{\"routes\":[{\"truckId\":\"1\",\"assignedRouteId\":\"route-001\",\"estimatedStartTime\":\"2026-07-01T09:00:00Z\",\"estimatedEndTime\":\"2026-07-01T10:30:00Z\",\"totalDistanceKm\":5.5,\"totalDurationMins\":90,\"stops\":[{\"stopNumber\":1,\"deliveryCode\":\"1101\",\"estimatedArrivalTime\":\"2026-07-01T09:45:00Z\"}]}],\"unassignedDeliveries\":[]}}"
+        },
+        "url": {
+          "raw": "http://localhost:8083/",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8083",
+          "path": [
+            ""
+          ]
+        }
+      }
+    }
+  ]
+}

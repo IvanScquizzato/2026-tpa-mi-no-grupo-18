@@ -1,0 +1,35 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "usuarios" as usuarios {
+  *id : BIGINT <<PK>>
+  --
+  *nombre : VARCHAR(255)
+  *nombre_de_usuario : VARCHAR(255) <<UNIQUE>>
+  *contrasenia : VARCHAR(255)
+  *rol_id : BIGINT <<FK>>
+}
+
+entity "roles" as roles {
+  *id_rol : BIGINT <<PK>>
+  --
+  *tipo_rol : VARCHAR(255) <<UNIQUE>>
+}
+
+entity "permisos" as permisos {
+  *id_permiso : BIGINT <<PK>>
+  --
+  *nombre_permiso : VARCHAR(255) <<UNIQUE>>
+}
+
+entity "roles_permisos" as roles_permisos {
+  *rol_id : BIGINT <<PK>> <<FK>>
+  *permiso_id : BIGINT <<PK>> <<FK>>
+}
+
+roles ||..o{ usuarios
+roles ||..|{ roles_permisos
+permisos ||..|{ roles_permisos
+
+@enduml

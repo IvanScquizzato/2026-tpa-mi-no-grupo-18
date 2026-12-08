@@ -1,0 +1,33 @@
+<html th:replace="~{layout/basePersonaDonante :: html}">
+<main th:fragment="contenido" class="seccionPrincipal">
+
+  <div class="encabezadoVista">
+    <h1>Mis notificaciones</h1>
+    <p class="subtituloVista">Avisos y novedades sobre tus donaciones, asignaciones y entregas.</p>
+  </div>
+
+  <ul class="listaDonaciones" th:if="${!#lists.isEmpty(notificaciones)}">
+    <li th:each="n : ${notificaciones}">
+      <article class="tarjetaDonacion" style="display: flex; gap: 16px; align-items: flex-start; padding: 18px; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <div class="contenedorImagenDonacion" aria-hidden="true" style="width: 44px; height: 44px; border-radius: 50%; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div class="cuerpoTarjeta" style="flex: 1;">
+          <p th:text="${n.mensaje()}" style="margin: 0 0 8px 0; font-size: 1rem; color: #1e293b; font-weight: 500; line-height: 1.4;">Mensaje de la notificación</p>
+          <div class="detalleItemTarjeta" style="font-size: 0.85rem; color: #64748b; display: flex; align-items: center; gap: 6px;">
+            <i class="far fa-clock"></i>
+            <span th:text="${n.fechaFormateada()}">05/11/2026 12:00</span>
+          </div>
+        </div>
+      </article>
+    </li>
+  </ul>
+
+  <div th:if="${#lists.isEmpty(notificaciones)}" class="estadoVacio" style="text-align: center; padding: 60px 20px; color: #94a3b8;">
+    <i class="fas fa-bell-slash" aria-hidden="true" style="font-size: 3rem; margin-bottom: 16px; color: #cbd5e1;"></i>
+    <p style="font-size: 1.1rem; margin: 0;">Todavía no tenés notificaciones registradas.</p>
+  </div>
+
+</main>
+<th:block th:fragment="estilosExtra"></th:block>
+</html>

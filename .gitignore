@@ -24,7 +24,8 @@ hs_err_pid*
 replay_pid*
 
 # maven build
-target/**
+target/
+**/target/
 
 # IJ files
 *.iml
@@ -35,3 +36,15 @@ target/**
 
 # devcontainer files
 .devcontainer/**
+
+# Secrets and Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Cosas de Luca, no commitear
+/openspec
+.opencode
+# Fotos subidas por los usuarios (runtime)
+uploads/
+front-end-app/uploads/

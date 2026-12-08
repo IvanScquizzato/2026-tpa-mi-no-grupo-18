@@ -1,0 +1,494 @@
+{
+  "info": {
+    "_postman_id": "d0a1b2c3-e4f5-4g6h-7i8j-k9l0m1n2o3p4",
+    "name": "DonaTrack Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección completa y limpia para probar DonaTrack (Donantes, Donaciones, Entidades Beneficiarias y Matchmaking)."
+  },
+  "item": [
+    {
+      "name": "Donantes",
+      "item": [
+        {
+          "name": "Listar todos los donantes",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donantes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear donante humano",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"HUMANA\",\n    \"nombre\": \"Facundo\",\n    \"apellido\": \"Ramos\",\n    \"fechaDeNacimiento\": \"2000-05-21\",\n    \"genero\": \"Masculino\",\n    \"numeroDeDocumento\": \"42333444\",\n    \"contactos\": [\n        {\n            \"tipo\": \"EMAIL\",\n            \"valor\": \"facundo@example.com\"\n        }\n    ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donantes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear donante jurídico",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipo\": \"JURIDICA\",\n    \"razonSocial\": \"UTN FRBA\",\n    \"tipoJuridica\": \"INSTITUCION\",\n    \"rubro\": \"Educación\",\n    \"contactos\": [\n        {\n            \"tipo\": \"TELEFONO\",\n            \"valor\": \"1144556677\"\n        }\n    ],\n    \"representantes\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donantes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener donante por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donantes/{{donanteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donantes",
+                "{{donanteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar donante",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donantes/{{donanteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donantes",
+                "{{donanteId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donaciones",
+      "item": [
+        {
+          "name": "Listar todas las donaciones",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donaciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear donación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"idDonante\": 1,\n    \"descripcionGeneral\": \"Donación de arroz y fideos \",\n    \"bienes\": [\n        {\n            \"nombre\": \"Arroz\",\n            \"descripcion\": \"Arroz integral\",\n            \"cantidad\": 5,\n            \"unidadDeMedida\": \"KG\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2026-10-15\"\n        },\n        {\n            \"nombre\": \"Fideos\",\n            \"descripcion\": \"Fideos tallarines\",\n            \"cantidad\": 10,\n            \"unidadDeMedida\": \"PAQUETES\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2027-01-20\"\n        }\n,  {\n            \"nombre\": \"Fideos\",\n            \"descripcion\": \"Fideos coditos\",\n            \"cantidad\": 5,\n            \"unidadDeMedida\": \"PAQUETES\",\n            \"subcategoria\": \"Alimentos\",\n            \"estado\": \"NUEVO\",\n            \"fechaVencimiento\": \"2027-01-20\"\n        }\n    ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donaciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar estado de donación",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nuevoEstado\": \"ASIGNACION_REALIZADA\",\n    \"motivo\": \"La donación llegó a la entidad.\",\n    \"autorDelCambio\": \"Miguel Fernandez\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/{{donacionId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donaciones",
+                "{{donacionId}}",
+                "estado"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar donación",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/{{donacionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donaciones",
+                "{{donacionId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Contar entidades ayudadas este mes",
+          "request": {
+            "method": "GET",
+            "description": "Cuenta entidades beneficiarias distintas ayudadas por el donante en el mes actual del servidor. Responde {donanteId, anio, mes, cantidad}. 404 si el donante no existe.",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/donante/5/entidades-ayudadas-este-mes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donaciones",
+                "donante",
+                "5",
+                "entidades-ayudadas-este-mes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entidades Beneficiarias",
+      "item": [
+        {
+          "name": "Listar todas las entidades",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear entidad beneficiaria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"razonSocial\": \"Comedor Los Bajitos\",\n    \"tipoEntidad\": \"COMEDOR\",\n    \"calle\": \"Av. Siempreviva\",\n    \"altura\": 742,\n    \"representantes\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener entidad por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias",
+                "{{entidadId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar entidad",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias",
+                "{{entidadId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtrar entidades por nombre ubicacion tipo",
+          "request": {
+            "method": "GET",
+            "description": "Filtros opcionales combinados con AND (ausente/vacio/Todas = no filtra). tipo usa equivalencias: Comedores->COMEDOR, Educacion->EDUCACION, Salud->SALUD, Refugios->REFUGIO, ONG. Tipo desconocido = 400.",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias?nombre=vida&ubicacion=caba&tipo=Salud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias"
+              ],
+              "query": [
+                {
+                  "key": "nombre",
+                  "value": "vida",
+                  "description": "contains case-insensitive sobre razonSocial"
+                },
+                {
+                  "key": "ubicacion",
+                  "value": "caba",
+                  "description": "contains case-insensitive sobre calle o ciudad"
+                },
+                {
+                  "key": "tipo",
+                  "value": "Salud",
+                  "description": "equivalencia front->backend; Todas = sin filtro"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar entidades (busqueda OR)",
+          "request": {
+            "method": "GET",
+            "description": "Un solo texto que matchea razonSocial O calle O ciudad (case/acentos-insensitive), en AND con tipo. Si viene busqueda se ignoran nombre/ubicacion.",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias?busqueda=bajitos&tipo=Comedores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias"
+              ],
+              "query": [
+                {
+                  "key": "busqueda",
+                  "value": "bajitos",
+                  "description": "OR sobre nombre/ubicacion"
+                },
+                {
+                  "key": "tipo",
+                  "value": "Comedores",
+                  "description": "equivalencia front->backend; Todas = sin filtro"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Necesidades",
+      "item": [
+        {
+          "name": "Agregar necesidad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"subcategoria\": \"Fideos\",\n    \"cantidad\": 20,\n    \"descripcion\": \"Necesitamos 20 paquetes de fideos.\",\n    \"tipoNecesidad\": \"RECURRENTE\",\n    \"periodo\": \"P1M\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}/necesidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias",
+                "{{entidadId}}",
+                "necesidades"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar necesidad",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/entidades-beneficiarias/{{entidadId}}/necesidades/{{necesidadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "entidades-beneficiarias",
+                "{{entidadId}}",
+                "necesidades",
+                "{{necesidadId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matchmaking",
+      "item": [
+        {
+          "name": "Listar sugerencias pendientes",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/matcheador",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donaciones",
+                "matcheador"
+              ]
+            },
+            "description": "Consulta todas las sugerencias de matcheo generadas asincrónicamente por el scheduler."
+          }
+        },
+        {
+          "name": "Confirmar selección de necesidad",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/donaciones-service/donaciones/matcheador/{{matcheoId}}/{{necesidadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "donaciones-service",
+                "donaciones",
+                "matcheador",
+                "{{matcheoId}}",
+                "{{necesidadId}}"
+              ]
+            },
+            "description": "El administrador confirma qué entidad beneficiaria recibirá la donación sugerida."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "donanteId",
+      "value": "1"
+    },
+    {
+      "key": "donacionId",
+      "value": "1"
+    },
+    {
+      "key": "entidadId",
+      "value": "1"
+    },
+    {
+      "key": "necesidadId",
+      "value": "1"
+    },
+    {
+      "key": "matcheoId",
+      "value": "1"
+    }
+  ]
+}

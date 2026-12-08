@@ -1,0 +1,136 @@
+{
+	"info": {
+		"_postman_id": "b7e2c1a8-8f5d-4a9b-9c2e-3d1f0e9a8b7c",
+		"name": "DonaTrack - Logistica Service",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Camiones",
+			"item": [
+				{
+					"name": "Listar Todos los Camiones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/logistica-service/camiones",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"logistica-service",
+								"camiones"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar Camion por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/logistica-service/camiones/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"logistica-service",
+								"camiones",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Agregar Nuevo Camion",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patente\": \"XYZ-789\",\n    \"capacidadEnKg\": 3000.0,\n    \"volumen\": 12.5,\n    \"altura\": 2.8,\n    \"nombreChofer\": \"Carlos Gomez\",\n    \"direccion\": \"Obelisco, CABA\",\n    \"latitud\": -34.6037,\n    \"longitud\": -58.3816\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8083/logistica-service/camiones",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"logistica-service",
+								"camiones"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Modificar Chofer de Camion",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "Pedro Rodriguez",
+							"options": {
+								"raw": {
+									"language": "text"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8083/logistica-service/camiones/1/chofer",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"logistica-service",
+								"camiones",
+								"1",
+								"chofer"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Camion",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/logistica-service/camiones/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8083",
+							"path": [
+								"logistica-service",
+								"camiones",
+								"1"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

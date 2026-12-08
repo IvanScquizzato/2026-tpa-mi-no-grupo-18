@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: autenticacion-service
+  jackson:
+    time-zone: America/Argentina/Buenos_Aires
+
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/autenticacion_service?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true&rewriteBatchedStatements=true
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: ${DATABASE_MODE:create}
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 1000
+        order_inserts: true
+        order_updates: true
+        format_sql: false
+
+server:
+  port: 8084
+
+service:
+  role: ROLE_AUTENTICACION_SERVICE
+  username: Autenticacion service
+
+jwt:
+  secret: ${JWT_SECRET:/HahU2FtHY2XB4wCqr1XDHGPeWlzadatE1wZqaDCb2nTXawln2KKpGd/NeTUcVOo}
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    ar.edu.utn.frba.dds: DEBUG
